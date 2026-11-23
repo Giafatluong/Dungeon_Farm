@@ -1,4 +1,4 @@
-%YAML 1.1
+﻿%YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
 --- !u!114 &11400000
 MonoBehaviour:
@@ -20,7 +20,7 @@ MonoBehaviour:
   isRare: 0
   description: "M\u00F3n canh cay h\u1EA7m t\u1EEB c\u00E0 chua, b\u1EAFp c\u1EA3i v\u00E0 c\u00E0 r\u1ED1t th\u01A1m n\u1ED3ng. T\u0103ng m\u1EA1nh ATK, DEF v\u00E0 T\u1ED1c \u0110\u1ED9."
   hungerValue: 50
-  healthValue: 18
+  healthValue: 25
   foodBuff:
   - buffs: {fileID: 11400000, guid: 6fbdc716dfd5399429b38f2c719b3694, type: 2}
     buffDurationType: 2

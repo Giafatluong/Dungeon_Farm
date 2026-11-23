@@ -54,84 +54,19 @@ public class FarmCursorHighlight : MonoBehaviour
         if (highlightGO != null) Destroy(highlightGO);
     }
 
-    #region Procedural Sprite & Highlight Setup
+    #region Scene Binding
     private void BuildHighlightObject()
     {
-        if (cachedBracketSprite == null)
+        if (highlightGO == null)
         {
-            cachedBracketSprite = GenerateBracketSprite();
+            Transform t = transform.Find("[FarmTileHighlight]");
+            if (t != null) highlightGO = t.gameObject;
         }
 
-        highlightGO = new GameObject("[FarmTileHighlight]");
-        highlightGO.transform.SetParent(null);
-        highlightRenderer = highlightGO.AddComponent<SpriteRenderer>();
-        highlightRenderer.sprite = cachedBracketSprite;
-        highlightRenderer.sortingOrder = 2; // Above soil & crops (order 0), below player character (order 3)
-        highlightRenderer.color = new Color(1f, 1f, 1f, 0f);
-        highlightGO.SetActive(false);
-    }
-
-    private Sprite GenerateBracketSprite()
-    {
-        const int size = 128;
-        Texture2D tex = new Texture2D(size, size, TextureFormat.RGBA32, false)
+        if (highlightGO != null && highlightRenderer == null)
         {
-            filterMode = FilterMode.Bilinear,
-            wrapMode = TextureWrapMode.Clamp
-        };
-
-        Color[] pixels = new Color[size * size];
-        Color clear = new Color(0f, 0f, 0f, 0f);
-        for (int i = 0; i < pixels.Length; i++) pixels[i] = clear;
-
-        const int borderThick = 4;
-        const int cornerLen = 28;
-        const int inset = 4;
-
-        Color cornerCol = new Color(1f, 1f, 1f, 1f);
-        Color edgeCol = new Color(1f, 1f, 1f, 0.4f);
-        Color fillCol = new Color(1f, 1f, 1f, 0.08f);
-
-        for (int y = inset; y < size - inset; y++)
-        {
-            for (int x = inset; x < size - inset; x++)
-            {
-                bool isLeft = x < inset + borderThick;
-                bool isRight = x >= size - inset - borderThick;
-                bool isBottom = y < inset + borderThick;
-                bool isTop = y >= size - inset - borderThick;
-
-                bool nearLeftCorner = x < inset + cornerLen;
-                bool nearRightCorner = x >= size - inset - cornerLen;
-                bool nearBottomCorner = y < inset + cornerLen;
-                bool nearTopCorner = y >= size - inset - cornerLen;
-
-                bool isCorner = (isLeft && (nearBottomCorner || nearTopCorner)) ||
-                               (isRight && (nearBottomCorner || nearTopCorner)) ||
-                               (isBottom && (nearLeftCorner || nearRightCorner)) ||
-                               (isTop && (nearLeftCorner || nearRightCorner));
-
-                bool isEdge = isLeft || isRight || isBottom || isTop;
-
-                if (isCorner)
-                {
-                    pixels[y * size + x] = cornerCol;
-                }
-                else if (isEdge)
-                {
-                    pixels[y * size + x] = edgeCol;
-                }
-                else
-                {
-                    pixels[y * size + x] = fillCol;
-                }
-            }
+            highlightRenderer = highlightGO.GetComponent<SpriteRenderer>();
         }
-
-        tex.SetPixels(pixels);
-        tex.Apply();
-
-        return Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), size);
     }
     #endregion
 

@@ -72,40 +72,6 @@ public class HealthBar : MonoBehaviour, UnityEngine.EventSystems.IPointerClickHa
         if (existing != null)
         {
             ghostHealthBar = existing.GetComponent<Image>();
-            if (ghostHealthBar != null) return;
-        }
-
-        // Avoid Instantiate(healthBar.gameObject) because if healthBar.gameObject contains HealthBar script,
-        // it triggers an infinite recursion in Awake() causing a StackOverflowException and hard crash.
-        // Instead, create a clean GameObject with only RectTransform, CanvasRenderer and Image components.
-        GameObject ghostObj = new GameObject("GhostHealthBar", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
-        ghostObj.transform.SetParent(parentTransform, false);
-        ghostObj.transform.SetSiblingIndex(healthBar.transform.GetSiblingIndex());
-
-        RectTransform ghostRect = ghostObj.GetComponent<RectTransform>();
-        RectTransform srcRect = healthBar.rectTransform;
-        if (srcRect != null && ghostRect != null)
-        {
-            ghostRect.anchorMin = srcRect.anchorMin;
-            ghostRect.anchorMax = srcRect.anchorMax;
-            ghostRect.anchoredPosition = srcRect.anchoredPosition;
-            ghostRect.sizeDelta = srcRect.sizeDelta;
-            ghostRect.pivot = srcRect.pivot;
-            ghostRect.localScale = srcRect.localScale;
-            ghostRect.localRotation = srcRect.localRotation;
-        }
-
-        ghostHealthBar = ghostObj.GetComponent<Image>();
-        if (ghostHealthBar != null)
-        {
-            ghostHealthBar.sprite = healthBar.sprite;
-            ghostHealthBar.type = healthBar.type;
-            ghostHealthBar.fillMethod = healthBar.fillMethod;
-            ghostHealthBar.fillOrigin = healthBar.fillOrigin;
-            ghostHealthBar.fillClockwise = healthBar.fillClockwise;
-            ghostHealthBar.color = new Color(1f, 0.88f, 0.4f, 0.95f);
-            ghostHealthBar.fillAmount = healthBar.fillAmount;
-            ghostHealthBar.raycastTarget = false;
         }
     }
 
@@ -235,19 +201,7 @@ public class HealthBar : MonoBehaviour, UnityEngine.EventSystems.IPointerClickHa
         if (existing != null)
         {
             buffBar = existing.GetComponent<BuffBarUI>();
-            if (buffBar != null) return;
         }
-
-        GameObject go = new GameObject("BuffBar", typeof(RectTransform), typeof(HorizontalLayoutGroup), typeof(BuffBarUI));
-        go.transform.SetParent(transform, false);
-        RectTransform rt = go.GetComponent<RectTransform>();
-        rt.anchorMin = new Vector2(0.5f, 0f);
-        rt.anchorMax = new Vector2(0.5f, 0f);
-        rt.pivot = new Vector2(0.5f, 1f);
-        rt.anchoredPosition = new Vector2(0, -6f);
-        rt.sizeDelta = new Vector2(140, 22);
-
-        buffBar = go.GetComponent<BuffBarUI>();
     }
 
     private void EnsureIntentText()
@@ -257,23 +211,11 @@ public class HealthBar : MonoBehaviour, UnityEngine.EventSystems.IPointerClickHa
         if (existing != null)
         {
             intentText = existing.GetComponent<TextMeshProUGUI>();
-            if (intentText != null) return;
+            if (intentText != null)
+            {
+                
+            }
         }
-
-        GameObject go = new GameObject("IntentText", typeof(RectTransform), typeof(TextMeshProUGUI));
-        go.transform.SetParent(transform, false);
-        RectTransform rt = go.GetComponent<RectTransform>();
-        rt.anchorMin = new Vector2(0.5f, 1f);
-        rt.anchorMax = new Vector2(0.5f, 1f);
-        rt.pivot = new Vector2(0.5f, 0f);
-        rt.anchoredPosition = new Vector2(0, 4f);
-        rt.sizeDelta = new Vector2(160, 24);
-
-        intentText = go.GetComponent<TextMeshProUGUI>();
-        DungeonUIAssetHelper.ApplyFont(intentText);
-        intentText.fontSize = 13;
-        intentText.fontStyle = FontStyles.Bold;
-        intentText.alignment = TextAlignmentOptions.Center;
     }
 
     public void SetPlayerTarget(PlayerStats player)

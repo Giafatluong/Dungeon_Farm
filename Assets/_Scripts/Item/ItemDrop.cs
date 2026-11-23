@@ -28,8 +28,29 @@ public class ItemDrop : MonoBehaviour
         rb = GetComponent<Rigidbody2D>();
     }
 
+    private void Start()
+    {
+        UpdateVisual();
+    }
+
+    /// <summary>
+    /// Ensures that if the prefab's default sprite does not match itemData, the sprite is updated to itemData.itemIcon.
+    /// </summary>
+    public void UpdateVisual()
+    {
+        if (itemData != null && itemData.itemIcon != null)
+        {
+            SpriteRenderer sr = GetComponent<SpriteRenderer>();
+            if (sr != null && sr.sprite != itemData.itemIcon)
+            {
+                sr.sprite = itemData.itemIcon;
+            }
+        }
+    }
+
     public void PlayDropEffect()
     {
+        UpdateVisual();
         float randomX = Random.Range(-horizontalForce, horizontalForce);
 
         rb.bodyType = RigidbodyType2D.Dynamic;
@@ -143,6 +164,8 @@ public class ItemDrop : MonoBehaviour
                 collectCooldownUntil = Time.time + 1.5f;
                 return;
             }
+
+            PlayerStats.Instance?.SaveBackpack(false);
 
             if (VFXManager.Instance != null)
             {

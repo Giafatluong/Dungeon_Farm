@@ -4,16 +4,16 @@ using UnityEngine;
 public class PlayerStats : MonoBehaviour
 {
     [Header("Health")]
-    public int maxHealth = 35;
-    public int currentHealth = 35;
+    public int maxHealth = 45;
+    public int currentHealth = 45;
 
     [Header("Combat Stats")]
-    public int ATK = 7;
+    public int ATK = 8;
     public int DEF = 1;
     public int speed = 14;
     public int defendCount;
     public int currentShield;
-    public int defendValue = 5;
+    public int defendValue = 6;
 
     [Header("Action Point")]
     public int maxAP = 3;
@@ -30,7 +30,7 @@ public class PlayerStats : MonoBehaviour
     {
         Hungry,      // Mốc 1 (< 30%): Debuff thuần (-2 ATK, -3 Speed)
         Satiated,    // Mốc 2 (30% - 79%): Buff thuần (+2 ATK, +1 DEF, +2 Speed)
-        Overstuffed  // Mốc 3 (>= 80%): Vừa Buff (+3 DEF, +2 HP hồi phục) vừa Debuff (-4 Speed, -1 ATK)
+        Overstuffed  // Mốc 3 (>= 80%): Vừa Buff (+3 DEF, +2 HP hồi phục) vừa Debuff (-2 Speed, -1 ATK)
     }
 
     public event System.Action<FullnessTier> OnFullnessTierChanged;
@@ -120,6 +120,11 @@ public class PlayerStats : MonoBehaviour
         ATK = baseATK + permATK;
         DEF = baseDEF + permDEF;
         speed = baseSpeed + permSpeed;
+
+        if (healthBar != null)
+        {
+            healthBar.SetHealthBar(currentHealth, maxHealth);
+        }
     }
 
     private void Start()
@@ -207,6 +212,7 @@ public class PlayerStats : MonoBehaviour
                 if (itemContainer != null)
                 {
                     itemContainer.RemoveItem(item, 1);
+                    SaveBackpack(false);
                 }
                 string bonusMsg = hasRawVitality ? "Raw Food! +12 HP, +20 Hunger" : $"+{healGain} HP, +{hungerGain} Hunger";
                 DamagePopupManager.ShowText(transform.position + Vector3.up * 1.1f, bonusMsg, new Color(0.4f, 0.9f, 0.3f), 4.5f);
@@ -258,6 +264,7 @@ public class PlayerStats : MonoBehaviour
         if (itemContainer != null)
         {
             itemContainer.RemoveItem(food, 1);
+            SaveBackpack(false);
         }
 
         Debug.Log("Ate: " + food.itemName);
@@ -309,7 +316,7 @@ public class PlayerStats : MonoBehaviour
                 {
                     FullnessTier.Hungry => "Đói Bụng! (-2 ATK, -3 SPD)",
                     FullnessTier.Satiated => "No Nê! (+2 ATK, +1 DEF, +2 SPD)",
-                    FullnessTier.Overstuffed => "Bội Thực! (+3 DEF, -4 SPD, -1 ATK)",
+                    FullnessTier.Overstuffed => "Bội Thực! (+3 DEF, -2 SPD, -1 ATK)",
                     _ => ""
                 };
 
@@ -325,7 +332,7 @@ public class PlayerStats : MonoBehaviour
 
                 if (CombatUI.Instance != null)
                 {
-                    CombatUI.Instance.LogMessage($"[Độ No] Trạng thái: {GetFullnessTierDisplayName()} — {msg}");
+                    CombatUI.Instance.LogMessage($"[Độ No] Trạng thái: {GetFullnessTierDisplayName()} - {msg}");
                 }
             }
         }
@@ -440,7 +447,7 @@ public class PlayerStats : MonoBehaviour
         }
         else if (tier == FullnessTier.Overstuffed)
         {
-            value -= 4;
+            value -= 2;
         }
 
         if (ProgressionManager.Instance != null)
@@ -530,11 +537,14 @@ public class PlayerStats : MonoBehaviour
         DamagePopupManager.ShowText(transform.position + Vector3.up * 1.3f, $"{sign}{finalValue} {CombatUI.GetBuffStatLabel(buff)} ({safeDuration} {durUnit})", popupColor, 4.5f);
     }
 
-    public void TakeDamage(int damage)
+    public void TakeDamage(int damage, bool showFeedback = true)
     {
         if (damage <= 0)
         {
-            DamagePopupManager.ShowText(transform.position + Vector3.up * 1.1f, "BLOCKED!", new Color(0.4f, 0.85f, 1f), 4.2f);
+            if (showFeedback)
+            {
+                DamagePopupManager.ShowText(transform.position + Vector3.up * 1.1f, "BLOCKED!", new Color(0.4f, 0.85f, 1f), 4.2f);
+            }
             return;
         }
 
@@ -568,6 +578,7 @@ public class PlayerStats : MonoBehaviour
             }
 
             Debug.Log("Player has died!");
+            AudioManager.Instance?.PlayDefeatJingle();
             OnPlayerDeath?.Invoke();
 
             if (ProgressionManager.Instance != null)
@@ -669,21 +680,25 @@ public class PlayerStats : MonoBehaviour
     public void Heal(int amount)
     {
         if (amount <= 0) return;
-        currentHealth += amount;
-        if (currentHealth > maxHealth)
-        {
-            currentHealth = maxHealth;
-        }
+        int oldHealth = currentHealth;
+        currentHealth = Mathf.Min(maxHealth, currentHealth + amount);
+        int actualHealed = currentHealth - oldHealth;
 
-        // Heal Popup above player
-        DamagePopupManager.ShowHeal(transform.position + Vector3.up * 1.1f, amount);
+        if (actualHealed > 0)
+        {
+            // Heal Popup above player
+            DamagePopupManager.ShowHeal(transform.position + Vector3.up * 1.1f, actualHealed);
+        }
 
         if (healthBar != null)
         {
             healthBar.SetHealthBar(currentHealth, maxHealth);
         }
 
-        OnPlayerHealed?.Invoke(amount);
+        if (actualHealed > 0)
+        {
+            OnPlayerHealed?.Invoke(actualHealed);
+        }
     }
 
     #endregion

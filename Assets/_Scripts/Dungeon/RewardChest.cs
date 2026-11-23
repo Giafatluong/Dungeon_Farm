@@ -320,6 +320,7 @@ public class RewardChest : MonoBehaviour
         }
 
         backpack.AddItem(slot.itemData, slot.amount);
+        PlayerStats.Instance?.SaveBackpack(false);
         message = $"{slot.amount}x {slot.itemData.itemName}";
         currentChestLoot.RemoveAt(index);
         return true;
@@ -353,6 +354,11 @@ public class RewardChest : MonoBehaviour
             {
                 isFull = true;
             }
+        }
+
+        if (claimedCount > 0)
+        {
+            PlayerStats.Instance?.SaveBackpack(false);
         }
 
         return claimedCount;

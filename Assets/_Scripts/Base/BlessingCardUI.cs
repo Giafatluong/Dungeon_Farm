@@ -150,20 +150,19 @@ public class BlessingCardUI : MonoBehaviour, IPointerEnterHandler, IPointerExitH
     {
         // 1. Assign cardBackground Image component
         if (cardBackground == null) cardBackground = GetComponent<Image>();
-        if (cardBackground == null) cardBackground = gameObject.AddComponent<Image>();
-
-        // If cardBackground does not have a sprite yet, assign matching blessing sprite
-        if (cardBackground.sprite == null)
-        {
-            Sprite cardSprite = GetBlessingCardSprite(blessingType);
-            if (cardSprite != null)
-            {
-                cardBackground.sprite = cardSprite;
-            }
-        }
 
         if (cardBackground != null)
         {
+            // If cardBackground does not have a sprite yet, assign matching blessing sprite
+            if (cardBackground.sprite == null)
+            {
+                Sprite cardSprite = GetBlessingCardSprite(blessingType);
+                if (cardSprite != null)
+                {
+                    cardBackground.sprite = cardSprite;
+                }
+            }
+
             cardBackground.type = Image.Type.Simple;
             cardBackground.preserveAspect = false;
             cardBackground.raycastTarget = true;
@@ -195,48 +194,19 @@ public class BlessingCardUI : MonoBehaviour, IPointerEnterHandler, IPointerExitH
             selectButton.gameObject.SetActive(false);
         }
 
-        // 3. Setup Border Highlight (Sliced outer frame for hover & active states)
+        // 3. Bind optional Border Highlight if present in scene
         Transform borderTr = transform.Find("Card_Border_Highlight");
-        if (borderTr == null)
+        if (borderTr != null)
         {
-            GameObject borderGO = new GameObject("Card_Border_Highlight", typeof(RectTransform), typeof(Image), typeof(Outline));
-            borderGO.transform.SetParent(transform, false);
-            borderTr = borderGO.transform;
-        }
-        borderTr.SetAsLastSibling();
-
-        if (borderHighlight == null) borderHighlight = borderTr.GetComponent<Image>();
-        if (borderOutline == null) borderOutline = borderTr.GetComponent<Outline>();
-
-        if (borderHighlight != null)
-        {
-            RectTransform bRT = borderHighlight.rectTransform;
-            bRT.anchorMin = Vector2.zero;
-            bRT.anchorMax = Vector2.one;
-            bRT.offsetMin = new Vector2(-4f, -4f);
-            bRT.offsetMax = new Vector2(4f, 4f);
-            bRT.pivot = new Vector2(0.5f, 0.5f);
-
-            Sprite frameSprite = DungeonUIAssetHelper.GetFrameSprite();
-            if (frameSprite != null)
-            {
-                borderHighlight.sprite = frameSprite;
-                borderHighlight.type = Image.Type.Sliced;
-                borderHighlight.fillCenter = false; // Hollow center: only frame border is rendered
-                borderHighlight.pixelsPerUnitMultiplier = 2.0f;
-            }
-            borderHighlight.raycastTarget = false;
+            borderTr.SetAsLastSibling();
+            if (borderHighlight == null) borderHighlight = borderTr.GetComponent<Image>();
+            if (borderOutline == null) borderOutline = borderTr.GetComponent<Outline>();
+            if (borderHighlight != null) borderHighlight.raycastTarget = false;
         }
 
-        if (borderOutline != null)
-        {
-            borderOutline.effectDistance = new Vector2(2f, -2f);
-        }
-
-        // Card outer outline component on root card image
+        // Card outer outline component on root card image (authored in scene)
         if (cardOutline == null) cardOutline = GetComponent<Outline>();
-        if (cardOutline == null) cardOutline = gameObject.AddComponent<Outline>();
-        cardOutline.enabled = false;
+        if (cardOutline != null) cardOutline.enabled = false;
 
         // Nested Canvas & GraphicRaycaster for popping out above other grid items when hovered (authored in scene)
         if (cardCanvas == null) cardCanvas = GetComponent<Canvas>();
@@ -244,85 +214,19 @@ public class BlessingCardUI : MonoBehaviour, IPointerEnterHandler, IPointerExitH
         if (cardCanvas != null) cardCanvas.overrideSorting = false;
     }
 
-    private void EnsureCompositeLayers()
-    {
-        // 1. Artwork Image in upper cutout
-        if (artworkImage == null)
-        {
-            Transform artTr = transform.Find("Card_Artwork");
-            if (artTr == null)
-            {
-                GameObject artGO = new GameObject("Card_Artwork", typeof(RectTransform), typeof(Image));
-                artGO.transform.SetParent(transform, false);
-                artTr = artGO.transform;
-            }
-            artworkImage = artTr.GetComponent<Image>();
-        }
-        if (artworkImage != null)
-        {
-            artworkImage.gameObject.SetActive(true);
-            artworkImage.transform.SetAsFirstSibling();
-            if (cardBackground != null) cardBackground.transform.SetAsFirstSibling();
-            RectTransform artRT = artworkImage.rectTransform;
-            artRT.anchorMin = new Vector2(0.5f, 0.5f);
-            artRT.anchorMax = new Vector2(0.5f, 0.5f);
-            artRT.pivot = new Vector2(0.5f, 0.5f);
-            artRT.anchoredPosition = new Vector2(0f, 38f);
-            artRT.sizeDelta = new Vector2(174f, 160f);
-
-            Sprite artSprite = GetBlessingArtwork(blessingType);
-            if (artSprite != null)
-            {
-                artworkImage.sprite = artSprite;
-                artworkImage.preserveAspect = true;
-            }
-            artworkImage.raycastTarget = false;
-        }
-
-        // 2. Gem Seal on description top edge
-        if (gemImage == null)
-        {
-            Transform gemTr = transform.Find("Center_Gem");
-            if (gemTr == null)
-            {
-                GameObject gemGO = new GameObject("Center_Gem", typeof(RectTransform), typeof(Image));
-                gemGO.transform.SetParent(transform, false);
-                gemTr = gemGO.transform;
-            }
-            gemImage = gemTr.GetComponent<Image>();
-        }
-        if (gemImage != null)
-        {
-            gemImage.gameObject.SetActive(true);
-            RectTransform gemRT = gemImage.rectTransform;
-            gemRT.anchorMin = new Vector2(0.5f, 0.5f);
-            gemRT.anchorMax = new Vector2(0.5f, 0.5f);
-            gemRT.pivot = new Vector2(0.5f, 0.5f);
-            gemRT.anchoredPosition = new Vector2(0f, -48f);
-            gemRT.sizeDelta = new Vector2(30f, 30f);
-
-            Sprite gemSprite = GetBlessingGem(blessingType);
-            if (gemSprite != null)
-            {
-                gemImage.sprite = gemSprite;
-                gemImage.preserveAspect = true;
-            }
-            gemImage.raycastTarget = false;
-        }
-    }
-
     /// <summary>
     /// Updates border highlight and outline colors according to hover and active state.
     /// </summary>
     public void UpdateBorderVisuals()
     {
-        if (borderHighlight == null) return;
-
         if (isCurrentActive)
         {
             // ACTIVATED BLESSING: Radiant Sunlight Gold Border
-            borderHighlight.enabled = true;
-            borderHighlight.color = isHovered ? ColorActiveHovered : ColorActiveBorder;
+            if (borderHighlight != null)
+            {
+                borderHighlight.enabled = true;
+                borderHighlight.color = isHovered ? ColorActiveHovered : ColorActiveBorder;
+            }
 
             if (borderOutline != null)
             {
@@ -334,26 +238,31 @@ public class BlessingCardUI : MonoBehaviour, IPointerEnterHandler, IPointerExitH
             {
                 cardOutline.enabled = true;
                 cardOutline.effectColor = isHovered ? new Color(1f, 0.88f, 0.25f, 0.95f) : new Color(1f, 0.75f, 0.10f, 0.85f);
-                cardOutline.effectDistance = new Vector2(2f, 2f);
+                cardOutline.effectDistance = new Vector2(3f, -3f);
             }
         }
         else if (isHovered)
         {
             // HOVERED: Luminous Highlight Border
-            borderHighlight.enabled = true;
+            if (borderHighlight != null) borderHighlight.enabled = true;
             if (!isUnlocked)
             {
-                borderHighlight.color = ColorLockedHover;
+                if (borderHighlight != null) borderHighlight.color = ColorLockedHover;
                 if (borderOutline != null)
                 {
                     borderOutline.enabled = true;
                     borderOutline.effectColor = ColorLockedOutline;
                 }
-                if (cardOutline != null) cardOutline.enabled = false;
+                if (cardOutline != null)
+                {
+                    cardOutline.enabled = true;
+                    cardOutline.effectColor = ColorLockedHover;
+                    cardOutline.effectDistance = new Vector2(2f, -2f);
+                }
             }
             else
             {
-                borderHighlight.color = ColorHoverHighlight;
+                if (borderHighlight != null) borderHighlight.color = ColorHoverHighlight;
                 if (borderOutline != null)
                 {
                     borderOutline.enabled = true;
@@ -363,14 +272,14 @@ public class BlessingCardUI : MonoBehaviour, IPointerEnterHandler, IPointerExitH
                 {
                     cardOutline.enabled = true;
                     cardOutline.effectColor = new Color(0.2f, 0.9f, 1f, 0.85f);
-                    cardOutline.effectDistance = new Vector2(2f, 2f);
+                    cardOutline.effectDistance = new Vector2(3f, -3f);
                 }
             }
         }
         else
         {
             // INACTIVE & NOT HOVERED
-            borderHighlight.enabled = false;
+            if (borderHighlight != null) borderHighlight.enabled = false;
             if (borderOutline != null) borderOutline.enabled = false;
             if (cardOutline != null) cardOutline.enabled = false;
         }

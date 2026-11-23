@@ -141,12 +141,15 @@ public class CombatJuice : MonoBehaviour
 
     private IEnumerator HitStopRoutine(float durationRealtime, float frozenScale)
     {
-        float previousScale = Time.timeScale;
+        float targetScale = (CombatManager.Instance != null && CombatManager.Instance.isCombatActive && !CombatManager.Instance.isPreparingCombat)
+            ? CombatManager.BattleSpeed
+            : 1.0f;
+
         Time.timeScale = Mathf.Clamp(frozenScale, 0.01f, 1f);
 
         yield return new WaitForSecondsRealtime(durationRealtime);
 
-        Time.timeScale = 1.0f;
+        Time.timeScale = targetScale;
         hitStopRoutine = null;
     }
     #endregion
@@ -169,16 +172,20 @@ public class CombatJuice : MonoBehaviour
         Time.timeScale = slowScale;
         yield return new WaitForSecondsRealtime(durationRealtime);
 
+        float targetScale = (CombatManager.Instance != null && CombatManager.Instance.isCombatActive && !CombatManager.Instance.isPreparingCombat)
+            ? CombatManager.BattleSpeed
+            : 1.0f;
+
         float elapsed = 0f;
         float returnDuration = 0.08f;
         while (elapsed < returnDuration)
         {
             elapsed += Time.unscaledDeltaTime;
-            Time.timeScale = Mathf.Lerp(slowScale, 1.0f, elapsed / returnDuration);
+            Time.timeScale = Mathf.Lerp(slowScale, targetScale, elapsed / returnDuration);
             yield return null;
         }
 
-        Time.timeScale = 1.0f;
+        Time.timeScale = targetScale;
         slowMoRoutine = null;
     }
     #endregion

@@ -162,21 +162,7 @@ public class DungeonExitInteractable : MonoBehaviour, IPointerClickHandler, IPoi
 
         Image bgImage = panelGO.GetComponent<Image>();
         Outline outline = panelGO.GetComponent<Outline>();
-        bool hasGotyPrompt = DungeonUIAssetHelper.ApplyCompSprite(bgImage, "Comp_Dungeon_ExitPromptBase", sliced: true, Color.white);
-        if (!hasGotyPrompt && bgImage != null)
-        {
-            Sprite frameSprite = DungeonUIAssetHelper.GetFrameSprite();
-            if (frameSprite != null)
-            {
-                bgImage.sprite = frameSprite;
-                bgImage.type = Image.Type.Sliced;
-            }
-            bgImage.color = new Color(0.08f, 0.14f, 0.20f, 0.95f);
-        }
-        if (outline != null)
-        {
-            outline.enabled = !hasGotyPrompt;
-        }
+        // Prompt background authored directly in scene
 
         VerticalLayoutGroup vLayout = panelGO.GetComponent<VerticalLayoutGroup>();
         if (vLayout != null)
@@ -187,7 +173,7 @@ public class DungeonExitInteractable : MonoBehaviour, IPointerClickHandler, IPoi
 
         if (promptTitleText != null)
         {
-            DungeonUIAssetHelper.ApplyFont(promptTitleText, withOutline: true);
+            
             promptTitleText.enableAutoSizing = true;
             promptTitleText.fontSizeMin = 13f;
             promptTitleText.fontSizeMax = 18f;
@@ -197,7 +183,7 @@ public class DungeonExitInteractable : MonoBehaviour, IPointerClickHandler, IPoi
 
         if (promptHintText != null)
         {
-            DungeonUIAssetHelper.ApplyFont(promptHintText);
+            
             promptHintText.enableAutoSizing = true;
             promptHintText.fontSizeMin = 10.5f;
             promptHintText.fontSizeMax = 13.5f;

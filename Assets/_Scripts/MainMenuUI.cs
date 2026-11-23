@@ -218,6 +218,7 @@ public class MainMenuUI : MonoBehaviour
         if (menuRootGO != null)
         {
             menuRootGO.SetActive(true);
+            EnsureMenuButtonHoverGlow();
         }
         if (menuCanvasGroup != null)
         {
@@ -262,6 +263,37 @@ public class MainMenuUI : MonoBehaviour
         if (howToPlayPanel != null) howToPlayPanel.SetActive(howToPlayPanel == activePanel);
         if (settingsPanel != null) settingsPanel.SetActive(settingsPanel == activePanel);
         if (confirmNewGamePanel != null) confirmNewGamePanel.SetActive(confirmNewGamePanel == activePanel);
+        EnsureMenuButtonHoverGlow();
+    }
+
+    /// <summary>
+    /// Guarantees that every button in the Main Menu hierarchy has UIButtonHoverGlow attached,
+    /// initialized with golden outline, surface illumination, and text hover effects.
+    /// </summary>
+    public void EnsureMenuButtonHoverGlow()
+    {
+        if (menuRootGO != null)
+        {
+            Button[] buttons = menuRootGO.GetComponentsInChildren<Button>(true);
+            for (int i = 0; i < buttons.Length; i++)
+            {
+                if (buttons[i] != null)
+                {
+                    UIButtonHoverGlow glow = UIButtonHoverGlow.Ensure(buttons[i]);
+                    if (glow != null) glow.RefreshOutline();
+                }
+            }
+        }
+
+        if (hudMenuButtonGO != null)
+        {
+            Button hudBtn = hudMenuButtonGO.GetComponent<Button>();
+            if (hudBtn != null)
+            {
+                UIButtonHoverGlow glow = UIButtonHoverGlow.Ensure(hudBtn);
+                if (glow != null) glow.RefreshOutline();
+            }
+        }
     }
 
     /// <summary>
@@ -400,22 +432,45 @@ public class MainMenuUI : MonoBehaviour
     public void OnConfirmNewGameYes()
     {
         Debug.Log("[MainMenuUI] Resetting ALL game data for a completely fresh New Game...");
-        GameSaveManager.ResetAllGameData();
 
-        // Prepare initial tutorial crops and seeds
-        if (TutorialManager.Instance != null)
+        // Dismiss menu visuals without prematurely triggering tutorial flow on the old scene before reload
+        if (menuCanvasGroup != null)
         {
-            TutorialManager.Instance.EnsureTutorialCropsReady(force: true);
+            menuCanvasGroup.alpha = 0f;
+            menuCanvasGroup.blocksRaycasts = false;
+            menuCanvasGroup.interactable = false;
         }
-
-        // Close menu, restore timeScale, and reload Base scene
-        Close();
+        if (menuRootGO != null)
+        {
+            menuRootGO.SetActive(false);
+        }
+        SetGameplayEntitiesVisible(true);
+        isMenuOpen = false;
         ShowSubPanel(mainButtonsPanel);
         Time.timeScale = 1f;
         _hasShownInitialMenu = true;
-        if (SceneTransitionManager.Instance != null)
+
+        GameSaveManager.ResetAllGameData();
+
+        // Reload Base scene WITHOUT calling GameSaveManager.SaveAll in onBeforeLoad (which would overwrite the fresh reset!)
+        if (LoadingScreenUI.Instance != null)
         {
-            SceneTransitionManager.Instance.LoadScene("Base");
+            LoadingScreenUI.Instance.LoadScene(
+                "Base",
+                targetFloor: -1,
+                onBeforeLoad: () =>
+                {
+                    GameSaveManager.ResetAllGameData();
+                },
+                onAfterLoad: () =>
+                {
+                    if (TutorialManager.Instance != null)
+                    {
+                        TutorialManager.Instance.EnsureTutorialCropsReady(force: true);
+                        TutorialManager.Instance.StartTutorialFlow();
+                    }
+                }
+            );
         }
         else
         {
@@ -584,7 +639,7 @@ public class MainMenuUI : MonoBehaviour
         }
         else
         {
-            saveInfoText.text = $"Tiến Trình: <color=#FFE066><b>Ngày {currentDay}</b></color> • Hầm Ngục: <color=#FFE066><b>Tầng {unlockedFloor}</b></color>";
+            saveInfoText.text = $"Tiến Trình: <color=#FFE066><b>Ngày {currentDay}</b></color> | Hầm Ngục: <color=#FFE066><b>Tầng {unlockedFloor}</b></color>";
         }
     }
     #endregion

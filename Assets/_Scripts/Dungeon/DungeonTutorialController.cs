@@ -65,8 +65,7 @@ public class DungeonTutorialController : MonoBehaviour
     {
         if (Instance != null) return Instance;
 
-        GameObject go = new GameObject("[DungeonTutorialController]");
-        Instance = go.AddComponent<DungeonTutorialController>();
+        Instance = FindFirstObjectByType<DungeonTutorialController>(FindObjectsInactive.Include);
         return Instance;
     }
 
@@ -238,8 +237,12 @@ public class DungeonTutorialController : MonoBehaviour
         int totalStages = waveManager != null ? waveManager.GetTotalStages() : 5;
         ShowBanner(
             stageBadge: isTutorialFloor ? $"ẢI 0/{totalStages}: PHÒNG CHỜ AN TOÀN" : "PHÒNG CHỜ AN TOÀN",
-            title: "CHUẨN BỊ THUỘC TÍNH TRƯỚC KHI CHIẾN ĐẤU",
-            instruction: "Chào mừng đến Hầm Ngục! Đây là phòng an toàn: Hãy mở túi đồ <color=#FFEA30><b>[B]</b></color> kiểm tra 6 thuộc tính (HP, ATK, DEF, Speed, 3 AP, Độ No). Mỗi khi qua ải mới sẽ tốn 12 Độ No! Bấm nút mũi tên hoặc [Space] để bắt đầu chiến đấu.",
+            title: "TỔNG QUAN CƠ CHẾ CHIẾN ĐẤU HẦM NGỤC",
+            instruction: "Chào mừng đến Hầm Ngục! Hãy lưu ý 3 cơ chế chiến đấu cốt lõi:\n" +
+                         "1. <b>Điểm AP:</b> Mỗi lượt bạn có 3 AP để Tấn Công [1], Phòng Thủ [2] hoặc Dùng Thức Ăn [3].\n" +
+                         "2. <b>Tốc Độ:</b> Đầu mỗi hiệp, bên có Tốc độ cao hơn sẽ RA ĐÒN TRƯỚC! Duy trì mốc 'No Nê' (30-79%) giúp bạn luôn áp đảo tốc độ.\n" +
+                         "3. <b>Ý Định Quái:</b> Dòng chữ trên đầu quái cho biết nó sắp làm gì (Tấn công bao nhiêu sát thương, Buff hay Phép).\n" +
+                         "Hãy bấm phím <color=#4EFA8B><b>[Space]</b></color> hoặc click nút Mũi Tên để bước vào trận chiến đầu tiên!",
             keyPrompt: "Bấm [TIẾP TỤC] (Phím D hoặc Space)"
         );
 
@@ -429,11 +432,16 @@ public class DungeonTutorialController : MonoBehaviour
     #region Pointer & Positioning
     public void PointToTarget(RectTransform target, string label)
     {
+        ConstructUI();
         currentTargetRT = target;
         if (pointerGO == null) return;
 
         if (target != null)
         {
+            if (overlayCanvasGO != null && !overlayCanvasGO.activeSelf)
+            {
+                overlayCanvasGO.SetActive(true);
+            }
             pointerGO.SetActive(true);
             if (pointerBadgeText != null) pointerBadgeText.text = label;
         }
@@ -477,6 +485,11 @@ public class DungeonTutorialController : MonoBehaviour
         ConstructUI();
         if (bannerGO == null) return;
 
+        if (overlayCanvasGO != null && !overlayCanvasGO.activeSelf)
+        {
+            overlayCanvasGO.SetActive(true);
+        }
+
         bannerGO.SetActive(true);
 
         if (stageBadgeText != null) stageBadgeText.text = stageBadge;
@@ -504,10 +517,14 @@ public class DungeonTutorialController : MonoBehaviour
             overlayCanvasGO = GameObject.Find("[DungeonTutorialCanvas]");
             if (overlayCanvasGO == null)
             {
+                overlayCanvasGO = GameObject.Find("DungeonTutorialCanvas");
+            }
+            if (overlayCanvasGO == null)
+            {
                 Canvas[] all = Object.FindObjectsByType<Canvas>(FindObjectsInactive.Include, FindObjectsSortMode.None);
                 for (int i = 0; i < all.Length; i++)
                 {
-                    if (all[i] != null && all[i].name == "[DungeonTutorialCanvas]")
+                    if (all[i] != null && (all[i].name == "[DungeonTutorialCanvas]" || all[i].name == "DungeonTutorialCanvas"))
                     {
                         overlayCanvasGO = all[i].gameObject;
                         break;
@@ -519,6 +536,7 @@ public class DungeonTutorialController : MonoBehaviour
 
         overlayCanvas = overlayCanvasGO.GetComponent<Canvas>();
         Transform root = overlayCanvasGO.transform;
+        Button cBtn = null;
         bannerGO = root.Find("DungeonTutorialBanner")?.gameObject;
         if (bannerGO != null)
         {
@@ -529,7 +547,7 @@ public class DungeonTutorialController : MonoBehaviour
             titleText = searchRoot.Find("Title")?.GetComponent<TextMeshProUGUI>();
             instructionText = searchRoot.Find("Instruction")?.GetComponent<TextMeshProUGUI>();
             keyPromptText = searchRoot.Find("KeyPrompt")?.GetComponent<TextMeshProUGUI>();
-            Button cBtn = searchRoot.Find("CloseButton")?.GetComponent<Button>();
+            cBtn = searchRoot.Find("CloseButton")?.GetComponent<Button>();
             if (cBtn != null)
             {
                 cBtn.onClick.RemoveListener(HideBanner);
@@ -542,16 +560,38 @@ public class DungeonTutorialController : MonoBehaviour
             pointerRT = pointerGO.GetComponent<RectTransform>();
             pointerBadgeText = pointerGO.transform.Find("Plate/BadgeText")?.GetComponent<TextMeshProUGUI>()
                                ?? pointerGO.transform.Find("BadgeText")?.GetComponent<TextMeshProUGUI>();
+            Button ptrBtn = pointerGO.GetComponent<Button>();
+            if (ptrBtn != null) ptrBtn.enabled = false;
+        }
+
+        // Disable raycastTarget on all tutorial graphics except CloseButton so panels and pointers never block player clicks
+        Graphic closeGraphic = cBtn != null ? cBtn.targetGraphic : null;
+        Graphic[] allGraphics = overlayCanvasGO.GetComponentsInChildren<Graphic>(true);
+        for (int i = 0; i < allGraphics.Length; i++)
+        {
+            if (allGraphics[i] != null && allGraphics[i] != closeGraphic)
+            {
+                allGraphics[i].raycastTarget = false;
+            }
         }
         return true;
     }
 
     public void ConstructUI()
     {
-        if (overlayCanvasGO != null || BindSceneReferences()) return;
+        if (overlayCanvasGO == null || bannerGO == null || titleText == null)
+        {
+            if (!BindSceneReferences())
+            {
+                Debug.LogWarning("[DungeonTutorialController] [DungeonTutorialCanvas] not found in scene!");
+                return;
+            }
+        }
 
-        Debug.LogWarning("[DungeonTutorialController] [DungeonTutorialCanvas] not found in scene!");
-        return;
+        if (overlayCanvasGO != null && !overlayCanvasGO.activeSelf)
+        {
+            overlayCanvasGO.SetActive(true);
+        }
     }
 
     private void LegacyConstructUI()

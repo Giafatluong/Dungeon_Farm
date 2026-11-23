@@ -111,7 +111,7 @@ public class RecipeCardUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
             if (detailText != null)
             {
                 detailText.color = InkBody;
-                detailText.text = "<color=#B8A99A>Chưa rõ công thức — Hãy tự kết hợp 4 nguyên liệu và nấu trên bếp để mở khóa!</color>";
+                detailText.text = "<color=#B8A99A>Chưa rõ công thức - Hãy tự kết hợp 4 nguyên liệu và nấu trên bếp để mở khóa!</color>";
             }
 
             if (lockIcon != null)
@@ -177,6 +177,36 @@ public class RecipeCardUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
                 {
                     if (sb.Length > 0) sb.Append(" & ");
                     sb.Append($"{recipe.resultFood.hungerValue} Độ No");
+                }
+                if (recipe.resultFood.foodBuff != null && recipe.resultFood.foodBuff.Length > 0)
+                {
+                    List<string> bList = new List<string>();
+                    for (int i = 0; i < recipe.resultFood.foodBuff.Length; i++)
+                    {
+                        var fb = recipe.resultFood.foodBuff[i];
+                        if (fb != null && fb.buffs != null)
+                        {
+                            string sign = fb.buffValue > 0 ? "+" : "";
+                            string statShort = fb.buffs.buffType switch
+                            {
+                                StatEffectData.BuffType.Attack => "Công",
+                                StatEffectData.BuffType.Defense => "Thủ",
+                                StatEffectData.BuffType.Speed => "Tốc",
+                                _ => fb.buffs.buffName
+                            };
+                            string durShort = fb.buffDurationType switch
+                            {
+                                FoodData.BuffDurationType.Floor => $"{fb.buffDuration} Tầng",
+                                FoodData.BuffDurationType.Combat => $"{fb.buffDuration} Trận",
+                                _ => $"{fb.buffDuration} Lượt"
+                            };
+                            bList.Add($"{sign}{fb.buffValue} {statShort} ({durShort})");
+                        }
+                    }
+                    if (bList.Count > 0)
+                    {
+                        sb.Append($" [{string.Join(", ", bList)}]");
+                    }
                 }
             }
             if (recipe.isCategoryRecipe)

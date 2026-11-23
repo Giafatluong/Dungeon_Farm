@@ -306,71 +306,8 @@ public static class DungeonUIAssetHelper
             }
         }
 
-        // 5. Procedural template fallback (guarantees slot is NEVER null)
-        _slotPrefab = CreateProceduralSlotPrefab();
+        // 5. Fallback null if not found
         return _slotPrefab;
-    }
-
-    public static GameObject CreateProceduralSlotPrefab()
-    {
-        GameObject slotObj = new("inventorySlot", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button), typeof(InventoryButton));
-        if (Application.isPlaying) Object.DontDestroyOnLoad(slotObj);
-        slotObj.SetActive(false);
-
-        RectTransform rt = slotObj.GetComponent<RectTransform>();
-        rt.sizeDelta = new Vector2(50, 50);
-
-        Image bg = slotObj.GetComponent<Image>();
-        Sprite slotSprite = GetSlotSprite();
-        if (slotSprite != null)
-        {
-            bg.sprite = slotSprite;
-            bg.type = Image.Type.Sliced;
-            bg.color = Color.white;
-        }
-        else
-        {
-            bg.color = new Color(0.18f, 0.22f, 0.30f, 1f);
-        }
-
-        Button btn = slotObj.GetComponent<Button>();
-        btn.targetGraphic = bg;
-
-        // Child 1: Icon image
-        GameObject iconObj = new("Image", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
-        iconObj.transform.SetParent(slotObj.transform, false);
-        RectTransform iconRT = iconObj.GetComponent<RectTransform>();
-        iconRT.anchorMin = Vector2.zero;
-        iconRT.anchorMax = Vector2.one;
-        iconRT.offsetMin = new Vector2(4, 4);
-        iconRT.offsetMax = new Vector2(-4, -4);
-        Image iconImg = iconObj.GetComponent<Image>();
-        iconImg.preserveAspect = true;
-        iconImg.raycastTarget = false;
-        iconObj.SetActive(false);
-
-        // Child 2: Amount text
-        GameObject textObj = new("Text (TMP)", typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
-        textObj.transform.SetParent(slotObj.transform, false);
-        RectTransform textRT = textObj.GetComponent<RectTransform>();
-        textRT.anchorMin = new Vector2(1, 0);
-        textRT.anchorMax = new Vector2(1, 0);
-        textRT.pivot = new Vector2(1, 0);
-        textRT.anchoredPosition = new Vector2(-3, 3);
-        textRT.sizeDelta = new Vector2(35, 18);
-        TextMeshProUGUI tmp = textObj.GetComponent<TextMeshProUGUI>();
-        ApplyFont(tmp);
-        tmp.fontSize = 14;
-        tmp.fontStyle = FontStyles.Bold;
-        tmp.alignment = TextAlignmentOptions.BottomRight;
-        tmp.color = Color.white;
-        tmp.raycastTarget = false;
-        textObj.SetActive(false);
-
-        InventoryButton invBtn = slotObj.GetComponent<InventoryButton>();
-        invBtn.BindComponents(iconImg, tmp);
-
-        return slotObj;
     }
 
     public static Material GetOutlineMaterial()
@@ -883,53 +820,18 @@ public static class DungeonUIAssetHelper
     }
 
     /// <summary>
-    /// Creates a vertical scrollbar slider for a ScrollRect.
+    /// Binds an existing vertical scrollbar slider for a ScrollRect if present in the scene.
     /// </summary>
     public static Scrollbar CreateVerticalScrollbar(Transform parent, ScrollRect scrollRect, Color handleColor, float width = 12f)
     {
         if (parent == null) return null;
-
-        GameObject sbGO = new("VerticalScrollbar", typeof(RectTransform), typeof(Image), typeof(Scrollbar));
-        sbGO.transform.SetParent(parent, false);
-
-        RectTransform sbRT = sbGO.GetComponent<RectTransform>();
-        sbRT.anchorMin = new Vector2(1, 0);
-        sbRT.anchorMax = new Vector2(1, 1);
-        sbRT.pivot = new Vector2(1, 0.5f);
-        sbRT.sizeDelta = new Vector2(width, 0);
-        sbRT.anchoredPosition = Vector2.zero;
-
-        Image sbBg = sbGO.GetComponent<Image>();
-        sbBg.color = new Color(0.04f, 0.06f, 0.09f, 0.85f);
-
-        Scrollbar sb = sbGO.GetComponent<Scrollbar>();
-        sb.direction = Scrollbar.Direction.BottomToTop;
-
-        GameObject slideAreaGO = new("SlidingArea", typeof(RectTransform));
-        slideAreaGO.transform.SetParent(sbGO.transform, false);
-        RectTransform saRT = slideAreaGO.GetComponent<RectTransform>();
-        saRT.anchorMin = Vector2.zero;
-        saRT.anchorMax = Vector2.one;
-        saRT.sizeDelta = Vector2.zero;
-
-        GameObject handleGO = new("Handle", typeof(RectTransform), typeof(Image));
-        handleGO.transform.SetParent(slideAreaGO.transform, false);
-        RectTransform handleRT = handleGO.GetComponent<RectTransform>();
-        handleRT.sizeDelta = Vector2.zero;
-
-        Image handleImg = handleGO.GetComponent<Image>();
-        StyleSlicedFrame(handleImg, handleColor);
-
-        sb.handleRect = handleRT;
-        sb.targetGraphic = handleImg;
-
-        if (scrollRect != null)
+        Scrollbar existing = parent.GetComponentInChildren<Scrollbar>(true);
+        if (existing != null && scrollRect != null)
         {
-            scrollRect.verticalScrollbar = sb;
+            scrollRect.verticalScrollbar = existing;
             scrollRect.verticalScrollbarVisibility = ScrollRect.ScrollbarVisibility.Permanent;
         }
-
-        return sb;
+        return existing;
     }
     #endregion
 }

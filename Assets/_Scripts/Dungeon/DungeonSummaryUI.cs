@@ -45,18 +45,6 @@ public class DungeonSummaryUI : MonoBehaviour
         if (found != null)
         {
             _instance = found;
-            _instance.EnsureUIBuilt();
-            return _instance;
-        }
-
-        Canvas c = DungeonUIAssetHelper.GetMainScreenCanvas();
-        if (c != null)
-        {
-            GameObject go = new("DungeonSummaryUI_Manager", typeof(DungeonSummaryUI));
-            go.transform.SetParent(c.transform, false);
-            _instance = go.GetComponent<DungeonSummaryUI>();
-            _instance.canvas = c;
-            _instance.EnsureUIBuilt();
             return _instance;
         }
 
@@ -390,11 +378,7 @@ public class DungeonSummaryUI : MonoBehaviour
                 break;
         }
 
-        if (headerBannerImg != null)
-        {
-            DungeonUIAssetHelper.StylePlaque(headerBannerImg, DungeonUIAssetHelper.PlaqueStyle.Wood);
-            headerBannerImg.color = bannerColor;
-        }
+        if (headerBannerImg != null) { headerBannerImg.color = bannerColor; }
 
         if (titleText != null)
         {
@@ -504,101 +488,77 @@ public class DungeonSummaryUI : MonoBehaviour
 
     private void ShowEmptyNotice(string message)
     {
-        if (emptyLootNoticeGO == null)
+        if (emptyLootNoticeGO == null && itemsGridContainer != null)
         {
-            emptyLootNoticeGO = new GameObject("EmptyLootNotice", typeof(RectTransform), typeof(TextMeshProUGUI));
-            emptyLootNoticeGO.transform.SetParent(itemsGridContainer, false);
-            RectTransform emptyRT = emptyLootNoticeGO.GetComponent<RectTransform>();
-            emptyRT.sizeDelta = new Vector2(440, 60);
-
-            TextMeshProUGUI tmp = emptyLootNoticeGO.GetComponent<TextMeshProUGUI>();
-            DungeonUIAssetHelper.ApplyFont(tmp);
-            tmp.fontSize = 13.5f;
-            tmp.color = new Color(0.7f, 0.75f, 0.85f);
-            tmp.alignment = TextAlignmentOptions.Center;
-            tmp.text = message;
+            Transform t = itemsGridContainer.Find("EmptyLootNotice");
+            if (t != null) emptyLootNoticeGO = t.gameObject;
         }
-        else
+
+        if (emptyLootNoticeGO != null)
         {
             TextMeshProUGUI tmp = emptyLootNoticeGO.GetComponent<TextMeshProUGUI>();
             if (tmp != null) tmp.text = message;
+            emptyLootNoticeGO.SetActive(true);
         }
-        emptyLootNoticeGO.SetActive(true);
     }
 
     private GameObject CreateLootCard(ItemData item, int amount, bool isLost = false)
     {
         if (item == null || itemsGridContainer == null) return null;
 
-        // Card Container
-        GameObject cardGO = new($"Item_{item.itemName}", typeof(RectTransform), typeof(Image));
-        cardGO.transform.SetParent(itemsGridContainer, false);
-        RectTransform rt = cardGO.GetComponent<RectTransform>();
-        rt.sizeDelta = new Vector2(210, 52);
+        Transform template = itemsGridContainer.Find("LootCardTemplate");
+        GameObject cardGO = template != null 
+            ? Instantiate(template.gameObject, itemsGridContainer) 
+            : null;
+
+        if (cardGO == null) return null;
+
+        cardGO.name = $"Item_{item.itemName}";
+        cardGO.SetActive(true);
 
         Image bg = cardGO.GetComponent<Image>();
-        DungeonUIAssetHelper.StyleSlicedPanel(bg, isLost ? DungeonUIAssetHelper.PanelStyle.Slate : DungeonUIAssetHelper.PanelStyle.Wood);
-        if (isLost)
+        if (bg != null && isLost) { bg.color = new Color(0.40f, 0.12f, 0.12f, 0.95f); }
+
+        Transform slotFrameTrans = cardGO.transform.Find("IconSlot");
+        if (slotFrameTrans != null)
         {
-            bg.color = new Color(0.40f, 0.12f, 0.12f, 0.95f); // Crimson lost indicator
-        }
+            Image sfImg = slotFrameTrans.GetComponent<Image>();
+            if (sfImg != null && isLost) sfImg.color = new Color(0.55f, 0.25f, 0.25f, 1f);
 
-        // Slot Frame for Icon
-        GameObject slotFrameGO = new("IconSlot", typeof(RectTransform), typeof(Image));
-        slotFrameGO.transform.SetParent(cardGO.transform, false);
-        RectTransform sfRT = slotFrameGO.GetComponent<RectTransform>();
-        sfRT.anchorMin = new Vector2(0, 0.5f);
-        sfRT.anchorMax = new Vector2(0, 0.5f);
-        sfRT.pivot = new Vector2(0, 0.5f);
-        sfRT.anchoredPosition = new Vector2(8, 0);
-        sfRT.sizeDelta = new Vector2(38, 38);
-        Image sfImg = slotFrameGO.GetComponent<Image>();
-        DungeonUIAssetHelper.StyleSlotImage(sfImg, false);
-        if (isLost) sfImg.color = new Color(0.55f, 0.25f, 0.25f, 1f);
-
-        // Icon Graphic
-        if (item.itemIcon != null)
-        {
-            GameObject iconGO = new("Icon", typeof(RectTransform), typeof(Image));
-            iconGO.transform.SetParent(slotFrameGO.transform, false);
-            RectTransform iconRT = iconGO.GetComponent<RectTransform>();
-            iconRT.anchorMin = Vector2.zero;
-            iconRT.anchorMax = Vector2.one;
-            iconRT.sizeDelta = new Vector2(-6, -6);
-            Image iconImg = iconGO.GetComponent<Image>();
-            iconImg.sprite = item.itemIcon;
-            iconImg.preserveAspect = true;
-            if (isLost) iconImg.color = new Color(0.95f, 0.55f, 0.55f, 0.85f);
-        }
-
-        // Title and Amount
-        GameObject labelGO = new("NameText", typeof(RectTransform), typeof(TextMeshProUGUI));
-        labelGO.transform.SetParent(cardGO.transform, false);
-        RectTransform labelRT = labelGO.GetComponent<RectTransform>();
-        labelRT.anchorMin = new Vector2(0, 0);
-        labelRT.anchorMax = new Vector2(1, 1);
-        labelRT.offsetMin = new Vector2(52, 4);
-        labelRT.offsetMax = new Vector2(-8, -4);
-
-        TextMeshProUGUI labelTMP = labelGO.GetComponent<TextMeshProUGUI>();
-        DungeonUIAssetHelper.ApplyFont(labelTMP);
-        labelTMP.fontSize = 11.5f;
-        labelTMP.alignment = TextAlignmentOptions.MidlineLeft;
-
-        if (isLost)
-        {
-            labelTMP.text = $"<s><color=#FFAAAA>{item.itemName}</color></s>\n<color=#FF5555>[ĐÃ MẤT]</color> <color=#FF8888>x{amount}</color>";
-        }
-        else
-        {
-            string tag = item.itemType switch
+            Transform iconTrans = slotFrameTrans.Find("Icon");
+            if (iconTrans != null)
             {
-                ItemData.ItemType.Produce => "<color=#88CCFF>[Nông Sản]</color>",
-                ItemData.ItemType.Seed => "<color=#88FF88>[Hạt Giống]</color>",
-                ItemData.ItemType.Food => "<color=#FFAA44>[Món Ăn]</color>",
-                _ => "<color=#E0E0E0>[Vật Phẩm]</color>"
-            };
-            labelTMP.text = $"<b>{item.itemName}</b>\n{tag} <color=#FFDD44>x{amount}</color>";
+                Image iconImg = iconTrans.GetComponent<Image>();
+                if (iconImg != null)
+                {
+                    iconImg.sprite = item.itemIcon;
+                    iconImg.preserveAspect = true;
+                    if (isLost) iconImg.color = new Color(0.95f, 0.55f, 0.55f, 0.85f);
+                    iconImg.gameObject.SetActive(item.itemIcon != null);
+                }
+            }
+        }
+
+        Transform labelTrans = cardGO.transform.Find("NameText");
+        TextMeshProUGUI labelTMP = labelTrans != null ? labelTrans.GetComponent<TextMeshProUGUI>() : cardGO.GetComponentInChildren<TextMeshProUGUI>();
+        if (labelTMP != null)
+        {
+            
+            if (isLost)
+            {
+                labelTMP.text = $"<s><color=#FFAAAA>{item.itemName}</color></s>\n<color=#FF5555>[ĐÃ MẤT]</color> <color=#FF8888>x{amount}</color>";
+            }
+            else
+            {
+                string tag = item.itemType switch
+                {
+                    ItemData.ItemType.Produce => "<color=#88CCFF>[Nông Sản]</color>",
+                    ItemData.ItemType.Seed => "<color=#88FF88>[Hạt Giống]</color>",
+                    ItemData.ItemType.Food => "<color=#FFAA44>[Món Ăn]</color>",
+                    _ => "<color=#E0E0E0>[Vật Phẩm]</color>"
+                };
+                labelTMP.text = $"<b>{item.itemName}</b>\n{tag} <color=#FFDD44>x{amount}</color>";
+            }
         }
 
         return cardGO;

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Text;
 using TMPro;
 using UnityEngine;
@@ -13,6 +14,42 @@ using UnityEngine.UI;
 public class ItemTooltipUI : MonoBehaviour
 {
     public static ItemTooltipUI Instance { get; private set; }
+
+    private static List<CropData> _cachedAllCrops;
+
+    private static CropData FindCropForSeed(ItemData seed)
+    {
+        if (seed == null) return null;
+        if (_cachedAllCrops == null || _cachedAllCrops.Count == 0)
+        {
+            _cachedAllCrops = new List<CropData>();
+            CropData[] found = GameAssetHelper.LoadAll<CropData>();
+            if (found != null)
+            {
+                for (int i = 0; i < found.Length; i++)
+                {
+                    if (found[i] != null && !_cachedAllCrops.Contains(found[i]))
+                        _cachedAllCrops.Add(found[i]);
+                }
+            }
+        }
+
+        for (int i = 0; i < _cachedAllCrops.Count; i++)
+        {
+            if (_cachedAllCrops[i] != null && ItemContainer.IsItemMatch(_cachedAllCrops[i].seedItem, seed))
+            {
+                return _cachedAllCrops[i];
+            }
+        }
+        return null;
+    }
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics()
+    {
+        Instance = null;
+        _cachedAllCrops = null;
+    }
 
     [Header("UI Hierarchy")]
     [SerializeField] private GameObject tooltipRoot;
@@ -162,6 +199,22 @@ public class ItemTooltipUI : MonoBehaviour
             Transform corner = root.Find($"Corner_{i}");
             if (corner != null) cornerAccents[i] = corner.GetComponent<Image>();
         }
+
+        if (tooltipCG != null)
+        {
+            tooltipCG.blocksRaycasts = false;
+            tooltipCG.interactable = false;
+        }
+        if (parentCanvas != null)
+        {
+            GraphicRaycaster gr = parentCanvas.GetComponent<GraphicRaycaster>();
+            if (gr != null) gr.enabled = false;
+        }
+        Graphic[] allGraphics = tooltipRoot.GetComponentsInChildren<Graphic>(true);
+        for (int i = 0; i < allGraphics.Length; i++)
+        {
+            if (allGraphics[i] != null) allGraphics[i].raycastTarget = false;
+        }
     }
 
     private void OnEnable()
@@ -176,6 +229,8 @@ public class ItemTooltipUI : MonoBehaviour
 
     private void HandleSceneLoaded(UnityEngine.SceneManagement.Scene scene, UnityEngine.SceneManagement.LoadSceneMode mode)
     {
+        parentCanvas = GetComponentInParent<Canvas>();
+        if (parentCanvas != null) canvasRT = parentCanvas.GetComponent<RectTransform>();
         Hide(immediate: true);
     }
 
@@ -409,6 +464,90 @@ public class ItemTooltipUI : MonoBehaviour
         }
     }
 
+    public void ShowBuff(BuffDisplayInfo info, Vector3? anchorPos = null)
+    {
+        if (info == null)
+        {
+            Hide();
+            return;
+        }
+
+        currentPlot = null;
+        currentPlotStage = -1;
+        currentPlotDaysInStage = -1;
+        currentItem = null;
+        isShowingCrop = false;
+
+        EnsureUIReady();
+
+        bool wasHidden = !isVisible || tooltipRoot == null || !tooltipRoot.activeSelf || currentAlpha <= 0.05f;
+        isVisible = true;
+
+        if (itemIcon != null)
+        {
+            itemIcon.sprite = info.icon;
+            itemIcon.gameObject.SetActive(info.icon != null);
+        }
+
+        if (itemNameText != null)
+        {
+            itemNameText.text = info.title ?? "";
+            itemNameText.color = new Color(1f, 0.90f, 0.55f);
+        }
+
+        if (itemRarityBadge != null)
+        {
+            itemRarityBadge.text = info.category ?? "HIỆU ỨNG";
+            itemRarityBadge.color = info.categoryColor;
+        }
+
+        if (itemTypeBadge != null)
+        {
+            itemTypeBadge.text = info.durationText ?? "";
+        }
+
+        if (statsText != null)
+        {
+            statsText.text = "";
+            statsText.gameObject.SetActive(false);
+        }
+        if (divider1 != null) divider1.gameObject.SetActive(true);
+        if (divider2 != null) divider2.gameObject.SetActive(false);
+
+        if (descriptionText != null)
+        {
+            descriptionText.text = info.description ?? "";
+            descriptionText.gameObject.SetActive(true);
+        }
+
+        // Frame visuals authored in prefab
+
+        if (tooltipRoot != null)
+        {
+            if (!tooltipRoot.activeSelf) tooltipRoot.SetActive(true);
+            LayoutRebuilder.ForceRebuildLayoutImmediate(tooltipRT);
+
+            Vector2 targetPos = CalculateTargetPosition();
+            if (wasHidden)
+            {
+                currentPos = targetPos;
+                currentAlpha = 0f;
+                currentScale = 0.93f;
+                isFirstFrame = true;
+                if (tooltipRT != null)
+                {
+                    tooltipRT.anchoredPosition = currentPos;
+                    tooltipRT.localScale = new Vector3(currentScale, currentScale, 1f);
+                }
+                if (tooltipCG != null) tooltipCG.alpha = 0f;
+            }
+            else
+            {
+                currentScale = 0.97f;
+            }
+        }
+    }
+
     private void PopulateCropData(FarmPlot plot)
     {
         CropData crop = plot.currentCrop;
@@ -432,7 +571,7 @@ public class ItemTooltipUI : MonoBehaviour
         }
 
         // 2. Title
-        string starPrefix = isReady ? "★ " : "";
+        string starPrefix = "";
         string displayName = !string.IsNullOrEmpty(crop.cropName) ? crop.cropName : crop.name;
         if (itemNameText != null)
         {
@@ -460,7 +599,7 @@ public class ItemTooltipUI : MonoBehaviour
 
         if (isReady)
         {
-            sb.AppendLine("<color=#CBD5E1>Thời gian:</color>  <color=#50FA7B><b>★ Sẵn sàng thu hoạch ngay!</b></color>");
+            sb.AppendLine("<color=#CBD5E1>Thời gian:</color>  <color=#50FA7B><b>Sẵn sàng thu hoạch ngay!</b></color>");
         }
         else
         {
@@ -472,7 +611,7 @@ public class ItemTooltipUI : MonoBehaviour
         string dots = "";
         for (int i = 0; i < totalStages; i++)
         {
-            dots += (i < currentStageNum) ? "<color=#50FA7B>●</color> " : "<color=#64748B>○</color> ";
+            dots += (i < currentStageNum) ? "<color=#50FA7B>[+]</color> " : "<color=#64748B>[-]</color> ";
         }
         sb.AppendLine($"<color=#CBD5E1>Sinh trưởng:</color>  [ {dots.Trim()} ]");
 
@@ -511,32 +650,11 @@ public class ItemTooltipUI : MonoBehaviour
         Color textColor = isReady ? EpicText : CropText;
         Color badgeColor = isReady ? EpicBadge : CropBadge;
 
-        if (outerFrameImg != null)
-        {
-            Color gotyTint = isReady ? Color.white : new Color(0.86f, 1f, 0.90f, 1f);
-            if (DungeonUIAssetHelper.ApplyCompSprite(outerFrameImg, "Comp_Tooltip_ItemBase", sliced: true, gotyTint))
-            {
-                if (innerBgImg != null) innerBgImg.gameObject.SetActive(false);
-            }
-            else
-            {
-                DungeonUIAssetHelper.StyleSlicedFrame(outerFrameImg, borderColor);
-                if (innerBgImg != null) { innerBgImg.gameObject.SetActive(true); innerBgImg.color = bgColor; }
-            }
-        }
-        if (itemIconBox != null) DungeonUIAssetHelper.ApplyCompSprite(itemIconBox, "Comp_Tooltip_IconBox", sliced: true, Color.white);
+        if (outerFrameImg != null) { outerFrameImg.color = borderColor; if (innerBgImg != null) { innerBgImg.gameObject.SetActive(true); innerBgImg.color = bgColor; } }
         if (itemNameText != null) itemNameText.color = textColor;
         if (itemRarityBadge != null) itemRarityBadge.color = badgeColor;
-        if (divider1 != null)
-        {
-            if (!DungeonUIAssetHelper.ApplyCompSprite(divider1, "Comp_Tooltip_Divider", sliced: true, new Color(borderColor.r, borderColor.g, borderColor.b, 0.7f)))
-                divider1.color = new Color(borderColor.r, borderColor.g, borderColor.b, 0.45f);
-        }
-        if (divider2 != null)
-        {
-            if (!DungeonUIAssetHelper.ApplyCompSprite(divider2, "Comp_Tooltip_Divider", sliced: true, new Color(borderColor.r, borderColor.g, borderColor.b, 0.45f)))
-                divider2.color = new Color(borderColor.r, borderColor.g, borderColor.b, 0.25f);
-        }
+        if (divider1 != null) divider1.color = new Color(borderColor.r, borderColor.g, borderColor.b, 0.45f);
+        if (divider2 != null) divider2.color = new Color(borderColor.r, borderColor.g, borderColor.b, 0.25f);
         if (cornerAccents != null)
         {
             for (int i = 0; i < cornerAccents.Length; i++)
@@ -558,7 +676,7 @@ public class ItemTooltipUI : MonoBehaviour
         }
 
         // 2. Title
-        string starPrefix = rarity == ItemData.ItemRarity.Epic ? "★ " : "";
+        string starPrefix = "";
         string displayName = !string.IsNullOrEmpty(item.itemName) ? item.itemName : item.name;
         if (itemNameText != null)
         {
@@ -626,7 +744,20 @@ public class ItemTooltipUI : MonoBehaviour
         else if (item.itemType == ItemData.ItemType.Seed)
         {
             sb.AppendLine("<color=#CBD5E1>Loại hạt giống:</color>  <color=#38BDF8><b>Trồng tại Nông Trại</b></color>");
-            sb.AppendLine("<color=#CBD5E1>Sản lượng vụ:</color>  <color=#4ADE80><b>~3 Nông Sản / Lần thu</b></color>");
+            CropData crop = FindCropForSeed(item);
+            if (crop != null)
+            {
+                int harvestAmt = Mathf.Max(1, crop.harvestAmount);
+                string prodName = crop.producedItem != null ? crop.producedItem.itemName : crop.cropName;
+                int totalStages = (crop.growthStages != null && crop.growthStages.Length > 0) ? crop.growthStages.Length : 1;
+                int totalDays = Mathf.Max(1, (totalStages - 1) * Mathf.Max(1, crop.growthTime));
+                sb.AppendLine($"<color=#CBD5E1>Nông sản cho ra:</color>  <color=#4ADE80><b>+{harvestAmt} {prodName}</b></color>");
+                sb.AppendLine($"<color=#CBD5E1>Thời gian chín:</color>  <color=#FDE047><b>~{totalDays} ngày (ngủ/chuyến đi)</b></color>");
+            }
+            else
+            {
+                sb.AppendLine("<color=#CBD5E1>Sản lượng vụ:</color>  <color=#4ADE80><b>Nông Sản Tươi Ngon</b></color>");
+            }
         }
         else if (rarity == ItemData.ItemRarity.Epic)
         {
@@ -698,29 +829,15 @@ public class ItemTooltipUI : MonoBehaviour
 
         if (outerFrameImg != null)
         {
-            Color gotyTint = rarity switch
+            if (outerFrameImg != null)
             {
-                ItemData.ItemRarity.Rare => new Color(0.86f, 0.94f, 1.0f, 1f),
-                _ => Color.white
-            };
-            if (DungeonUIAssetHelper.ApplyCompSprite(outerFrameImg, "Comp_Tooltip_ItemBase", sliced: true, gotyTint))
-            {
-                if (innerBgImg != null) innerBgImg.gameObject.SetActive(false);
-            }
-            else
-            {
-                DungeonUIAssetHelper.StyleSlicedFrame(outerFrameImg, borderColor);
+                outerFrameImg.color = borderColor;
                 if (innerBgImg != null)
                 {
                     innerBgImg.gameObject.SetActive(true);
                     innerBgImg.color = bgColor;
                 }
             }
-        }
-
-        if (itemIconBox != null)
-        {
-            DungeonUIAssetHelper.ApplyCompSprite(itemIconBox, "Comp_Tooltip_IconBox", sliced: true, Color.white);
         }
 
         if (itemNameText != null)
@@ -733,17 +850,9 @@ public class ItemTooltipUI : MonoBehaviour
             itemRarityBadge.color = badgeColor;
         }
 
-        if (divider1 != null)
-        {
-            if (!DungeonUIAssetHelper.ApplyCompSprite(divider1, "Comp_Tooltip_Divider", sliced: true, new Color(borderColor.r, borderColor.g, borderColor.b, 0.7f)))
-                divider1.color = new Color(borderColor.r, borderColor.g, borderColor.b, 0.45f);
-        }
+        if (divider1 != null) divider1.color = new Color(borderColor.r, borderColor.g, borderColor.b, 0.45f);
 
-        if (divider2 != null)
-        {
-            if (!DungeonUIAssetHelper.ApplyCompSprite(divider2, "Comp_Tooltip_Divider", sliced: true, new Color(borderColor.r, borderColor.g, borderColor.b, 0.45f)))
-                divider2.color = new Color(borderColor.r, borderColor.g, borderColor.b, 0.25f);
-        }
+        if (divider2 != null) divider2.color = new Color(borderColor.r, borderColor.g, borderColor.b, 0.25f);
 
         if (cornerAccents != null)
         {

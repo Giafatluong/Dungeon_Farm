@@ -127,6 +127,7 @@ public class InventoryController : MonoBehaviour
         isInteractable = true;
         UIEscapeManager.NotifyModalClosed("Inventory");
         CurrentItemPanel.RefreshHotbar();
+        PlayerStats.Instance?.SaveBackpack(false);
     }
 
     public void OpenInventoryPanel()

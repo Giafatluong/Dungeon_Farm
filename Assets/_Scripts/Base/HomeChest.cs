@@ -4,6 +4,12 @@ public class HomeChest : MonoBehaviour, IInteractable
 {
     public static HomeChest Instance { get; private set; }
 
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics()
+    {
+        Instance = null;
+    }
+
     [Header("Containers")]
     public ItemContainer chestContainer;
     public ItemContainer backpackContainer;
@@ -12,6 +18,7 @@ public class HomeChest : MonoBehaviour, IInteractable
     [SerializeField] private float interactDistance = 1.4f;
     public bool playerInRange;
     private bool _isOpen = false;
+    private bool _isClosing = false;
     public bool isOpen
     {
         get => _isOpen || (ChestUI.Instance != null && ChestUI.Instance.IsOpen);
@@ -32,7 +39,7 @@ public class HomeChest : MonoBehaviour, IInteractable
     {
         if (Instance != null && Instance != this)
         {
-            Destroy(this);
+            Destroy(gameObject);
             return;
         }
         Instance = this;
@@ -220,26 +227,36 @@ public class HomeChest : MonoBehaviour, IInteractable
 
     public void CloseChest()
     {
-        SaveChestData();
-        if (PlayerStats.Instance != null)
+        if (_isClosing) return;
+        _isClosing = true;
+
+        try
         {
-            PlayerStats.Instance.SaveBackpack();
+            SaveChestData();
+            if (PlayerStats.Instance != null)
+            {
+                PlayerStats.Instance.SaveBackpack();
+            }
+            else if (backpackContainer != null)
+            {
+                ItemContainerPersistence.SaveContainer(backpackContainer, ItemContainerPersistence.BackpackKeyPrefix);
+            }
+
+            _isOpen = false;
+            UpdateVisualState(false);
+
+            Debug.Log("[HomeChest] Closed Home Chest.");
+            OnChestToggled?.Invoke(false);
+            TutorialManager.Instance?.NotifyChestUsed();
+
+            if (ChestUI.Instance != null && ChestUI.Instance.IsOpen)
+            {
+                ChestUI.Instance.Close();
+            }
         }
-        else if (backpackContainer != null)
+        finally
         {
-            ItemContainerPersistence.SaveContainer(backpackContainer, ItemContainerPersistence.BackpackKeyPrefix);
-        }
-
-        _isOpen = false;
-        UpdateVisualState(false);
-
-        Debug.Log("[HomeChest] Closed Home Chest.");
-        OnChestToggled?.Invoke(false);
-        TutorialManager.Instance?.NotifyChestUsed();
-
-        if (ChestUI.Instance != null && ChestUI.Instance.IsOpen)
-        {
-            ChestUI.Instance.Close();
+            _isClosing = false;
         }
     }
 
@@ -310,6 +327,10 @@ public class HomeChest : MonoBehaviour, IInteractable
 
     public static void SaveContainer(ItemContainer container)
     {
+        if (container != null)
+        {
+            container.NotifyChange();
+        }
         ItemContainerPersistence.SaveContainer(container, ItemContainerPersistence.ChestKeyPrefix);
     }
 

@@ -566,6 +566,7 @@ public class MerchantEvent : MonoBehaviour
 
         container.RemoveItem(trade.inputSeed, trade.inputAmount);
         container.AddItem(trade.outputSeed, trade.outputAmount);
+        PlayerStats.Instance?.SaveBackpack(false);
 
         if (ProgressionManager.Instance != null)
         {
@@ -612,6 +613,7 @@ public class MerchantEvent : MonoBehaviour
 
         container.RemoveItem(trade.inputProduce, trade.inputAmount);
         container.AddItem(trade.outputFood, trade.outputAmount);
+        PlayerStats.Instance?.SaveBackpack(false);
 
         Debug.Log($"Ration trade successful: {trade.inputAmount}x {trade.inputProduce.itemName} -> {trade.outputAmount}x {trade.outputFood.itemName}!");
         OnRationTradeSuccess?.Invoke(trade);
@@ -628,7 +630,7 @@ public class MerchantEvent : MonoBehaviour
         {
             for (int i = 0; i < container.maxSlots; i++)
             {
-                if (container.itemSlots[i] != null && container.itemSlots[i].itemData == inputItem)
+                if (container.itemSlots[i] != null && ItemContainer.IsItemMatch(container.itemSlots[i].itemData, inputItem))
                 {
                     if (container.itemSlots[i].amount <= inputAmount)
                     {

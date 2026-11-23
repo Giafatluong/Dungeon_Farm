@@ -167,53 +167,19 @@ public class DungeonEntrance : MonoBehaviour, IPointerClickHandler, IPointerEnte
 
     public void EnsurePromptUI()
     {
-        if (promptCanvas != null) return;
-
-        GameObject canvasGO = GameObject.Find("DungeonEntrancePromptCanvas");
-        if (canvasGO != null)
+        // Handled uniformly by InteractionPromptUI ([E] Vào hầm ngục)
+        if (promptCanvas != null && promptCanvas.gameObject.activeSelf)
         {
-            promptCanvas = canvasGO.GetComponent<Canvas>();
-            promptPanelRect = canvasGO.transform.Find("PromptPanel")?.GetComponent<RectTransform>();
-            if (promptPanelRect != null)
-            {
-                promptCanvasGroup = promptPanelRect.GetComponent<CanvasGroup>();
-                promptClickButton = promptPanelRect.GetComponent<Button>();
-                promptTitleText = promptPanelRect.Find("TitleText")?.GetComponent<TextMeshProUGUI>();
-                promptHintText = promptPanelRect.Find("HintText")?.GetComponent<TextMeshProUGUI>();
-
-                if (promptClickButton != null && Application.isPlaying)
-                {
-                    promptClickButton.onClick.RemoveListener(OpenDungeonUI);
-                    promptClickButton.onClick.AddListener(OpenDungeonUI);
-                }
-            }
-            if (promptCanvas != null && promptPanelRect != null) return;
+            promptCanvas.gameObject.SetActive(false);
         }
-
-        Debug.LogWarning("[DungeonEntrance] DungeonEntrancePromptCanvas not found in scene!");
     }
 
     private void UpdatePromptPositionAndVisibility()
     {
-        if (promptCanvas == null || promptPanelRect == null || promptCanvasGroup == null)
-            return;
-
-        bool isModalOpen = (dungeonEntranceUI != null && dungeonEntranceUI.IsOpen) || UIEscapeManager.IsAnyModalUIOpen();
-        bool shouldShow = playerInRange && !isModalOpen;
-
-        float targetAlpha = shouldShow ? 1f : 0f;
-        promptCanvasGroup.alpha = Mathf.MoveTowards(promptCanvasGroup.alpha, targetAlpha, Time.deltaTime * 6f);
-        promptCanvasGroup.blocksRaycasts = shouldShow;
-
-        if (promptCanvasGroup.alpha > 0.01f && Camera.main != null)
+        // Handled uniformly by InteractionPromptUI ([E] Vào hầm ngục)
+        if (promptCanvas != null && promptCanvas.gameObject.activeSelf)
         {
-            Vector3 worldPos = transform.position + new Vector3(0f, 1.8f, 0f);
-            Vector3 screenPos = Camera.main.WorldToScreenPoint(worldPos);
-
-            if (promptCanvas.renderMode == RenderMode.ScreenSpaceOverlay)
-            {
-                promptPanelRect.anchoredPosition = new Vector2(screenPos.x, screenPos.y);
-            }
+            promptCanvas.gameObject.SetActive(false);
         }
     }
 

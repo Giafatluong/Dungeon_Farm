@@ -68,7 +68,7 @@ public class DungeonEntranceArrowUI : MonoBehaviour
         {
             arrowButton.onClick.RemoveAllListeners();
             arrowButton.onClick.AddListener(OnArrowClicked);
-            DungeonUIAssetHelper.StyleTactileButton(arrowButton, arrowButton.GetComponent<Image>(), DungeonUIAssetHelper.ButtonStyle.PrimaryCook);
+            
         }
     }
 

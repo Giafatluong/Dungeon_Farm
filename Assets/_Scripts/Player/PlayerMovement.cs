@@ -215,6 +215,10 @@ public class PlayerMovement : MonoBehaviour
 
         if (rb != null)
         {
+            if (movement == Vector2.zero)
+            {
+                rb.linearVelocity = Vector2.zero;
+            }
             rb.MovePosition(rb.position + movement * GetCurrentMoveSpeed() * Time.fixedDeltaTime);
         }
     }

@@ -212,8 +212,14 @@ public class EnemyCombatVisual : MonoBehaviour
         float actualImpact = Mathf.Max(0.20f, impactDuration > 0f ? impactDuration : total * 0.32f);
         float actualRecovery = Mathf.Max(0.10f, recoveryDuration > 0f ? recoveryDuration : total * 0.22f);
 
+        int originalSortingOrder = spriteRenderer != null ? spriteRenderer.sortingOrder : 0;
         try
         {
+            if (spriteRenderer != null)
+            {
+                spriteRenderer.sortingOrder = Mathf.Max(originalSortingOrder + 10, 20);
+            }
+
             // 1. Wind-up / Anticipation (pulls back slightly to the right with slight squash)
             float elapsed = 0f;
             Vector3 windUpPos = basePos + Vector3.right * 0.15f;
@@ -300,7 +306,11 @@ public class EnemyCombatVisual : MonoBehaviour
             transform.position = basePos;
             transform.localScale = originalScale;
             FaceDirection(Vector3.left);
-            if (spriteRenderer != null) spriteRenderer.color = originalColor;
+            if (spriteRenderer != null)
+            {
+                spriteRenderer.color = originalColor;
+                spriteRenderer.sortingOrder = originalSortingOrder;
+            }
 
             // Return animator to idle
             TryPlayIdle();

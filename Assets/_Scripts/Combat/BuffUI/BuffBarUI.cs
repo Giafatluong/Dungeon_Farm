@@ -12,6 +12,7 @@ public class BuffBarUI : MonoBehaviour
     [Header("Configuration")]
     [SerializeField] private float iconSize = 22f;
     [SerializeField] private float spacing = 4f;
+    [SerializeField] private BuffIconWidget iconTemplate;
 
     private HorizontalLayoutGroup layoutGroup;
     private RectTransform rectTransform;
@@ -65,17 +66,17 @@ public class BuffBarUI : MonoBehaviour
     private void EnsureLayout()
     {
         if (rectTransform == null) rectTransform = GetComponent<RectTransform>();
-        if (rectTransform == null) rectTransform = gameObject.AddComponent<RectTransform>();
-
         if (layoutGroup == null) layoutGroup = GetComponent<HorizontalLayoutGroup>();
-        if (layoutGroup == null) layoutGroup = gameObject.AddComponent<HorizontalLayoutGroup>();
 
-        layoutGroup.spacing = spacing;
-        layoutGroup.childAlignment = TextAnchor.MiddleCenter;
-        layoutGroup.childControlWidth = false;
-        layoutGroup.childControlHeight = false;
-        layoutGroup.childForceExpandWidth = false;
-        layoutGroup.childForceExpandHeight = false;
+        if (layoutGroup != null)
+        {
+            layoutGroup.spacing = spacing;
+            layoutGroup.childAlignment = TextAnchor.MiddleCenter;
+            layoutGroup.childControlWidth = false;
+            layoutGroup.childControlHeight = false;
+            layoutGroup.childForceExpandWidth = false;
+            layoutGroup.childForceExpandHeight = false;
+        }
     }
 
     public void SetPlayerTarget(PlayerStats player)
@@ -199,7 +200,7 @@ public class BuffBarUI : MonoBehaviour
                 categoryColor = new Color(0.2f, 0.7f, 1f),
                 icon = BuffSpriteFactory.GetSprite("def_buff"),
                 stackBadge = $"+{totalShield}",
-                durationText = "⏱ Hết Lượt Này",
+                durationText = "Hết Lượt Này",
                 description = $"Đang giương khiên phòng thủ: Hấp thụ và chặn đứng <b>{totalShield} sát thương</b> từ đòn đánh tiếp theo của quái vật."
             });
         }
@@ -217,7 +218,7 @@ public class BuffBarUI : MonoBehaviour
                     categoryColor = new Color(0.3f, 0.95f, 0.45f),
                     icon = BuffSpriteFactory.GetSprite("fullness_satiated"),
                     stackBadge = "+2",
-                    durationText = "⏱ Khi Còn No (30-79%)",
+                    durationText = "Khi Còn No (30-79%)",
                     description = "Cơ thể tràn đầy năng lượng! Nhận buff toàn diện <b>+2 Công</b>, <b>+1 Thủ</b> và <b>+2 Tốc độ</b> để luôn giành quyền đi trước."
                 });
                 break;
@@ -231,7 +232,7 @@ public class BuffBarUI : MonoBehaviour
                     categoryColor = new Color(1f, 0.4f, 0.25f),
                     icon = BuffSpriteFactory.GetSprite("fullness_hungry"),
                     stackBadge = "-2",
-                    durationText = "⏱ Tới Khi Ăn (< 30%)",
+                    durationText = "Tới Khi Ăn (< 30%)",
                     description = "Cơ thể suy nhược vì đói! Bị giảm <b>-2 Công</b>, <b>-3 Tốc độ</b>. Mất <b>8 Máu</b> mỗi phòng chuyển giao nếu chạm đáy 0 Độ No."
                 });
                 break;
@@ -245,8 +246,8 @@ public class BuffBarUI : MonoBehaviour
                     categoryColor = new Color(1f, 0.82f, 0.2f),
                     icon = BuffSpriteFactory.GetSprite("fullness_overstuffed"),
                     stackBadge = "+3",
-                    durationText = "⏱ Tới Khi Tiêu Hóa (>= 80%)",
-                    description = "Bụng quá no hóa thân thành Pháo Đài: Nhận <b>+3 Thủ</b> và tự động hồi <b>+2 Máu mỗi lượt</b> & mỗi phòng mới. Bị giảm <b>-4 Tốc độ, -1 Công</b>."
+                    durationText = "Tới Khi Tiêu Hóa (>= 80%)",
+                    description = "Bụng quá no hóa thân thành Pháo Đài: Nhận <b>+3 Thủ</b> và tự động hồi <b>+2 Máu mỗi lượt</b> & mỗi phòng mới. Bị giảm <b>-2 Tốc độ, -1 Công</b>."
                 });
                 break;
         }
@@ -288,7 +289,7 @@ public class BuffBarUI : MonoBehaviour
                     categoryColor = isDebuff ? new Color(1f, 0.35f, 0.35f) : new Color(0.3f, 0.85f, 1f),
                     icon = BuffSpriteFactory.GetSprite(spriteKey),
                     stackBadge = $"{ab.remainingDuration}",
-                    durationText = $"⏱ Còn {ab.remainingDuration} {durUnit}",
+                    durationText = $"Còn {ab.remainingDuration} {durUnit}",
                     description = $"Hiệu ứng từ thức ăn: Tăng cường <b>{sign}{ab.buffValue} {statName}</b> trong {ab.remainingDuration} {durUnit} tiếp theo."
                 });
             }
@@ -309,8 +310,8 @@ public class BuffBarUI : MonoBehaviour
                 category = "[PHƯỚC LÀNH]",
                 categoryColor = new Color(1f, 0.9f, 0.3f),
                 icon = BuffSpriteFactory.GetSprite("blessing"),
-                stackBadge = "★",
-                durationText = "⏱ Suốt Chuyến Đi",
+                stackBadge = "",
+                durationText = "Suốt Chuyến Đi",
                 description = bDesc
             });
         }
@@ -329,7 +330,7 @@ public class BuffBarUI : MonoBehaviour
                 categoryColor = new Color(0.2f, 0.7f, 1f),
                 icon = BuffSpriteFactory.GetSprite("def_buff"),
                 stackBadge = $"+{e.defendBonus}",
-                durationText = "⏱ Hết Lượt Này",
+                durationText = "Hết Lượt Này",
                 description = $"Quái vật đang giương thế thủ: Tăng thêm <b>+{e.defendBonus} Thủ</b> giảm thiểu sát thương nhận vào trong lượt này."
             });
         }
@@ -345,7 +346,7 @@ public class BuffBarUI : MonoBehaviour
                 categoryColor = new Color(0.85f, 0.3f, 1f),
                 icon = BuffSpriteFactory.GetSprite("poison"),
                 stackBadge = $"-{e.defenseReduction}",
-                durationText = "⏱ Hết Trận",
+                durationText = "Hết Trận",
                 description = $"Giáp phòng ngự bị độc tố ăn mòn vĩnh viễn trong trận đấu: Giảm <b>-{e.defenseReduction} DEF</b>, chịu thêm sát thương từ mọi đòn tấn công."
             });
         }
@@ -379,7 +380,7 @@ public class BuffBarUI : MonoBehaviour
                     categoryColor = isDebuff ? new Color(1f, 0.35f, 0.35f) : new Color(0.3f, 0.85f, 1f),
                     icon = BuffSpriteFactory.GetSprite(spriteKey),
                     stackBadge = $"{ab.remainingDuration}",
-                    durationText = $"⏱ Còn {ab.remainingDuration} Lượt",
+                    durationText = $"Còn {ab.remainingDuration} Lượt",
                     description = $"Trạng thái quái vật: <b>{sign}{ab.buffValue} {statName}</b> còn hiệu lực trong {ab.remainingDuration} lượt."
                 });
             }
@@ -430,17 +431,26 @@ public class BuffBarUI : MonoBehaviour
 
     private BuffIconWidget CreateWidgetInstance()
     {
-        GameObject go = new GameObject("BuffIcon", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(BuffIconWidget));
-        go.transform.SetParent(transform, false);
+        if (iconTemplate == null)
+        {
+            Transform existing = transform.Find("BuffIconTemplate");
+            if (existing != null)
+            {
+                iconTemplate = existing.GetComponent<BuffIconWidget>();
+                if (iconTemplate != null) iconTemplate.gameObject.SetActive(false);
+            }
+        }
 
-        RectTransform rt = go.GetComponent<RectTransform>();
-        rt.sizeDelta = new Vector2(iconSize, iconSize);
+        if (iconTemplate != null)
+        {
+            BuffIconWidget clone = Instantiate(iconTemplate, transform, false);
+            clone.gameObject.name = "BuffIcon";
+            clone.gameObject.SetActive(true);
+            RectTransform rt = clone.GetComponent<RectTransform>();
+            if (rt != null) rt.sizeDelta = new Vector2(iconSize, iconSize);
+            return clone;
+        }
 
-        Image img = go.GetComponent<Image>();
-        img.raycastTarget = true;
-        img.preserveAspect = true;
-
-        BuffIconWidget widget = go.GetComponent<BuffIconWidget>();
-        return widget;
+        return null;
     }
 }

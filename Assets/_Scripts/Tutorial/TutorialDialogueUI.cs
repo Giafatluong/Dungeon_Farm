@@ -69,6 +69,8 @@ public class TutorialDialogueUI : MonoBehaviour
     private bool hasActiveStep = false;
     private bool isDialogueActive = false;
     public bool IsDialogueActive => isDialogueActive;
+    private bool wasMenuOpenLastFrame = false;
+    private bool pendingDialogueTrigger = false;
     private Coroutine typewriterRoutine;
     private bool isTyping = false;
     private Camera cachedCam;
@@ -106,11 +108,20 @@ public class TutorialDialogueUI : MonoBehaviour
             // In Dungeon scene, the dungeon-specific tutorial (Floor 0 / CombatTutorialGuide / DungeonTutorialController) takes over
             HideDialogue();
         }
+        else if (scene.name == "Base" || scene.name.Contains("Base"))
+        {
+            EnsureUIConstructed();
+        }
     }
 
     private void Update()
     {
         if (!hasActiveStep) return;
+
+        if (masterCanvasGO == null || trackerRootGO == null || dialogueBoxGO == null)
+        {
+            EnsureUIConstructed();
+        }
 
         // Check if full inventory or any modal UI (Chest, Kitchen, Statue, Pause) is open
         bool isMenuOpen = (InventoryController.Instance != null && InventoryController.Instance.IsInventoryOpen)
@@ -118,19 +129,49 @@ public class TutorialDialogueUI : MonoBehaviour
 
         if (isMenuOpen)
         {
+            wasMenuOpenLastFrame = true;
             // Temporarily hide world markers, edge pointers, and dialogue box so they never obstruct inventory or modal menus
             if (worldMarkerGO != null && worldMarkerGO.activeSelf) worldMarkerGO.SetActive(false);
             if (edgePointerGO != null && edgePointerGO.activeSelf) edgePointerGO.SetActive(false);
             if (dialogueBoxGO != null && dialogueBoxGO.activeSelf) dialogueBoxGO.SetActive(false);
+            if (MainMenuUI.Instance != null && MainMenuUI.Instance.IsOpen)
+            {
+                if (trackerRootGO != null && trackerRootGO.activeSelf) trackerRootGO.SetActive(false);
+            }
             return;
         }
-        else
+
+        if (masterCanvasGO != null && !masterCanvasGO.activeSelf)
         {
-            // Restore dialogue box if it was active and has not been dismissed
-            if (isDialogueActive && dialogueBoxGO != null && !dialogueBoxGO.activeSelf)
+            masterCanvasGO.SetActive(true);
+        }
+        if (trackerRootGO != null && !trackerRootGO.activeSelf)
+        {
+            trackerRootGO.SetActive(true);
+        }
+
+        if (wasMenuOpenLastFrame)
+        {
+            wasMenuOpenLastFrame = false;
+            if (pendingDialogueTrigger && isDialogueActive)
+            {
+                pendingDialogueTrigger = false;
+                StartDialogueDisplay(currentInfo);
+            }
+            else if (isDialogueActive && dialogueBoxGO != null && !dialogueBoxGO.activeSelf)
             {
                 dialogueBoxGO.SetActive(true);
             }
+
+            // Consume the transition frame so the click/ESC that closed the modal does not accidentally dismiss the dialogue
+            UpdateNavigators();
+            return;
+        }
+
+        // Restore dialogue box if it was active and has not been dismissed
+        if (isDialogueActive && dialogueBoxGO != null && !dialogueBoxGO.activeSelf)
+        {
+            dialogueBoxGO.SetActive(true);
         }
 
         // Press F1 to toggle/re-open dialogue box anytime
@@ -180,6 +221,15 @@ public class TutorialDialogueUI : MonoBehaviour
     public void ShowStep(TutorialStepInfo info)
     {
         EnsureUIConstructed();
+
+        if (masterCanvasGO != null && !masterCanvasGO.activeSelf)
+        {
+            masterCanvasGO.SetActive(true);
+        }
+        if (masterCanvas != null && !masterCanvas.enabled)
+        {
+            masterCanvas.enabled = true;
+        }
 
         currentInfo = info;
         hasActiveStep = true;
@@ -279,6 +329,14 @@ public class TutorialDialogueUI : MonoBehaviour
     {
         hasActiveStep = false;
         isDialogueActive = false;
+        pendingDialogueTrigger = false;
+        wasMenuOpenLastFrame = false;
+        if (typewriterRoutine != null)
+        {
+            StopCoroutine(typewriterRoutine);
+            typewriterRoutine = null;
+        }
+        isTyping = false;
         if (dialogueBoxGO != null) dialogueBoxGO.SetActive(false);
         if (trackerRootGO != null) trackerRootGO.SetActive(false);
         if (edgePointerGO != null) edgePointerGO.SetActive(false);
@@ -290,6 +348,27 @@ public class TutorialDialogueUI : MonoBehaviour
         if (dialogueBoxGO == null) return;
 
         isDialogueActive = true;
+
+        bool isMenuOpen = (InventoryController.Instance != null && InventoryController.Instance.IsInventoryOpen)
+                       || UIEscapeManager.IsAnyModalUIOpen();
+
+        if (isMenuOpen)
+        {
+            // Defer displaying & typing the dialogue until the modal/menu closes so the player never misses it
+            pendingDialogueTrigger = true;
+            wasMenuOpenLastFrame = true;
+            dialogueBoxGO.SetActive(false);
+            return;
+        }
+
+        pendingDialogueTrigger = false;
+        StartDialogueDisplay(info);
+    }
+
+    private void StartDialogueDisplay(TutorialStepInfo info)
+    {
+        if (dialogueBoxGO == null) return;
+
         dialogueBoxGO.SetActive(true);
 
         if (objectiveBadgeText != null)
@@ -306,6 +385,7 @@ public class TutorialDialogueUI : MonoBehaviour
     private void DismissDialogue()
     {
         isDialogueActive = false;
+        pendingDialogueTrigger = false;
         if (dialogueBoxGO != null) dialogueBoxGO.SetActive(false);
         OnDialogueDismissed?.Invoke();
     }
@@ -414,6 +494,16 @@ public class TutorialDialogueUI : MonoBehaviour
             // Target is visible on screen: Show In-Screen Floating Beacon
             if (edgePointerGO != null && edgePointerGO.activeSelf) edgePointerGO.SetActive(false);
 
+            // Hide beacon when arrived at target in interaction range so it does not overlap/duplicate InteractionPromptUI
+            bool isArrivedAtInteractable = (distance <= 2.2f && currentInfo.actionKeyPrompt != null && currentInfo.actionKeyPrompt.Contains("[E]"))
+                                        || (InteractionPromptUI.Instance != null && InteractionPromptUI.Instance.IsPromptVisible && distance <= 2.5f);
+
+            if (isArrivedAtInteractable)
+            {
+                if (worldMarkerGO != null && worldMarkerGO.activeSelf) worldMarkerGO.SetActive(false);
+                return;
+            }
+
             if (worldMarkerGO != null)
             {
                 if (!worldMarkerGO.activeSelf) worldMarkerGO.SetActive(true);
@@ -488,6 +578,7 @@ public class TutorialDialogueUI : MonoBehaviour
     {
         if (masterCanvasGO != null)
         {
+            if (masterCanvas == null) masterCanvas = masterCanvasGO.GetComponent<Canvas>();
             BindSceneReferences();
             return;
         }
@@ -495,10 +586,14 @@ public class TutorialDialogueUI : MonoBehaviour
         GameObject existingCanvas = GameObject.Find("[TutorialCanvas]");
         if (existingCanvas == null)
         {
+            existingCanvas = GameObject.Find("TutorialCanvas");
+        }
+        if (existingCanvas == null)
+        {
             Canvas[] allCanvases = Object.FindObjectsByType<Canvas>(FindObjectsInactive.Include, FindObjectsSortMode.None);
             for (int i = 0; i < allCanvases.Length; i++)
             {
-                if (allCanvases[i] != null && allCanvases[i].name == "[TutorialCanvas]")
+                if (allCanvases[i] != null && (allCanvases[i].name == "[TutorialCanvas]" || allCanvases[i].name == "TutorialCanvas"))
                 {
                     existingCanvas = allCanvases[i].gameObject;
                     break;
@@ -522,39 +617,41 @@ public class TutorialDialogueUI : MonoBehaviour
         if (masterCanvasGO == null) return;
         Transform root = masterCanvasGO.transform;
 
-        // 1. Tracker
+        // 1. Tracker (supports both QuestTrackerPanel/DarkPlate/... and QuestTrackerPanel/...)
         Transform trackerT = root.Find("QuestTrackerPanel");
         if (trackerT != null)
         {
             trackerRootGO = trackerT.gameObject;
-            trackerHeaderText = trackerT.Find("Header")?.GetComponent<TextMeshProUGUI>();
-            trackerTitleText = trackerT.Find("Title")?.GetComponent<TextMeshProUGUI>();
-            trackerInstructionText = trackerT.Find("Instruction")?.GetComponent<TextMeshProUGUI>();
-            trackerStatusText = trackerT.Find("StatusMeter")?.GetComponent<TextMeshProUGUI>();
+            Transform trackerContent = trackerT.Find("DarkPlate") ?? trackerT;
+            trackerHeaderText = (trackerContent.Find("Header") ?? trackerT.Find("Header"))?.GetComponent<TextMeshProUGUI>();
+            trackerTitleText = (trackerContent.Find("Title") ?? trackerT.Find("Title"))?.GetComponent<TextMeshProUGUI>();
+            trackerInstructionText = (trackerContent.Find("Instruction") ?? trackerT.Find("Instruction"))?.GetComponent<TextMeshProUGUI>();
+            trackerStatusText = (trackerContent.Find("StatusMeter") ?? trackerT.Find("StatusMeter"))?.GetComponent<TextMeshProUGUI>();
         }
 
-        // 2. Edge Pointer
+        // 2. Edge Pointer (supports both EdgeRadarPointer/Plate/... and EdgeRadarPointer/...)
         Transform edgeT = root.Find("EdgeRadarPointer");
         if (edgeT != null)
         {
             edgePointerGO = edgeT.gameObject;
             edgePointerRT = edgeT.GetComponent<RectTransform>();
-            edgeArrowIconRT = edgeT.Find("ArrowIcon")?.GetComponent<RectTransform>();
-            edgeDistanceText = edgeT.Find("DistanceText")?.GetComponent<TextMeshProUGUI>();
+            Transform plateT = edgeT.Find("Plate") ?? edgeT;
+            edgeArrowIconRT = (plateT.Find("ArrowIcon") ?? edgeT.Find("ArrowIcon"))?.GetComponent<RectTransform>();
+            edgeDistanceText = (plateT.Find("Label") ?? plateT.Find("DistanceText") ?? edgeT.Find("DistanceText") ?? edgeT.Find("Label"))?.GetComponent<TextMeshProUGUI>();
         }
 
-        // 3. World Marker
+        // 3. World Marker (supports both ActionBadge/DarkPlate/ActionText and ActionBadge/ActionText)
         Transform markerT = root.Find("InScreenWorldMarker");
         if (markerT != null)
         {
             worldMarkerGO = markerT.gameObject;
             worldMarkerRT = markerT.GetComponent<RectTransform>();
             worldArrowRT = markerT.Find("Arrow")?.GetComponent<RectTransform>();
-            worldMarkerKeyText = markerT.Find("ActionBadge/ActionText")?.GetComponent<TextMeshProUGUI>();
+            worldMarkerKeyText = (markerT.Find("ActionBadge/DarkPlate/ActionText") ?? markerT.Find("ActionBadge/ActionText"))?.GetComponent<TextMeshProUGUI>();
             worldMarkerDistText = markerT.Find("DistText")?.GetComponent<TextMeshProUGUI>();
         }
 
-        // 4. Dialogue Box
+        // 4. Dialogue Box (supports both InnerBg/ContentCol/ContinuePrompt and InnerBg/ContinuePrompt)
         Transform diagT = root.Find("DialogueBox");
         if (diagT != null)
         {
@@ -563,8 +660,21 @@ public class TutorialDialogueUI : MonoBehaviour
             speakerNameText = diagT.Find("InnerBg/ContentCol/HeaderRow/SpeakerPlaque/SpeakerName")?.GetComponent<TextMeshProUGUI>();
             dialogueBodyText = diagT.Find("InnerBg/ContentCol/BodyText")?.GetComponent<TextMeshProUGUI>();
             objectiveBadgeText = diagT.Find("InnerBg/ContentCol/HeaderRow/ObjectiveBadge")?.GetComponent<TextMeshProUGUI>();
-            continuePromptText = diagT.Find("InnerBg/ContinuePrompt")?.GetComponent<TextMeshProUGUI>();
+            continuePromptText = (diagT.Find("InnerBg/ContentCol/ContinuePrompt") ?? diagT.Find("InnerBg/ContinuePrompt"))?.GetComponent<TextMeshProUGUI>();
             avatarImg = diagT.Find("InnerBg/AvatarFrame/AvatarImage")?.GetComponent<Image>();
+        }
+
+        // Disable GraphicRaycaster and raycastTarget on all tutorial HUD/pointer/dialogue elements so they never block player clicks
+        GraphicRaycaster raycaster = masterCanvasGO.GetComponent<GraphicRaycaster>();
+        if (raycaster != null) raycaster.enabled = false;
+
+        Graphic[] allGraphics = masterCanvasGO.GetComponentsInChildren<Graphic>(true);
+        for (int i = 0; i < allGraphics.Length; i++)
+        {
+            if (allGraphics[i] != null)
+            {
+                allGraphics[i].raycastTarget = false;
+            }
         }
     }
 

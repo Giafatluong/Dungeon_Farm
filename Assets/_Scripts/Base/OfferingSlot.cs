@@ -133,7 +133,7 @@ public class OfferingSlot : MonoBehaviour, IDropHandler, IPointerClickHandler, I
 
         if (itemNameText != null && requiredItem != null)
         {
-            string prefix = requiredItem.isRare ? "★ " : "";
+            string prefix = "";
             itemNameText.text = $"{prefix}{requiredItem.itemName}";
             if (isCompleted)
                 itemNameText.color = new Color(0.35f, 1f, 0.55f);
@@ -257,6 +257,7 @@ public class OfferingSlot : MonoBehaviour, IDropHandler, IPointerClickHandler, I
         }
         container.NotifyChange();
         CurrentItemPanel.RefreshHotbar();
+        PlayerStats.Instance?.SaveBackpack(false);
 
         // Apply contribution
         ApplyContribution(deposit);
@@ -289,6 +290,7 @@ public class OfferingSlot : MonoBehaviour, IDropHandler, IPointerClickHandler, I
             backpack.RemoveItem(requiredItem, deposit);
             backpack.NotifyChange();
             CurrentItemPanel.RefreshHotbar();
+            PlayerStats.Instance?.SaveBackpack(false);
         }
 
         if (deposit < needed && HomeChest.Instance != null && HomeChest.Instance.chestContainer != null)

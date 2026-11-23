@@ -118,8 +118,31 @@ public class DayManager : MonoBehaviour
         if (days < 1) days = 1;
         currentDay += days;
         PlayerPrefs.SetInt("Farm_CurrentDay", currentDay);
+        AudioManager.Instance?.PlayNewDayJingle();
 
-        // Safe multicast invocation: an exception in one listener will NEVER crash or block others
+        // 1. Reset temporary run blessings and food buffs when day advances
+        if (ProgressionManager.Instance != null)
+        {
+            ProgressionManager.Instance.ClearRunBlessing();
+        }
+        if (PlayerStats.Instance != null)
+        {
+            PlayerStats.Instance.ClearTemporaryBuffs();
+            PlayerStats.Instance.Heal(PlayerStats.Instance.maxHealth);
+            PlayerStats.Instance.currentAP = PlayerStats.Instance.maxAP;
+        }
+
+        // 2. Direct notification to all active FarmPlots in the current scene to advance them by full day count
+        FarmPlot[] plots = FindObjectsByType<FarmPlot>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
+        for (int i = 0; i < plots.Length; i++)
+        {
+            if (plots[i] != null)
+            {
+                plots[i].AdvanceDays(days);
+            }
+        }
+
+        // 3. Safe multicast invocation of OnNewDay for subscribed systems
         if (OnNewDay != null)
         {
             var invocationList = OnNewDay.GetInvocationList();
@@ -142,37 +165,11 @@ public class DayManager : MonoBehaviour
             }
         }
 
-        if (OnDayChanged != null)
-        {
-            OnDayChanged.Invoke(currentDay);
-        }
+        // Advance Merchant Calendar and Boss respawn cycles
+        MerchantEvent.AdvanceCalendarStatus(currentDay);
 
-        // Direct notification to all active FarmPlots in the current scene to guarantee 100% reliable day advancement
-        FarmPlot[] plots = FindObjectsByType<FarmPlot>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
-        for (int i = 0; i < plots.Length; i++)
-        {
-            if (plots[i] != null)
-            {
-                plots[i].AdvanceDays(days);
-            }
-        }
-
-        // Complete game save across all systems (Plots, Day, Backpack, Chest, Progression)
+        // 4. Complete game save across all systems (Plots, Day, Backpack, Chest, Progression, PlayerStats)
         GameSaveManager.SaveAll("NewDayAdvanced");
-
-        // At home base, stats do not automatically decrease (Hunger/HP preserved per design)
-
-        // Reset temporary run blessings and food buffs when day advances
-        if (ProgressionManager.Instance != null)
-        {
-            ProgressionManager.Instance.ClearRunBlessing();
-        }
-        if (PlayerStats.Instance != null)
-        {
-            PlayerStats.Instance.ClearTemporaryBuffs();
-            PlayerStats.Instance.Heal(PlayerStats.Instance.maxHealth);
-            PlayerStats.Instance.currentAP = PlayerStats.Instance.maxAP;
-        }
 
         Debug.Log($"[DayManager] Day {currentDay} has begun!");
         OnDayChanged?.Invoke(currentDay);

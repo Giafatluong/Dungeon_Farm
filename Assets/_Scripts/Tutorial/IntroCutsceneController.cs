@@ -44,6 +44,56 @@ public class IntroCutsceneController : MonoBehaviour
         Instance = this;
     }
 
+    private void OnEnable()
+    {
+        UnityEngine.SceneManagement.SceneManager.sceneLoaded += HandleSceneLoaded;
+    }
+
+    private void OnDisable()
+    {
+        UnityEngine.SceneManagement.SceneManager.sceneLoaded -= HandleSceneLoaded;
+    }
+
+    private void HandleSceneLoaded(UnityEngine.SceneManagement.Scene scene, UnityEngine.SceneManagement.LoadSceneMode mode)
+    {
+        mainCam = null;
+        camController = null;
+        playerMovement = null;
+        if (scene.name == "Base" || scene.name.Contains("Base"))
+        {
+            FindReferences();
+            EnsureUIConstructed();
+        }
+    }
+
+    public void ResetForNewGame()
+    {
+        if (activeCutsceneRoutine != null)
+        {
+            StopCoroutine(activeCutsceneRoutine);
+            activeCutsceneRoutine = null;
+        }
+        isCutscenePlaying = false;
+        advanceRequested = false;
+        if (canvasGroup != null)
+        {
+            canvasGroup.alpha = 0f;
+            canvasGroup.blocksRaycasts = false;
+        }
+        if (cutsceneCanvasGO != null)
+        {
+            cutsceneCanvasGO.SetActive(false);
+        }
+        if (camController != null)
+        {
+            camController.isCinematicOverride = false;
+        }
+        if (playerMovement != null)
+        {
+            playerMovement.enabled = true;
+        }
+    }
+
     private void Start()
     {
         FindReferences();
@@ -332,10 +382,14 @@ public class IntroCutsceneController : MonoBehaviour
         GameObject existingCanvas = GameObject.Find("[IntroCutsceneCanvas]");
         if (existingCanvas == null)
         {
+            existingCanvas = GameObject.Find("IntroCutsceneCanvas");
+        }
+        if (existingCanvas == null)
+        {
             Canvas[] allCanvases = Object.FindObjectsByType<Canvas>(FindObjectsInactive.Include, FindObjectsSortMode.None);
             for (int i = 0; i < allCanvases.Length; i++)
             {
-                if (allCanvases[i] != null && allCanvases[i].name == "[IntroCutsceneCanvas]")
+                if (allCanvases[i] != null && (allCanvases[i].name == "[IntroCutsceneCanvas]" || allCanvases[i].name == "IntroCutsceneCanvas"))
                 {
                     existingCanvas = allCanvases[i].gameObject;
                     break;

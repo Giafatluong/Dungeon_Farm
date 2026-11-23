@@ -1,4 +1,4 @@
-%YAML 1.1
+﻿%YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
 --- !u!114 &11400000
 MonoBehaviour:
@@ -17,10 +17,10 @@ MonoBehaviour:
   dropPrefab: {fileID: 849597214606494811, guid: 0c6dbccaaebd0134fa11d6af905577da, type: 3}
   itemType: 2
   isStackable: 1
-  hungerValue: 7
-  healthValue: 10
+  hungerValue: 8
+  healthValue: 6
   foodBuff:
   - buffs: {fileID: 11400000, guid: 2c54625ab304a2649b5fcfa7060c0828, type: 2}
     buffDurationType: 0
     buffDuration: 3
-    buffValue: 2
+    buffValue: 1

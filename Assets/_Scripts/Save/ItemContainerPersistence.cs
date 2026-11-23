@@ -159,6 +159,7 @@ public static class ItemContainerPersistence
             PlayerPrefs.DeleteKey($"{keyPrefix}_Slot_{i}_Amount");
         }
         PlayerPrefs.DeleteKey($"{keyPrefix}_SlotCount");
+        PlayerPrefs.Save();
     }
 
     private static Dictionary<string, ItemData> GetItemMap()

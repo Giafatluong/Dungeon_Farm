@@ -52,20 +52,21 @@ public class EnemyStats : MonoBehaviour
             currentHealth = enemyData.maxHealth;
             if (enemyData.isRanged) isRanged = true;
 
-            // Apply dynamic floor scaling for Floor 2, 3, etc.
+            // Apply balanced progressive floor scaling
             int currentFloorNum = ProgressionManager.Instance != null && ProgressionManager.Instance.currentFloor > 0
                 ? ProgressionManager.Instance.currentFloor
                 : 1;
 
             if (currentFloorNum > 1)
             {
-                // Floor 2: +25% HP, +2 ATK, +1 DEF
-                // Floor 3: +50% HP, +4 ATK, +2 DEF
-                // Floor 4+: +75% HP, +6 ATK, +3 DEF
-                float hpMultiplier = 1f + (currentFloorNum - 1) * 0.25f;
+                // Balanced progressive scaling:
+                // HP: +8% per floor above Floor 1 (+72% at Floor 10)
+                // ATK: +1 per 2 floors (max +4-5 ATK at Floor 9-10)
+                // DEF: +1 per 3 floors (max +2-3 DEF at Floor 7-10)
+                float hpMultiplier = 1f + (currentFloorNum - 1) * 0.08f;
                 currentHealth = Mathf.RoundToInt(enemyData.maxHealth * hpMultiplier);
-                scaledATKBonus = (currentFloorNum - 1) * 2;
-                scaledDEFBonus = (currentFloorNum - 1) * 1;
+                scaledATKBonus = Mathf.Min(5, (currentFloorNum - 1) / 2);
+                scaledDEFBonus = Mathf.Min(2, (currentFloorNum - 1) / 3);
             }
             maxHealthScaled = currentHealth;
         }
@@ -173,8 +174,31 @@ public class EnemyStats : MonoBehaviour
             return;
         }
 
-        int index = Random.Range(0, enemyData.possibleIntents.Length);
-        currentIntent = enemyData.possibleIntents[index];
+        // Smart intent selection:
+        // 1. Anti-spam Defend: Monsters cannot defend two turns consecutively.
+        // 2. Weight Attack as primary intent (~60%) for punchy, dynamic combat pacing.
+        List<EnemyData.EnemyIntent> pool = new List<EnemyData.EnemyIntent>();
+        bool canDefend = !isDefending;
+
+        for (int i = 0; i < enemyData.possibleIntents.Length; i++)
+        {
+            EnemyData.EnemyIntent intent = enemyData.possibleIntents[i];
+            if (intent == EnemyData.EnemyIntent.Defend && !canDefend)
+                continue; // Skip Defend if the monster just defended this round
+
+            if (intent == EnemyData.EnemyIntent.Attack)
+            {
+                pool.Add(intent);
+                pool.Add(intent); // 2x weighting for Attack
+            }
+            else
+            {
+                pool.Add(intent);
+            }
+        }
+
+        if (pool.Count == 0) pool.Add(EnemyData.EnemyIntent.Attack);
+        currentIntent = pool[Random.Range(0, pool.Count)];
         OnIntentChanged?.Invoke(this, currentIntent);
     }
 
@@ -342,11 +366,11 @@ public class EnemyStats : MonoBehaviour
 
                 if (visual != null)
                 {
-                    visual.PlayAttackAnimation(playerStats, () => playerStats.TakeDamage(dmg));
+                    visual.PlayAttackAnimation(playerStats, () => playerStats.TakeDamage(dmg, showFeedback: absorbed == 0));
                 }
                 else
                 {
-                    playerStats.TakeDamage(dmg);
+                    playerStats.TakeDamage(dmg, showFeedback: absorbed == 0);
                 }
                 break;
 

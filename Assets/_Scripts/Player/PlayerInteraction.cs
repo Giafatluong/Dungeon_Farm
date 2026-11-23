@@ -51,18 +51,6 @@ public class PlayerInteraction : MonoBehaviour
         {
             inventoryController = FindFirstObjectByType<InventoryController>();
         }
-
-        // Floating "[E] ..." prompt above the player
-        if (GetComponent<InteractionPromptUI>() == null)
-        {
-            gameObject.AddComponent<InteractionPromptUI>();
-        }
-
-        // World-class farming grid bracket highlight & crop hover tooltip
-        if (GetComponent<FarmCursorHighlight>() == null)
-        {
-            gameObject.AddComponent<FarmCursorHighlight>();
-        }
     }
 
     /// <summary>

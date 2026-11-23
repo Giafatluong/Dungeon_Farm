@@ -32,16 +32,6 @@ public class FloorVictoryUI : MonoBehaviour
             return _instance;
         }
 
-        Canvas canvas = DungeonUIAssetHelper.GetMainScreenCanvas();
-        if (canvas != null)
-        {
-            GameObject go = new("FloorVictoryUI");
-            go.transform.SetParent(canvas.transform, false);
-            _instance = go.AddComponent<FloorVictoryUI>();
-            _instance.canvas = canvas;
-            return _instance;
-        }
-
         return null;
     }
 
@@ -165,6 +155,8 @@ public class FloorVictoryUI : MonoBehaviour
             victoryPanel.transform.SetAsLastSibling();
         }
 
+        AudioManager.Instance?.PlayVictoryJingle(resumeDungeonAfter: false);
+
         EnforceBalancedLayout();
 
         string floorName = !string.IsNullOrEmpty(currentFloor?.floorName) ? currentFloor.floorName : (currentFloorNum == 0 ? "TẦNG HƯỚNG DẪN" : $"Tầng {currentFloorNum}");
@@ -238,6 +230,8 @@ public class FloorVictoryUI : MonoBehaviour
             victoryPanel.transform.SetAsLastSibling();
         }
 
+        AudioManager.Instance?.PlayVictoryJingle(resumeDungeonAfter: false);
+
         EnforceBalancedLayout();
 
         string floorName = !string.IsNullOrEmpty(currentFloor?.floorName) ? currentFloor.floorName : $"Tầng {currentFloorNum}";
@@ -258,7 +252,7 @@ public class FloorVictoryUI : MonoBehaviour
             statsBadgesText.text = $"<b>TRẠNG THÁI PHÒNG:</b> <color=#55FF88>[AN TOÀN]</color>\n\n" +
                 $"<color=#DCE4EC>Thủ lĩnh <b>{bossName}</b> đã bị hạ gục trước đó.\n" +
                 $"Cần nghỉ ngơi <b>{daysUntilReset} ngày</b> tại Nông Trại để trùm hồi sinh.</color>\n\n" +
-                $"<size=11><color=#68D391>✓ Bạn có thể tiếp tục tiến vào tầng tiếp theo hoặc trở về nông trại an toàn!</color></size>";
+                $"<size=11><color=#68D391>Bạn có thể tiếp tục tiến vào tầng tiếp theo hoặc trở về nông trại an toàn!</color></size>";
         }
 
         if (blessingSectionGO != null) blessingSectionGO.SetActive(false);
@@ -316,6 +310,7 @@ public class FloorVictoryUI : MonoBehaviour
 
     public void Close()
     {
+        PlayerStats.Instance?.SaveBackpack(false);
         if (victoryPanel != null)
         {
             victoryPanel.SetActive(false);
@@ -341,364 +336,7 @@ public class FloorVictoryUI : MonoBehaviour
     #region Layout Enforcement
     private void EnforceBalancedLayout()
     {
-        if (victoryPanel == null) return;
-
-        // 1. Root and Main Frame
-        Transform frameT = victoryPanel.transform.Find("MainFrame");
-        if (frameT is RectTransform frameRT)
-        {
-            frameRT.anchorMin = new Vector2(0.5f, 0.5f);
-            frameRT.anchorMax = new Vector2(0.5f, 0.5f);
-            frameRT.pivot = new Vector2(0.5f, 0.5f);
-            frameRT.anchoredPosition = Vector2.zero;
-            frameRT.sizeDelta = new Vector2(960, 580);
-
-            // Header (72px)
-            Transform headerT = frameT.Find("Header");
-            if (headerT is RectTransform headerRT)
-            {
-                headerRT.anchorMin = new Vector2(0, 1);
-                headerRT.anchorMax = new Vector2(1, 1);
-                headerRT.pivot = new Vector2(0.5f, 1);
-                headerRT.anchoredPosition = new Vector2(0, -6);
-                headerRT.sizeDelta = new Vector2(-16, 72);
-
-                Transform titleT = headerT.Find("TitleText");
-                if (titleT is RectTransform titleRT)
-                {
-                    titleRT.anchorMin = new Vector2(0, 1);
-                    titleRT.anchorMax = new Vector2(1, 1);
-                    titleRT.pivot = new Vector2(0, 1);
-                    titleRT.anchoredPosition = new Vector2(78, -12);
-                    titleRT.sizeDelta = new Vector2(-96, 28);
-                }
-
-                Transform subT = headerT.Find("SubtitleText");
-                if (subT is RectTransform subRT)
-                {
-                    subRT.anchorMin = new Vector2(0, 1);
-                    subRT.anchorMax = new Vector2(1, 1);
-                    subRT.pivot = new Vector2(0, 1);
-                    subRT.anchoredPosition = new Vector2(78, -42);
-                    subRT.sizeDelta = new Vector2(-96, 22);
-                }
-            }
-
-            // Body
-            Transform bodyT = frameT.Find("Body");
-            if (bodyT is RectTransform bodyRT)
-            {
-                bodyRT.anchorMin = Vector2.zero;
-                bodyRT.anchorMax = Vector2.one;
-                bodyRT.offsetMin = new Vector2(16, 68);
-                bodyRT.offsetMax = new Vector2(-16, -84);
-
-                // Left Column Container (49% width)
-                Transform leftColT = bodyT.Find("LeftColumn_Container");
-                if (leftColT is RectTransform leftColRT)
-                {
-                    leftColRT.anchorMin = new Vector2(0, 0);
-                    leftColRT.anchorMax = new Vector2(0.49f, 1);
-                    leftColRT.pivot = new Vector2(0, 0.5f);
-                    leftColRT.offsetMin = Vector2.zero;
-                    leftColRT.offsetMax = new Vector2(-6, 0);
-
-                    Transform leftScrollT = leftColT.Find("LeftScrollView");
-                    if (leftScrollT is RectTransform leftScrollRT)
-                    {
-                        leftScrollRT.anchorMin = Vector2.zero;
-                        leftScrollRT.anchorMax = Vector2.one;
-                        leftScrollRT.offsetMin = new Vector2(6, 6);
-                        leftScrollRT.offsetMax = new Vector2(-6, -6);
-
-                        Transform leftVpT = leftScrollT.Find("Viewport");
-                        if (leftVpT is RectTransform leftVpRT)
-                        {
-                            leftVpRT.anchorMin = Vector2.zero;
-                            leftVpRT.anchorMax = Vector2.one;
-                            leftVpRT.offsetMin = Vector2.zero;
-                            leftVpRT.offsetMax = new Vector2(-14, 0);
-
-                            Transform leftContentT = leftVpT.Find("Content");
-                            if (leftContentT is RectTransform leftContentRT)
-                            {
-                                leftContentRT.anchorMin = new Vector2(0, 1);
-                                leftContentRT.anchorMax = new Vector2(1, 1);
-                                leftContentRT.pivot = new Vector2(0, 1);
-                                leftContentRT.anchoredPosition = Vector2.zero;
-                                leftContentRT.sizeDelta = Vector2.zero;
-
-                                VerticalLayoutGroup leftVLG = leftContentRT.GetComponent<VerticalLayoutGroup>();
-                                if (leftVLG == null) leftVLG = leftContentRT.gameObject.AddComponent<VerticalLayoutGroup>();
-                                leftVLG.padding = new RectOffset(6, 6, 6, 6);
-                                leftVLG.spacing = 10;
-                                leftVLG.childControlWidth = true;
-                                leftVLG.childControlHeight = true;
-                                leftVLG.childForceExpandWidth = true;
-                                leftVLG.childForceExpandHeight = false;
-
-                                ContentSizeFitter leftCsf = leftContentRT.GetComponent<ContentSizeFitter>();
-                                if (leftCsf == null) leftCsf = leftContentRT.gameObject.AddComponent<ContentSizeFitter>();
-                                leftCsf.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
-                            }
-                        }
-                    }
-                }
-
-                // Configure Card_Stats
-                if (statsSectionGO != null)
-                {
-                    RectTransform statsRT = statsSectionGO.GetComponent<RectTransform>();
-                    statsRT.anchorMin = new Vector2(0, 1);
-                    statsRT.anchorMax = new Vector2(1, 1);
-                    statsRT.pivot = new Vector2(0, 1);
-                    statsRT.anchoredPosition = Vector2.zero;
-
-                    LayoutElement statsLE = statsSectionGO.GetComponent<LayoutElement>();
-                    if (statsLE == null) statsLE = statsSectionGO.AddComponent<LayoutElement>();
-                    statsLE.flexibleWidth = 1f;
-                    statsLE.minHeight = 80f;
-
-                    VerticalLayoutGroup statsVLG = statsSectionGO.GetComponent<VerticalLayoutGroup>();
-                    if (statsVLG == null) statsVLG = statsSectionGO.AddComponent<VerticalLayoutGroup>();
-                    statsVLG.padding = new RectOffset(12, 12, 10, 10);
-                    statsVLG.spacing = 8;
-                    statsVLG.childControlWidth = true;
-                    statsVLG.childControlHeight = true;
-                    statsVLG.childForceExpandWidth = true;
-                    statsVLG.childForceExpandHeight = false;
-
-                    ContentSizeFitter statsCsf = statsSectionGO.GetComponent<ContentSizeFitter>();
-                    if (statsCsf == null) statsCsf = statsSectionGO.AddComponent<ContentSizeFitter>();
-                    statsCsf.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
-
-                    // Title
-                    Transform sTitleT = statsSectionGO.transform.Find("Title");
-                    if (sTitleT is RectTransform sTitleRT)
-                    {
-                        sTitleRT.anchorMin = new Vector2(0, 1);
-                        sTitleRT.anchorMax = new Vector2(1, 1);
-                        sTitleRT.pivot = new Vector2(0, 1);
-                        LayoutElement titleLE = sTitleRT.GetComponent<LayoutElement>();
-                        if (titleLE == null) titleLE = sTitleRT.gameObject.AddComponent<LayoutElement>();
-                        titleLE.minHeight = 22f;
-                        titleLE.preferredHeight = 22f;
-                        titleLE.flexibleHeight = 0f;
-                        titleLE.flexibleWidth = 1f;
-
-                        TextMeshProUGUI sTitleTMP = sTitleRT.GetComponent<TextMeshProUGUI>();
-                        if (sTitleTMP != null)
-                        {
-                            sTitleTMP.text = "CHỈ SỐ VĨNH VIỄN";
-                            sTitleTMP.fontSize = 12.5f;
-                            sTitleTMP.fontStyle = FontStyles.Bold;
-                            sTitleTMP.color = new Color(1f, 0.85f, 0.3f);
-                        }
-                    }
-
-                    // BadgesText
-                    if (statsBadgesText != null)
-                    {
-                        RectTransform textRT = statsBadgesText.GetComponent<RectTransform>();
-                        textRT.anchorMin = new Vector2(0, 1);
-                        textRT.anchorMax = new Vector2(1, 1);
-                        textRT.pivot = new Vector2(0, 1);
-                        LayoutElement textLE = textRT.GetComponent<LayoutElement>();
-                        if (textLE == null) textLE = textRT.gameObject.AddComponent<LayoutElement>();
-                        textLE.minHeight = 40f;
-                        textLE.preferredHeight = -1f;
-                        textLE.flexibleHeight = 1f;
-                        textLE.flexibleWidth = 1f;
-                        statsBadgesText.textWrappingMode = TextWrappingModes.Normal;
-                        statsBadgesText.fontSize = 11.5f;
-                        statsBadgesText.alignment = TextAlignmentOptions.TopLeft;
-                    }
-                }
-
-                // Configure Card_Blessings
-                if (blessingSectionGO != null)
-                {
-                    RectTransform blessRT = blessingSectionGO.GetComponent<RectTransform>();
-                    blessRT.anchorMin = new Vector2(0, 1);
-                    blessRT.anchorMax = new Vector2(1, 1);
-                    blessRT.pivot = new Vector2(0, 1);
-                    blessRT.anchoredPosition = Vector2.zero;
-
-                    LayoutElement blessLE = blessingSectionGO.GetComponent<LayoutElement>();
-                    if (blessLE == null) blessLE = blessingSectionGO.AddComponent<LayoutElement>();
-                    blessLE.flexibleWidth = 1f;
-                    blessLE.minHeight = 80f;
-
-                    VerticalLayoutGroup blessVLG = blessingSectionGO.GetComponent<VerticalLayoutGroup>();
-                    if (blessVLG == null) blessVLG = blessingSectionGO.AddComponent<VerticalLayoutGroup>();
-                    blessVLG.padding = new RectOffset(12, 12, 10, 10);
-                    blessVLG.spacing = 8;
-                    blessVLG.childControlWidth = true;
-                    blessVLG.childControlHeight = true;
-                    blessVLG.childForceExpandWidth = true;
-                    blessVLG.childForceExpandHeight = false;
-
-                    ContentSizeFitter blessCsf = blessingSectionGO.GetComponent<ContentSizeFitter>();
-                    if (blessCsf == null) blessCsf = blessingSectionGO.AddComponent<ContentSizeFitter>();
-                    blessCsf.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
-
-                    // Title
-                    Transform bTitleT = blessingSectionGO.transform.Find("Title");
-                    if (bTitleT is RectTransform bTitleRT)
-                    {
-                        bTitleRT.anchorMin = new Vector2(0, 1);
-                        bTitleRT.anchorMax = new Vector2(1, 1);
-                        bTitleRT.pivot = new Vector2(0, 1);
-                        LayoutElement titleLE = bTitleRT.GetComponent<LayoutElement>();
-                        if (titleLE == null) titleLE = bTitleRT.gameObject.AddComponent<LayoutElement>();
-                        titleLE.minHeight = 22f;
-                        titleLE.preferredHeight = 22f;
-                        titleLE.flexibleHeight = 0f;
-                        titleLE.flexibleWidth = 1f;
-
-                        TextMeshProUGUI bTitleTMP = bTitleRT.GetComponent<TextMeshProUGUI>();
-                        if (bTitleTMP != null)
-                        {
-                            bTitleTMP.text = "PHƯỚC LÀNH CỔ XƯA";
-                            bTitleTMP.fontSize = 12.5f;
-                            bTitleTMP.fontStyle = FontStyles.Bold;
-                            bTitleTMP.color = new Color(0.75f, 0.85f, 1f);
-                        }
-                    }
-
-                    // DetailsText
-                    if (blessingDetailsText != null)
-                    {
-                        RectTransform textRT = blessingDetailsText.GetComponent<RectTransform>();
-                        textRT.anchorMin = new Vector2(0, 1);
-                        textRT.anchorMax = new Vector2(1, 1);
-                        textRT.pivot = new Vector2(0, 1);
-                        LayoutElement textLE = textRT.GetComponent<LayoutElement>();
-                        if (textLE == null) textLE = textRT.gameObject.AddComponent<LayoutElement>();
-                        textLE.minHeight = 40f;
-                        textLE.preferredHeight = -1f;
-                        textLE.flexibleHeight = 1f;
-                        textLE.flexibleWidth = 1f;
-                        blessingDetailsText.textWrappingMode = TextWrappingModes.Normal;
-                        blessingDetailsText.fontSize = 11.5f;
-                        blessingDetailsText.alignment = TextAlignmentOptions.TopLeft;
-                    }
-                }
-
-                // Right Column Container (51% width)
-                Transform rightColT = bodyT.Find("RightColumn_Container");
-                if (rightColT is RectTransform rightColRT)
-                {
-                    rightColRT.anchorMin = new Vector2(0.49f, 0);
-                    rightColRT.anchorMax = new Vector2(1, 1);
-                    rightColRT.pivot = new Vector2(1, 0.5f);
-                    rightColRT.offsetMin = new Vector2(6, 0);
-                    rightColRT.offsetMax = Vector2.zero;
-
-                    Transform titleT = rightColT.Find("Title");
-                    if (titleT is RectTransform titleRT)
-                    {
-                        titleRT.anchorMin = new Vector2(0, 1);
-                        titleRT.anchorMax = new Vector2(1, 1);
-                        titleRT.pivot = new Vector2(0.5f, 1);
-                        titleRT.anchoredPosition = new Vector2(0, -8);
-                        titleRT.sizeDelta = new Vector2(-20, 24);
-
-                        TextMeshProUGUI rightTitleTMP = titleRT.GetComponent<TextMeshProUGUI>();
-                        if (rightTitleTMP != null)
-                        {
-                            rightTitleTMP.text = currentRewardLoot.Count > 0 ? "CHIẾN LỢI PHẨM THU ĐƯỢC" : "CHIẾN LỢI PHẨM TẦNG";
-                            rightTitleTMP.fontSize = 12.5f;
-                            rightTitleTMP.fontStyle = FontStyles.Bold;
-                            rightTitleTMP.alignment = TextAlignmentOptions.Center;
-                            rightTitleTMP.color = new Color(1f, 0.85f, 0.3f);
-                        }
-                    }
-
-                    Transform scrollT = rightColT.Find("ScrollArea");
-                    if (scrollT is RectTransform scrollRT)
-                    {
-                        scrollRT.anchorMin = Vector2.zero;
-                        scrollRT.anchorMax = Vector2.one;
-                        scrollRT.offsetMin = new Vector2(8, 8);
-                        scrollRT.offsetMax = new Vector2(-8, -42);
-
-                        Transform vpT = scrollT.Find("Viewport");
-                        if (vpT is RectTransform vpRT)
-                        {
-                            vpRT.anchorMin = Vector2.zero;
-                            vpRT.anchorMax = Vector2.one;
-                            vpRT.offsetMin = Vector2.zero;
-                            vpRT.offsetMax = new Vector2(-14, 0);
-                        }
-                    }
-                }
-            }
-
-            // Configure rewardItemsContainer
-            if (rewardItemsContainer != null)
-            {
-                rewardItemsContainer.anchorMin = new Vector2(0, 1);
-                rewardItemsContainer.anchorMax = new Vector2(1, 1);
-                rewardItemsContainer.pivot = new Vector2(0, 1);
-                rewardItemsContainer.anchoredPosition = Vector2.zero;
-                rewardItemsContainer.sizeDelta = Vector2.zero;
-
-                VerticalLayoutGroup vlg = rewardItemsContainer.GetComponent<VerticalLayoutGroup>();
-                if (vlg != null)
-                {
-                    vlg.padding = new RectOffset(4, 4, 4, 4);
-                    vlg.spacing = 6f;
-                    vlg.childControlWidth = true;
-                    vlg.childControlHeight = true;
-                    vlg.childForceExpandWidth = true;
-                    vlg.childForceExpandHeight = false;
-                }
-
-                ContentSizeFitter csf = rewardItemsContainer.GetComponent<ContentSizeFitter>();
-                if (csf != null)
-                {
-                    csf.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
-                }
-            }
-
-            // Footer (56px)
-            Transform footerT = frameT.Find("Footer");
-            if (footerT is RectTransform footerRT)
-            {
-                footerRT.anchorMin = new Vector2(0, 0);
-                footerRT.anchorMax = new Vector2(1, 0);
-                footerRT.pivot = new Vector2(0.5f, 0);
-                footerRT.anchoredPosition = new Vector2(0, 6);
-                footerRT.sizeDelta = new Vector2(-16, 56);
-
-                Transform hintT = footerT.Find("HintText");
-                if (hintT is RectTransform hintRT)
-                {
-                    hintRT.anchorMin = new Vector2(0, 0);
-                    hintRT.anchorMax = new Vector2(0, 1);
-                    hintRT.pivot = new Vector2(0, 0.5f);
-                    hintRT.anchoredPosition = new Vector2(16, 0);
-                    hintRT.sizeDelta = new Vector2(380, 48);
-                }
-
-                Transform btnRowT = footerT.Find("ButtonsRow");
-                if (btnRowT is RectTransform btnRowRT)
-                {
-                    HorizontalLayoutGroup hlg = btnRowRT.GetComponent<HorizontalLayoutGroup>();
-                    if (hlg != null)
-                    {
-                        hlg.enabled = false;
-                    }
-
-                    btnRowRT.anchorMin = new Vector2(1, 0.5f);
-                    btnRowRT.anchorMax = new Vector2(1, 0.5f);
-                    btnRowRT.pivot = new Vector2(1, 0.5f);
-                    btnRowRT.anchoredPosition = new Vector2(-16, 0);
-                    btnRowRT.sizeDelta = new Vector2(520, 42);
-                }
-            }
-        }
+        // UI layout and hierarchy are authored directly in the scene.
     }
     #endregion
 
@@ -758,7 +396,7 @@ public class FloorVictoryUI : MonoBehaviour
             if (bonusHP > 0) badges.Add($"  <color=#1DD1A1>+{bonusHP}</color> Máu tối đa");
             if (bonusSpeed > 0) badges.Add($"  <color=#FECA57>+{bonusSpeed}</color> Tốc độ");
 
-            statsBadgesText.text = $"<color=#FFE082><b>THƯỞNG LẦN ĐẦU VƯỢT TẦNG:</b></color>\n{string.Join("\n", badges)}\n\n<size=11><color=#88FF88>✓ Các chỉ số này đã được cộng vĩnh viễn vào nhân vật của bạn!</color></size>";
+            statsBadgesText.text = $"<color=#FFE082><b>THƯỞNG LẦN ĐẦU VƯỢT TẦNG:</b></color>\n{string.Join("\n", badges)}\n\n<size=11><color=#88FF88>Các chỉ số này đã được cộng vĩnh viễn vào nhân vật của bạn!</color></size>";
         }
         else
         {
@@ -777,19 +415,19 @@ public class FloorVictoryUI : MonoBehaviour
         switch (currentFloorNum)
         {
             case 0:
-                blessingLine = "• <color=#55CCFF><b>[PROTECTION] Hộ Mệnh Khởi Đầu:</b></color>\n   Bảo vệ toàn bộ vật phẩm trong túi khi thất bại ở Tầng 1-2.\n\n• <color=#FFD700><b>[MỞ KHÓA] Tầng 1 Chính Thức:</b></color>\n   Tầng 1 Hầm Ngục đã sẵn sàng để bạn chinh phục!";
+                blessingLine = "- <color=#55CCFF><b>[PROTECTION] Hộ Mệnh Khởi Đầu:</b></color>\n   Bảo vệ toàn bộ vật phẩm trong túi khi thất bại ở Tầng 1-2.\n\n- <color=#FFD700><b>[MỞ KHÓA] Tầng 1 Chính Thức:</b></color>\n   Tầng 1 Hầm Ngục đã sẵn sàng để bạn chinh phục!";
                 break;
             case 1:
-                blessingLine = "• <color=#FFD700><b>[BASTION] Pháo Đài Vững Chắc:</b></color>\n   Cộng DEF vào ATK; Phòng thủ hồi +1 AP.\n\n• <color=#55FF88><b>[SWIFT] Động Lực Nhanh Nhẹn:</b></color>\n   +4 SPD, tăng sát thương khi di chuyển nhanh.";
+                blessingLine = "- <color=#FFD700><b>[BASTION] Pháo Đài Vững Chắc:</b></color>\n   Cộng DEF vào ATK; Phòng thủ hồi +1 AP.\n\n- <color=#55FF88><b>[SWIFT] Động Lực Nhanh Nhẹn:</b></color>\n   +4 SPD, tăng sát thương khi di chuyển nhanh.";
                 break;
             case 2:
-                blessingLine = "• <color=#FFD700><b>[REFLECT] Khiên Hộ Mệnh No Nê:</b></color>\n   +8 DEF khi no bụng & phản đòn cận chiến.\n\n• <color=#D070FF><b>[DECAY] Suy Tàn Ăn Mòn:</b></color>\n   Gây độc sâu và giảm 2 DEF của kẻ thù.";
+                blessingLine = "- <color=#FFD700><b>[REFLECT] Khiên Hộ Mệnh No Nê:</b></color>\n   +8 DEF khi no bụng & phản đòn cận chiến.\n\n- <color=#D070FF><b>[DECAY] Suy Tàn Ăn Mòn:</b></color>\n   Gây độc sâu và giảm 2 DEF của kẻ thù.";
                 break;
             case 3:
-                blessingLine = "• <color=#FFD700><b>[FEAST] Đại Tiệc Bất Tận:</b></color>\n   Hiệu ứng thức ăn kéo dài gấp đôi; món ăn đầu tiên mỗi lượt tốn 0 AP.";
+                blessingLine = "- <color=#FFD700><b>[FEAST] Đại Tiệc Bất Tận:</b></color>\n   Hiệu ứng thức ăn kéo dài gấp đôi; món ăn đầu tiên mỗi lượt tốn 0 AP.";
                 break;
             default:
-                blessingLine = "• <color=#FFD700><b>[DIVINE] Sức Mạnh Cổ Đại:</b></color>\n   Toàn bộ phước lành cổ đại đã sẵn sàng sử dụng.";
+                blessingLine = "- <color=#FFD700><b>[DIVINE] Sức Mạnh Cổ Đại:</b></color>\n   Toàn bộ phước lành cổ đại đã sẵn sàng sử dụng.";
                 break;
         }
 
@@ -1094,39 +732,15 @@ public class FloorVictoryUI : MonoBehaviour
 
         if (emptyNoticeGO == null)
         {
-            emptyNoticeGO = new("EmptyNotice", typeof(RectTransform), typeof(Image), typeof(LayoutElement));
-            emptyNoticeGO.transform.SetParent(rewardItemsContainer, false);
-            RectTransform rt = emptyNoticeGO.GetComponent<RectTransform>();
-            rt.sizeDelta = new Vector2(440, 56);
-
-            LayoutElement le = emptyNoticeGO.GetComponent<LayoutElement>();
-            le.minHeight = 56f;
-            le.preferredHeight = 56f;
-            le.flexibleHeight = 0f;
-            le.minWidth = 300f;
-            le.flexibleWidth = 1f;
-
-            Image bg = emptyNoticeGO.GetComponent<Image>();
-            DungeonUIAssetHelper.StyleSlicedFrame(bg, new Color(0.1f, 0.14f, 0.18f, 0.95f));
-
-            GameObject textGO = new("EmptyLabel", typeof(RectTransform), typeof(TextMeshProUGUI));
-            textGO.transform.SetParent(emptyNoticeGO.transform, false);
-            RectTransform textRT = textGO.GetComponent<RectTransform>();
-            textRT.anchorMin = Vector2.zero;
-            textRT.anchorMax = Vector2.one;
-            textRT.offsetMin = new Vector2(10, 4);
-            textRT.offsetMax = new Vector2(-10, -4);
-
-            TextMeshProUGUI tmp = textGO.GetComponent<TextMeshProUGUI>();
-            DungeonUIAssetHelper.ApplyFont(tmp);
-            tmp.fontSize = 12;
-            tmp.alignment = TextAlignmentOptions.Center;
-            tmp.color = new Color(0.85f, 0.95f, 0.85f);
-            tmp.text = "<b>ĐÃ NHẬN TẤT CẢ PHẦN THƯỞNG!</b>\n<size=10.5><color=#88FF88>Toàn bộ vật phẩm đã được chuyển an toàn vào ba lô hoặc rương nhà.</color></size>";
+            Transform t = rewardItemsContainer.Find("EmptyNotice");
+            if (t != null) emptyNoticeGO = t.gameObject;
         }
 
-        emptyNoticeGO.SetActive(true);
-        emptyNoticeGO.transform.SetAsLastSibling();
+        if (emptyNoticeGO != null)
+        {
+            emptyNoticeGO.SetActive(true);
+            emptyNoticeGO.transform.SetAsLastSibling();
+        }
     }
 
     private void UpdateRewardRow(GameObject row, ItemSlot slot, int slotIndex)
@@ -1206,6 +820,7 @@ public class FloorVictoryUI : MonoBehaviour
             }
             else
             {
+                PlayerStats.Instance?.SaveBackpack(false);
                 SetHint($"Đã nhận thành công: <b>{slot.amount}x {slot.itemData.itemName}</b> vào ba lô.");
             }
         }
@@ -1251,6 +866,11 @@ public class FloorVictoryUI : MonoBehaviour
 
         RefreshRewardItems();
         SetupButtonsState();
+
+        if (itemsClaimed > 0)
+        {
+            PlayerStats.Instance?.SaveBackpack(false);
+        }
 
         if (homeChestOverflow > 0)
         {
@@ -1307,88 +927,16 @@ public class FloorVictoryUI : MonoBehaviour
 
     private GameObject CreateRewardRow()
     {
-        GameObject row = new("RewardRow", typeof(RectTransform), typeof(Image), typeof(LayoutElement));
-        RectTransform rowRT = row.GetComponent<RectTransform>();
-        rowRT.anchorMin = new Vector2(0, 1);
-        rowRT.anchorMax = new Vector2(1, 1);
-        rowRT.pivot = new Vector2(0, 1);
-        rowRT.sizeDelta = new Vector2(0, 50);
-
-        Image rowBg = row.GetComponent<Image>();
-        DungeonUIAssetHelper.StyleSlicedFrame(rowBg, new Color(0.12f, 0.14f, 0.18f, 0.90f));
-
-        LayoutElement le = row.GetComponent<LayoutElement>();
-        le.minHeight = 50f;
-        le.preferredHeight = 50f;
-        le.flexibleHeight = 0f;
-        le.minWidth = 300f;
-        le.flexibleWidth = 1f;
-
-        // Slot icon box
-        GameObject slotBox = new("SlotBox", typeof(RectTransform), typeof(Image));
-        slotBox.transform.SetParent(row.transform, false);
-        RectTransform sbRT = slotBox.GetComponent<RectTransform>();
-        sbRT.anchorMin = new Vector2(0, 0.5f);
-        sbRT.anchorMax = new Vector2(0, 0.5f);
-        sbRT.pivot = new Vector2(0, 0.5f);
-        sbRT.sizeDelta = new Vector2(38, 38);
-        sbRT.anchoredPosition = new Vector2(8, 0);
-
-        Image sbImg = slotBox.GetComponent<Image>();
-        DungeonUIAssetHelper.StyleSlotImage(sbImg, new Color(0.2f, 0.24f, 0.32f, 1f));
-
-        GameObject iconObj = new("Icon", typeof(RectTransform), typeof(Image));
-        iconObj.transform.SetParent(slotBox.transform, false);
-        RectTransform iconRT = iconObj.GetComponent<RectTransform>();
-        iconRT.anchorMin = Vector2.zero;
-        iconRT.anchorMax = Vector2.one;
-        iconRT.offsetMin = new Vector2(3, 3);
-        iconRT.offsetMax = new Vector2(-3, -3);
-
-        // Label
-        GameObject labelObj = new("Label", typeof(RectTransform), typeof(TextMeshProUGUI));
-        labelObj.transform.SetParent(row.transform, false);
-        RectTransform lRT = labelObj.GetComponent<RectTransform>();
-        lRT.anchorMin = new Vector2(0, 0);
-        lRT.anchorMax = new Vector2(1, 1);
-        lRT.offsetMin = new Vector2(54, 2);
-        lRT.offsetMax = new Vector2(-88, -2);
-
-        TextMeshProUGUI labelTmp = labelObj.GetComponent<TextMeshProUGUI>();
-        DungeonUIAssetHelper.ApplyFont(labelTmp);
-        labelTmp.fontSize = 11.5f;
-        labelTmp.alignment = TextAlignmentOptions.MidlineLeft;
-        labelTmp.color = Color.white;
-
-        // Take button
-        GameObject takeBtnObj = new("TakeBtn", typeof(RectTransform), typeof(Image), typeof(Button));
-        takeBtnObj.transform.SetParent(row.transform, false);
-        RectTransform tbRT = takeBtnObj.GetComponent<RectTransform>();
-        tbRT.anchorMin = new Vector2(1, 0.5f);
-        tbRT.anchorMax = new Vector2(1, 0.5f);
-        tbRT.pivot = new Vector2(1, 0.5f);
-        tbRT.sizeDelta = new Vector2(74, 32);
-        tbRT.anchoredPosition = new Vector2(-8, 0);
-
-        Image tbImg = takeBtnObj.GetComponent<Image>();
-        DungeonUIAssetHelper.StyleSlicedFrame(tbImg, new Color(0.2f, 0.55f, 0.35f, 1f));
-
-        GameObject tbTextObj = new("Text", typeof(RectTransform), typeof(TextMeshProUGUI));
-        tbTextObj.transform.SetParent(takeBtnObj.transform, false);
-        RectTransform tbtRT = tbTextObj.GetComponent<RectTransform>();
-        tbtRT.anchorMin = Vector2.zero;
-        tbtRT.anchorMax = Vector2.one;
-        tbtRT.sizeDelta = Vector2.zero;
-
-        TextMeshProUGUI tbtTmp = tbTextObj.GetComponent<TextMeshProUGUI>();
-        DungeonUIAssetHelper.ApplyFont(tbtTmp);
-        tbtTmp.fontSize = 11.5f;
-        tbtTmp.fontStyle = FontStyles.Bold;
-        tbtTmp.alignment = TextAlignmentOptions.Center;
-        tbtTmp.color = Color.white;
-        tbtTmp.text = "NHẬN";
-
-        return row;
+        if (rewardItemsContainer == null) return null;
+        Transform template = rewardItemsContainer.Find("RewardRowTemplate");
+        if (template != null)
+        {
+            GameObject row = Instantiate(template.gameObject, rewardItemsContainer);
+            row.name = "RewardRow";
+            row.SetActive(true);
+            return row;
+        }
+        return null;
     }
     #endregion
 }

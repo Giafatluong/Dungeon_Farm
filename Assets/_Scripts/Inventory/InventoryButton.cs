@@ -177,13 +177,12 @@ public class InventoryButton : MonoBehaviour,
         if (slotOutline == null && slotBackground != null)
         {
             slotOutline = slotBackground.GetComponent<Outline>();
-            if (slotOutline == null)
+            if (slotOutline != null)
             {
-                slotOutline = slotBackground.gameObject.AddComponent<Outline>();
+                slotOutline.useGraphicAlpha = true;
+                slotOutline.effectDistance = new Vector2(3f, -3f);
+                slotOutline.enabled = false;
             }
-            slotOutline.useGraphicAlpha = true;
-            slotOutline.effectDistance = new Vector2(3f, -3f);
-            slotOutline.enabled = false;
         }
     }
 
@@ -498,14 +497,17 @@ public class InventoryButton : MonoBehaviour,
         if (canvas == null)
             return;
 
-        dragIcon = new GameObject("DragIcon");
-        dragIcon.transform.SetParent(canvas.transform, false);
+        dragIcon = Instantiate(itemIcon.gameObject, canvas.transform, false);
+        dragIcon.name = "DragIcon";
         dragIcon.transform.SetAsLastSibling();
 
-        Image image = dragIcon.AddComponent<Image>();
-        image.sprite = itemIcon.sprite;
-        image.preserveAspect = true;
-        image.raycastTarget = false;
+        Image image = dragIcon.GetComponent<Image>();
+        if (image != null)
+        {
+            image.sprite = itemIcon.sprite;
+            image.preserveAspect = true;
+            image.raycastTarget = false;
+        }
 
         RectTransform dragRect = dragIcon.GetComponent<RectTransform>();
         RectTransform iconRect = itemIcon.GetComponent<RectTransform>();
@@ -572,6 +574,15 @@ public class InventoryButton : MonoBehaviour,
                 selectedButton = draggedButton;
             }
             OnItemSelected?.Invoke(_selectedItem);
+
+            if (HomeChest.Instance != null && itemContainer == HomeChest.Instance.chestContainer)
+            {
+                HomeChest.Instance.SaveChestData();
+            }
+            else
+            {
+                PlayerStats.Instance?.SaveBackpack(false);
+            }
         }
         else
         {

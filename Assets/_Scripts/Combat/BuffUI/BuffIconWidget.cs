@@ -27,7 +27,6 @@ public class BuffIconWidget : MonoBehaviour, IPointerEnterHandler, IPointerExitH
         if (iconImage == null)
         {
             iconImage = GetComponent<Image>();
-            if (iconImage == null) iconImage = gameObject.AddComponent<Image>();
         }
         if (iconImage != null)
         {
@@ -43,9 +42,7 @@ public class BuffIconWidget : MonoBehaviour, IPointerEnterHandler, IPointerExitH
             }
             else
             {
-                GameObject badgeGO = new GameObject("BadgeText", typeof(RectTransform), typeof(TextMeshProUGUI));
-                badgeGO.transform.SetParent(transform, false);
-                badgeText = badgeGO.GetComponent<TextMeshProUGUI>();
+                badgeText = GetComponentInChildren<TextMeshProUGUI>(true);
             }
         }
 
@@ -58,7 +55,7 @@ public class BuffIconWidget : MonoBehaviour, IPointerEnterHandler, IPointerExitH
             rt.anchoredPosition = new Vector2(3f, -2f);
             rt.sizeDelta = new Vector2(26f, 16f);
 
-            DungeonUIAssetHelper.ApplyFont(badgeText, withOutline: true);
+            
             badgeText.fontSize = 11;
             badgeText.fontStyle = FontStyles.Bold;
             badgeText.alignment = TextAlignmentOptions.BottomRight;

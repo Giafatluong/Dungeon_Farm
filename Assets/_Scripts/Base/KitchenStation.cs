@@ -47,7 +47,7 @@ public class KitchenStation : MonoBehaviour, IInteractable
     {
         if (Instance != null && Instance != this)
         {
-            Destroy(this);
+            Destroy(gameObject);
             return;
         }
         Instance = this;
@@ -140,13 +140,45 @@ public class KitchenStation : MonoBehaviour, IInteractable
                 backpackContainer = invPanel.ItemContainer;
             }
         }
+        if (backpackContainer == null)
+        {
+            PlayerStats ps = PlayerStats.Instance != null ? PlayerStats.Instance : FindFirstObjectByType<PlayerStats>();
+            if (ps != null && ps.itemContainer != null)
+            {
+                backpackContainer = ps.itemContainer;
+            }
+        }
+        if (backpackContainer == null)
+        {
+            ItemContainer[] containers = GameAssetHelper.LoadAll<ItemContainer>();
+            for (int i = 0; i < containers.Length; i++)
+            {
+                if (containers[i] != null && !containers[i].name.ToLower().Contains("chest") && !containers[i].name.ToLower().Contains("loot"))
+                {
+                    backpackContainer = containers[i];
+                    break;
+                }
+            }
+        }
 
         if (chestContainer == null)
         {
             HomeChest homeChest = HomeChest.Instance != null ? HomeChest.Instance : FindFirstObjectByType<HomeChest>(FindObjectsInactive.Include);
-            if (homeChest != null)
+            if (homeChest != null && homeChest.chestContainer != null)
             {
                 chestContainer = homeChest.chestContainer;
+            }
+        }
+        if (chestContainer == null)
+        {
+            ItemContainer[] containers = GameAssetHelper.LoadAll<ItemContainer>();
+            for (int i = 0; i < containers.Length; i++)
+            {
+                if (containers[i] != null && containers[i].name.ToLower().Contains("homechest"))
+                {
+                    chestContainer = containers[i];
+                    break;
+                }
             }
         }
     }
@@ -183,8 +215,6 @@ public class KitchenStation : MonoBehaviour, IInteractable
                 {
                     KitchenUI.Instance.OnStationFinishedCooking();
                 }
-
-                TutorialManager.Instance?.NotifyDishCooked();
             }
         }
 

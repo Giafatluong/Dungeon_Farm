@@ -2,7 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-public class WaveManager : MonoBehaviour
+public partial class WaveManager : MonoBehaviour
 {
     #region Inspector Fields & Config
     [Header("Level Design - Floor Configuration")]
@@ -658,6 +658,7 @@ public class WaveManager : MonoBehaviour
     public void ProceedToNextFloor(int nextFloorNum)
     {
         Debug.Log($"[WaveManager] Transitioning directly to next floor: Floor {nextFloorNum}");
+        PlayerStats.Instance?.SaveBackpack(false);
         if (exitInteractable != null)
         {
             exitInteractable.Dismiss();
@@ -793,6 +794,7 @@ public class WaveManager : MonoBehaviour
         switch (effectiveType)
         {
             case WaveData.WaveType.Combat:
+                AudioManager.Instance?.PlayCombatMusic();
                 SpawnEnemies(wave, isAmbush: false);
                 break;
 
@@ -801,27 +803,33 @@ public class WaveManager : MonoBehaviour
 
                 if (bossAvailable)
                 {
+                    AudioManager.Instance?.PlayBossMusic();
                     SpawnEnemies(wave, isAmbush: false);
                 }
                 else
                 {
+                    AudioManager.Instance?.PlayDungeonMusic();
                     HandleEmptyBossStage(currentFloorNum);
                 }
                 break;
 
             case WaveData.WaveType.Camp:
+                AudioManager.Instance?.PlayCampMusic();
                 HandleCampStage();
                 break;
 
             case WaveData.WaveType.Merchant:
+                AudioManager.Instance?.PlayMerchantMusic();
                 HandleMerchantStage();
                 break;
 
             case WaveData.WaveType.Event:
+                AudioManager.Instance?.PlayDungeonMusic();
                 HandleEventStage();
                 break;
 
             case WaveData.WaveType.Reward:
+                AudioManager.Instance?.PlayDungeonMusic();
                 HandleRewardStage();
                 break;
         }
@@ -855,477 +863,4 @@ public class WaveManager : MonoBehaviour
     }
     #endregion
 
-    #region Encounter Stage Handlers
-    private void HandleCampStage()
-    {
-        Debug.Log("[WaveManager] Reached Camp. Player can rest, eat, cook, or exercise.");
-        if (camp == null) camp = FindFirstObjectByType<Camp>(FindObjectsInactive.Include);
-        if (camp == null)
-        {
-            Debug.LogWarning("[WaveManager] Camp component not found in Scene!");
-            return;
-        }
-
-        PlayerStats pStats = (combatManager != null && combatManager.playerStats != null)
-            ? combatManager.playerStats
-            : (PlayerStats.Instance != null ? PlayerStats.Instance : FindFirstObjectByType<PlayerStats>());
-        ItemContainer container = pStats != null ? pStats.itemContainer : null;
-
-        CampUI campUI = CampUI.EnsureInstance();
-        camp.OpenCamp(pStats, container, this);
-        if (campUI != null)
-        {
-            campUI.ShowCampScreen();
-        }
-    }
-
-    public void HandlePostAmbushCamp()
-    {
-        Debug.Log("[WaveManager] Repelled ambush at Camp! Re-opening Camp in mandatory continue mode.");
-        isTransitioning = false;
-
-        if (camp == null) camp = FindFirstObjectByType<Camp>(FindObjectsInactive.Include);
-        if (camp != null)
-        {
-            camp.isCampOpen = true;
-            camp.mustContinue = true;
-            camp.ambushState = false;
-        }
-
-        CampUI campUI = CampUI.EnsureInstance();
-        if (campUI != null)
-        {
-            campUI.ShowPostAmbushCampScreen();
-        }
-    }
-
-    private void HandleEventStage()
-    {
-        Debug.Log("[WaveManager] Reached Event Stage! Setting up interactive Event Altar.");
-
-        DungeonEventManager eventMgr = DungeonEventManager.Instance != null ? DungeonEventManager.Instance : FindFirstObjectByType<DungeonEventManager>(FindObjectsInactive.Include);
-        if (eventMgr == null)
-        {
-            GameObject emGO = new("DungeonEventManager");
-            eventMgr = emGO.AddComponent<DungeonEventManager>();
-        }
-
-        DungeonEvent evt = eventMgr.GetRandomEvent();
-
-        if (CombatUI.Instance != null && CombatUI.Instance.turnBannerText != null)
-        {
-            string title = evt != null ? evt.eventTitle.ToUpper() : "SỰ KIỆN BÍ ẨN";
-            CombatUI.Instance.turnBannerText.text = $"SỰ KIỆN - {title}";
-            CombatUI.Instance.turnBannerText.color = new Color(0.9f, 0.7f, 1f);
-            if (CombatUI.Instance.turnBannerBg != null)
-            {
-                CombatUI.Instance.turnBannerBg.color = new Color(0.22f, 0.14f, 0.32f, 0.9f);
-            }
-        }
-
-        PlayerStats ps = (combatManager != null && combatManager.playerStats != null)
-            ? combatManager.playerStats
-            : (PlayerStats.Instance != null ? PlayerStats.Instance : FindFirstObjectByType<PlayerStats>());
-        ItemContainer backpack = ps != null ? ps.itemContainer : null;
-
-        if (eventInteractable == null)
-        {
-            eventInteractable = GetComponentInChildren<DungeonEventInteractable>(true);
-            if (eventInteractable == null) eventInteractable = FindFirstObjectByType<DungeonEventInteractable>(FindObjectsInactive.Include);
-            if (eventInteractable == null)
-            {
-                eventInteractable = DungeonEventInteractable.EnsureInstance();
-                eventInteractable.transform.SetParent(transform, false);
-            }
-        }
-
-        if (eventInteractable != null && evt != null)
-        {
-            eventInteractable.Setup(evt, ps, backpack, onComplete: () =>
-            {
-                Continue();
-            });
-        }
-        else
-        {
-            Continue();
-        }
-    }
-
-    private void HandleMerchantStage()
-    {
-        Debug.Log("[WaveManager] Reached Merchant Stage. Opening Wandering Merchant Encounter!");
-
-        if (merchantEvent == null)
-        {
-            merchantEvent = FindFirstObjectByType<MerchantEvent>(FindObjectsInactive.Include);
-            if (merchantEvent == null)
-            {
-                GameObject mGO = new GameObject("MerchantEvent");
-                merchantEvent = mGO.AddComponent<MerchantEvent>();
-            }
-        }
-
-        bool isMerchantActive = merchantEvent != null && merchantEvent.merchantActive && merchantEvent.remainingDays > 0 && GetMerchantCooldown() <= 0;
-
-        // When merchant event has expired, revert stage to random encounter
-        if (!isMerchantActive)
-        {
-            Debug.Log("[WaveManager] Merchant event expired / on cooldown during HandleMerchantStage. Reverting stage to Random!");
-            if (CurrentWave != null) CurrentWave.waveType = WaveData.WaveType.Random;
-
-            WaveData.WaveType resolvedType = floorGenerator != null
-                ? floorGenerator.DetermineRandomWaveType(currentFloorScore, lastResolvedType, 0, 4)
-                : WaveData.WaveType.Combat;
-
-            int scoreDelta = floorGenerator != null ? floorGenerator.GetScoreForWaveType(resolvedType) : 0;
-            currentFloorScore += scoreDelta;
-            lastResolvedType = resolvedType;
-
-            switch (resolvedType)
-            {
-                case WaveData.WaveType.Combat:
-                case WaveData.WaveType.Boss:
-                    SpawnEnemies(CurrentWave, isAmbush: false);
-                    break;
-                case WaveData.WaveType.Camp:
-                    HandleCampStage();
-                    break;
-                case WaveData.WaveType.Event:
-                    HandleEventStage();
-                    break;
-                case WaveData.WaveType.Reward:
-                    HandleRewardStage();
-                    break;
-                default:
-                    Continue();
-                    break;
-            }
-            return;
-        }
-
-        PlayerStats ps = (combatManager != null && combatManager.playerStats != null)
-            ? combatManager.playerStats
-            : (PlayerStats.Instance != null ? PlayerStats.Instance : FindFirstObjectByType<PlayerStats>());
-        ItemContainer backpack = ps != null ? ps.itemContainer : null;
-
-        int floorNum = ProgressionManager.Instance != null && ProgressionManager.Instance.currentFloor > 0
-            ? ProgressionManager.Instance.currentFloor
-            : (GetActiveFloor() != null ? GetActiveFloor().floorNumber : 1);
-
-        MerchantEvent.RecordMerchantEncounter(floorNum);
-
-        MerchantUI merchantUI = MerchantUI.EnsureInstance();
-        if (merchantUI != null)
-        {
-            merchantUI.Open(merchantEvent, backpack, onContinue: () =>
-            {
-                Continue();
-            });
-        }
-        else
-        {
-            Continue();
-        }
-    }
-
-    private void HandleRewardStage()
-    {
-        Debug.Log("[WaveManager] Reached Reward Stage (Treasure Room)!");
-
-        if (CombatUI.Instance != null && CombatUI.Instance.turnBannerText != null)
-        {
-            CombatUI.Instance.turnBannerText.text = "PHÒNG KHO BÁU - PHẦN THƯỞNG MÀN";
-            CombatUI.Instance.turnBannerText.color = new Color(1f, 0.85f, 0.3f);
-            if (CombatUI.Instance.turnBannerBg != null)
-            {
-                CombatUI.Instance.turnBannerBg.color = new Color(0.35f, 0.25f, 0.08f, 0.9f);
-            }
-        }
-
-        if (rewardChest == null)
-        {
-            rewardChest = GetComponentInChildren<RewardChest>(true);
-            if (rewardChest == null) rewardChest = FindFirstObjectByType<RewardChest>(FindObjectsInactive.Include);
-            if (rewardChest == null)
-            {
-                GameObject chestGO = new GameObject("RewardChest");
-                chestGO.transform.SetParent(transform, false);
-                rewardChest = chestGO.AddComponent<RewardChest>();
-            }
-        }
-
-        int floorNum = ProgressionManager.Instance != null ? ProgressionManager.Instance.currentFloor : 1;
-        List<ItemSlot> loot = rewardChest != null
-            ? rewardChest.GenerateChestLoot(CurrentWave, floorNum)
-            : new List<ItemSlot>();
-
-        PlayerStats ps = (combatManager != null && combatManager.playerStats != null)
-            ? combatManager.playerStats
-            : (PlayerStats.Instance != null ? PlayerStats.Instance : FindFirstObjectByType<PlayerStats>());
-        ItemContainer backpack = ps != null ? ps.itemContainer : null;
-
-        RewardUI rewardUI = RewardUI.EnsureInstance();
-        if (rewardUI != null)
-        {
-            rewardUI.Open(rewardChest, loot, backpack, onComplete: () =>
-            {
-                Continue();
-            });
-        }
-        else
-        {
-            Continue();
-        }
-    }
-    #endregion
-
-    #region Combat & Ambush Spawning
-    public void TriggerAmbush()
-    {
-        if (CombatUI.Instance != null)
-        {
-            CombatUI.Instance.LogMessage("WARNING: Ambushed! Enemies attack first!");
-        }
-
-        SpawnEnemies(CurrentWave, isAmbush: true);
-    }
-
-    private WaveData GetFallbackCombatWave()
-    {
-        WaveData nearest = FindNearestValidCombatWave(runtimeWaves, currentWaveIndex);
-        if (nearest != null) return nearest;
-
-        if (floorGenerator != null && floorGenerator.combatWavePool != null && floorGenerator.combatWavePool.Length > 0)
-        {
-            return floorGenerator.combatWavePool[Random.Range(0, floorGenerator.combatWavePool.Length)];
-        }
-
-        FloorData floor = GetActiveFloor();
-        if (floor != null)
-        {
-            return FindNearestValidCombatWave(floor.waves, currentWaveIndex);
-        }
-
-        return null;
-    }
-
-    private WaveData FindNearestValidCombatWave(WaveData[] waves, int referenceIndex)
-    {
-        if (waves == null || waves.Length == 0) return null;
-
-        int clampedRef = Mathf.Clamp(referenceIndex, 0, waves.Length - 1);
-        WaveData bestCombat = null;
-        int bestDist = int.MaxValue;
-        WaveData fallbackBoss = null;
-
-        for (int i = 0; i < waves.Length; i++)
-        {
-            WaveData w = waves[i];
-            if (w == null) continue;
-
-            if (w.waveType == WaveData.WaveType.Combat)
-            {
-                GameObject[] pool = w.GetEnemiesToSpawn();
-                if (pool != null && pool.Length > 0)
-                {
-                    int dist = Mathf.Abs(i - clampedRef);
-                    // Prefer combat waves at or before the current camp stage on ties
-                    if (dist < bestDist || (dist == bestDist && i <= clampedRef))
-                    {
-                        bestDist = dist;
-                        bestCombat = w;
-                    }
-                }
-            }
-            else if (w.waveType == WaveData.WaveType.Boss && fallbackBoss == null)
-            {
-                GameObject[] pool = w.GetEnemiesToSpawn();
-                if (pool != null && pool.Length > 0)
-                {
-                    fallbackBoss = w;
-                }
-            }
-        }
-
-        return bestCombat != null ? bestCombat : fallbackBoss;
-    }
-
-    public void SpawnEnemies(WaveData wave, bool isAmbush = false)
-    {
-        GameObject[] enemiesToSpawn = wave != null ? wave.GetEnemiesToSpawn() : null;
-
-        if (enemiesToSpawn == null || enemiesToSpawn.Length == 0)
-        {
-            WaveData fallbackWave = GetFallbackCombatWave();
-            if (fallbackWave != null)
-            {
-                enemiesToSpawn = fallbackWave.GetEnemiesToSpawn();
-            }
-        }
-
-        if (enemiesToSpawn == null || enemiesToSpawn.Length == 0)
-        {
-            Debug.LogWarning("[WaveManager] Wave has no enemy to spawn! Continuing to next stage to avoid softlock.");
-            Continue();
-            return;
-        }
-
-        if (enemySpawnPoint == null && combatPositions != null && combatPositions.Length > 0)
-        {
-            enemySpawnPoint = combatPositions[0];
-        }
-
-        if (enemySpawnPoint == null || combatPositions == null || combatPositions.Length == 0)
-        {
-            Debug.LogError("[WaveManager] Enemy Spawn Point or Combat Positions missing! Continuing to next stage to avoid softlock.");
-            Continue();
-            return;
-        }
-
-        // Clean up any lingering enemy objects from a previous wave before spawning new ones
-        if (combatManager != null && combatManager.enemies != null)
-        {
-            for (int i = 0; i < combatManager.enemies.Length; i++)
-            {
-                if (combatManager.enemies[i] != null && combatManager.enemies[i].gameObject != null)
-                {
-                    Destroy(combatManager.enemies[i].gameObject);
-                }
-            }
-        }
-
-        int enemyCount = Mathf.Min(enemiesToSpawn.Length, combatPositions.Length);
-        _cachedValidEnemies.Clear();
-
-        for (int i = 0; i < enemyCount; i++)
-        {
-            if (enemiesToSpawn[i] == null || combatPositions[i] == null)
-                continue;
-
-            EnemyStats prefabStats = enemiesToSpawn[i].GetComponent<EnemyStats>();
-            float yOff = prefabStats != null ? prefabStats.GetSpawnYOffset() : 0f;
-
-            Vector3 finalPos = combatPositions[i].position + new Vector3(0f, yOff, 0f);
-            Vector3 startPos = finalPos + new Vector3(5.5f, 0f, 0f);
-
-            GameObject enemyObject = Instantiate(enemiesToSpawn[i], startPos, Quaternion.identity);
-            EnemyStats stats = enemyObject.GetComponent<EnemyStats>();
-            if (stats == null)
-            {
-                Debug.LogWarning($"Enemy prefab does not contain EnemyStats: {enemiesToSpawn[i].name}");
-                Destroy(enemyObject);
-                continue;
-            }
-
-            EnemyCombatVisual visual = enemyObject.GetComponent<EnemyCombatVisual>();
-            if (visual == null) visual = enemyObject.AddComponent<EnemyCombatVisual>();
-            visual.SetOriginalPosition(finalPos, updateTransform: false);
-
-            stats.CombatVisual = visual;
-            stats.targetSelector = targetSelector;
-            _cachedValidEnemies.Add(stats);
-
-            StartCoroutine(AnimateEnemySlideIn(enemyObject, startPos, finalPos, 0.65f));
-        }
-
-        EnemyStats[] enemyArray = _cachedValidEnemies.ToArray();
-
-        combatManager.SetEnemies(enemyArray);
-
-        if (healthBarManager != null)
-        {
-            healthBarManager.SetEnemies(enemyArray);
-            healthBarManager.CreateHealthBars();
-        }
-
-        if (targetSelector != null)
-        {
-            targetSelector.AutoSelectTarget(enemyArray);
-        }
-
-        combatManager.StartCombat(isAmbush);
-    }
-    #endregion
-
-    #region Enemy Visual Animations
-    private static bool HasAnimatorParam(Animator animator, string paramName)
-    {
-        if (animator == null || animator.runtimeAnimatorController == null) return false;
-        for (int i = 0; i < animator.parameters.Length; i++)
-        {
-            if (animator.parameters[i].name == paramName) return true;
-        }
-        return false;
-    }
-
-    private IEnumerator AnimateEnemySlideIn(GameObject enemyObj, Vector3 fromPos, Vector3 toPos, float duration)
-    {
-        if (enemyObj == null) yield break;
-
-        Animator enemyAnim = enemyObj.GetComponent<Animator>();
-        if (enemyAnim != null && enemyAnim.isActiveAndEnabled)
-        {
-            if (HasAnimatorParam(enemyAnim, "Horizontal")) enemyAnim.SetFloat("Horizontal", -1f);
-            if (HasAnimatorParam(enemyAnim, "Speed")) enemyAnim.SetFloat("Speed", 1f);
-        }
-
-        float elapsed = 0f;
-        while (elapsed < duration)
-        {
-            if (enemyObj == null) yield break;
-            elapsed += Time.deltaTime;
-            float t = Mathf.Clamp01(elapsed / duration);
-            float smoothT = 1f - Mathf.Pow(1f - t, 3f);
-            enemyObj.transform.position = Vector3.Lerp(fromPos, toPos, smoothT);
-            yield return null;
-        }
-
-        if (enemyObj != null)
-        {
-            EnemyCombatVisual visual = enemyObj.GetComponent<EnemyCombatVisual>();
-            if (visual == null) visual = enemyObj.AddComponent<EnemyCombatVisual>();
-            visual.SetOriginalPosition(toPos, updateTransform: !visual.IsVisualActionActive);
-
-            if (enemyAnim != null && enemyAnim.isActiveAndEnabled)
-            {
-                if (HasAnimatorParam(enemyAnim, "Horizontal")) enemyAnim.SetFloat("Horizontal", 0f);
-                if (HasAnimatorParam(enemyAnim, "Speed")) enemyAnim.SetFloat("Speed", 0f);
-            }
-        }
-    }
-    #endregion
-
-    #region Progress & Helpers
-    private void UpdateProgressBar()
-    {
-        if (CombatUI.Instance != null)
-        {
-            CombatUI.Instance.UpdateStageProgress();
-        }
-    }
-
-    public int GetCurrentWaveIndex()
-    {
-        return currentWaveIndex;
-    }
-
-    public int currentStageIndex => currentWaveIndex;
-
-    public int GetTotalStages()
-    {
-        if (runtimeWaves != null && runtimeWaves.Length > 0)
-            return runtimeWaves.Length;
-
-        FloorData floor = GetActiveFloor();
-        if (floor != null && floor.waves != null)
-            return floor.waves.Length;
-
-        return 0;
-    }
-
-    public int TotalStagesCount => GetTotalStages();
-
-    public int CurrentFloorNumber => GetActiveFloor() != null ? GetActiveFloor().floorNumber : (ProgressionManager.Instance != null ? ProgressionManager.Instance.currentFloor : 1);
-    #endregion
 }

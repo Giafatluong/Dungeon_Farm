@@ -124,9 +124,10 @@ public class SpeedManager : MonoBehaviour
 
             if (end > start)
             {
-                for (int i = start; i <= end; i++)
+                // Unbiased in-place Fisher-Yates shuffle for elements with equal speed
+                for (int i = end; i > start; i--)
                 {
-                    int randomIndex = Random.Range(start, end + 1);
+                    int randomIndex = Random.Range(start, i + 1);
                     SpeedEntry temp = speedOrder[i];
                     speedOrder[i] = speedOrder[randomIndex];
                     speedOrder[randomIndex] = temp;

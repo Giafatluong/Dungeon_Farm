@@ -11,6 +11,7 @@ using UnityEngine.UI;
 public class InteractionPromptUI : MonoBehaviour
 {
     public static InteractionPromptUI Instance { get; private set; }
+    public bool IsPromptVisible => canvasGroup != null && canvasGroup.alpha > 0.05f;
 
     [Header("Layout")]
     [Tooltip("Extra world-space offset above the top of the player's sprite")]
@@ -103,6 +104,18 @@ public class InteractionPromptUI : MonoBehaviour
             panelRect = promptT.GetComponent<RectTransform>();
             canvasGroup = promptT.GetComponent<CanvasGroup>();
             labelText = promptT.Find("Label")?.GetComponent<TextMeshProUGUI>();
+            if (canvasGroup != null)
+            {
+                canvasGroup.blocksRaycasts = false;
+                canvasGroup.interactable = false;
+            }
+        }
+        GraphicRaycaster gr = canvas.GetComponent<GraphicRaycaster>();
+        if (gr != null) gr.enabled = false;
+        Graphic[] allGraphics = canvas.GetComponentsInChildren<Graphic>(true);
+        for (int i = 0; i < allGraphics.Length; i++)
+        {
+            if (allGraphics[i] != null) allGraphics[i].raycastTarget = false;
         }
         return panelRect != null && canvasGroup != null;
     }

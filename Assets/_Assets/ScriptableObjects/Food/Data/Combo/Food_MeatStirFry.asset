@@ -1,4 +1,4 @@
-%YAML 1.1
+﻿%YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
 --- !u!114 &11400000
 MonoBehaviour:
@@ -21,6 +21,13 @@ MonoBehaviour:
   description: "Bát thịt hầm rau củ cà chua cân bằng với 2 phần thịt và 2 phần rau tươi. Đầy đủ dưỡng chất giúp tăng cường sức khỏe và độ no."
   rarity: 1
   hungerValue: 40
-  healthValue: 30
-  foodBuff: []
-
+  healthValue: 28
+  foodBuff:
+  - buffs: {fileID: 11400000, guid: 6fbdc716dfd5399429b38f2c719b3694, type: 2}
+    buffDurationType: 1
+    buffDuration: 2
+    buffValue: 3
+  - buffs: {fileID: 11400000, guid: 2c54625ab304a2649b5fcfa7060c0828, type: 2}
+    buffDurationType: 1
+    buffDuration: 2
+    buffValue: 2

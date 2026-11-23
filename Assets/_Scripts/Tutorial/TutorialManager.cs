@@ -89,13 +89,13 @@ public class TutorialManager : MonoBehaviour
                 return interaction == TutorialInteraction.Cooking || interaction == TutorialInteraction.HarvestCrop || interaction == TutorialInteraction.PlantSeed || interaction == TutorialInteraction.Inventory;
 
             case TutorialStep.HomeChest:
-                return interaction == TutorialInteraction.HomeChest || interaction == TutorialInteraction.Inventory;
+                return interaction == TutorialInteraction.HomeChest || interaction == TutorialInteraction.Cooking || interaction == TutorialInteraction.HarvestCrop || interaction == TutorialInteraction.PlantSeed || interaction == TutorialInteraction.Inventory;
 
             case TutorialStep.GoddessStatue:
-                return interaction == TutorialInteraction.GoddessStatue || interaction == TutorialInteraction.HarvestCrop || interaction == TutorialInteraction.Inventory;
+                return interaction == TutorialInteraction.GoddessStatue || interaction == TutorialInteraction.HomeChest || interaction == TutorialInteraction.Cooking || interaction == TutorialInteraction.HarvestCrop || interaction == TutorialInteraction.PlantSeed || interaction == TutorialInteraction.Inventory;
 
             case TutorialStep.DungeonGate:
-                return interaction == TutorialInteraction.DungeonGate || interaction == TutorialInteraction.Inventory;
+                return interaction == TutorialInteraction.DungeonGate || interaction == TutorialInteraction.GoddessStatue || interaction == TutorialInteraction.HomeChest || interaction == TutorialInteraction.Cooking || interaction == TutorialInteraction.HarvestCrop || interaction == TutorialInteraction.PlantSeed || interaction == TutorialInteraction.Inventory;
 
             case TutorialStep.Combat:
                 return interaction != TutorialInteraction.BedSleep;
@@ -129,20 +129,10 @@ public class TutorialManager : MonoBehaviour
     {
         if (Instance == null)
         {
-            TutorialManager existing = FindFirstObjectByType<TutorialManager>(FindObjectsInactive.Include);
-            if (existing != null)
-            {
-                Instance = existing;
-            }
-            else
-            {
-                GameObject managerGO = new GameObject("TutorialManager");
-                Instance = managerGO.AddComponent<TutorialManager>();
-                managerGO.AddComponent<IntroCutsceneController>();
-                managerGO.AddComponent<TutorialDialogueUI>();
-                if (Application.isPlaying) DontDestroyOnLoad(managerGO);
-            }
+            Instance = FindFirstObjectByType<TutorialManager>(FindObjectsInactive.Include);
         }
+
+        if (Instance == null) return;
 
         string activeScene = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
         if (string.IsNullOrEmpty(activeScene) || activeScene == "Base" || activeScene.Contains("Base"))
@@ -455,7 +445,7 @@ public class TutorialManager : MonoBehaviour
             for (int i = 0; i < ps.itemContainer.itemSlots.Length; i++)
             {
                 var slot = ps.itemContainer.itemSlots[i];
-                if (slot != null && slot.itemData == item)
+                if (slot != null && ItemContainer.IsItemMatch(slot.itemData, item))
                 {
                     currentCount += slot.amount;
                 }
@@ -463,6 +453,7 @@ public class TutorialManager : MonoBehaviour
             if (currentCount < minCount)
             {
                 ps.itemContainer.AddItem(item, minCount - currentCount);
+                ps.SaveBackpack(false);
             }
         }
     }
@@ -531,7 +522,7 @@ public class TutorialManager : MonoBehaviour
                 for (int i = 0; i < ps.itemContainer.itemSlots.Length; i++)
                 {
                     var slot = ps.itemContainer.itemSlots[i];
-                    if (slot != null && slot.itemData != null && slot.itemData.name.ToLower().Contains("soup") && slot.amount > 0)
+                    if (slot != null && slot.itemData != null && (slot.itemData is FoodData || slot.itemData.name.ToLower().Contains("soup")) && slot.amount > 0)
                     {
                         AdvanceToNextStep();
                         break;
@@ -744,7 +735,7 @@ public class TutorialManager : MonoBehaviour
                     targetLabel = "Tượng Nữ Thần",
                     actionKeyPrompt = "[E] DÂNG LỄ (4 Cà Rốt)",
                     actionInstruction = "Đến Tượng Thần ở phía Đông, nhấn <color=#FFEA30><b>[E]</b></color> dùng 4 Cà Rốt đã giữ lại để dâng lễ nhận <color=#FF6B6B><b>+1 Sức Đánh</b></color> vĩnh viễn.",
-                    fullDialogue = "Đây là Tượng Nữ Thần Cổ Đại — nơi bạn dùng nông sản để đổi lấy sức mạnh vĩnh viễn:\n" +
+                    fullDialogue = "Đây là Tượng Nữ Thần Cổ Đại - nơi bạn dùng nông sản để đổi lấy sức mạnh vĩnh viễn:\n" +
                                    "- Đến trước Tượng Thần ở phía Đông, nhấn phím <color=#FFEA30><b>[E]</b></color> mở giao diện Dâng Lễ.\n" +
                                    "- Chọn Trụ Chiến Binh, bấm nút <color=#FFA726><b>[Dâng Lễ Nhanh]</b></color> để hiến tế 4 củ Cà Rốt đã giữ lại trong ba lô.\n" +
                                    "- Nhận ngay <color=#FF6B6B><b>+1 Sức Đánh Vĩnh Viễn!</b></color>\n" +
@@ -974,6 +965,15 @@ public class TutorialManager : MonoBehaviour
     /// </summary>
     public void ResetTutorial()
     {
+        if (IntroCutsceneController.Instance != null)
+        {
+            IntroCutsceneController.Instance.ResetForNewGame();
+        }
+        if (TutorialDialogueUI.Instance != null)
+        {
+            TutorialDialogueUI.Instance.HideDialogue();
+        }
+
         PlayerPrefs.DeleteKey(TutorialDoneKey);
         PlayerPrefs.DeleteKey(TutorialStepKey);
         PlayerPrefs.DeleteKey(DungeonTutorialDoneKey);

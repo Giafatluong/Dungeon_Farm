@@ -392,6 +392,9 @@ public class ChestUI : MonoBehaviour
 
         UIEscapeManager.NotifyModalClosed("Chest");
 
+        HomeChest.Instance?.SaveChestData();
+        PlayerStats.Instance?.SaveBackpack(false);
+
         if (HomeChest.Instance != null && HomeChest.Instance.isOpen)
         {
             HomeChest.Instance.CloseChest();
@@ -608,6 +611,7 @@ public class ChestUI : MonoBehaviour
             source.NotifyChange();
             target.NotifyChange();
             HomeChest.Instance?.SaveChestData();
+            PlayerStats.Instance?.SaveBackpack(false);
         }
     }
 
@@ -661,6 +665,7 @@ public class ChestUI : MonoBehaviour
             source.NotifyChange();
             target.NotifyChange();
             HomeChest.Instance?.SaveChestData();
+            PlayerStats.Instance?.SaveBackpack(false);
         }
     }
 
@@ -731,6 +736,7 @@ public class ChestUI : MonoBehaviour
 
         container.NotifyChange();
         HomeChest.Instance?.SaveChestData();
+        PlayerStats.Instance?.SaveBackpack(false);
     }
     #endregion
 
@@ -763,6 +769,7 @@ public class ChestUI : MonoBehaviour
         {
             source.SwapSlots(sourceIndex, targetIndex);
             HomeChest.Instance?.SaveChestData();
+            PlayerStats.Instance?.SaveBackpack(false);
             return;
         }
 
@@ -777,6 +784,7 @@ public class ChestUI : MonoBehaviour
             source.NotifyChange();
             target.NotifyChange();
             HomeChest.Instance?.SaveChestData();
+            PlayerStats.Instance?.SaveBackpack(false);
             return;
         }
 
@@ -792,6 +800,7 @@ public class ChestUI : MonoBehaviour
         source.NotifyChange();
         target.NotifyChange();
         HomeChest.Instance?.SaveChestData();
+        PlayerStats.Instance?.SaveBackpack(false);
     }
 
     /// <summary>
@@ -822,6 +831,7 @@ public class ChestUI : MonoBehaviour
                     source.NotifyChange();
                     target.NotifyChange();
                     HomeChest.Instance?.SaveChestData();
+                    PlayerStats.Instance?.SaveBackpack(false);
                     return;
                 }
             }
@@ -841,6 +851,7 @@ public class ChestUI : MonoBehaviour
             source.NotifyChange();
             target.NotifyChange();
             HomeChest.Instance?.SaveChestData();
+            PlayerStats.Instance?.SaveBackpack(false);
             return;
         }
 

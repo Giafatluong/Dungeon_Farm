@@ -20,12 +20,6 @@ public class LoadingScreenUI : MonoBehaviour
             if (_instance == null)
             {
                 _instance = FindFirstObjectByType<LoadingScreenUI>(FindObjectsInactive.Include);
-                if (_instance == null)
-                {
-                    GameObject go = new GameObject("[LoadingScreenUI]");
-                    _instance = go.AddComponent<LoadingScreenUI>();
-                    if (Application.isPlaying) DontDestroyOnLoad(go);
-                }
             }
             return _instance;
         }

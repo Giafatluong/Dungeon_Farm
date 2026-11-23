@@ -67,17 +67,6 @@ public class LootUI : MonoBehaviour
             return Instance;
         }
 
-        Canvas c = DungeonUIAssetHelper.GetMainScreenCanvas();
-        if (c != null)
-        {
-            GameObject go = new("LootUI_Manager", typeof(LootUI));
-            go.transform.SetParent(c.transform, false);
-            Instance = go.GetComponent<LootUI>();
-            Instance.canvas = c;
-            Instance.EnsureUIBuilt();
-            return Instance;
-        }
-
         return null;
     }
 
@@ -321,7 +310,7 @@ public class LootUI : MonoBehaviour
         {
             if (hintText != null)
             {
-                hintText.text = "KÃ©o tháº£ váº­t pháº©m vÃ o Ba LÃ´, hoáº·c báº¥m [NHáº¶T Háº¾T] Ä‘á»ƒ thu tháº­p táº¥t cáº£.";
+                hintText.text = "Kéo thả vật phẩm vào Ba Lô, hoặc bấm [NHẶT HẾT] để thu thập tất cả.";
                 hintText.color = new Color(0.9f, 0.95f, 1f);
             }
         }
@@ -329,7 +318,7 @@ public class LootUI : MonoBehaviour
         {
             if (hintText != null)
             {
-                hintText.text = "<color=#68D391>KhÃ´ng cÃ³ váº­t pháº©m má»›i. Báº¡n cÃ³ thá»ƒ sáº¯p xáº¿p ba lÃ´ hoáº·c báº¥m [TIáº¾P Tá»¤C].</color>";
+                hintText.text = "<color=#68D391>Không có vật phẩm mới. Bạn có thể sắp xếp ba lô hoặc bấm [TIẾP TỤC].</color>";
             }
         }
 
@@ -369,6 +358,7 @@ public class LootUI : MonoBehaviour
 
         UIEscapeManager.NotifyModalClosed("Loot");
         CurrentItemPanel.RefreshHotbar();
+        PlayerStats.Instance?.SaveBackpack(false);
 
         System.Action callback = onLootClosed;
         onLootClosed = null;
@@ -458,13 +448,14 @@ public class LootUI : MonoBehaviour
 
         lootContainer.NotifyChange();
         backpackContainer.NotifyChange();
+        PlayerStats.Instance?.SaveBackpack(false);
         RefreshAll();
 
         if (hasLootLeft)
         {
             if (hintText != null)
             {
-                hintText.text = "Ba lÃ´ Ä‘Ã£ Ä‘áº§y! HÃ£y dá»n chá»— trá»‘ng hoáº·c kÃ©o tháº£ Ä‘á»•i vá»‹ trÃ­.";
+                hintText.text = "Ba lô đã đầy! Hãy dọn chỗ trống hoặc kéo thả đổi vị trí.";
                 hintText.color = new Color(1f, 0.6f, 0.3f);
             }
         }
@@ -489,10 +480,6 @@ public class LootUI : MonoBehaviour
         if (slotPrefab == null)
         {
             slotPrefab = DungeonUIAssetHelper.GetSlotPrefab();
-        }
-        if (slotPrefab == null)
-        {
-            slotPrefab = DungeonUIAssetHelper.CreateProceduralSlotPrefab();
         }
 
         InventoryButton[] existing = parent.GetComponentsInChildren<InventoryButton>(true);

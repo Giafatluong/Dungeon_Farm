@@ -1,0 +1,493 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UI;
+using TMPro;
+
+public partial class StatueUI
+{
+    public void CheckOfferingCompletion(Offering offering)
+    {
+        if (offering == null) return;
+
+        bool alreadyDone = offering.completed ||
+            (ProgressionManager.Instance != null && ProgressionManager.Instance.IsOfferingCompleted(offering.offeringKey));
+
+        if (alreadyDone)
+        {
+            RefreshAllOfferingSlots();
+            return;
+        }
+
+        if (offering.requiredItems == null || offering.requiredItems.Length == 0) return;
+
+        bool allFulfilled = true;
+        for (int i = 0; i < offering.requiredItems.Length; i++)
+        {
+            ItemRequirement req = offering.requiredItems[i];
+            if (req.item == null || req.amount <= 0) continue;
+
+            int cont = ProgressionManager.Instance != null ?
+                ProgressionManager.Instance.GetOfferingProgress(offering.offeringKey, i) : 0;
+
+            if (cont < req.amount)
+            {
+                allFulfilled = false;
+                break;
+            }
+        }
+
+        if (allFulfilled)
+        {
+            offering.completed = true;
+
+            if (ProgressionManager.Instance != null)
+            {
+                ProgressionManager.Instance.CompleteOffering(offering.offeringKey);
+                ProgressionManager.Instance.AddPermanentStat(offering.rewardStat, offering.rewardAmount);
+            }
+
+            // Sync with PlayerStats and show celebratory popup
+            PlayerStats ps = PlayerStats.Instance != null ? PlayerStats.Instance : FindFirstObjectByType<PlayerStats>();
+            if (ps != null)
+            {
+                ps.RefreshStatsFromProgression();
+                DamagePopupManager.ShowText(ps.transform.position + Vector3.up * 1.5f, $"+{offering.rewardAmount} {GetStatDisplayName(offering.rewardStat)} VĨNH VIỄN!", new Color(1f, 0.85f, 0.2f), 4.5f);
+            }
+
+            if (currentStatue != null)
+            {
+                currentStatue.NotifyOfferingSuccess(offering);
+            }
+
+            SetFeedback($"<color=#FFD700>PHƯỚC LÀNH CỔ XƯA! Đã hoàn thành {GetOfferingDisplayName(offering)}! (+{offering.rewardAmount} {GetStatDisplayName(offering.rewardStat)} vĩnh viễn)</color>");
+            Debug.Log($"[StatueUI] Offering completed: {offering.offeringName}! Rewarded permanent +{offering.rewardAmount} {offering.rewardStat}");
+            TutorialManager.Instance?.NotifyStatueOfferingDone();
+
+            RefreshAllOfferingSlots();
+            UpdatePermanentStatsDisplay();
+            BuildOfferingsList(); // Rebuild cards to show completed state
+        }
+        else
+        {
+            RefreshAllOfferingSlots();
+        }
+    }
+
+    public void QuickOffer(Offering offering)
+    {
+        if (offering == null || backpackContainer == null) return;
+        if (offering.requiredItems == null || offering.requiredItems.Length == 0) return;
+
+        if (!offering.IsUnlocked())
+        {
+            SetFeedback("<color=#FF6666>Cột mốc này đang bị khóa! Cần hoàn thành cột mốc trước đó.</color>");
+            return;
+        }
+
+        bool isDone = offering.completed ||
+            (ProgressionManager.Instance != null && ProgressionManager.Instance.IsOfferingCompleted(offering.offeringKey));
+        if (isDone)
+        {
+            SetFeedback("<color=#88FF88>Cột mốc dâng lễ này đã hoàn thành!</color>");
+            return;
+        }
+
+        int totalDeposited = 0;
+
+        for (int i = 0; i < offering.requiredItems.Length; i++)
+        {
+            ItemRequirement req = offering.requiredItems[i];
+            if (req.item == null || req.amount <= 0) continue;
+
+            int cont = ProgressionManager.Instance != null ?
+                ProgressionManager.Instance.GetOfferingProgress(offering.offeringKey, i) : 0;
+            int needed = req.amount - cont;
+            if (needed <= 0) continue;
+
+            int available = GetTotalItemCount(backpackContainer, req.item);
+            int deposit = 0;
+
+            if (available > 0)
+            {
+                int backpackDeposit = Mathf.Min(available, needed);
+                backpackContainer.RemoveItem(req.item, backpackDeposit);
+                deposit += backpackDeposit;
+            }
+
+            if (deposit < needed && HomeChest.Instance != null && HomeChest.Instance.chestContainer != null)
+            {
+                int chestAvail = GetTotalItemCount(HomeChest.Instance.chestContainer, req.item);
+                if (chestAvail > 0)
+                {
+                    int fromChest = Mathf.Min(chestAvail, needed - deposit);
+                    HomeChest.Instance.chestContainer.RemoveItem(req.item, fromChest);
+                    HomeChest.Instance.chestContainer.NotifyChange();
+                    HomeChest.Instance.SaveChestData();
+                    deposit += fromChest;
+                }
+            }
+
+            if (deposit <= 0) continue;
+
+            if (ProgressionManager.Instance != null)
+            {
+                ProgressionManager.Instance.AddOfferingProgress(offering.offeringKey, i, deposit);
+            }
+
+            totalDeposited += deposit;
+        }
+
+        if (totalDeposited > 0)
+        {
+            backpackContainer.NotifyChange();
+            CurrentItemPanel.RefreshHotbar();
+            PlayerStats.Instance?.SaveBackpack(false);
+            SetFeedback($"<color=#FFD700>Đã dâng nhanh {totalDeposited} vật phẩm cho {GetOfferingDisplayName(offering)}!</color>");
+            CheckOfferingCompletion(offering);
+            RefreshAllOfferingSlots();
+        }
+        else
+        {
+            SetFeedback("<color=#FFAA55>Không có vật phẩm phù hợp trong ba lô hoặc Rương Nhà để dâng lễ.</color>");
+        }
+    }
+
+    private void RefreshAllOfferingSlots()
+    {
+        for (int i = 0; i < activeOfferingSlots.Count; i++)
+        {
+            if (activeOfferingSlots[i] != null)
+            {
+                activeOfferingSlots[i].UpdateVisuals();
+            }
+        }
+    }
+
+    private void BuildOfferingsList(bool resetScroll = false)
+    {
+        if (offeringsContainer == null || currentOfferings == null) return;
+
+        activeOfferingSlots.Clear();
+
+        Transform cardTemplate = offeringsContainer.Find("OfferingCardTemplate");
+        if (cardTemplate != null) cardTemplate.gameObject.SetActive(false);
+
+        List<GameObject> toDestroy = new List<GameObject>();
+        foreach (Transform child in offeringsContainer)
+        {
+            if (child == cardTemplate) continue;
+            toDestroy.Add(child.gameObject);
+        }
+        for (int i = 0; i < toDestroy.Count; i++) { toDestroy[i].transform.SetParent(null); Destroy(toDestroy[i]); }
+
+        // Sort by Category then Milestone Tier
+        currentOfferings.RemoveAll(o => o == null);
+        currentOfferings.Sort((a, b) =>
+        {
+            if (a == null && b == null) return 0;
+            if (a == null) return 1;
+            if (b == null) return -1;
+            if (a.rewardStat != b.rewardStat) return a.rewardStat.CompareTo(b.rewardStat);
+            return a.tier.CompareTo(b.tier);
+        });
+
+        // 1. Navigation Category Tabs (Tấn Công (ATK), Phòng Thủ (DEF), Tốc Độ (SPD), Sinh Mệnh (HP))
+        // Place sticky category tabs in OfferingsColumn (outside ScrollRect content) so they stay fixed when scrolling
+        ScrollRect sr = offeringsContainer.GetComponentInParent<ScrollRect>();
+        Transform columnTransform = sr != null && sr.transform.parent != null ? sr.transform.parent : offeringsContainer.parent;
+        EnsureStickyHeaderAndScrollLayout(columnTransform, sr);
+        BuildCategoryTabs(columnTransform);
+
+        // 2. Render View filtered by selected category tab
+        Offering.RewardStat filterStat = currentViewCategory switch
+        {
+            OfferingViewCategory.Might => Offering.RewardStat.ATK,
+            OfferingViewCategory.Protection => Offering.RewardStat.DEF,
+            OfferingViewCategory.Swiftness => Offering.RewardStat.Speed,
+            OfferingViewCategory.Vitality => Offering.RewardStat.MaxHP,
+            _ => Offering.RewardStat.ATK
+        };
+
+        var filtered = currentOfferings.FindAll(o => o.rewardStat == filterStat);
+        for (int i = 0; i < filtered.Count; i++)
+        {
+            CreateOfferingCard(filtered[i], offeringsContainer);
+        }
+
+        if (resetScroll && sr != null)
+        {
+            Canvas.ForceUpdateCanvases();
+            sr.verticalNormalizedPosition = 1f;
+        }
+    }
+
+    private void EnsureStickyHeaderAndScrollLayout(Transform columnTransform, ScrollRect sr)
+    {
+        if (columnTransform == null) return;
+
+        Transform headerTrans = columnTransform.Find("Header");
+        if (headerTrans is RectTransform headerRT)
+        {
+            headerRT.anchorMin = new Vector2(0f, 1f);
+            headerRT.anchorMax = new Vector2(1f, 1f);
+            headerRT.pivot = new Vector2(0.5f, 1f);
+            headerRT.anchoredPosition = new Vector2(0f, -6f);
+            headerRT.sizeDelta = new Vector2(-20f, 22f);
+        }
+
+        if (sr != null && sr.transform is RectTransform srRT)
+        {
+            srRT.anchorMin = new Vector2(0f, 0f);
+            srRT.anchorMax = new Vector2(1f, 1f);
+            srRT.pivot = new Vector2(0.5f, 0.5f);
+            srRT.offsetMin = new Vector2(8f, 8f);
+            srRT.offsetMax = new Vector2(-8f, -64f);
+
+            if (sr.viewport != null)
+            {
+                sr.viewport.anchorMin = new Vector2(0.015f, 0.01f);
+                sr.viewport.anchorMax = new Vector2(0.955f, 1f);
+                sr.viewport.offsetMin = Vector2.zero;
+                sr.viewport.offsetMax = Vector2.zero;
+            }
+        }
+    }
+
+    private void BuildCategoryTabs(Transform columnParent)
+    {
+        if (columnParent == null) return;
+
+        Transform existingTabs = columnParent.Find("CategoryTabsRow");
+        if (existingTabs == null) return;
+
+        existingTabs.gameObject.SetActive(true);
+        CreateTabButton("Tấn Công", OfferingViewCategory.Might, existingTabs);
+        CreateTabButton("Phòng Thủ", OfferingViewCategory.Protection, existingTabs);
+        CreateTabButton("Tốc Độ", OfferingViewCategory.Swiftness, existingTabs);
+        CreateTabButton("Sinh Mệnh", OfferingViewCategory.Vitality, existingTabs);
+    }
+
+    private void CreateTabButton(string label, OfferingViewCategory category, Transform parent)
+    {
+        Transform btnTrans = parent.Find($"Tab_{category}");
+        if (btnTrans == null) return;
+
+        GameObject btnGO = btnTrans.gameObject;
+        bool isSelected = currentViewCategory == category;
+        Image img = btnGO.GetComponent<Image>();
+        
+
+        Button btn = btnGO.GetComponent<Button>();
+        if (btn != null)
+        {
+            btn.onClick.RemoveAllListeners();
+            btn.onClick.AddListener(() =>
+            {
+                currentViewCategory = category;
+                BuildOfferingsList(true);
+            });
+        }
+
+        TextMeshProUGUI tmp = btnGO.GetComponentInChildren<TextMeshProUGUI>(true);
+        if (tmp != null)
+        {
+            
+            tmp.fontSize = 11f;
+            tmp.enableAutoSizing = true;
+            tmp.fontSizeMin = 8.5f;
+            tmp.fontSizeMax = 11f;
+            tmp.fontStyle = FontStyles.Bold;
+            tmp.textWrappingMode = TextWrappingModes.NoWrap;
+            tmp.overflowMode = TextOverflowModes.Ellipsis;
+            tmp.alignment = TextAlignmentOptions.Center;
+            tmp.text = label;
+            tmp.color = isSelected ? new Color(1f, 0.92f, 0.55f) : new Color(0.84f, 0.80f, 0.78f);
+        }
+    }
+
+    private void CreateOfferingCard(Offering off, Transform parent)
+    {
+        Transform cardTemplate = parent.Find("OfferingCardTemplate");
+        if (cardTemplate == null) return;
+
+        bool isDone = off.completed ||
+            (ProgressionManager.Instance != null && ProgressionManager.Instance.IsOfferingCompleted(off.offeringKey));
+        bool isUnlocked = off.IsUnlocked();
+
+        GameObject cardGO = Instantiate(cardTemplate.gameObject, parent, false);
+        cardGO.name = $"Card_{off.offeringKey}";
+        cardGO.SetActive(true);
+
+        Image cardBg = cardGO.GetComponent<Image>();
+        Color cardTint = isDone
+            ? new Color(0.92f, 1f, 0.92f, 1f)
+            : (!isUnlocked ? new Color(0.62f, 0.60f, 0.62f, 0.92f) : Color.white);
+        if (cardBg != null)
+        {
+            if (isDone) cardBg.color = new Color(0.92f, 1f, 0.92f, 1f);
+            else if (!isUnlocked) cardBg.color = new Color(0.62f, 0.60f, 0.62f, 0.92f);
+            else cardBg.color = Color.white;
+        }
+
+        Outline outline = cardGO.GetComponent<Outline>();
+        if (outline != null)
+        {
+            if (isDone)
+                outline.effectColor = new Color(0.25f, 0.85f, 0.45f, 0.7f);
+            else if (!isUnlocked)
+                outline.effectColor = new Color(0.35f, 0.35f, 0.4f, 0.4f);
+            else if (off.tier == 5)
+                outline.effectColor = new Color(1f, 0.78f, 0.2f, 0.95f);
+            else if (off.tier == 10)
+                outline.effectColor = new Color(0.9f, 0.45f, 1f, 0.95f);
+            else
+                outline.effectColor = new Color(0.65f, 0.55f, 0.25f, 0.6f);
+            outline.effectDistance = new Vector2(1, -1);
+        }
+
+        Transform headerTrans = cardGO.transform.Find("Header");
+        if (headerTrans != null)
+        {
+            Transform nameTrans = headerTrans.Find("Title");
+            if (nameTrans != null)
+            {
+                TextMeshProUGUI titleTMP = nameTrans.GetComponent<TextMeshProUGUI>();
+                if (titleTMP != null)
+                {
+                    
+                    titleTMP.text = GetOfferingDisplayName(off);
+                    if (isDone)
+                        titleTMP.color = new Color(0.50f, 1f, 0.65f);
+                    else if (!isUnlocked)
+                        titleTMP.color = new Color(0.68f, 0.66f, 0.70f);
+                    else
+                        titleTMP.color = new Color(1f, 0.88f, 0.51f);
+                }
+            }
+
+            Transform badgeTrans = headerTrans.Find("RewardBadge");
+            if (badgeTrans != null)
+            {
+                Image badgeImg = badgeTrans.GetComponent<Image>();
+                string badgeCompName = off.rewardStat switch
+                {
+                    Offering.RewardStat.ATK => "Comp_Combat_ActionBtn",
+                    Offering.RewardStat.DEF => "Comp_EnterDungeon_StatusBadge",
+                    Offering.RewardStat.MaxHP => "Comp_Statue_ActionButton",
+                    _ => "Comp_Statue_RewardBadge"
+                };
+                if (badgeImg != null) badgeImg.color = GetStatBadgeColor(off.rewardStat);
+
+                TextMeshProUGUI badgeTMP = badgeTrans.GetComponentInChildren<TextMeshProUGUI>(true);
+                if (badgeTMP != null)
+                {
+                    
+                    string statLabel = GetStatDisplayName(off.rewardStat);
+                    badgeTMP.text = $"+{off.rewardAmount} {statLabel}";
+                    badgeTMP.color = Color.white;
+                }
+            }
+
+            Transform doneTrans = headerTrans.Find("DoneBadge");
+            Transform lockTrans = headerTrans.Find("LockBadge");
+            Transform btnTrans = headerTrans.Find("BtnQuickOffer");
+
+            if (doneTrans != null) doneTrans.gameObject.SetActive(isDone);
+            if (lockTrans != null) lockTrans.gameObject.SetActive(!isDone && !isUnlocked);
+            if (btnTrans != null) btnTrans.gameObject.SetActive(!isDone && isUnlocked);
+
+            if (isDone && doneTrans != null)
+            {
+                TextMeshProUGUI doneTMP = doneTrans.GetComponent<TextMeshProUGUI>();
+                if (doneTMP != null)
+                {
+                    
+                    doneTMP.text = "[ĐÃ HOÀN THÀNH]";
+                    doneTMP.color = new Color(0.45f, 1f, 0.58f);
+                }
+            }
+            else if (!isUnlocked && lockTrans != null)
+            {
+                Image lockBg = lockTrans.GetComponent<Image>();
+                if (lockBg != null) lockBg.color = new Color(0.35f, 0.15f, 0.15f, 0.95f);
+
+                TextMeshProUGUI lockTMP = lockTrans.GetComponentInChildren<TextMeshProUGUI>(true);
+                if (lockTMP != null)
+                {
+                    
+                    lockTMP.text = off.tier == 5 ? "[CẦN BOSS 1]" : (off.tier == 10 ? "[CẦN BOSS TỐI THƯỢNG]" : "[CHƯA MỞ KHÓA]");
+                    lockTMP.color = new Color(1f, 0.65f, 0.65f);
+                }
+            }
+            else if (btnTrans != null)
+            {
+                Image btnBg = btnTrans.GetComponent<Image>();
+                Button btn = btnTrans.GetComponent<Button>();
+                
+                if (btn != null)
+                {
+                    Offering offRef = off;
+                    btn.onClick.RemoveAllListeners();
+                    btn.onClick.AddListener(() => QuickOffer(offRef));
+                }
+
+                TextMeshProUGUI btnTMP = btnTrans.GetComponentInChildren<TextMeshProUGUI>(true);
+                if (btnTMP != null)
+                {
+                    
+                    btnTMP.text = "Dâng Nhanh";
+                    btnTMP.color = Color.white;
+                }
+            }
+        }
+
+        Transform reqsRowTrans = cardGO.transform.Find("RequirementsRow");
+        if (reqsRowTrans != null && off.requiredItems != null)
+        {
+            Transform reqSlotTemplate = reqsRowTrans.Find("ReqSlotTemplate");
+            if (reqSlotTemplate != null) reqSlotTemplate.gameObject.SetActive(false);
+
+            for (int r = 0; r < off.requiredItems.Length; r++)
+            {
+                ItemRequirement req = off.requiredItems[r];
+                if (req.item == null) continue;
+
+                CreateOfferingSlot(off, r, req, reqsRowTrans, reqSlotTemplate);
+            }
+        }
+    }
+
+    private void CreateOfferingSlot(Offering off, int reqIndex, ItemRequirement req, Transform parent, Transform reqSlotTemplate)
+    {
+        if (reqSlotTemplate == null) return;
+
+        GameObject slotGO = Instantiate(reqSlotTemplate.gameObject, parent, false);
+        slotGO.name = $"ReqSlot_{reqIndex}";
+        slotGO.SetActive(true);
+
+        Image slotBg = slotGO.GetComponent<Image>();
+        // Visuals authored directly on ReqSlotTemplate
+
+        Outline outline = slotGO.GetComponent<Outline>();
+        Image iconImg = slotGO.transform.Find("Icon")?.GetComponent<Image>();
+        TextMeshProUGUI countTMP = slotGO.transform.Find("Amount")?.GetComponent<TextMeshProUGUI>();
+        GameObject checkGO = slotGO.transform.Find("Checkmark")?.gameObject;
+
+        
+        if (checkGO != null)
+        {
+            TextMeshProUGUI checkTMP = checkGO.GetComponent<TextMeshProUGUI>();
+            
+            checkGO.SetActive(false);
+        }
+
+        OfferingSlot slotComp = slotGO.GetComponent<OfferingSlot>();
+        if (slotComp != null)
+        {
+            slotComp.BindReferences(slotBg, iconImg, countTMP, checkGO, outline);
+            slotComp.Setup(off, reqIndex, req);
+            activeOfferingSlots.Add(slotComp);
+        }
+    }
+
+}

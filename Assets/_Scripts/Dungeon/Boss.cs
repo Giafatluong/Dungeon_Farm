@@ -45,10 +45,11 @@ public class Boss : EnemyStats
 
     private void CheckPhaseTransition()
     {
-        if (enemyData == null || enemyData.maxHealth <= 0) return;
+        int maxHP = MaxHealth;
+        if (maxHP <= 0) return;
         if (phaseThresholds == null) return;
 
-        float hpRatio = (float)currentHealth / enemyData.maxHealth;
+        float hpRatio = (float)currentHealth / maxHP;
 
         for (int i = 0; i < phaseThresholds.Length; i++)
         {

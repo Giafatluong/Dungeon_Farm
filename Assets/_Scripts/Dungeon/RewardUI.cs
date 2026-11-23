@@ -26,16 +26,6 @@ public class RewardUI : MonoBehaviour
             return _instance;
         }
 
-        Canvas canvas = DungeonUIAssetHelper.GetMainScreenCanvas();
-        if (canvas != null)
-        {
-            GameObject go = new("RewardUI");
-            go.transform.SetParent(canvas.transform, false);
-            _instance = go.AddComponent<RewardUI>();
-            _instance.canvas = canvas;
-            return _instance;
-        }
-
         return null;
     }
 
@@ -169,6 +159,13 @@ public class RewardUI : MonoBehaviour
         {
             rewardPanel.SetActive(true);
             rewardPanel.transform.SetAsLastSibling();
+
+            Image bgImg = rewardPanel.GetComponent<Image>();
+            if (bgImg != null)
+            {
+                bgImg.sprite = null;
+                bgImg.color = new Color(0f, 0f, 0f, 0.65f);
+            }
         }
 
         UIEscapeManager.NotifyModalOpened("Reward");
@@ -181,6 +178,7 @@ public class RewardUI : MonoBehaviour
 
     public void Close()
     {
+        PlayerStats.Instance?.SaveBackpack(false);
         if (backpackContainer != null)
         {
             backpackContainer.OnInventoryChange -= RefreshBackpackSlots;
@@ -300,367 +298,82 @@ public class RewardUI : MonoBehaviour
 
         if (emptyNoticeGO == null)
         {
-            emptyNoticeGO = new("EmptyNotice", typeof(RectTransform), typeof(Image), typeof(LayoutElement));
-            emptyNoticeGO.transform.SetParent(chestItemsContainer, false);
-            RectTransform rt = emptyNoticeGO.GetComponent<RectTransform>();
-            rt.sizeDelta = new Vector2(370, 75);
-
-            LayoutElement le = emptyNoticeGO.GetComponent<LayoutElement>();
-            le.minHeight = 75f;
-            le.preferredHeight = 75f;
-            le.flexibleHeight = 0f;
-            le.minWidth = 300f;
-            le.flexibleWidth = 1f;
-
-            Image bg = emptyNoticeGO.GetComponent<Image>();
-            DungeonUIAssetHelper.StyleSlicedFrame(bg, new Color(0.1f, 0.12f, 0.16f, 0.9f));
-
-            GameObject textGO = new("EmptyLabel", typeof(RectTransform), typeof(TextMeshProUGUI));
-            textGO.transform.SetParent(emptyNoticeGO.transform, false);
-            RectTransform textRT = textGO.GetComponent<RectTransform>();
-            textRT.anchorMin = Vector2.zero;
-            textRT.anchorMax = Vector2.one;
-            textRT.offsetMin = new Vector2(10, 6);
-            textRT.offsetMax = new Vector2(-10, -6);
-
-            TextMeshProUGUI tmp = textGO.GetComponent<TextMeshProUGUI>();
-            if (tmp == null) tmp = textGO.AddComponent<TextMeshProUGUI>();
-            DungeonUIAssetHelper.ApplyFont(tmp);
-            tmp.fontSize = 13;
-            tmp.alignment = TextAlignmentOptions.Center;
-            tmp.color = new Color(0.85f, 0.9f, 0.95f, 0.95f);
-            tmp.text = "<b>Tất cả vật phẩm đã được nhận!</b>\n<size=11><color=#88FF88>Rương phần thưởng đã trống.</color> Bấm [TIẾP TỤC] để qua màn.</size>";
+            Transform t = chestItemsContainer.Find("EmptyNotice");
+            if (t != null) emptyNoticeGO = t.gameObject;
         }
 
-        emptyNoticeGO.transform.SetParent(chestItemsContainer, false);
-        emptyNoticeGO.SetActive(true);
-        emptyNoticeGO.transform.SetAsLastSibling();
+        if (emptyNoticeGO != null)
+        {
+            emptyNoticeGO.transform.SetParent(chestItemsContainer, false);
+            emptyNoticeGO.SetActive(true);
+            emptyNoticeGO.transform.SetAsLastSibling();
+        }
     }
 
     private void EnforceBalancedLayout()
     {
-        if (rewardPanel == null) return;
-
-        Transform modalT = rewardPanel.transform.Find("RewardModal");
-        if (modalT is RectTransform modalRT)
-        {
-            modalRT.anchorMin = new Vector2(0.5f, 0.5f);
-            modalRT.anchorMax = new Vector2(0.5f, 0.5f);
-            modalRT.pivot = new Vector2(0.5f, 0.5f);
-            modalRT.anchoredPosition = Vector2.zero;
-            modalRT.sizeDelta = new Vector2(960, 580);
-
-            // Body
-            Transform bodyT = modalT.Find("Body");
-            if (bodyT is RectTransform bodyRT)
-            {
-                bodyRT.anchorMin = Vector2.zero;
-                bodyRT.anchorMax = Vector2.one;
-                bodyRT.offsetMin = new Vector2(20, 68); // 68px for action bar
-                bodyRT.offsetMax = new Vector2(-20, -84); // 84px below header
-
-                // LeftChestPanel: 50% of modal width
-                Transform leftT = bodyT.Find("LeftChestPanel");
-                if (leftT is RectTransform leftRT)
-                {
-                    leftRT.anchorMin = new Vector2(0, 0);
-                    leftRT.anchorMax = new Vector2(0.50f, 1);
-                    leftRT.pivot = new Vector2(0.5f, 0.5f);
-                    leftRT.offsetMin = Vector2.zero;
-                    leftRT.offsetMax = new Vector2(-6, 0);
-
-                    Image leftImg = leftT.GetComponent<Image>();
-                    if (leftImg != null)
-                    {
-                        DungeonUIAssetHelper.StyleSlicedFrame(leftImg, new Color(0.12f, 0.14f, 0.20f, 0.95f));
-                    }
-
-                    // LeftHeader
-                    Transform lhT = leftT.Find("LeftHeader");
-                    if (lhT is RectTransform lhRT)
-                    {
-                        lhRT.anchorMin = new Vector2(0, 1);
-                        lhRT.anchorMax = new Vector2(1, 1);
-                        lhRT.pivot = new Vector2(0.5f, 1);
-                        lhRT.anchoredPosition = new Vector2(0, -6);
-                        lhRT.sizeDelta = new Vector2(-16, 32);
-
-                        TextMeshProUGUI lhTMP = lhT.GetComponent<TextMeshProUGUI>();
-                        if (lhTMP != null)
-                        {
-                            lhTMP.alignment = TextAlignmentOptions.Center;
-                            lhTMP.fontStyle = FontStyles.Bold;
-                            lhTMP.fontSize = 13.5f;
-                        }
-                    }
-
-                    // ChestScrollArea
-                    Transform scrollT = leftT.Find("ChestScrollArea");
-                    if (scrollT is RectTransform scrollRT)
-                    {
-                        scrollRT.anchorMin = Vector2.zero;
-                        scrollRT.anchorMax = Vector2.one;
-                        scrollRT.pivot = new Vector2(0.5f, 0.5f);
-                        scrollRT.offsetMin = new Vector2(8, 8);
-                        scrollRT.offsetMax = new Vector2(-8, -42);
-
-                        Transform vpT = scrollT.Find("Viewport");
-                        if (vpT is RectTransform vpRT)
-                        {
-                            vpRT.anchorMin = Vector2.zero;
-                            vpRT.anchorMax = Vector2.one;
-                            vpRT.pivot = new Vector2(0.5f, 0.5f);
-                            vpRT.offsetMin = Vector2.zero;
-                            vpRT.offsetMax = new Vector2(-16, 0);
-                        }
-
-                        Transform chestSbT = scrollT.Find("VerticalScrollbar");
-                        if (chestSbT is RectTransform chestSbRT)
-                        {
-                            chestSbRT.anchorMin = new Vector2(1, 0);
-                            chestSbRT.anchorMax = new Vector2(1, 1);
-                            chestSbRT.pivot = new Vector2(1, 0.5f);
-                            chestSbRT.anchoredPosition = Vector2.zero;
-                            chestSbRT.sizeDelta = new Vector2(12, 0);
-                        }
-                    }
-                }
-
-                // RightBackpackPanel: 50% of modal width
-                Transform rightT = bodyT.Find("RightBackpackPanel");
-                if (rightT is RectTransform rightRT)
-                {
-                    rightRT.anchorMin = new Vector2(0.50f, 0);
-                    rightRT.anchorMax = new Vector2(1, 1);
-                    rightRT.pivot = new Vector2(0.5f, 0.5f);
-                    rightRT.offsetMin = new Vector2(6, 0);
-                    rightRT.offsetMax = Vector2.zero;
-
-                    Image rightImg = rightT.GetComponent<Image>();
-                    if (rightImg != null)
-                    {
-                        DungeonUIAssetHelper.StyleSlicedFrame(rightImg, new Color(0.12f, 0.14f, 0.20f, 0.95f));
-                    }
-
-                    // RightHeader
-                    Transform rhT = rightT.Find("RightHeader");
-                    if (rhT is RectTransform rhRT)
-                    {
-                        rhRT.anchorMin = new Vector2(0, 1);
-                        rhRT.anchorMax = new Vector2(1, 1);
-                        rhRT.pivot = new Vector2(0.5f, 1);
-                        rhRT.anchoredPosition = new Vector2(0, -6);
-                        rhRT.sizeDelta = new Vector2(-16, 32);
-
-                        TextMeshProUGUI rhTMP = rhT.GetComponent<TextMeshProUGUI>();
-                        if (rhTMP != null)
-                        {
-                            rhTMP.alignment = TextAlignmentOptions.Center;
-                            rhTMP.fontStyle = FontStyles.Bold;
-                            rhTMP.fontSize = 13.5f;
-                        }
-                    }
-
-                    // BackpackScrollArea
-                    Transform bpScrollT = rightT.Find("BackpackScrollArea");
-                    if (bpScrollT is RectTransform bpScrollRT)
-                    {
-                        bpScrollRT.anchorMin = Vector2.zero;
-                        bpScrollRT.anchorMax = Vector2.one;
-                        bpScrollRT.pivot = new Vector2(0.5f, 0.5f);
-                        bpScrollRT.offsetMin = new Vector2(8, 8);
-                        bpScrollRT.offsetMax = new Vector2(-8, -42);
-
-                        Transform bpVpT = bpScrollT.Find("Viewport");
-                        if (bpVpT is RectTransform bpVpRT)
-                        {
-                            bpVpRT.anchorMin = Vector2.zero;
-                            bpVpRT.anchorMax = Vector2.one;
-                            bpVpRT.pivot = new Vector2(0.5f, 0.5f);
-                            bpVpRT.offsetMin = Vector2.zero;
-                            bpVpRT.offsetMax = new Vector2(-16, 0);
-
-                            if (bpVpT.GetComponent<RectMask2D>() == null)
-                            {
-                                bpVpT.gameObject.AddComponent<RectMask2D>();
-                            }
-                        }
-
-                        Transform bpSbT = bpScrollT.Find("VerticalScrollbar");
-                        if (bpSbT is RectTransform bpSbRT)
-                        {
-                            bpSbRT.anchorMin = new Vector2(1, 0);
-                            bpSbRT.anchorMax = new Vector2(1, 1);
-                            bpSbRT.pivot = new Vector2(1, 0.5f);
-                            bpSbRT.anchoredPosition = Vector2.zero;
-                            bpSbRT.sizeDelta = new Vector2(12, 0);
-                        }
-
-                        ScrollRect bpSR = bpScrollT.GetComponent<ScrollRect>();
-                        if (bpSR != null)
-                        {
-                            if (bpVpT is RectTransform bpVpRT_cast) bpSR.viewport = bpVpRT_cast;
-                            if (backpackSlotsParent != null) bpSR.content = backpackSlotsParent;
-                            bpSR.horizontal = false;
-                            bpSR.vertical = true;
-                            bpSR.movementType = ScrollRect.MovementType.Clamped;
-                            bpSR.scrollSensitivity = 25f;
-                            bpSR.verticalScrollbarVisibility = ScrollRect.ScrollbarVisibility.AutoHide;
-                        }
-                    }
-                }
-            }
-        }
-
-        // Configure chestItemsContainer layout
-        if (chestItemsContainer != null)
-        {
-            chestItemsContainer.anchorMin = new Vector2(0, 1);
-            chestItemsContainer.anchorMax = new Vector2(1, 1);
-            chestItemsContainer.pivot = new Vector2(0.5f, 1);
-            chestItemsContainer.anchoredPosition = Vector2.zero;
-            chestItemsContainer.sizeDelta = Vector2.zero;
-
-            VerticalLayoutGroup vlg = chestItemsContainer.GetComponent<VerticalLayoutGroup>();
-            if (vlg != null)
-            {
-                vlg.padding = new RectOffset(6, 6, 6, 6);
-                vlg.spacing = 8f;
-                vlg.childControlWidth = true;
-                vlg.childControlHeight = true;
-                vlg.childForceExpandWidth = true;
-                vlg.childForceExpandHeight = false;
-            }
-
-            ContentSizeFitter csf = chestItemsContainer.GetComponent<ContentSizeFitter>();
-            if (csf != null)
-            {
-                csf.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
-            }
-        }
-
-        // Configure backpackSlotsParent layout (centered 6 columns)
-        if (backpackSlotsParent != null)
-        {
-            backpackSlotsParent.anchorMin = new Vector2(0, 1);
-            backpackSlotsParent.anchorMax = new Vector2(1, 1);
-            backpackSlotsParent.pivot = new Vector2(0.5f, 1);
-            backpackSlotsParent.anchoredPosition = Vector2.zero;
-            backpackSlotsParent.sizeDelta = Vector2.zero;
-
-            GridLayoutGroup glg = backpackSlotsParent.GetComponent<GridLayoutGroup>();
-            if (glg != null)
-            {
-                glg.cellSize = new Vector2(52, 52);
-                glg.spacing = new Vector2(6, 6);
-                glg.padding = new RectOffset(6, 6, 6, 6);
-                glg.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
-                glg.constraintCount = 6;
-                glg.childAlignment = TextAnchor.UpperCenter;
-            }
-
-            ContentSizeFitter csf = backpackSlotsParent.GetComponent<ContentSizeFitter>();
-            if (csf != null)
-            {
-                csf.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
-            }
-        }
+        // UI layout and hierarchy are authored directly in the scene.
     }
 
     private void CreateRewardRow(ItemSlot slot, int slotIndex)
     {
-        if (slot == null || slot.itemData == null || slot.amount <= 0) return;
+        if (slot == null || slot.itemData == null || slot.amount <= 0 || chestItemsContainer == null) return;
         ItemData item = slot.itemData;
 
-        // Container: horizontal row
-        GameObject rowGO = new($"RewardItem_{slotIndex}_{item.itemName}", typeof(RectTransform), typeof(Image), typeof(HorizontalLayoutGroup), typeof(LayoutElement));
-        rowGO.transform.SetParent(chestItemsContainer, false);
+        Transform template = chestItemsContainer.Find("RewardRowTemplate");
+        GameObject rowGO = template != null 
+            ? Instantiate(template.gameObject, chestItemsContainer) 
+            : null;
 
-        RectTransform rowRT = rowGO.GetComponent<RectTransform>();
-        rowRT.anchorMin = new Vector2(0, 1);
-        rowRT.anchorMax = new Vector2(1, 1);
-        rowRT.pivot = new Vector2(0, 1); // Top-left pivot
-        rowRT.anchoredPosition = new Vector2(0, -slotIndex * (52f + 6f));
-        rowRT.sizeDelta = new Vector2(0, 52);
+        if (rowGO == null) return;
 
-        LayoutElement le = rowGO.GetComponent<LayoutElement>();
-        le.minHeight = 52f;
-        le.preferredHeight = 52f;
-        le.flexibleHeight = 0f;
-        le.minWidth = 320f;
-        le.flexibleWidth = 1f;
+        rowGO.name = $"RewardItem_{slotIndex}_{item.itemName}";
+        rowGO.SetActive(true);
 
-        Image bg = rowGO.GetComponent<Image>();
-        DungeonUIAssetHelper.StyleSlicedFrame(bg, new Color(0.13f, 0.16f, 0.22f, 0.98f));
-
-        HorizontalLayoutGroup hlg = rowGO.GetComponent<HorizontalLayoutGroup>();
-        hlg.padding = new RectOffset(8, 8, 5, 5);
-        hlg.spacing = 8;
-        hlg.childControlWidth = false;
-        hlg.childControlHeight = true;
-        hlg.childForceExpandWidth = false;
-        hlg.childForceExpandHeight = true;
-
-        // 1. Slot Box with Icon (Left: 42x42)
-        GameObject slotBoxGO = new("SlotBox", typeof(RectTransform), typeof(Image));
-        slotBoxGO.transform.SetParent(rowGO.transform, false);
-        slotBoxGO.GetComponent<RectTransform>().sizeDelta = new Vector2(42, 42);
-        Image slotBoxImg = slotBoxGO.GetComponent<Image>();
-        DungeonUIAssetHelper.StyleSlotImage(slotBoxImg, new Color(0.22f, 0.26f, 0.36f, 1f));
-
-        GameObject iconGO = new("Icon", typeof(RectTransform), typeof(Image));
-        iconGO.transform.SetParent(slotBoxGO.transform, false);
-        RectTransform iconRT = iconGO.GetComponent<RectTransform>();
-        iconRT.anchorMin = new Vector2(0.5f, 0.5f);
-        iconRT.anchorMax = new Vector2(0.5f, 0.5f);
-        iconRT.anchoredPosition = Vector2.zero;
-        iconRT.sizeDelta = new Vector2(30, 30);
-        Image iconImg = iconGO.GetComponent<Image>();
-        iconImg.preserveAspect = true;
-        iconImg.sprite = item.itemIcon;
-
-        // 2. Info Label (Center: 240x42)
-        GameObject infoGO = new("Info", typeof(RectTransform), typeof(TextMeshProUGUI));
-        infoGO.transform.SetParent(rowGO.transform, false);
-        infoGO.GetComponent<RectTransform>().sizeDelta = new Vector2(240, 42);
-
-        TextMeshProUGUI infoTMP = infoGO.GetComponent<TextMeshProUGUI>();
-        DungeonUIAssetHelper.ApplyFont(infoTMP, withOutline: true);
-        infoTMP.fontSize = 11.5f;
-        infoTMP.alignment = TextAlignmentOptions.MidlineLeft;
-        string tag = GetItemTag(item);
-        infoTMP.text = $"<b>{item.itemName}</b> <color=#FFD700>x{slot.amount}</color> {tag}\n<size=10.5>{GetItemDescription(item)}</size>";
-
-        // 3. Take Button (Right: 75x34)
-        GameObject btnGO = new("TakeBtn", typeof(RectTransform), typeof(Image), typeof(Button));
-        btnGO.transform.SetParent(rowGO.transform, false);
-        btnGO.GetComponent<RectTransform>().sizeDelta = new Vector2(75, 34);
-
-        Image btnImg = btnGO.GetComponent<Image>();
-        DungeonUIAssetHelper.StyleSlicedFrame(btnImg, new Color(0.18f, 0.58f, 0.32f, 1f));
-
-        Button btn = btnGO.GetComponent<Button>();
-        ItemSlot slotRef = slot;
-        btn.onClick.AddListener(() =>
+        Transform slotBoxTrans = rowGO.transform.Find("SlotBox");
+        if (slotBoxTrans != null)
         {
-            btn.interactable = false;
-            OnTakeItemClicked(slotRef);
-        });
+            Transform iconTrans = slotBoxTrans.Find("Icon");
+            if (iconTrans != null)
+            {
+                Image iconImg = iconTrans.GetComponent<Image>();
+                if (iconImg != null)
+                {
+                    iconImg.preserveAspect = true;
+                    iconImg.sprite = item.itemIcon;
+                }
+            }
+        }
 
-        GameObject btnTextGO = new("Text", typeof(RectTransform), typeof(TextMeshProUGUI));
-        btnTextGO.transform.SetParent(btnGO.transform, false);
-        RectTransform btnTextRT = btnTextGO.GetComponent<RectTransform>();
-        btnTextRT.anchorMin = Vector2.zero;
-        btnTextRT.anchorMax = Vector2.one;
-        btnTextRT.sizeDelta = Vector2.zero;
+        Transform infoTrans = rowGO.transform.Find("Info");
+        if (infoTrans != null)
+        {
+            TextMeshProUGUI infoTMP = infoTrans.GetComponent<TextMeshProUGUI>();
+            if (infoTMP != null)
+            {
+                
+                infoTMP.fontSize = 11.5f;
+                infoTMP.alignment = TextAlignmentOptions.MidlineLeft;
+                string tag = GetItemTag(item);
+                infoTMP.text = $"<b>{item.itemName}</b> <color=#FFD700>x{slot.amount}</color> {tag}\n<size=10.5>{GetItemDescription(item)}</size>";
+            }
+        }
 
-        TextMeshProUGUI btnText = btnTextGO.GetComponent<TextMeshProUGUI>();
-        DungeonUIAssetHelper.ApplyFont(btnText);
-        btnText.fontSize = 11.5f;
-        btnText.fontStyle = FontStyles.Bold;
-        btnText.alignment = TextAlignmentOptions.Center;
-        btnText.color = Color.white;
-        btnText.text = "NHẬN";
+        Transform btnTrans = rowGO.transform.Find("TakeBtn");
+        if (btnTrans != null)
+        {
+            Button btn = btnTrans.GetComponent<Button>();
+            if (btn != null)
+            {
+                btn.onClick.RemoveAllListeners();
+                ItemSlot slotRef = slot;
+                btn.onClick.AddListener(() =>
+                {
+                    btn.interactable = false;
+                    OnTakeItemClicked(slotRef);
+                });
+            }
+        }
 
         activeRewardRows.Add(rowGO);
     }

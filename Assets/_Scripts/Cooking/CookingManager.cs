@@ -555,16 +555,35 @@ public class CookingManager : MonoBehaviour
         {
             // Check if consuming ingredients will free up at least 1 slot in the primary container
             bool willFreeSlot = false;
-            for (int i = 0; i < recipe.ingredients.Length; i++)
+            if (recipe.isCategoryRecipe)
             {
-                ItemRequirement req = recipe.ingredients[i];
-                if (req == null || req.item == null || req.amount <= 0) continue;
-
-                int countInPrimary = primaryResultContainer.GetItemCount(req.item);
-                if (countInPrimary > 0 && countInPrimary <= req.amount)
+                for (int s = 0; s < primaryResultContainer.itemSlots.Length; s++)
                 {
-                    willFreeSlot = true;
-                    break;
+                    var slot = primaryResultContainer.itemSlots[s];
+                    if (slot != null && slot.itemData != null && slot.amount > 0)
+                    {
+                        if ((recipe.requiredMeatCount > 0 && IsMeatIngredient(slot.itemData)) ||
+                            (recipe.requiredVeggieCount > 0 && IsVeggieIngredient(slot.itemData)))
+                        {
+                            willFreeSlot = true;
+                            break;
+                        }
+                    }
+                }
+            }
+            else if (recipe.ingredients != null)
+            {
+                for (int i = 0; i < recipe.ingredients.Length; i++)
+                {
+                    ItemRequirement req = recipe.ingredients[i];
+                    if (req == null || req.item == null || req.amount <= 0) continue;
+
+                    int countInPrimary = primaryResultContainer.GetItemCount(req.item);
+                    if (countInPrimary > 0 && countInPrimary <= req.amount)
+                    {
+                        willFreeSlot = true;
+                        break;
+                    }
                 }
             }
 
@@ -581,31 +600,71 @@ public class CookingManager : MonoBehaviour
         List<(ItemContainer container, ItemData item, int amount)> deductions = new();
         bool allDeducted = true;
 
-        for (int i = 0; i < recipe.ingredients.Length; i++)
+        if (recipe.isCategoryRecipe)
         {
-            ItemRequirement req = recipe.ingredients[i];
-            if (req == null || req.item == null || req.amount <= 0) continue;
+            int meatNeeded = recipe.requiredMeatCount;
+            int veggieNeeded = recipe.requiredVeggieCount;
 
-            int remainingToDeduct = req.amount;
-            for (int c = 0; c < ingredientContainers.Length && remainingToDeduct > 0; c++)
+            for (int c = 0; c < ingredientContainers.Length; c++)
             {
                 ItemContainer cont = ingredientContainers[c];
-                if (cont == null) continue;
+                if (cont == null || cont.itemSlots == null) continue;
 
-                int hasInThis = cont.GetItemCount(req.item);
-                if (hasInThis > 0)
+                for (int s = 0; s < cont.itemSlots.Length; s++)
                 {
-                    int take = Mathf.Min(remainingToDeduct, hasInThis);
-                    cont.RemoveItem(req.item, take);
-                    deductions.Add((cont, req.item, take));
-                    remainingToDeduct -= take;
+                    ItemSlot slot = cont.itemSlots[s];
+                    if (slot == null || slot.itemData == null || slot.amount <= 0) continue;
+
+                    if (meatNeeded > 0 && IsMeatIngredient(slot.itemData))
+                    {
+                        int take = Mathf.Min(meatNeeded, slot.amount);
+                        cont.RemoveItem(slot.itemData, take);
+                        deductions.Add((cont, slot.itemData, take));
+                        meatNeeded -= take;
+                    }
+                    else if (veggieNeeded > 0 && IsVeggieIngredient(slot.itemData))
+                    {
+                        int take = Mathf.Min(veggieNeeded, slot.amount);
+                        cont.RemoveItem(slot.itemData, take);
+                        deductions.Add((cont, slot.itemData, take));
+                        veggieNeeded -= take;
+                    }
                 }
             }
 
-            if (remainingToDeduct > 0)
+            if (meatNeeded > 0 || veggieNeeded > 0)
             {
                 allDeducted = false;
-                break;
+            }
+        }
+        else if (recipe.ingredients != null)
+        {
+            for (int i = 0; i < recipe.ingredients.Length; i++)
+            {
+                ItemRequirement req = recipe.ingredients[i];
+                if (req == null || req.item == null || req.amount <= 0) continue;
+
+                int remainingToDeduct = req.amount;
+                for (int c = 0; c < ingredientContainers.Length && remainingToDeduct > 0; c++)
+                {
+                    ItemContainer cont = ingredientContainers[c];
+                    if (cont == null) continue;
+
+                    int hasInThis = cont.GetItemCount(req.item);
+                    if (hasInThis > 0)
+                    {
+                        int take = Mathf.Min(remainingToDeduct, hasInThis);
+                        cont.RemoveItem(req.item, take);
+                        deductions.Add((cont, req.item, take));
+                        remainingToDeduct -= take;
+                    }
+                }
+
+                if (remainingToDeduct > 0)
+                {
+                    allDeducted = false;
+                    break;
+                }
             }
         }
 
@@ -627,6 +686,7 @@ public class CookingManager : MonoBehaviour
 
         // Add cooked food product
         primaryResultContainer.AddItem(recipe.resultFood, recipe.resultAmount);
+        PlayerStats.Instance?.SaveBackpack(false);
 
         if (ProgressionManager.Instance != null)
         {

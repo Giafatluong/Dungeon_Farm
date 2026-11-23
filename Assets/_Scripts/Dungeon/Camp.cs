@@ -59,6 +59,7 @@ public class Camp : MonoBehaviour
         isCampOpen = false;
         DungeonTutorialController.Instance?.HideBanner();
         DungeonTutorialController.Instance?.HidePointer();
+        PlayerStats.Instance?.SaveBackpack(false);
         OnCampClosed?.Invoke();
     }
 

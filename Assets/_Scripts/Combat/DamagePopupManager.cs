@@ -27,9 +27,7 @@ public class DamagePopupManager : MonoBehaviour
             Instance = found;
             return Instance;
         }
-        GameObject go = new GameObject("DamagePopupManager_Runtime");
-        Instance = go.AddComponent<DamagePopupManager>();
-        return Instance;
+        return null;
     }
 
     private void Awake()
@@ -113,33 +111,14 @@ public class DamagePopupManager : MonoBehaviour
         SpawnPopup(prefabToSpawn, worldPos, text, color, size);
     }
 
-    private static GameObject CreateFallbackPopup(string content, Color color, float size)
-    {
-        GameObject go = new GameObject("Popup_Fallback", typeof(TextMeshPro));
-        TextMeshPro tmp = go.GetComponent<TextMeshPro>();
-        tmp.text = content;
-        tmp.fontSize = size > 0 ? size : 4.5f;
-        tmp.alignment = TextAlignmentOptions.Center;
-        tmp.color = color != default ? color : Color.white;
-        tmp.sortingOrder = 50;
-        return go;
-    }
-
     private static void SpawnPopup(GameObject prefab, Vector3 worldPos, string content, Color customColor = default, float customSize = 0f)
     {
+        if (prefab == null) return;
+
         // Add slight random offset to prevent multiple damage numbers from overlapping
         Vector3 spawnPos = worldPos + new Vector3(Random.Range(-0.25f, 0.25f), Random.Range(-0.1f, 0.15f), 0f);
-        GameObject popup = null;
-
-        if (prefab != null)
-        {
-            popup = Instantiate(prefab, spawnPos, Quaternion.identity);
-        }
-        else
-        {
-            popup = CreateFallbackPopup(content, customColor, customSize);
-            popup.transform.position = spawnPos;
-        }
+        GameObject popup = Instantiate(prefab, spawnPos, Quaternion.identity);
+        if (popup == null) return;
 
         TMP_Text tmp = popup.GetComponentInChildren<TMP_Text>();
         if (tmp != null)

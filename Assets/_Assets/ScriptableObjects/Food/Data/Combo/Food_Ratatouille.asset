@@ -1,4 +1,4 @@
-%YAML 1.1
+﻿%YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
 --- !u!114 &11400000
 MonoBehaviour:
@@ -20,7 +20,14 @@ MonoBehaviour:
   isRare: 0
   description: "Món rau củ thập cẩm thanh đạm chế biến từ 4 loại nông sản bất kỳ. Dễ nấu, thanh nhiệt và phục hồi sinh lực hiệu quả."
   rarity: 1
-  hungerValue: 25
-  healthValue: 15
-  foodBuff: []
-
+  hungerValue: 30
+  healthValue: 16
+  foodBuff:
+  - buffs: {fileID: 11400000, guid: 2c54625ab304a2649b5fcfa7060c0828, type: 2}
+    buffDurationType: 1
+    buffDuration: 2
+    buffValue: 2
+  - buffs: {fileID: 11400000, guid: e4ce13189d79493419e78cd2185a7729, type: 2}
+    buffDurationType: 1
+    buffDuration: 2
+    buffValue: 2

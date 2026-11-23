@@ -719,6 +719,18 @@ public class ProgressionManager : MonoBehaviour
         Debug.Log("Player died! Run ended.");
         runActive = false;
 
+        if (inventory == null)
+        {
+            if (PlayerStats.Instance != null && PlayerStats.Instance.itemContainer != null)
+            {
+                inventory = PlayerStats.Instance.itemContainer;
+            }
+            else
+            {
+                inventory = GameSaveManager.GetBackpackContainer();
+            }
+        }
+
         bool keepLoot = HasBlessing(BlessingType.KeepLootOnDefeat);
         if (inventory != null)
         {
@@ -1060,6 +1072,7 @@ public class ProgressionManager : MonoBehaviour
         }
         InventoryButton.selectedItem = null;
         inventory.NotifyChange();
+        ItemContainerPersistence.SaveContainer(inventory, ItemContainerPersistence.BackpackKeyPrefix, flush: true);
     }
 }
 

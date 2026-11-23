@@ -487,6 +487,7 @@ public class DungeonEventManager : MonoBehaviour
         if (choice.requiredItem != null && choice.requiredItemAmount > 0 && backpack != null)
         {
             backpack.RemoveItem(choice.requiredItem, choice.requiredItemAmount);
+            PlayerStats.Instance?.SaveBackpack(false);
         }
 
         // Handle Gamble / Risk
@@ -552,6 +553,7 @@ public class DungeonEventManager : MonoBehaviour
             else
             {
                 backpack.AddItem(choice.rewardItem, choice.rewardItemAmount);
+                PlayerStats.Instance?.SaveBackpack(false);
                 if (choice.rewardItem.name.ToLower().Contains("seed") && ProgressionManager.Instance != null)
                 {
                     ProgressionManager.Instance.UnlockSeed(choice.rewardItem);

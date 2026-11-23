@@ -74,6 +74,23 @@ public class GameSaveManager : MonoBehaviour
         DontDestroyOnLoad(gameObject);
     }
 
+    private void OnEnable()
+    {
+        SceneManager.sceneLoaded += HandleSceneLoaded;
+    }
+
+    private void OnDisable()
+    {
+        SceneManager.sceneLoaded -= HandleSceneLoaded;
+    }
+
+    private void HandleSceneLoaded(Scene scene, LoadSceneMode mode)
+    {
+        _cachedPlayerTransform = null;
+        _cachedBackpackContainer = null;
+        _cachedChestContainer = null;
+    }
+
     private void OnApplicationQuit()
     {
         Debug.Log("[GameSaveManager] Application quitting -> Auto-saving game state...");
@@ -166,7 +183,7 @@ public class GameSaveManager : MonoBehaviour
         string activeSceneName = SceneManager.GetActiveScene().name;
         if (!activeSceneName.Equals("Base", System.StringComparison.OrdinalIgnoreCase)) return;
 
-        if (_cachedPlayerTransform == null)
+        if (_cachedPlayerTransform == null || _cachedPlayerTransform.gameObject == null)
         {
             if (PlayerMovement.Instance != null) _cachedPlayerTransform = PlayerMovement.Instance.transform;
             else if (PlayerStats.Instance != null) _cachedPlayerTransform = PlayerStats.Instance.transform;
@@ -177,7 +194,7 @@ public class GameSaveManager : MonoBehaviour
             }
         }
 
-        if (_cachedPlayerTransform != null)
+        if (_cachedPlayerTransform != null && _cachedPlayerTransform.gameObject != null)
         {
             Vector3 pos = _cachedPlayerTransform.position;
             if (!float.IsNaN(pos.x) && !float.IsNaN(pos.y))
@@ -196,7 +213,7 @@ public class GameSaveManager : MonoBehaviour
     /// </summary>
     public static bool RestorePlayerPosition()
     {
-        if (SceneTransitionManager.SpawnAtDungeonEntranceOnBaseLoad) return false;
+        if (SceneTransitionManager.SpawnAtDungeonEntranceOnBaseLoad || PlayerPrefs.GetInt(DungeonEntrance.SpawnAtEntranceKey, 0) == 1) return false;
 
         string activeSceneName = SceneManager.GetActiveScene().name;
         if (!activeSceneName.Equals("Base", System.StringComparison.OrdinalIgnoreCase)) return false;

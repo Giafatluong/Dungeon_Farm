@@ -508,6 +508,7 @@ public class CombatManager : MonoBehaviour
 
         bool hasBastion = ProgressionManager.Instance != null && ProgressionManager.Instance.HasBlessing(BlessingType.BastionStrike);
         bool isFirstDefend = !hasDefendedThisTurn;
+        hasDefendedThisTurn = true;
 
         playerStats.Defend();
         playerStats.currentAP--;
@@ -515,7 +516,6 @@ public class CombatManager : MonoBehaviour
         // Blessing: Bastion Strike - First defend in a turn restores 1 AP
         if (hasBastion && isFirstDefend)
         {
-            hasDefendedThisTurn = true;
             playerStats.currentAP = Mathf.Min(playerStats.maxAP, playerStats.currentAP + 1);
             DamagePopupManager.ShowText(playerStats.transform.position + Vector3.up * 1.5f, "+1 Thể Lực", new Color(1f, 0.8f, 0.2f), 4.5f);
             LogMessage("[Phước Lành: Pháo Đài] Lần thủ đầu tiên hồi lại +1 Thể lực!");
@@ -555,9 +555,10 @@ public class CombatManager : MonoBehaviour
 
         StartPlayerActionCooldown();
 
+        hasEatenThisTurn = true;
+
         if (isFreeEat)
         {
-            hasEatenThisTurn = true;
             DamagePopupManager.ShowText(playerStats.transform.position + Vector3.up * 1.4f, "Feast: 0 AP!", new Color(1f, 0.5f, 0.8f), 4.5f);
             LogMessage($"[Phước Lành: Tiệc Vô Tận] Ăn {food.itemName} mà không tốn AP!");
         }
@@ -605,7 +606,8 @@ public class CombatManager : MonoBehaviour
     /// </summary>
     public void ReflectDamageToCurrentEnemy(int reflectedDamage)
     {
-        if (reflectedDamage <= 0 || enemies == null) return;
+        if (reflectedDamage <= 0 || enemies == null || !isCombatActive) return;
+        if (playerStats != null && playerStats.currentHealth <= 0) return;
 
         EnemyStats target = currentActingEnemy != null && currentActingEnemy.currentHealth > 0
             ? currentActingEnemy
@@ -677,6 +679,11 @@ public class CombatManager : MonoBehaviour
                     LogMessage($"Rơi vật phẩm: {drops[i].itemData.itemName} x{drops[i].amount}");
                 }
             }
+        }
+
+        if (targetSelector != null && targetSelector.selectedEnemy == deadEnemy)
+        {
+            targetSelector.SelectNextLivingEnemy(deadEnemy);
         }
 
         CheckAllEnemiesDead();
@@ -754,6 +761,14 @@ public class CombatManager : MonoBehaviour
         }
 
         OnCombatEnded?.Invoke();
+        if (victory)
+        {
+            AudioManager.Instance?.PlayVictoryJingle();
+        }
+        else if (playerStats != null && playerStats.currentHealth > 0)
+        {
+            AudioManager.Instance?.PlayDefeatJingle();
+        }
 
         if (victory)
         {

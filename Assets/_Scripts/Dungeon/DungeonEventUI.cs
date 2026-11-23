@@ -15,6 +15,12 @@ public class DungeonEventUI : MonoBehaviour
     private static DungeonEventUI _instance;
     public static DungeonEventUI Instance => _instance;
 
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics()
+    {
+        _instance = null;
+    }
+
     public static DungeonEventUI EnsureInstance()
     {
         if (_instance != null) return _instance;
@@ -23,16 +29,6 @@ public class DungeonEventUI : MonoBehaviour
         if (found != null)
         {
             _instance = found;
-            return _instance;
-        }
-
-        Canvas canvas = DungeonUIAssetHelper.GetMainScreenCanvas();
-        if (canvas != null)
-        {
-            GameObject go = new("DungeonEventUI");
-            go.transform.SetParent(canvas.transform, false);
-            _instance = go.AddComponent<DungeonEventUI>();
-            _instance.canvas = canvas;
             return _instance;
         }
 
@@ -77,6 +73,7 @@ public class DungeonEventUI : MonoBehaviour
         {
             eventPanel.SetActive(false);
         }
+        UIEscapeManager.NotifyModalClosed("DungeonEvent");
 
         // Fix Bug 2: Bind continueButton listener
         if (continueButton != null)
@@ -126,6 +123,7 @@ public class DungeonEventUI : MonoBehaviour
             eventPanel.SetActive(true);
             eventPanel.transform.SetAsLastSibling();
         }
+        UIEscapeManager.NotifyModalOpened("DungeonEvent");
 
         if (continueButton != null)
         {
@@ -143,10 +141,12 @@ public class DungeonEventUI : MonoBehaviour
 
     public void Close()
     {
+        PlayerStats.Instance?.SaveBackpack(false);
         if (eventPanel != null)
         {
             eventPanel.SetActive(false);
         }
+        UIEscapeManager.NotifyModalClosed("DungeonEvent");
 
         DungeonTutorialController.Instance?.HideBanner();
         DungeonTutorialController.Instance?.HidePointer();
@@ -195,38 +195,37 @@ public class DungeonEventUI : MonoBehaviour
 
     private void BuildChoiceButtons()
     {
-        // Clean up any existing choice buttons in container
-        if (choicesContainer != null)
+        if (choicesContainer == null) return;
+
+        Transform templateTrans = choicesContainer.Find("ChoiceButtonTemplate");
+        if (templateTrans != null) templateTrans.gameObject.SetActive(false);
+
+        // Clean up any existing spawned choice buttons in container
+        List<Transform> toRemove = new();
+        foreach (Transform child in choicesContainer)
         {
-            List<Transform> toRemove = new();
-            foreach (Transform child in choicesContainer)
-            {
-                if (child != null) toRemove.Add(child);
-            }
-            for (int i = 0; i < toRemove.Count; i++)
-            {
-                toRemove[i].SetParent(null);
-                Destroy(toRemove[i].gameObject);
-            }
+            if (child != null && child != templateTrans) toRemove.Add(child);
+        }
+        for (int i = 0; i < toRemove.Count; i++)
+        {
+            toRemove[i].SetParent(null);
+            Destroy(toRemove[i].gameObject);
         }
         activeChoiceButtons.Clear();
 
-        if (currentEvent == null || currentEvent.choices == null || choicesContainer == null)
+        if (currentEvent == null || currentEvent.choices == null || templateTrans == null)
             return;
 
-        // Disable any VerticalLayoutGroup on container to prevent delayed layout override / overlap conflicts
         VerticalLayoutGroup vlg = choicesContainer.GetComponent<VerticalLayoutGroup>();
         if (vlg != null)
         {
             vlg.enabled = false;
         }
 
-        int uiLayer = choicesContainer.gameObject.layer;
         float paddingTop = 8f;
         float buttonHeight = 44f;
         float spacing = 10f;
 
-        // Create button for each choice in event with rock-solid pixel-perfect positioning
         for (int i = 0; i < currentEvent.choices.Count; i++)
         {
             DungeonEventChoice choice = currentEvent.choices[i];
@@ -235,71 +234,63 @@ public class DungeonEventUI : MonoBehaviour
             string reason = string.Empty;
             bool canSelect = choice.isLeaveChoice || choice.CanPlayerSelect(currentPlayer, currentBackpack, out reason);
 
-            GameObject btnGO = new GameObject($"ChoiceButton_{i}", typeof(RectTransform), typeof(UnityEngine.UI.Image), typeof(UnityEngine.UI.Button));
-            btnGO.layer = uiLayer;
-            btnGO.transform.SetParent(choicesContainer, false);
+            GameObject btnGO = Instantiate(templateTrans.gameObject, choicesContainer, false);
+            btnGO.name = $"ChoiceButton_{i}";
+            btnGO.SetActive(true);
 
             RectTransform btnRT = btnGO.GetComponent<RectTransform>();
-            btnRT.anchorMin = new Vector2(0, 1);
-            btnRT.anchorMax = new Vector2(1, 1);
-            btnRT.pivot = new Vector2(0.5f, 1f);
-
-            float startY = -paddingTop - (i * (buttonHeight + spacing));
-            btnRT.anchoredPosition = new Vector2(0, startY);
-            btnRT.sizeDelta = new Vector2(-32f, buttonHeight);
+            if (btnRT != null)
+            {
+                float startY = -paddingTop - (i * (buttonHeight + spacing));
+                btnRT.anchoredPosition = new Vector2(0, startY);
+                btnRT.sizeDelta = new Vector2(-32f, buttonHeight);
+            }
 
             UnityEngine.UI.Image btnImg = btnGO.GetComponent<UnityEngine.UI.Image>();
             UnityEngine.UI.Button btn = btnGO.GetComponent<UnityEngine.UI.Button>();
 
-            if (canSelect)
+            if (btn != null && btnImg != null)
             {
-                DungeonUIAssetHelper.StyleButton(btn, btnImg, new Color(0.16f, 0.20f, 0.30f, 0.95f), new Color(0.26f, 0.32f, 0.45f, 1f));
-                btn.interactable = true;
-            }
-            else
-            {
-                DungeonUIAssetHelper.StyleButton(btn, btnImg, new Color(0.10f, 0.11f, 0.15f, 0.6f), new Color(0.10f, 0.11f, 0.15f, 0.6f));
-                btn.interactable = false;
-            }
-
-            Outline outline = btnGO.AddComponent<Outline>();
-            outline.effectColor = canSelect ? new Color(0.40f, 0.52f, 0.72f, 0.75f) : new Color(0.2f, 0.2f, 0.25f, 0.4f);
-            outline.effectDistance = new Vector2(1, -1);
-
-            // Label text
-            GameObject textGO = new GameObject("Label", typeof(RectTransform), typeof(TMPro.TextMeshProUGUI));
-            textGO.layer = uiLayer;
-            textGO.transform.SetParent(btnGO.transform, false);
-            RectTransform textRT = textGO.GetComponent<RectTransform>();
-            textRT.anchorMin = Vector2.zero;
-            textRT.anchorMax = Vector2.one;
-            textRT.sizeDelta = Vector2.zero;
-            textRT.offsetMin = new Vector2(18, 0);
-            textRT.offsetMax = new Vector2(-18, 0);
-
-            TMPro.TextMeshProUGUI label = textGO.GetComponent<TMPro.TextMeshProUGUI>();
-            DungeonUIAssetHelper.ApplyFont(label);
-            label.fontSize = 12.5f;
-            label.alignment = TMPro.TextAlignmentOptions.MidlineLeft;
-            label.textWrappingMode = TMPro.TextWrappingModes.NoWrap;
-            label.overflowMode = TMPro.TextOverflowModes.Ellipsis;
-            label.raycastTarget = false;
-            label.color = Color.white;
-
-            if (canSelect)
-            {
-                label.text = string.IsNullOrEmpty(choice.choiceDetails)
-                    ? $"<b><color=#FFD070>{choice.choiceLabel}</color></b>"
-                    : $"<b><color=#FFD070>{choice.choiceLabel}</color></b>   <size=11.5><color=#D0D8E6>{choice.choiceDetails}</color></size>";
-            }
-            else
-            {
-                label.text = $"<b><color=#777777>{choice.choiceLabel}</color></b>   <size=11.5><color=#FF6666><b>[Thiếu: {reason}]</b></color></size>";
+                if (canSelect)
+                {
+                    DungeonUIAssetHelper.StyleButton(btn, btnImg, new Color(0.16f, 0.20f, 0.30f, 0.95f), new Color(0.26f, 0.32f, 0.45f, 1f));
+                    btn.interactable = true;
+                }
+                else
+                {
+                    DungeonUIAssetHelper.StyleButton(btn, btnImg, new Color(0.10f, 0.11f, 0.15f, 0.6f), new Color(0.10f, 0.11f, 0.15f, 0.6f));
+                    btn.interactable = false;
+                }
             }
 
-            // Bind listener (capture local index)
-            DungeonEventChoice capturedChoice = choice;
-            btn.onClick.AddListener(() => OnChoiceSelected(capturedChoice));
+            Outline outline = btnGO.GetComponent<Outline>();
+            if (outline != null)
+            {
+                outline.effectColor = canSelect ? new Color(0.40f, 0.52f, 0.72f, 0.75f) : new Color(0.2f, 0.2f, 0.25f, 0.4f);
+            }
+
+            TMPro.TextMeshProUGUI label = btnGO.GetComponentInChildren<TMPro.TextMeshProUGUI>(true);
+            if (label != null)
+            {
+                
+                if (canSelect)
+                {
+                    label.text = string.IsNullOrEmpty(choice.choiceDetails)
+                        ? $"<b><color=#FFD070>{choice.choiceLabel}</color></b>"
+                        : $"<b><color=#FFD070>{choice.choiceLabel}</color></b>   <size=11.5><color=#D0D8E6>{choice.choiceDetails}</color></size>";
+                }
+                else
+                {
+                    label.text = $"<b><color=#777777>{choice.choiceLabel}</color></b>   <size=11.5><color=#FF6666><b>[Thiếu: {reason}]</b></color></size>";
+                }
+            }
+
+            if (btn != null)
+            {
+                DungeonEventChoice capturedChoice = choice;
+                btn.onClick.RemoveAllListeners();
+                btn.onClick.AddListener(() => OnChoiceSelected(capturedChoice));
+            }
 
             activeChoiceButtons.Add(btnGO);
         }
@@ -387,17 +378,11 @@ public class DungeonEventUI : MonoBehaviour
         {
             continueButton.gameObject.SetActive(true);
         }
-        else
+        else if (eventPanel != null)
         {
-            // Fallback: make the whole panel clickable to close
-            Debug.LogWarning("[DungeonEventUI] continueButton is null - using panel click fallback.");
-            if (eventPanel != null)
+            var clickClose = eventPanel.GetComponent<UnityEngine.UI.Button>();
+            if (clickClose != null)
             {
-                var clickClose = eventPanel.GetComponent<UnityEngine.UI.Button>();
-                if (clickClose == null)
-                {
-                    clickClose = eventPanel.AddComponent<UnityEngine.UI.Button>();
-                }
                 clickClose.onClick.RemoveAllListeners();
                 clickClose.onClick.AddListener(OnContinueClicked);
             }
