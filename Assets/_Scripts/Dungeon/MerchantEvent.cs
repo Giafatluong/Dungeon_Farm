@@ -5,6 +5,12 @@ public class MerchantEvent : MonoBehaviour
 {
     public static MerchantEvent Instance { get; private set; }
 
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics()
+    {
+        Instance = null;
+    }
+
     [System.Serializable]
     public class FloorMerchantStatus
     {
@@ -541,11 +547,17 @@ public class MerchantEvent : MonoBehaviour
         if (GetItemCount(container, trade.inputSeed) < trade.inputAmount)
             return false;
 
-        return HasContainerSpaceFor(container, trade.inputSeed, trade.inputAmount, trade.outputSeed);
+        return HasContainerSpaceFor(container, trade.inputSeed, trade.inputAmount, trade.outputSeed, trade.outputAmount);
     }
 
     public bool TradeSeed(SeedTrade trade, ItemContainer container)
     {
+        if (trade == null || container == null || trade.inputSeed == null || trade.outputSeed == null || trade.inputAmount <= 0 || trade.outputAmount <= 0)
+        {
+            OnTradeFailed?.Invoke("Dữ liệu trao đổi không hợp lệ.");
+            return false;
+        }
+
         if (!merchantActive)
         {
             OnTradeFailed?.Invoke("Thương nhân đã rời đi.");
@@ -558,7 +570,7 @@ public class MerchantEvent : MonoBehaviour
             return false;
         }
 
-        if (!HasContainerSpaceFor(container, trade.inputSeed, trade.inputAmount, trade.outputSeed))
+        if (!HasContainerSpaceFor(container, trade.inputSeed, trade.inputAmount, trade.outputSeed, trade.outputAmount))
         {
             OnTradeFailed?.Invoke("Ba lô đã đầy! Không thể nhận hạt giống mới.");
             return false;
@@ -588,11 +600,17 @@ public class MerchantEvent : MonoBehaviour
         if (GetItemCount(container, trade.inputProduce) < trade.inputAmount)
             return false;
 
-        return HasContainerSpaceFor(container, trade.inputProduce, trade.inputAmount, trade.outputFood);
+        return HasContainerSpaceFor(container, trade.inputProduce, trade.inputAmount, trade.outputFood, trade.outputAmount);
     }
 
     public bool TradeRation(RationTrade trade, ItemContainer container)
     {
+        if (trade == null || container == null || trade.inputProduce == null || trade.outputFood == null || trade.inputAmount <= 0 || trade.outputAmount <= 0)
+        {
+            OnTradeFailed?.Invoke("Dữ liệu trao đổi không hợp lệ.");
+            return false;
+        }
+
         if (!merchantActive)
         {
             OnTradeFailed?.Invoke("Thương nhân đã rời đi.");
@@ -605,7 +623,7 @@ public class MerchantEvent : MonoBehaviour
             return false;
         }
 
-        if (!HasContainerSpaceFor(container, trade.inputProduce, trade.inputAmount, trade.outputFood))
+        if (!HasContainerSpaceFor(container, trade.inputProduce, trade.inputAmount, trade.outputFood, trade.outputAmount))
         {
             OnTradeFailed?.Invoke("Ba lô đã đầy! Không thể nhận lương thảo mới.");
             return false;
@@ -620,17 +638,18 @@ public class MerchantEvent : MonoBehaviour
         return true;
     }
 
-    private bool HasContainerSpaceFor(ItemContainer container, ItemData inputItem, int inputAmount, ItemData outputItem)
+    private bool HasContainerSpaceFor(ItemContainer container, ItemData inputItem, int inputAmount, ItemData outputItem, int outputAmount = 1)
     {
-        if (container == null || outputItem == null) return false;
+        if (container == null || outputItem == null || outputAmount <= 0) return false;
 
-        if (container.CanAddItem(outputItem)) return true;
+        container.EnsureSlots();
+        if (container.CanAddItem(outputItem, outputAmount)) return true;
 
-        if (inputItem != null && inputAmount > 0)
+        if (inputItem != null && inputAmount > 0 && container.itemSlots != null && (outputItem.isStackable || outputAmount == 1))
         {
-            for (int i = 0; i < container.maxSlots; i++)
+            for (int i = 0; i < container.itemSlots.Length; i++)
             {
-                if (container.itemSlots[i] != null && ItemContainer.IsItemMatch(container.itemSlots[i].itemData, inputItem))
+                if (container.itemSlots[i] != null && ItemContainer.IsItemMatch(container.itemSlots[i].itemData, inputItem) && container.itemSlots[i].amount > 0)
                 {
                     if (container.itemSlots[i].amount <= inputAmount)
                     {

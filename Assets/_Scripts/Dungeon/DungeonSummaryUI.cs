@@ -122,10 +122,14 @@ public class DungeonSummaryUI : MonoBehaviour
         }
     }
 
+    private int openedFrame = -1;
+
     private void Update()
     {
         if (IsOpen)
         {
+            if (Time.frameCount <= openedFrame) return;
+
             if (Input.GetKeyDown(KeyCode.Escape))
             {
                 UIEscapeManager.ConsumeEscape();
@@ -153,11 +157,13 @@ public class DungeonSummaryUI : MonoBehaviour
         }
 
         HasConfirmedReturn = false;
+        openedFrame = Time.frameCount;
         currentResult = result;
         onConfirmedReturnCallback = onConfirmReturn;
 
         summaryPanel.SetActive(true);
         summaryPanel.transform.SetAsLastSibling();
+        UIEscapeManager.NotifyModalOpened("DungeonSummary");
 
         if (CombatUI.Instance != null && CombatUI.Instance.gameObject != null)
         {
@@ -198,6 +204,7 @@ public class DungeonSummaryUI : MonoBehaviour
         {
             summaryPanel.SetActive(false);
         }
+        UIEscapeManager.NotifyModalClosed("DungeonSummary");
     }
     #endregion
 
@@ -392,10 +399,17 @@ public class DungeonSummaryUI : MonoBehaviour
             subtitleText.color = new Color(0.85f, 0.88f, 0.95f, 1f);
         }
 
-        if (headerIcon != null && iconSp != null)
+        if (headerIcon != null)
         {
-            headerIcon.sprite = iconSp;
-            headerIcon.gameObject.SetActive(true);
+            if (iconSp != null)
+            {
+                headerIcon.sprite = iconSp;
+                headerIcon.gameObject.SetActive(true);
+            }
+            else
+            {
+                headerIcon.gameObject.SetActive(false);
+            }
         }
     }
 
@@ -437,6 +451,7 @@ public class DungeonSummaryUI : MonoBehaviour
             for (int i = 0; i < lostSlots.Count; i++)
             {
                 ItemSlot slot = lostSlots[i];
+                if (slot == null || slot.itemData == null || slot.amount <= 0) continue;
                 GameObject card = CreateLootCard(slot.itemData, slot.amount, isLost: true);
                 if (card != null)
                 {
@@ -517,13 +532,33 @@ public class DungeonSummaryUI : MonoBehaviour
         cardGO.SetActive(true);
 
         Image bg = cardGO.GetComponent<Image>();
-        if (bg != null && isLost) { bg.color = new Color(0.40f, 0.12f, 0.12f, 0.95f); }
+        if (bg != null)
+        {
+            if (isLost)
+            {
+                bg.color = new Color(0.40f, 0.12f, 0.12f, 0.95f);
+            }
+            else if (!DungeonUIAssetHelper.ApplyCompSprite(bg, "Comp_Merchant_TradeRowBase"))
+            {
+                bg.color = new Color(0.18f, 0.13f, 0.10f, 0.95f);
+            }
+        }
 
         Transform slotFrameTrans = cardGO.transform.Find("IconSlot");
         if (slotFrameTrans != null)
         {
             Image sfImg = slotFrameTrans.GetComponent<Image>();
-            if (sfImg != null && isLost) sfImg.color = new Color(0.55f, 0.25f, 0.25f, 1f);
+            if (sfImg != null)
+            {
+                if (isLost)
+                {
+                    sfImg.color = new Color(0.55f, 0.25f, 0.25f, 1f);
+                }
+                else if (!DungeonUIAssetHelper.ApplyCompSprite(sfImg, "Comp_Merchant_ItemSlot"))
+                {
+                    sfImg.color = new Color(0.10f, 0.07f, 0.05f, 0.95f);
+                }
+            }
 
             Transform iconTrans = slotFrameTrans.Find("Icon");
             if (iconTrans != null)
@@ -568,6 +603,7 @@ public class DungeonSummaryUI : MonoBehaviour
     #region Action Handlers
     public void OnReturnClicked()
     {
+        if (!IsOpen) return;
         HasConfirmedReturn = true;
         Close();
 
@@ -601,28 +637,14 @@ public class DungeonSummaryUI : MonoBehaviour
         if (days < 1) days = 1;
         DungeonEntrance.SetReturnToEntranceFlag();
 
-        // Mark run as inactive to avoid duplicate triggers during scene transition
+        // 1. Mark run inactive before advancing day/saving
         if (ProgressionManager.Instance != null)
         {
             ProgressionManager.Instance.runActive = false;
             ProgressionManager.Instance.ClearRunBlessing();
         }
 
-        // Advance to new day: triggers farm crop growth (+X days) and resets boss cooldown
-        DayManager dm = DayManager.Instance != null ? DayManager.Instance : FindFirstObjectByType<DayManager>();
-        if (dm != null)
-        {
-            dm.AdvanceDay(days);
-        }
-        else
-        {
-            int curDay = PlayerPrefs.GetInt("Farm_CurrentDay", 1);
-            PlayerPrefs.SetInt("Farm_CurrentDay", curDay + days);
-            GameSaveManager.SaveAll("DungeonReturnStatic");
-        }
-        Debug.Log($"[DungeonSummaryUI] Expedition finished: Automatically advanced +{days} day(s) (Farm crops grew +{days} day(s) older)!");
-
-        // 2. Restore baseline health and fullness upon day transition
+        // 2. Restore baseline health and fullness BEFORE day transition & save
         PlayerStats ps = PlayerStats.Instance != null ? PlayerStats.Instance : FindFirstObjectByType<PlayerStats>();
         if (ps != null)
         {
@@ -630,6 +652,7 @@ public class DungeonSummaryUI : MonoBehaviour
             if (ps.currentHealth < minHP)
             {
                 ps.currentHealth = minHP;
+                ps.healthBar?.SetHealthBar(ps.currentHealth, ps.maxHealth);
             }
             else
             {
@@ -644,12 +667,19 @@ public class DungeonSummaryUI : MonoBehaviour
             ps.ClearTemporaryBuffs();
         }
 
-        // 3. Complete active run state in ProgressionManager
-        if (ProgressionManager.Instance != null)
+        // 3. Advance to new day: triggers farm crop growth (+X days) and resets boss cooldown
+        DayManager dm = DayManager.Instance != null ? DayManager.Instance : FindFirstObjectByType<DayManager>();
+        if (dm != null)
         {
-            ProgressionManager.Instance.runActive = false;
-            ProgressionManager.Instance.ClearRunBlessing();
+            dm.AdvanceDay(days);
         }
+        else
+        {
+            int curDay = PlayerPrefs.GetInt("Farm_CurrentDay", 1);
+            PlayerPrefs.SetInt("Farm_CurrentDay", curDay + days);
+            GameSaveManager.SaveAll("DungeonReturnStatic");
+        }
+        Debug.Log($"[DungeonSummaryUI] Expedition finished: Automatically advanced +{days} day(s) (Farm crops grew +{days} day(s) older)!");
     }
     #endregion
 

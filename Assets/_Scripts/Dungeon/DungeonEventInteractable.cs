@@ -1,8 +1,8 @@
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
 using UnityEngine.EventSystems;
-using System.Collections.Generic;
+using UnityEngine.UI;
 
 /// <summary>
 /// In-world interactive Event Altar / Shrine spawned during Dungeon Event Stages.
@@ -14,6 +14,12 @@ using System.Collections.Generic;
 public class DungeonEventInteractable : MonoBehaviour, IPointerClickHandler, IPointerEnterHandler, IPointerExitHandler
 {
     public static DungeonEventInteractable Instance { get; private set; }
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics()
+    {
+        Instance = null;
+    }
 
     [Header("Event Data & Context")]
     private DungeonEvent currentEvent;
@@ -102,7 +108,7 @@ public class DungeonEventInteractable : MonoBehaviour, IPointerClickHandler, IPo
     {
         if (promptCanvas != null)
         {
-            promptCanvas.sortingOrder = 150;
+            promptCanvas.sortingOrder = 50;
             return;
         }
 
@@ -129,7 +135,7 @@ public class DungeonEventInteractable : MonoBehaviour, IPointerClickHandler, IPo
 
         if (promptCanvas != null)
         {
-            promptCanvas.sortingOrder = 150;
+            promptCanvas.sortingOrder = 50;
             Transform panelT = promptCanvas.transform.Find("PromptPanel");
             if (panelT != null)
             {
@@ -190,7 +196,7 @@ public class DungeonEventInteractable : MonoBehaviour, IPointerClickHandler, IPo
 
         if (promptCanvas != null)
         {
-            promptCanvas.sortingOrder = 150;
+            promptCanvas.sortingOrder = 50;
             promptCanvas.gameObject.SetActive(true);
         }
 
@@ -221,8 +227,14 @@ public class DungeonEventInteractable : MonoBehaviour, IPointerClickHandler, IPo
         if (UIEscapeManager.IsAnyModalUIOpen(includeInventory: true, includeMainMenu: true))
             return;
 
-        if (CombatUI.Instance != null && CombatUI.Instance.foodPanel != null && CombatUI.Instance.foodPanel.activeSelf)
-            return;
+        if (CombatUI.Instance != null)
+        {
+            if ((CombatUI.Instance.foodPanel != null && CombatUI.Instance.foodPanel.activeSelf) ||
+                (CombatUI.Instance.rewardPanel != null && CombatUI.Instance.rewardPanel.activeSelf) ||
+                (CombatUI.Instance.victoryPanel != null && CombatUI.Instance.victoryPanel.activeSelf) ||
+                (CombatUI.Instance.defeatPanel != null && CombatUI.Instance.defeatPanel.activeSelf))
+                return;
+        }
 
         // Player presses [E], [Space], [Enter] to interact
         if (Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.Space) ||
@@ -259,7 +271,11 @@ public class DungeonEventInteractable : MonoBehaviour, IPointerClickHandler, IPo
             if (CombatUI.Instance != null && CombatUI.Instance.foodPanel != null && CombatUI.Instance.foodPanel.activeSelf)
                 return;
 
-            if (overCollider || overPrompt)
+            if (overPrompt)
+            {
+                TriggerInteraction();
+            }
+            else if (overCollider && (EventSystem.current == null || !EventSystem.current.IsPointerOverGameObject()))
             {
                 TriggerInteraction();
             }
@@ -318,8 +334,14 @@ public class DungeonEventInteractable : MonoBehaviour, IPointerClickHandler, IPo
         if (UIEscapeManager.IsAnyModalUIOpen(includeInventory: true, includeMainMenu: true))
             return;
 
-        if (CombatUI.Instance != null && CombatUI.Instance.foodPanel != null && CombatUI.Instance.foodPanel.activeSelf)
-            return;
+        if (CombatUI.Instance != null)
+        {
+            if ((CombatUI.Instance.foodPanel != null && CombatUI.Instance.foodPanel.activeSelf) ||
+                (CombatUI.Instance.rewardPanel != null && CombatUI.Instance.rewardPanel.activeSelf) ||
+                (CombatUI.Instance.victoryPanel != null && CombatUI.Instance.victoryPanel.activeSelf) ||
+                (CombatUI.Instance.defeatPanel != null && CombatUI.Instance.defeatPanel.activeSelf))
+                return;
+        }
 
         TriggerInteraction();
     }
@@ -355,8 +377,14 @@ public class DungeonEventInteractable : MonoBehaviour, IPointerClickHandler, IPo
         if (UIEscapeManager.IsAnyModalUIOpen(includeInventory: true, includeMainMenu: true))
             return;
 
-        if (CombatUI.Instance != null && CombatUI.Instance.foodPanel != null && CombatUI.Instance.foodPanel.activeSelf)
-            return;
+        if (CombatUI.Instance != null)
+        {
+            if ((CombatUI.Instance.foodPanel != null && CombatUI.Instance.foodPanel.activeSelf) ||
+                (CombatUI.Instance.rewardPanel != null && CombatUI.Instance.rewardPanel.activeSelf) ||
+                (CombatUI.Instance.victoryPanel != null && CombatUI.Instance.victoryPanel.activeSelf) ||
+                (CombatUI.Instance.defeatPanel != null && CombatUI.Instance.defeatPanel.activeSelf))
+                return;
+        }
 
         TriggerInteraction();
     }

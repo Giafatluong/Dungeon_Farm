@@ -31,6 +31,12 @@ public class TutorialDialogueUI : MonoBehaviour
 {
     public static TutorialDialogueUI Instance { get; private set; }
 
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics()
+    {
+        Instance = null;
+    }
+
     [Header("Master Canvas")]
     [SerializeField] public GameObject masterCanvasGO;
     [SerializeField] public Canvas masterCanvas;
@@ -98,6 +104,11 @@ public class TutorialDialogueUI : MonoBehaviour
     private void OnDisable()
     {
         UnityEngine.SceneManagement.SceneManager.sceneLoaded -= HandleSceneLoaded;
+    }
+
+    private void OnDestroy()
+    {
+        if (Instance == this) Instance = null;
     }
 
     private void HandleSceneLoaded(UnityEngine.SceneManagement.Scene scene, UnityEngine.SceneManagement.LoadSceneMode mode)
@@ -307,10 +318,15 @@ public class TutorialDialogueUI : MonoBehaviour
     /// <summary>
     /// Displays completion fanfare before advancing.
     /// </summary>
-    private static readonly WaitForSeconds _typewriterDelay = new WaitForSeconds(0.015f);
+    private static readonly WaitForSecondsRealtime _typewriterDelay = new WaitForSecondsRealtime(0.015f);
 
     public void ShowCompletionFeedback(System.Action onComplete)
     {
+        if (!isActiveAndEnabled)
+        {
+            onComplete?.Invoke();
+            return;
+        }
         StartCoroutine(CompletionRoutine(onComplete));
     }
 

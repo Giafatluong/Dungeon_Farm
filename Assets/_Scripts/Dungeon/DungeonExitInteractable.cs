@@ -15,6 +15,12 @@ public class DungeonExitInteractable : MonoBehaviour, IPointerClickHandler, IPoi
 {
     public static DungeonExitInteractable Instance { get; private set; }
 
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics()
+    {
+        Instance = null;
+    }
+
     [Header("Floor Context")]
     private FloorData currentFloor;
     private int currentFloorNumber = 1;
@@ -101,7 +107,7 @@ public class DungeonExitInteractable : MonoBehaviour, IPointerClickHandler, IPoi
     {
         if (promptCanvas != null)
         {
-            promptCanvas.sortingOrder = 150;
+            promptCanvas.sortingOrder = 50;
             return;
         }
 
@@ -128,7 +134,7 @@ public class DungeonExitInteractable : MonoBehaviour, IPointerClickHandler, IPoi
 
         if (promptCanvas != null)
         {
-            promptCanvas.sortingOrder = 150;
+            promptCanvas.sortingOrder = 50;
             Transform panelT = promptCanvas.transform.Find("PromptPanel");
             if (panelT != null)
             {
@@ -231,7 +237,7 @@ public class DungeonExitInteractable : MonoBehaviour, IPointerClickHandler, IPoi
 
         if (promptCanvas != null)
         {
-            promptCanvas.sortingOrder = 150;
+            promptCanvas.sortingOrder = 50;
             promptCanvas.gameObject.SetActive(true);
         }
 
@@ -261,8 +267,14 @@ public class DungeonExitInteractable : MonoBehaviour, IPointerClickHandler, IPoi
         if (UIEscapeManager.IsAnyModalUIOpen(includeInventory: true, includeMainMenu: true))
             return;
 
-        if (CombatUI.Instance != null && CombatUI.Instance.foodPanel != null && CombatUI.Instance.foodPanel.activeSelf)
-            return;
+        if (CombatUI.Instance != null)
+        {
+            if ((CombatUI.Instance.foodPanel != null && CombatUI.Instance.foodPanel.activeSelf) ||
+                (CombatUI.Instance.rewardPanel != null && CombatUI.Instance.rewardPanel.activeSelf) ||
+                (CombatUI.Instance.victoryPanel != null && CombatUI.Instance.victoryPanel.activeSelf) ||
+                (CombatUI.Instance.defeatPanel != null && CombatUI.Instance.defeatPanel.activeSelf))
+                return;
+        }
 
         // Player presses [E], [Space], [Enter] to interact
         if (Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.Space) ||
@@ -299,7 +311,11 @@ public class DungeonExitInteractable : MonoBehaviour, IPointerClickHandler, IPoi
             if (CombatUI.Instance != null && CombatUI.Instance.foodPanel != null && CombatUI.Instance.foodPanel.activeSelf)
                 return;
 
-            if (overCollider || overPrompt)
+            if (overPrompt)
+            {
+                TriggerInteraction();
+            }
+            else if (overCollider && (EventSystem.current == null || !EventSystem.current.IsPointerOverGameObject()))
             {
                 TriggerInteraction();
             }
@@ -358,8 +374,14 @@ public class DungeonExitInteractable : MonoBehaviour, IPointerClickHandler, IPoi
         if (UIEscapeManager.IsAnyModalUIOpen(includeInventory: true, includeMainMenu: true))
             return;
 
-        if (CombatUI.Instance != null && CombatUI.Instance.foodPanel != null && CombatUI.Instance.foodPanel.activeSelf)
-            return;
+        if (CombatUI.Instance != null)
+        {
+            if ((CombatUI.Instance.foodPanel != null && CombatUI.Instance.foodPanel.activeSelf) ||
+                (CombatUI.Instance.rewardPanel != null && CombatUI.Instance.rewardPanel.activeSelf) ||
+                (CombatUI.Instance.victoryPanel != null && CombatUI.Instance.victoryPanel.activeSelf) ||
+                (CombatUI.Instance.defeatPanel != null && CombatUI.Instance.defeatPanel.activeSelf))
+                return;
+        }
 
         TriggerInteraction();
     }
@@ -395,8 +417,14 @@ public class DungeonExitInteractable : MonoBehaviour, IPointerClickHandler, IPoi
         if (UIEscapeManager.IsAnyModalUIOpen(includeInventory: true, includeMainMenu: true))
             return;
 
-        if (CombatUI.Instance != null && CombatUI.Instance.foodPanel != null && CombatUI.Instance.foodPanel.activeSelf)
-            return;
+        if (CombatUI.Instance != null)
+        {
+            if ((CombatUI.Instance.foodPanel != null && CombatUI.Instance.foodPanel.activeSelf) ||
+                (CombatUI.Instance.rewardPanel != null && CombatUI.Instance.rewardPanel.activeSelf) ||
+                (CombatUI.Instance.victoryPanel != null && CombatUI.Instance.victoryPanel.activeSelf) ||
+                (CombatUI.Instance.defeatPanel != null && CombatUI.Instance.defeatPanel.activeSelf))
+                return;
+        }
 
         TriggerInteraction();
     }

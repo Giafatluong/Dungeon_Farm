@@ -67,6 +67,11 @@ public class TreeSorter : MonoBehaviour
     private static Transform playerTransform;
     private static float nextPlayerSearchTime = 0f;
     private static float nextCacheSearchTime = 0f;
+    private static bool isBaseSceneCached = false;
+    private static bool hasCachedSceneName = false;
+    private static Vector3 lastCheckedPlayerPos;
+    private static bool hasCheckedPlayerPos = false;
+    private static bool obstaclesAnimatingOrActive = true;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetStatics()
@@ -76,6 +81,11 @@ public class TreeSorter : MonoBehaviour
         playerTransform = null;
         nextPlayerSearchTime = 0f;
         nextCacheSearchTime = 0f;
+        isBaseSceneCached = false;
+        hasCachedSceneName = false;
+        lastCheckedPlayerPos = Vector3.zero;
+        hasCheckedPlayerPos = false;
+        obstaclesAnimatingOrActive = true;
     }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -134,9 +144,13 @@ public class TreeSorter : MonoBehaviour
 
     private static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
+        isBaseSceneCached = string.IsNullOrEmpty(scene.name) || scene.name.Equals("Base", System.StringComparison.OrdinalIgnoreCase);
+        hasCachedSceneName = true;
         playerTransform = null;
         nextPlayerSearchTime = 0f;
         nextCacheSearchTime = 0f;
+        hasCheckedPlayerPos = false;
+        obstaclesAnimatingOrActive = true;
         FindAndCacheWorldObjects();
     }
 
@@ -372,8 +386,13 @@ public class TreeSorter : MonoBehaviour
 
     private void Update()
     {
-        string activeScene = SceneManager.GetActiveScene().name;
-        if (!string.IsNullOrEmpty(activeScene) && !activeScene.Equals("Base", System.StringComparison.OrdinalIgnoreCase))
+        if (!hasCachedSceneName)
+        {
+            string activeScene = SceneManager.GetActiveScene().name;
+            isBaseSceneCached = string.IsNullOrEmpty(activeScene) || activeScene.Equals("Base", System.StringComparison.OrdinalIgnoreCase);
+            hasCachedSceneName = true;
+        }
+        if (!isBaseSceneCached)
         {
             return;
         }
@@ -406,9 +425,17 @@ public class TreeSorter : MonoBehaviour
         }
 
         Vector3 pPos = playerTransform.position;
+        if (hasCheckedPlayerPos && !obstaclesAnimatingOrActive && (pPos - lastCheckedPlayerPos).sqrMagnitude < 0.000001f)
+        {
+            return;
+        }
+        lastCheckedPlayerPos = pPos;
+        hasCheckedPlayerPos = true;
+
         float feetY = pPos.y - 0.42f;
         float pX = pPos.x;
         float pY = pPos.y;
+        bool anyAnimatingOrBehind = false;
 
         for (int i = 0; i < sceneObstacles.Length; i++)
         {
@@ -434,6 +461,7 @@ public class TreeSorter : MonoBehaviour
                     continue;
                 }
 
+                anyAnimatingOrBehind = true;
                 UpdateSpriteObstacleVisual(ref obs, targetOrder, targetAlpha, isBehind);
             }
             else if (obs.tilemap != null)
@@ -445,6 +473,7 @@ public class TreeSorter : MonoBehaviour
                 }
             }
         }
+        obstaclesAnimatingOrActive = anyAnimatingOrBehind;
     }
 
     private static void UpdateSpriteObstacleVisual(ref ObstacleData obs, int targetOrder, float targetAlpha, bool isBehind)

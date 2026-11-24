@@ -67,6 +67,15 @@ public class CombatManager : MonoBehaviour
 
     public static CombatManager Instance { get; private set; }
 
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics()
+    {
+        Instance = null;
+        BattleSpeed = 1.0f;
+        OnBattleSpeedChanged = null;
+        _waitCache.Clear();
+    }
+
     #region Battle Speed
     public static float BattleSpeed { get; private set; } = 1.0f;
     public static event System.Action<float> OnBattleSpeedChanged;
@@ -179,12 +188,27 @@ public class CombatManager : MonoBehaviour
 
     public void StartCombat(bool isAmbush = false)
     {
-        if (preparationCoroutine != null) StopCoroutine(preparationCoroutine);
+        if (preparationCoroutine != null)
+        {
+            StopCoroutine(preparationCoroutine);
+            preparationCoroutine = null;
+        }
+        if (enemyTurnCoroutine != null)
+        {
+            StopCoroutine(enemyTurnCoroutine);
+            enemyTurnCoroutine = null;
+        }
+        if (playerActionDelayCoroutine != null)
+        {
+            StopCoroutine(playerActionDelayCoroutine);
+            playerActionDelayCoroutine = null;
+        }
         if (victoryCoroutine != null)
         {
             StopCoroutine(victoryCoroutine);
             victoryCoroutine = null;
         }
+        SetPlayerActing(false);
         isAmbushCurrent = isAmbush;
         isPreparingCombat = true;
         isCombatActive = false;
@@ -308,6 +332,8 @@ public class CombatManager : MonoBehaviour
             return;
         }
 
+        // Defend buff persists until this enemy's next turn starts
+        enemy.ResetDefend();
         currentTurn = Turn.Enemy;
         OnTurnChanged?.Invoke(currentTurn);
         LogMessage($"{enemy.enemyData?.enemyName ?? "Kẻ địch"} đang thực hiện lượt...");
@@ -371,7 +397,7 @@ public class CombatManager : MonoBehaviour
 
     public void EndTurnPlayer()
     {
-        if (!isCombatActive || currentTurn != Turn.Player || isPlayerActing) return;
+        if (!isCombatActive || currentTurn != Turn.Player || isPlayerActing || isVictoryPending) return;
 
         // Reduce player turn-based buff durations
         if (playerStats != null)
@@ -421,7 +447,7 @@ public class CombatManager : MonoBehaviour
 
     public void PlayerAttack()
     {
-        if (!isCombatActive || currentTurn != Turn.Player || isPlayerActing) return;
+        if (!isCombatActive || currentTurn != Turn.Player || isPlayerActing || isVictoryPending) return;
         if (playerStats == null || playerStats.currentAP <= 0) return;
 
         if (targetSelector == null || targetSelector.selectedEnemy == null || targetSelector.selectedEnemy.currentHealth <= 0)
@@ -501,7 +527,7 @@ public class CombatManager : MonoBehaviour
 
     public void PlayerDefend()
     {
-        if (!isCombatActive || currentTurn != Turn.Player || isPlayerActing) return;
+        if (!isCombatActive || currentTurn != Turn.Player || isPlayerActing || isVictoryPending) return;
         if (playerStats == null || playerStats.currentAP <= 0) return;
 
         StartPlayerActionCooldown();
@@ -528,7 +554,7 @@ public class CombatManager : MonoBehaviour
 
     public void PlayerEat(ItemData food)
     {
-        if (playerStats == null || food == null || isPlayerActing) return;
+        if (playerStats == null || food == null || isPlayerActing || isVictoryPending) return;
 
         bool isAtEntrance = WaveManager.Instance != null && WaveManager.Instance.isAtEntrance;
 
@@ -716,6 +742,11 @@ public class CombatManager : MonoBehaviour
     private IEnumerator DelayedVictoryRoutine()
     {
         // Lock player actions while waiting for monsters to fade
+        if (playerActionDelayCoroutine != null)
+        {
+            StopCoroutine(playerActionDelayCoroutine);
+            playerActionDelayCoroutine = null;
+        }
         SetPlayerActing(true);
 
         if (enemyTurnCoroutine != null)

@@ -170,26 +170,40 @@ public class SceneTransitionManager : MonoBehaviour
 
         int targetFloor = floor >= 0 ? floor : (ProgressionManager.Instance != null ? ProgressionManager.Instance.currentFloor : 1);
 
-        LoadingScreenUI.Instance.LoadScene(
-            "Dungeon",
-            targetFloor: targetFloor,
-            onBeforeLoad: () =>
-            {
-                GameSaveManager.SaveAll("LoadDungeon");
+        System.Action onBeforeLoad = () =>
+        {
+            GameSaveManager.SaveAll("LoadDungeon");
 
-                if (ProgressionManager.Instance != null)
-                {
-                    ProgressionManager.Instance.StartRun(targetFloor);
-                }
-            },
-            onAfterLoad: () =>
+            if (ProgressionManager.Instance != null)
             {
-                if (DungeonBackgroundController.Instance != null)
-                {
-                    DungeonBackgroundController.Instance.SetFloorTheme(targetFloor);
-                }
+                ProgressionManager.Instance.StartRun(targetFloor);
             }
-        );
+        };
+
+        System.Action onAfterLoad = () =>
+        {
+            if (DungeonBackgroundController.Instance != null)
+            {
+                DungeonBackgroundController.Instance.SetFloorTheme(targetFloor);
+            }
+        };
+
+        LoadingScreenUI loading = LoadingScreenUI.EnsureInstance();
+        if (loading != null)
+        {
+            loading.LoadScene("Dungeon", targetFloor: targetFloor, onBeforeLoad: onBeforeLoad, onAfterLoad: onAfterLoad);
+        }
+        else
+        {
+            onBeforeLoad();
+            void HandleLoaded(Scene scene, LoadSceneMode mode)
+            {
+                SceneManager.sceneLoaded -= HandleLoaded;
+                onAfterLoad?.Invoke();
+            }
+            SceneManager.sceneLoaded += HandleLoaded;
+            SceneManager.LoadScene("Dungeon");
+        }
     }
 
     public void LoadBase()
@@ -197,32 +211,49 @@ public class SceneTransitionManager : MonoBehaviour
         Time.timeScale = 1f;
         DayTransitionUI.Instance?.ResetToHiddenState();
 
-        LoadingScreenUI.Instance.LoadScene(
-            "Base",
-            targetFloor: -1,
-            onBeforeLoad: () =>
+        System.Action onBeforeLoad = () =>
+        {
+            // Mark that next Base scene load should spawn player at Dungeon Entrance
+            SpawnAtDungeonEntranceOnBaseLoad = true;
+
+            // When player leaves Dungeon for Base, all buffs (turn, combat, floor) are cleared:
+            PlayerStats.Instance?.ClearTemporaryBuffs();
+
+            // If exiting to Base while expedition is active (day hasn't advanced), automatically advance 1 day:
+            if (ProgressionManager.Instance != null && ProgressionManager.Instance.runActive)
             {
-                // Mark that next Base scene load should spawn player at Dungeon Entrance
-                SpawnAtDungeonEntranceOnBaseLoad = true;
+                ProgressionManager.Instance.runActive = false;
+                ProgressionManager.Instance.ClearRunBlessing();
+                DungeonSummaryUI.AdvanceDayOnReturnStatic();
+            }
 
-                // When player leaves Dungeon for Base, all buffs (turn, combat, floor) are cleared:
-                PlayerStats.Instance?.ClearTemporaryBuffs();
+            GameSaveManager.SaveAll("LoadBase");
+        };
 
-                // If exiting to Base while expedition is active (day hasn't advanced), automatically advance 1 day:
-                if (ProgressionManager.Instance != null && ProgressionManager.Instance.runActive)
+        LoadingScreenUI loading = LoadingScreenUI.EnsureInstance();
+        if (loading != null)
+        {
+            loading.LoadScene(
+                "Base",
+                targetFloor: -1,
+                onBeforeLoad: onBeforeLoad,
+                onAfterLoad: () =>
                 {
-                    ProgressionManager.Instance.runActive = false;
-                    ProgressionManager.Instance.ClearRunBlessing();
-                    DungeonSummaryUI.AdvanceDayOnReturnStatic();
+                    PositionPlayerAtDungeonEntrance();
                 }
-
-                GameSaveManager.SaveAll("LoadBase");
-            },
-            onAfterLoad: () =>
+            );
+        }
+        else
+        {
+            onBeforeLoad();
+            void HandleLoaded(Scene scene, LoadSceneMode mode)
             {
+                SceneManager.sceneLoaded -= HandleLoaded;
                 PositionPlayerAtDungeonEntrance();
             }
-        );
+            SceneManager.sceneLoaded += HandleLoaded;
+            SceneManager.LoadScene("Base");
+        }
     }
 
     public void LoadScene(string sceneName)
@@ -233,13 +264,20 @@ public class SceneTransitionManager : MonoBehaviour
         Time.timeScale = 1f;
         DayTransitionUI.Instance?.ResetToHiddenState();
 
-        LoadingScreenUI.Instance.LoadScene(
-            sceneName,
-            targetFloor: -1,
-            onBeforeLoad: () =>
-            {
-                GameSaveManager.SaveAll("LoadScene_" + sceneName);
-            }
-        );
+        System.Action onBeforeLoad = () =>
+        {
+            GameSaveManager.SaveAll("LoadScene_" + sceneName);
+        };
+
+        LoadingScreenUI loading = LoadingScreenUI.EnsureInstance();
+        if (loading != null)
+        {
+            loading.LoadScene(sceneName, targetFloor: -1, onBeforeLoad: onBeforeLoad);
+        }
+        else
+        {
+            onBeforeLoad();
+            SceneManager.LoadScene(sceneName);
+        }
     }
 }

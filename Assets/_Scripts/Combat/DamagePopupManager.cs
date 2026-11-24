@@ -5,6 +5,12 @@ public class DamagePopupManager : MonoBehaviour
 {
     public static DamagePopupManager Instance { get; private set; }
 
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics()
+    {
+        Instance = null;
+    }
+
     [Header("Prefabs (Configured in Unity Editor)")]
     [Tooltip("Prefab for normal monster or player damage numbers")]
     public GameObject normalDamagePrefab;
@@ -38,6 +44,11 @@ public class DamagePopupManager : MonoBehaviour
             return;
         }
         Instance = this;
+    }
+
+    private void OnDestroy()
+    {
+        if (Instance == this) Instance = null;
     }
 
     /// <summary>
@@ -135,7 +146,7 @@ public class DamagePopupManager : MonoBehaviour
         }
 
         // Animate bounce, float upward, and fade out
-        if (Instance != null)
+        if (Instance != null && Instance.isActiveAndEnabled)
         {
             Instance.StartCoroutine(AnimatePopupRoutine(popup, tmp));
         }

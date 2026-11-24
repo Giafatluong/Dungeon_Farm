@@ -118,7 +118,7 @@ public class FarmPlot : MonoBehaviour
         _lastAdvancedDay = curDay;
 
         SavePlotData();
-        PlayerStats.Instance?.SaveBackpack(true);
+        PlayerStats.Instance?.SaveBackpack(false);
 
         if (VFXManager.Instance != null)
         {
@@ -229,7 +229,7 @@ public class FarmPlot : MonoBehaviour
         }
 
         SavePlotData();
-        PlayerStats.Instance?.SaveBackpack(true);
+        PlayerStats.Instance?.SaveBackpack(false);
     }
 
     private int _lastAdvancedDay = -1;
@@ -416,7 +416,7 @@ public class FarmPlot : MonoBehaviour
             return;
         }
 
-        int curDay = dayManager != null ? dayManager.GetCurrentDay() : PlayerPrefs.GetInt("Farm_CurrentDay", 1);
+        int curDay = DayManager.Instance != null ? DayManager.Instance.GetCurrentDay() : (dayManager != null ? dayManager.GetCurrentDay() : PlayerPrefs.GetInt("Farm_CurrentDay", 1));
         PlayerPrefs.SetInt(key + "_State", (int)currentState);
         PlayerPrefs.SetString(key + "_Crop", currentCrop.name);
         PlayerPrefs.SetInt(key + "_GrowthDay", currentGrowthDay);

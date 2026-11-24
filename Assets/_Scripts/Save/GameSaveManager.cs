@@ -289,8 +289,18 @@ public class GameSaveManager : MonoBehaviour
     {
         Debug.Log("[GameSaveManager] Resetting ALL game data for a completely fresh New Game...");
 
-        // 1. Delete all PlayerPrefs keys
+        // 1. Delete all PlayerPrefs save keys (preserving audio settings)
+        bool hasMaster = PlayerPrefs.HasKey("Audio_MasterVolume");
+        float masterVol = hasMaster ? PlayerPrefs.GetFloat("Audio_MasterVolume", 1f) : 1f;
+        bool hasBgm = PlayerPrefs.HasKey("Audio_BGMVolume");
+        float bgmVol = hasBgm ? PlayerPrefs.GetFloat("Audio_BGMVolume", 0.8f) : 0.8f;
+        bool hasSfx = PlayerPrefs.HasKey("Audio_SFXVolume");
+        float sfxVol = hasSfx ? PlayerPrefs.GetFloat("Audio_SFXVolume", 1f) : 1f;
+
         PlayerPrefs.DeleteAll();
+        if (hasMaster) PlayerPrefs.SetFloat("Audio_MasterVolume", masterVol);
+        if (hasBgm) PlayerPrefs.SetFloat("Audio_BGMVolume", bgmVol);
+        if (hasSfx) PlayerPrefs.SetFloat("Audio_SFXVolume", sfxVol);
         PlayerPrefs.SetInt("Farm_CurrentDay", 1);
         PlayerPrefs.SetInt("Dungeon_HighestUnlockedFloor", 1);
         PlayerPrefs.Save();
@@ -387,6 +397,7 @@ public class GameSaveManager : MonoBehaviour
             PlayerStats.Instance.currentHealth = PlayerStats.Instance.maxHealth;
             PlayerStats.Instance.currentHunger = PlayerStats.Instance.maxHunger;
             PlayerStats.Instance.currentAP = PlayerStats.Instance.maxAP;
+            PlayerStats.Instance.currentShield = 0;
             PlayerStats.Instance.defendCount = 0;
         }
 
@@ -416,6 +427,14 @@ public class GameSaveManager : MonoBehaviour
         ItemContainer[] containers = GameAssetHelper.LoadAll<ItemContainer>();
         if (containers != null)
         {
+            for (int i = 0; i < containers.Length; i++)
+            {
+                if (containers[i] != null && containers[i].name.Equals("Inventory", System.StringComparison.OrdinalIgnoreCase))
+                {
+                    _cachedBackpackContainer = containers[i];
+                    return _cachedBackpackContainer;
+                }
+            }
             for (int i = 0; i < containers.Length; i++)
             {
                 if (containers[i] != null && !containers[i].name.ToLower().Contains("chest") && !containers[i].name.ToLower().Contains("loot"))

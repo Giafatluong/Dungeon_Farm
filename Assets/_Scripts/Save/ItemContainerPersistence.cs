@@ -12,6 +12,12 @@ public static class ItemContainerPersistence
 
     private static Dictionary<string, ItemData> _cachedItemMap;
 
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics()
+    {
+        _cachedItemMap = null;
+    }
+
     // Pre-allocated static cache for slot key strings to avoid GC string allocations on Save/Load
     private static readonly string[] _backpackItemKeys = new string[64];
     private static readonly string[] _backpackAmountKeys = new string[64];
@@ -173,16 +179,25 @@ public static class ItemContainerPersistence
         ItemData[] allItems = GameAssetHelper.LoadAll<ItemData>();
         if (allItems == null) return _cachedItemMap;
 
+        // Pass 1: Register all canonical asset names first so display names never shadow asset keys
         for (int i = 0; i < allItems.Length; i++)
         {
             ItemData item = allItems[i];
-            if (item == null) continue;
+            if (item == null || string.IsNullOrEmpty(item.name)) continue;
 
             if (!_cachedItemMap.ContainsKey(item.name))
             {
                 _cachedItemMap[item.name] = item;
             }
-            if (!string.IsNullOrEmpty(item.itemName) && !_cachedItemMap.ContainsKey(item.itemName))
+        }
+
+        // Pass 2: Register localized itemName aliases only if not already claimed
+        for (int i = 0; i < allItems.Length; i++)
+        {
+            ItemData item = allItems[i];
+            if (item == null || string.IsNullOrEmpty(item.itemName)) continue;
+
+            if (!_cachedItemMap.ContainsKey(item.itemName))
             {
                 _cachedItemMap[item.itemName] = item;
             }

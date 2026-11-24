@@ -14,11 +14,13 @@ public class FloorVictoryUI : MonoBehaviour
     #region Singleton & References
     private static FloorVictoryUI _instance;
     public static FloorVictoryUI Instance => _instance;
+    private static int cachedMaxFloorNumber = -1;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetStatics()
     {
         _instance = null;
+        cachedMaxFloorNumber = -1;
     }
 
     public static FloorVictoryUI EnsureInstance()
@@ -179,7 +181,6 @@ public class FloorVictoryUI : MonoBehaviour
         SetupPermanentStats();
         SetupBlessingUnlockDisplay();
         SetupFloorLoot();
-        SetupButtonsState();
 
         if (statusHintText != null)
         {
@@ -193,15 +194,10 @@ public class FloorVictoryUI : MonoBehaviour
         RefreshRewardItems();
         SetupButtonsState();
 
-        // Immediately rebuild layout for non-overlapping display
-        Canvas.ForceUpdateCanvases();
+        // Rebuild left overview column (RefreshRewardItems already rebuilt canvases & rewardItemsContainer)
         if (leftOverviewScrollRect != null && leftOverviewScrollRect.content != null)
         {
             LayoutRebuilder.ForceRebuildLayoutImmediate(leftOverviewScrollRect.content);
-        }
-        if (rewardItemsContainer != null)
-        {
-            LayoutRebuilder.ForceRebuildLayoutImmediate(rewardItemsContainer);
         }
 
         Debug.Log($"[FloorVictoryUI] Floor {currentFloorNum} victory opened cleanly (FirstClear: {isFirstClearOfThisFloor}). Rewards: {currentRewardLoot.Count}");
@@ -563,16 +559,20 @@ public class FloorVictoryUI : MonoBehaviour
 
         if (nextFloorButton != null)
         {
-            int totalFloors = 3;
-            FloorData[] allFloors = GameAssetHelper.LoadAll<FloorData>();
-            if (allFloors != null && allFloors.Length > 0)
+            if (cachedMaxFloorNumber < 0)
             {
-                foreach (FloorData fd in allFloors)
+                cachedMaxFloorNumber = 3;
+                FloorData[] allFloors = GameAssetHelper.LoadAll<FloorData>();
+                if (allFloors != null && allFloors.Length > 0)
                 {
-                    if (fd != null && fd.floorNumber > totalFloors)
-                        totalFloors = fd.floorNumber;
+                    foreach (FloorData fd in allFloors)
+                    {
+                        if (fd != null && fd.floorNumber > cachedMaxFloorNumber)
+                            cachedMaxFloorNumber = fd.floorNumber;
+                    }
                 }
             }
+            int totalFloors = cachedMaxFloorNumber;
             if (ProgressionManager.Instance != null && ProgressionManager.Instance.highestUnlockedFloor > totalFloors)
             {
                 totalFloors = ProgressionManager.Instance.highestUnlockedFloor;
@@ -794,14 +794,14 @@ public class FloorVictoryUI : MonoBehaviour
         bool storedToHomeChest = false;
 
         // 1. Try add to backpack
-        if (backpackContainer != null && backpackContainer.CanAddItem(slot.itemData))
+        if (backpackContainer != null && backpackContainer.CanAddItem(slot.itemData, slot.amount))
         {
             backpackContainer.AddItem(slot.itemData, slot.amount);
             added = true;
         }
 
         // 2. If backpack full, route to HomeChest
-        if (!added && homeChestContainer != null)
+        if (!added && homeChestContainer != null && homeChestContainer.CanAddItem(slot.itemData, slot.amount))
         {
             homeChestContainer.AddItem(slot.itemData, slot.amount);
             added = true;
@@ -843,14 +843,14 @@ public class FloorVictoryUI : MonoBehaviour
             if (slot == null || slot.itemData == null || slot.amount <= 0) continue;
 
             bool claimed = false;
-            if (backpackContainer != null && backpackContainer.CanAddItem(slot.itemData))
+            if (backpackContainer != null && backpackContainer.CanAddItem(slot.itemData, slot.amount))
             {
                 backpackContainer.AddItem(slot.itemData, slot.amount);
                 claimed = true;
                 itemsClaimed++;
             }
 
-            if (!claimed && homeChestContainer != null)
+            if (!claimed && homeChestContainer != null && homeChestContainer.CanAddItem(slot.itemData, slot.amount))
             {
                 homeChestContainer.AddItem(slot.itemData, slot.amount);
                 claimed = true;
@@ -872,7 +872,15 @@ public class FloorVictoryUI : MonoBehaviour
             PlayerStats.Instance?.SaveBackpack(false);
         }
 
-        if (homeChestOverflow > 0)
+        if (currentRewardLoot.Count > 0)
+        {
+            if (homeChestOverflow > 0)
+            {
+                HomeChest.SaveContainer(homeChestContainer);
+            }
+            SetHint("<color=#FF6666>Ba lô và Rương Nhà đều đã đầy một phần! Một số vật phẩm chưa thể nhận.</color>");
+        }
+        else if (homeChestOverflow > 0)
         {
             HomeChest.SaveContainer(homeChestContainer);
             SetHint($"<color=#55FF88>Đã nhận tất cả phần thưởng!</color> <color=#FFD700>({homeChestOverflow} món đầy được gửi về Rương Nhà)</color>");

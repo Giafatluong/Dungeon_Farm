@@ -14,13 +14,18 @@ public class FarmCursorHighlight : MonoBehaviour
 {
     public static FarmCursorHighlight Instance { get; private set; }
 
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics()
+    {
+        Instance = null;
+    }
+
     private PlayerInteraction playerInteraction;
     private Camera mainCam;
 
     // Visual Bracket Highlight
     private GameObject highlightGO;
     private SpriteRenderer highlightRenderer;
-    private static Sprite cachedBracketSprite;
 
     private FarmPlot currentHoveredPlot;
     private float hoverTimer;
@@ -137,7 +142,7 @@ public class FarmCursorHighlight : MonoBehaviour
         {
             bool hasSeedSelected = InventoryButton.selectedItem != null &&
                                   (InventoryButton.selectedItem.itemType == ItemData.ItemType.Seed ||
-                                   InventoryButton.selectedItem.itemName.ToLower().Contains("seed"));
+                                   (!string.IsNullOrEmpty(InventoryButton.selectedItem.itemName) && InventoryButton.selectedItem.itemName.ToLower().Contains("seed")));
             if (hasSeedSelected)
             {
                 targetColor = new Color(0.32f, 0.98f, 0.48f, 0.88f); // Emerald Planting Green

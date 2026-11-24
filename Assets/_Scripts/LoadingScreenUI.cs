@@ -13,6 +13,13 @@ using UnityEngine.UI;
 public class LoadingScreenUI : MonoBehaviour
 {
     private static LoadingScreenUI _instance;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics()
+    {
+        _instance = null;
+    }
+
     public static LoadingScreenUI Instance
     {
         get
@@ -98,6 +105,11 @@ public class LoadingScreenUI : MonoBehaviour
         HideImmediate();
     }
 
+    private void OnDestroy()
+    {
+        if (_instance == this) _instance = null;
+    }
+
     private void Start()
     {
         if (!isTransitioning)
@@ -125,6 +137,8 @@ public class LoadingScreenUI : MonoBehaviour
         isTransitioning = true;
         Time.timeScale = 1f;
 
+        try
+        {
         EnsureUIConstructed();
 
         // 1. Setup Theme, Titles & Tips based on destination
@@ -206,6 +220,12 @@ public class LoadingScreenUI : MonoBehaviour
         if (UnityEngine.EventSystems.EventSystem.current != null)
         {
             UnityEngine.EventSystems.EventSystem.current.SetSelectedGameObject(null);
+        }
+
+        if (targetCanvas == null || canvasGroup == null)
+        {
+            Debug.LogError("[LoadingScreenUI] Missing targetCanvas or canvasGroup; aborting transition cleanly.");
+            yield break;
         }
 
         targetCanvas.gameObject.SetActive(true);
@@ -327,11 +347,14 @@ public class LoadingScreenUI : MonoBehaviour
             }
             yield return null;
         }
-
-        HideImmediate();
-        isTransitioning = false;
-        UIEscapeManager.SetHUDVisible(true);
-        CurrentItemPanel.RefreshHotbar();
+        }
+        finally
+        {
+            HideImmediate();
+            isTransitioning = false;
+            UIEscapeManager.SetHUDVisible(true);
+            CurrentItemPanel.RefreshHotbar();
+        }
     }
 
     private void HideImmediate()

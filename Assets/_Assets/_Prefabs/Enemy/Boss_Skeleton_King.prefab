@@ -13,7 +13,6 @@ GameObject:
   - component: {fileID: 676583521642695409}
   - component: {fileID: 1307057096287352800}
   - component: {fileID: 4799014136450628362}
-  - component: {fileID: 5812948192847192847}
   m_Layer: 0
   m_Name: Boss_Skeleton_King
   m_TagString: Enemy
@@ -183,22 +182,3 @@ MonoBehaviour:
   currentIntent: 0
   isFlying: 0
   yOffset: 0.197
---- !u!114 &5812948192847192847
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 670712790704607887}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 134f9cf124bebcd4e921cc2b2b222a7b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Boss
-  bossID: Boss_Skeleton_King
-  floorIndex: 1
-  isDefeated: 0
-  resetDaysRequired: 3
-  daysUntilReset: 0
-  rewardItems: []
-  rareSeedReward: {fileID: 11400000, guid: 226d6c665818df0448ab7c09266b0818, type: 2}

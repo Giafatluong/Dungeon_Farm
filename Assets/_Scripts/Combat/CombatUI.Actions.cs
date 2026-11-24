@@ -72,11 +72,18 @@ public partial class CombatUI
             speedButtonGO = existing.gameObject;
             speedButtonText = speedButtonGO.GetComponentInChildren<TextMeshProUGUI>(true);
             Button existingBtn = speedButtonGO.GetComponent<Button>();
+            Image btnImg = speedButtonGO.GetComponent<Image>();
+            if (btnImg != null)
+            {
+                if (!DungeonUIAssetHelper.ApplyCompButton(existingBtn, btnImg, "Comp_Combat_SpeedBtn"))
+                {
+                    DungeonUIAssetHelper.StyleButton(existingBtn, btnImg, new Color(0.18f, 0.13f, 0.11f, 0.96f));
+                }
+            }
             if (existingBtn != null)
             {
                 existingBtn.onClick.RemoveListener(CycleBattleSpeed);
                 existingBtn.onClick.AddListener(CycleBattleSpeed);
-                
             }
             
             UpdateSpeedButtonText();
@@ -99,12 +106,18 @@ public partial class CombatUI
         bool isAlive = playerStats.currentHealth > 0;
         bool isActing = combatManager.isPlayerActing;
         bool canFreeEat = isPlayerTurn && combatManager.CanPlayerEatFree();
+        bool isAtEntrance = waveManager != null && waveManager.isAtEntrance;
+        bool hasDefended = combatManager.hasDefendedThisTurn;
+        bool hasEaten = combatManager.hasEatenThisTurn;
         int tutPhase = CombatTutorialGuide.Instance != null && CombatTutorialGuide.Instance.IsTutorialActive
             ? (int)CombatTutorialGuide.Instance.CurrentPhase * 10 + (CombatTutorialGuide.Instance.HasPlayerDefended ? 1 : 0)
             : -1;
 
         EnemyStats curSelected = targetSelector != null ? targetSelector.selectedEnemy : null;
-        if (isPlayerTurn == cachedIsPlayerTurn && hasAP == cachedHasAP && isAlive == cachedIsAlive && isActing == cachedIsActing && canFreeEat == cachedCanFreeEat && tutPhase == cachedTutPhase && curSelected == cachedTarget)
+        int previewAtk = curSelected != null ? CalculatePredictedDamage(curSelected) : playerStats.GetCurrentATK();
+        int targetDef = curSelected != null ? curSelected.GetCurrentDEF() : -1;
+
+        if (isPlayerTurn == cachedIsPlayerTurn && hasAP == cachedHasAP && isAlive == cachedIsAlive && isActing == cachedIsActing && canFreeEat == cachedCanFreeEat && isAtEntrance == cachedIsAtEntrance && hasDefended == cachedHasDefended && hasEaten == cachedHasEaten && previewAtk == cachedPreviewAtk && targetDef == cachedTargetDef && tutPhase == cachedTutPhase && curSelected == cachedTarget)
             return;
 
         cachedIsPlayerTurn = isPlayerTurn;
@@ -112,10 +125,14 @@ public partial class CombatUI
         cachedIsAlive = isAlive;
         cachedIsActing = isActing;
         cachedCanFreeEat = canFreeEat;
+        cachedIsAtEntrance = isAtEntrance;
+        cachedHasDefended = hasDefended;
+        cachedHasEaten = hasEaten;
+        cachedPreviewAtk = previewAtk;
+        cachedTargetDef = targetDef;
         cachedTutPhase = tutPhase;
         cachedTarget = curSelected;
 
-        bool isAtEntrance = waveManager != null && waveManager.isAtEntrance;
         if (isAtEntrance)
         {
             if (attackButton != null)

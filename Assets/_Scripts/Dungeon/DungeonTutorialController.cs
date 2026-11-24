@@ -39,6 +39,7 @@ public class DungeonTutorialController : MonoBehaviour
     private bool isTutorialFloor = false;
     private bool hasShownEntranceGuide = false;
     private Coroutine activeStageGuideRoutine;
+    private Coroutine trackProgressRoutine;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetStatics()
@@ -95,6 +96,11 @@ public class DungeonTutorialController : MonoBehaviour
                 ShowEntranceRoomGuide();
             }
         }
+    }
+
+    private void OnDestroy()
+    {
+        if (Instance == this) Instance = null;
     }
 
     private void RefreshTutorialFloorState()
@@ -183,28 +189,28 @@ public class DungeonTutorialController : MonoBehaviour
                 break;
 
             case WaveData.WaveType.Reward:
-                if (isTutorialFloor || PlayerPrefs.GetInt(RewardIntroSeenKey, 0) == 0)
+                if (isActiveAndEnabled && (isTutorialFloor || PlayerPrefs.GetInt(RewardIntroSeenKey, 0) == 0))
                 {
                     activeStageGuideRoutine = StartCoroutine(ShowRewardStageGuideDelayed());
                 }
                 break;
 
             case WaveData.WaveType.Event:
-                if (isTutorialFloor || PlayerPrefs.GetInt(EventIntroSeenKey, 0) == 0)
+                if (isActiveAndEnabled && (isTutorialFloor || PlayerPrefs.GetInt(EventIntroSeenKey, 0) == 0))
                 {
                     activeStageGuideRoutine = StartCoroutine(ShowEventStageGuideDelayed());
                 }
                 break;
 
             case WaveData.WaveType.Merchant:
-                if (isTutorialFloor || PlayerPrefs.GetInt(MerchantIntroSeenKey, 0) == 0)
+                if (isActiveAndEnabled && (isTutorialFloor || PlayerPrefs.GetInt(MerchantIntroSeenKey, 0) == 0))
                 {
                     activeStageGuideRoutine = StartCoroutine(ShowMerchantStageGuideDelayed());
                 }
                 break;
 
             case WaveData.WaveType.Camp:
-                if (isTutorialFloor || PlayerPrefs.GetInt(CampIntroSeenKey, 0) == 0)
+                if (isActiveAndEnabled && (isTutorialFloor || PlayerPrefs.GetInt(CampIntroSeenKey, 0) == 0))
                 {
                     activeStageGuideRoutine = StartCoroutine(ShowCampStageGuideDelayed());
                 }
@@ -279,7 +285,8 @@ public class DungeonTutorialController : MonoBehaviour
             PointToTarget(rewardUI.lootAllButton.GetComponent<RectTransform>(), "BẤM [LẤY HẾT]");
         }
 
-        StartCoroutine(TrackRewardLootProgress(rewardUI));
+        if (trackProgressRoutine != null) StopCoroutine(trackProgressRoutine);
+        trackProgressRoutine = StartCoroutine(TrackRewardLootProgress(rewardUI));
     }
 
     private IEnumerator TrackRewardLootProgress(RewardUI rewardUI)
@@ -324,7 +331,8 @@ public class DungeonTutorialController : MonoBehaviour
             PointToTarget(eventUI.choicesContainer, "CHỌN PHƯƠNG ÁN ĐÁNH ĐỔI");
         }
 
-        StartCoroutine(TrackEventProgress(eventUI));
+        if (trackProgressRoutine != null) StopCoroutine(trackProgressRoutine);
+        trackProgressRoutine = StartCoroutine(TrackEventProgress(eventUI));
     }
 
     private IEnumerator TrackEventProgress(DungeonEventUI eventUI)
@@ -453,6 +461,11 @@ public class DungeonTutorialController : MonoBehaviour
 
     public void HidePointer()
     {
+        if (trackProgressRoutine != null)
+        {
+            StopCoroutine(trackProgressRoutine);
+            trackProgressRoutine = null;
+        }
         currentTargetRT = null;
         if (pointerGO != null) pointerGO.SetActive(false);
     }
@@ -504,6 +517,11 @@ public class DungeonTutorialController : MonoBehaviour
         {
             StopCoroutine(activeStageGuideRoutine);
             activeStageGuideRoutine = null;
+        }
+        if (trackProgressRoutine != null)
+        {
+            StopCoroutine(trackProgressRoutine);
+            trackProgressRoutine = null;
         }
         if (bannerGO != null) bannerGO.SetActive(false);
     }

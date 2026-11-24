@@ -462,6 +462,7 @@ public class ProgressionManager : MonoBehaviour
     public void UnlockSeed(ItemData seedItem)
     {
         if (seedItem == null) return;
+        if (unlockedSeeds == null) unlockedSeeds = new List<ItemData>();
         if (!unlockedSeeds.Contains(seedItem))
         {
             unlockedSeeds.Add(seedItem);
@@ -472,13 +473,14 @@ public class ProgressionManager : MonoBehaviour
 
     public bool IsOfferingCompleted(string offeringID)
     {
-        if (string.IsNullOrEmpty(offeringID)) return false;
+        if (string.IsNullOrEmpty(offeringID) || completedOfferings == null) return false;
         return completedOfferings.Contains(offeringID);
     }
 
     public void CompleteOffering(string offeringID)
     {
         if (string.IsNullOrEmpty(offeringID)) return;
+        if (completedOfferings == null) completedOfferings = new HashSet<string>();
         completedOfferings.Add(offeringID);
         SavePermanentStats();
         CheckAllBlessingUnlocks();
@@ -881,7 +883,7 @@ public class ProgressionManager : MonoBehaviour
     {
         if (!IsBossDefeated(floor)) return true;
 
-        int currentDay = DayManager.Instance != null ? DayManager.Instance.currentDay : 1;
+        int currentDay = DayManager.Instance != null ? DayManager.Instance.currentDay : PlayerPrefs.GetInt("Farm_CurrentDay", 1);
         int nextAvailableDay = PlayerPrefs.GetInt($"Boss_Floor_{floor}_NextAvailableDay", 0);
 
         return currentDay >= nextAvailableDay;
@@ -894,7 +896,7 @@ public class ProgressionManager : MonoBehaviour
     {
         if (IsBossAvailable(floor)) return 0;
 
-        int currentDay = DayManager.Instance != null ? DayManager.Instance.currentDay : 1;
+        int currentDay = DayManager.Instance != null ? DayManager.Instance.currentDay : PlayerPrefs.GetInt("Farm_CurrentDay", 1);
         int nextAvailableDay = PlayerPrefs.GetInt($"Boss_Floor_{floor}_NextAvailableDay", 0);
 
         return Mathf.Max(0, nextAvailableDay - currentDay);
@@ -932,10 +934,11 @@ public class ProgressionManager : MonoBehaviour
         }
 
         // Set next respawn day for the Boss
-        int currentDay = DayManager.Instance != null ? DayManager.Instance.currentDay : 1;
+        int currentDay = DayManager.Instance != null ? DayManager.Instance.currentDay : PlayerPrefs.GetInt("Farm_CurrentDay", 1);
         int nextAvailableDay = currentDay + defaultBossResetDays;
         PlayerPrefs.SetInt($"Boss_Floor_{floor}_DefeatedDay", currentDay);
         PlayerPrefs.SetInt($"Boss_Floor_{floor}_NextAvailableDay", nextAvailableDay);
+        PlayerPrefs.SetInt($"Floor_{floor}_LegitimateDefeat", 1);
 
         bool changed = isFirstTime;
         if (floor + 1 > highestUnlockedFloor)
@@ -1026,8 +1029,8 @@ public class ProgressionManager : MonoBehaviour
             }
         }
 
-        // Repair any save state where Tutorial Floor (Floor 0) mistakenly marked Floor 1 cleared and unlocked Floor 2
-        if (!HasClaimedFirstClearStats(1))
+        // Repair any legacy save state where Tutorial Floor (Floor 0) mistakenly marked Floor 1 cleared and unlocked Floor 2
+        if (!HasClaimedFirstClearStats(1) && PlayerPrefs.GetInt("Floor_1_LegitimateDefeat", 0) == 0)
         {
             bool repaired = false;
             if (defeatedBossFloors.Contains(1))

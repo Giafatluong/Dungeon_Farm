@@ -15,6 +15,12 @@ public class RewardUI : MonoBehaviour
     private static RewardUI _instance;
     public static RewardUI Instance => _instance;
 
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics()
+    {
+        _instance = null;
+    }
+
     public static RewardUI EnsureInstance()
     {
         if (_instance != null) return _instance;
@@ -239,15 +245,19 @@ public class RewardUI : MonoBehaviour
             vlg.childForceExpandHeight = false;
         }
 
-        // Clean out previous children to avoid overlapping or ghost rows
+        // Clean out previous children to avoid overlapping or ghost rows while preserving templates
         for (int i = chestItemsContainer.childCount - 1; i >= 0; i--)
         {
             Transform child = chestItemsContainer.GetChild(i);
-            if (child != null && (emptyNoticeGO == null || child.gameObject != emptyNoticeGO))
+            if (child == null) continue;
+            if (emptyNoticeGO != null && child.gameObject == emptyNoticeGO) continue;
+            if (child.name == "RewardRowTemplate")
             {
-                child.SetParent(null);
-                Destroy(child.gameObject);
+                child.gameObject.SetActive(false);
+                continue;
             }
+            child.SetParent(null);
+            Destroy(child.gameObject);
         }
         activeRewardRows.Clear();
 
@@ -382,7 +392,8 @@ public class RewardUI : MonoBehaviour
     {
         if (item == null) return "";
         string nameLower = item.name.ToLower();
-        if (nameLower.Contains("seed") || item.itemName.ToLower().Contains("seed"))
+        string itemNameLower = !string.IsNullOrEmpty(item.itemName) ? item.itemName.ToLower() : "";
+        if (nameLower.Contains("seed") || itemNameLower.Contains("seed"))
         {
             return "<color=#88FF88>[HẠT GIỐNG]</color>";
         }
@@ -395,11 +406,13 @@ public class RewardUI : MonoBehaviour
 
     private string GetItemDescription(ItemData item)
     {
+        if (item == null) return "";
         if (item is FoodData food)
         {
             return $"<color=#FF6B6B><b>+{food.healthValue} HP</b></color> <color=#94A3B8>|</color> <color=#FFD043><b>+{food.hungerValue} Độ No</b></color>";
         }
-        if (item.name.ToLower().Contains("seed") || item.itemName.ToLower().Contains("seed"))
+        string itemNameLower = !string.IsNullOrEmpty(item.itemName) ? item.itemName.ToLower() : "";
+        if (item.name.ToLower().Contains("seed") || itemNameLower.Contains("seed"))
         {
             return "<color=#86EFAC>Trồng tại nông trại để thu hoạch</color>";
         }

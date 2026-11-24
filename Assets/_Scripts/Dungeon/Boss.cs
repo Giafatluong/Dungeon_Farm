@@ -24,6 +24,36 @@ public class Boss : EnemyStats
         base.Awake();
         phaseTriggered = new bool[phaseThresholds != null ? phaseThresholds.Length : 0];
         currentPhase = 1;
+
+        if (string.IsNullOrEmpty(bossName) || bossName == "Dungeon Boss")
+        {
+            if (enemyData != null && !string.IsNullOrEmpty(enemyData.enemyName))
+            {
+                bossName = enemyData.enemyName;
+            }
+        }
+
+        EnsurePhaseBuffs();
+    }
+
+    private void EnsurePhaseBuffs()
+    {
+        if (phaseATKBuff == null || phaseSPDBuff == null)
+        {
+            StatEffectData[] effects = GameAssetHelper.LoadAll<StatEffectData>();
+            for (int i = 0; i < effects.Length; i++)
+            {
+                if (effects[i] == null) continue;
+                if (phaseATKBuff == null && effects[i].buffType == StatEffectData.BuffType.Attack && !effects[i].IsDebuff)
+                {
+                    phaseATKBuff = effects[i];
+                }
+                else if (phaseSPDBuff == null && effects[i].buffType == StatEffectData.BuffType.Speed && !effects[i].IsDebuff)
+                {
+                    phaseSPDBuff = effects[i];
+                }
+            }
+        }
     }
 
     public override int TakeDamage(int damage)
@@ -45,6 +75,7 @@ public class Boss : EnemyStats
 
     private void CheckPhaseTransition()
     {
+        if (currentHealth <= 0) return;
         int maxHP = MaxHealth;
         if (maxHP <= 0) return;
         if (phaseThresholds == null) return;

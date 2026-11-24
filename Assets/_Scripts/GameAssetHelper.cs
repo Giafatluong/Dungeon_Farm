@@ -15,6 +15,12 @@ public static class GameAssetHelper
 {
     private static readonly Dictionary<System.Type, object> _cache = new();
 
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics()
+    {
+        _cache.Clear();
+    }
+
     public static T[] LoadAll<T>() where T : UnityEngine.Object
     {
         System.Type type = typeof(T);
@@ -26,8 +32,8 @@ public static class GameAssetHelper
             return System.Array.Empty<T>();
         }
 
-        // Check valid cache
-        if (_cache.TryGetValue(type, out object cachedObj) && cachedObj is T[] cachedArray && cachedArray.Length > 0)
+        // Check valid cache (including empty arrays so absent asset types do not re-scan every call)
+        if (_cache.TryGetValue(type, out object cachedObj) && cachedObj is T[] cachedArray)
         {
             bool allValid = true;
             for (int i = 0; i < cachedArray.Length; i++)
@@ -51,6 +57,9 @@ public static class GameAssetHelper
                 }
             }
         }
+
+        // 1b. Collect serialized manifest assets for standalone builds
+        RuntimeAssetRegistry.Instance?.CollectAssetsOfType(resultSet);
 
         // 2. In Unity Editor, search through AssetDatabase directly on disk
 #if UNITY_EDITOR

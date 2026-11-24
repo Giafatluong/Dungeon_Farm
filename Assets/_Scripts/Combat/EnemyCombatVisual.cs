@@ -70,6 +70,14 @@ public class EnemyCombatVisual : MonoBehaviour
     private static Transform ProjectilePoolRoot;
     private static Sprite _cachedProjectileSprite;
 
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics()
+    {
+        ProjectilePool.Clear();
+        ProjectilePoolRoot = null;
+        _cachedProjectileSprite = null;
+    }
+
     private static GameObject GetPooledProjectile()
     {
         while (ProjectilePool.Count > 0)
@@ -182,6 +190,11 @@ public class EnemyCombatVisual : MonoBehaviour
             StopCoroutine(activeVisualRoutine);
             activeVisualRoutine = null;
         }
+        if (hurtFlashRoutine != null)
+        {
+            StopCoroutine(hurtFlashRoutine);
+            hurtFlashRoutine = null;
+        }
     }
 
     #region Attack Animation & Motion
@@ -202,7 +215,7 @@ public class EnemyCombatVisual : MonoBehaviour
 
         if (CheckIsRanged())
         {
-            yield return StartCoroutine(PlayRangedAttackRoutine(playerTarget, onImpact));
+            yield return PlayRangedAttackRoutine(playerTarget, onImpact);
             yield break;
         }
 
@@ -396,7 +409,7 @@ public class EnemyCombatVisual : MonoBehaviour
                 destination = basePos + Vector3.left * 4.5f + Vector3.up * 0.7f;
             }
 
-            yield return StartCoroutine(LaunchProjectileRoutine(origin, destination, onImpact));
+            yield return LaunchProjectileRoutine(origin, destination, onImpact);
 
             // 4. Recovery: Settle smoothly back to baseline position and idle scale
             elapsed = 0f;
@@ -620,11 +633,15 @@ public class EnemyCombatVisual : MonoBehaviour
     #endregion
 
     #region Hurt & Death Feedback
+    private Coroutine hurtFlashRoutine;
+    private static readonly WaitForSeconds WaitHurtFlash = new WaitForSeconds(0.12f);
+
     public void PlayHurtFlash()
     {
         if (gameObject.activeInHierarchy)
         {
-            StartCoroutine(HurtFlashRoutine());
+            if (hurtFlashRoutine != null) StopCoroutine(hurtFlashRoutine);
+            hurtFlashRoutine = StartCoroutine(HurtFlashRoutine());
         }
     }
 
@@ -636,11 +653,12 @@ public class EnemyCombatVisual : MonoBehaviour
             {
                 spriteRenderer.color = new Color(1f, 0.35f, 0.35f, 1f);
             }
-            yield return new WaitForSeconds(0.12f);
+            yield return WaitHurtFlash;
             if (spriteRenderer != null && !IsVisualActionActive)
             {
                 spriteRenderer.color = originalColor;
             }
+            hurtFlashRoutine = null;
             yield break;
         }
 
@@ -713,6 +731,13 @@ public class EnemyCombatVisual : MonoBehaviour
 
     public void PlayDeathEffect()
     {
+        if (hurtFlashRoutine != null)
+        {
+            StopCoroutine(hurtFlashRoutine);
+            hurtFlashRoutine = null;
+        }
+        StopActiveVisualRoutineCleanly();
+
         Collider2D col = GetComponent<Collider2D>();
         if (col != null) col.enabled = false;
 
@@ -959,6 +984,10 @@ public class EnemyCombatVisual : MonoBehaviour
 #if UNITY_EDITOR
         _cachedProjectileSprite = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Fantasy Adventure Pack/Sprites/Proyectiles & Icons/RE_Projectile.png");
 #endif
+        if (_cachedProjectileSprite == null && RuntimeAssetRegistry.Instance != null)
+        {
+            _cachedProjectileSprite = RuntimeAssetRegistry.Instance.enemyProjectileSprite;
+        }
         if (_cachedProjectileSprite == null)
         {
             Sprite[] all = Resources.FindObjectsOfTypeAll<Sprite>();

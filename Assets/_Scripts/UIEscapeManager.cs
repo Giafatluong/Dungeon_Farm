@@ -40,6 +40,7 @@ public static class UIEscapeManager
     public static bool IsAnyModalUIOpen(bool includeInventory = true, bool includeMainMenu = true)
     {
         if (LoadingScreenUI.Instance != null && LoadingScreenUI.Instance.IsActuallyVisible()) return true;
+        if (IntroCutsceneController.Instance != null && IntroCutsceneController.Instance.IsPlaying) return true;
         if (includeMainMenu && MainMenuUI.Instance != null && MainMenuUI.Instance.IsOpen) return true;
 
         // Base & Farm Modals
@@ -69,6 +70,7 @@ public static class UIEscapeManager
     private static GameObject _cachedMiddleBar;
     private static CurrentItemPanel _cachedHotbar;
 
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     public static void ResetSceneCache()
     {
         _lastConsumedFrame = -1;

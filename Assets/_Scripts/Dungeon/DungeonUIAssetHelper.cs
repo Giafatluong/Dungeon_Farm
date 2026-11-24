@@ -59,6 +59,14 @@ public static class DungeonUIAssetHelper
         _slotPrefab = null;
         _fontAsset = null;
         _outlineMaterial = null;
+        s_CachedCozySlotSprite = null;
+        s_CachedSelectedSlotSprite = null;
+        s_CachedHoverSlotSprite = null;
+        s_CachedLockedSlotSprite = null;
+        s_CachedCloseBtnSprite = null;
+        s_CachedFoodCardSprite = null;
+        s_CachedWoodFrameSprite = null;
+        s_CachedRiskFillSprite = null;
         _spriteCache.Clear();
     }
     #endregion
@@ -292,6 +300,12 @@ public static class DungeonUIAssetHelper
         }
 #endif
 
+        if (RuntimeAssetRegistry.Instance != null && RuntimeAssetRegistry.Instance.slotPrefab != null)
+        {
+            _slotPrefab = RuntimeAssetRegistry.Instance.slotPrefab;
+            return _slotPrefab;
+        }
+
         // 4. Search loaded assets in memory
         GameObject[] allPrefabs = Resources.FindObjectsOfTypeAll<GameObject>();
         for (int i = 0; i < allPrefabs.Length; i++)
@@ -417,7 +431,7 @@ public static class DungeonUIAssetHelper
         }
         else
         {
-            img.color = Color.white;
+            img.color = new Color(0.18f, 0.14f, 0.12f, 0.95f);
         }
     }
 
@@ -538,7 +552,7 @@ public static class DungeonUIAssetHelper
             ButtonStyle.Eat => new Color(0.85f, 0.58f, 0.22f, 1f),
             ButtonStyle.PrimaryCook => new Color(0.88f, 0.48f, 0.16f, 1f),
             ButtonStyle.EndTurn => new Color(0.38f, 0.38f, 0.48f, 1f),
-            _ => Color.white
+            _ => new Color(0.28f, 0.20f, 0.15f, 1f)
         };
 
         if (img != null)
@@ -715,6 +729,11 @@ public static class DungeonUIAssetHelper
             }
         }
 #endif
+
+        if (found == null && RuntimeAssetRegistry.Instance != null)
+        {
+            found = RuntimeAssetRegistry.Instance.FindSprite(spriteName);
+        }
 
         // 2. Direct memory scan pass for loaded sprites
         if (found == null)

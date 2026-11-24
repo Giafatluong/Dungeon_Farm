@@ -111,6 +111,11 @@ public class VFXManager : MonoBehaviour
         SceneManager.sceneLoaded -= HandleSceneLoaded;
     }
 
+    private void OnDestroy()
+    {
+        if (_instance == this) _instance = null;
+    }
+
     private void HandleSceneLoaded(Scene scene, LoadSceneMode mode)
     {
         _cachedMainCam = null;
@@ -152,31 +157,37 @@ public class VFXManager : MonoBehaviour
     #region Asset Loading
     private void LoadSprites()
     {
+        Sprite[] allLoadedSprites = null;
+
         // 1. Load 3 attack animation VFX sets from Fantasy Adventure Pack
-        _p1VfxSprites = LoadVfxGroup("Assets/Fantasy Adventure Pack/Sprites/Player Sprites/Player1/P1_VFX.png", "P1_VFX_");
-        _p2VfxSprites = LoadVfxGroup("Assets/Fantasy Adventure Pack/Sprites/Player Sprites/Player2/P2_VFX.png", "P2_VFX_");
-        _p3VfxSprites = LoadVfxGroup("Assets/Fantasy Adventure Pack/Sprites/Player Sprites/Player3/P3_VFX.png", "P3_VFX_");
+        _p1VfxSprites = LoadVfxGroup("Assets/Fantasy Adventure Pack/Sprites/Player Sprites/Player1/P1_VFX.png", "P1_VFX_", ref allLoadedSprites);
+        _p2VfxSprites = LoadVfxGroup("Assets/Fantasy Adventure Pack/Sprites/Player Sprites/Player2/P2_VFX.png", "P2_VFX_", ref allLoadedSprites);
+        _p3VfxSprites = LoadVfxGroup("Assets/Fantasy Adventure Pack/Sprites/Player Sprites/Player3/P3_VFX.png", "P3_VFX_", ref allLoadedSprites);
 
         // 2. Load Oak_Leaf_Particle sprite (Kenmi Pack)
 #if UNITY_EDITOR
         string leafPath = "Assets/Kenmi/Cute Fantasy RPG - 16x16 top down pixel art asset pack/Sprites/Trees/Oak_Leaf_Particle.png";
         _leafSprite = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>(leafPath);
 #endif
+        if (_leafSprite == null && RuntimeAssetRegistry.Instance != null)
+        {
+            _leafSprite = RuntimeAssetRegistry.Instance.leafSprite;
+        }
         if (_leafSprite == null)
         {
-            Sprite[] allSprites = Resources.FindObjectsOfTypeAll<Sprite>();
-            for (int i = 0; i < allSprites.Length; i++)
+            if (allLoadedSprites == null) allLoadedSprites = Resources.FindObjectsOfTypeAll<Sprite>();
+            for (int i = 0; i < allLoadedSprites.Length; i++)
             {
-                if (allSprites[i] != null && allSprites[i].name.Contains("Leaf_Particle"))
+                if (allLoadedSprites[i] != null && allLoadedSprites[i].name.Contains("Leaf_Particle"))
                 {
-                    _leafSprite = allSprites[i];
+                    _leafSprite = allLoadedSprites[i];
                     break;
                 }
             }
         }
     }
 
-    private static Sprite[] LoadVfxGroup(string assetPath, string prefix)
+    private static Sprite[] LoadVfxGroup(string assetPath, string prefix, ref Sprite[] allLoadedSprites)
     {
 #if UNITY_EDITOR
         Object[] assets = UnityEditor.AssetDatabase.LoadAllAssetsAtPath(assetPath);
@@ -194,13 +205,30 @@ public class VFXManager : MonoBehaviour
         list.Sort((a, b) => ExtractPrefixIndex(a.name, prefix).CompareTo(ExtractPrefixIndex(b.name, prefix)));
         if (list.Count > 0) return list.ToArray();
 #endif
-        Sprite[] loaded = Resources.FindObjectsOfTypeAll<Sprite>();
-        List<Sprite> fallback = new();
-        for (int i = 0; i < loaded.Length; i++)
+        RuntimeAssetRegistry reg = RuntimeAssetRegistry.Instance;
+        if (reg != null)
         {
-            if (loaded[i] != null && loaded[i].name.StartsWith(prefix))
+            Sprite[] regGroup = prefix switch
             {
-                fallback.Add(loaded[i]);
+                "P1_VFX_" => reg.p1VfxSprites,
+                "P2_VFX_" => reg.p2VfxSprites,
+                "P3_VFX_" => reg.p3VfxSprites,
+                _ => null
+            };
+            if (regGroup != null && regGroup.Length > 0)
+            {
+                Sprite[] sorted = (Sprite[])regGroup.Clone();
+                System.Array.Sort(sorted, (a, b) => ExtractPrefixIndex(a != null ? a.name : "", prefix).CompareTo(ExtractPrefixIndex(b != null ? b.name : "", prefix)));
+                return sorted;
+            }
+        }
+        if (allLoadedSprites == null) allLoadedSprites = Resources.FindObjectsOfTypeAll<Sprite>();
+        List<Sprite> fallback = new();
+        for (int i = 0; i < allLoadedSprites.Length; i++)
+        {
+            if (allLoadedSprites[i] != null && allLoadedSprites[i].name.StartsWith(prefix))
+            {
+                fallback.Add(allLoadedSprites[i]);
             }
         }
         fallback.Sort((a, b) => ExtractPrefixIndex(a.name, prefix).CompareTo(ExtractPrefixIndex(b.name, prefix)));
@@ -291,6 +319,8 @@ public class VFXManager : MonoBehaviour
 
         if (frames == null || frames.Length == 0) return;
 
+        if (!isActiveAndEnabled) return;
+
         GameObject slashObj = GetAvailableSlashObject();
         if (slashObj == null) return;
 
@@ -326,30 +356,37 @@ public class VFXManager : MonoBehaviour
 
     private IEnumerator AnimateSlashRoutine(GameObject slashObj, Sprite[] frames, Vector3 worldPos, Color color, float scale, float frameTime)
     {
-        SpriteRenderer sr = slashObj.GetComponent<SpriteRenderer>();
-        Transform t = slashObj.transform;
+        SpriteRenderer sr = slashObj != null ? slashObj.GetComponent<SpriteRenderer>() : null;
+        if (slashObj == null || sr == null) yield break;
 
-        Vector2 randomJitter = Random.insideUnitCircle * 0.12f;
-        t.position = worldPos + new Vector3(randomJitter.x, randomJitter.y, 0f);
-
-        float randomAngle = Random.Range(-15f, 15f);
-        t.rotation = Quaternion.Euler(0f, 0f, randomAngle);
-        t.localScale = new Vector3(scale, scale, 1f);
-
-        sr.color = color;
-
-        WaitForSeconds waitFrame = GetCachedWait(frameTime);
-        for (int i = 0; i < frames.Length; i++)
+        try
         {
-            if (frames[i] != null)
-            {
-                sr.sprite = frames[i];
-            }
-            yield return waitFrame;
-        }
+            Transform t = slashObj.transform;
 
-        sr.sprite = null;
-        slashObj.SetActive(false);
+            Vector2 randomJitter = Random.insideUnitCircle * 0.12f;
+            t.position = worldPos + new Vector3(randomJitter.x, randomJitter.y, 0f);
+
+            float randomAngle = Random.Range(-15f, 15f);
+            t.rotation = Quaternion.Euler(0f, 0f, randomAngle);
+            t.localScale = new Vector3(scale, scale, 1f);
+
+            sr.color = color;
+
+            WaitForSeconds waitFrame = GetCachedWait(frameTime);
+            for (int i = 0; i < frames.Length; i++)
+            {
+                if (frames[i] != null)
+                {
+                    sr.sprite = frames[i];
+                }
+                yield return waitFrame;
+            }
+        }
+        finally
+        {
+            if (sr != null) sr.sprite = null;
+            if (slashObj != null) slashObj.SetActive(false);
+        }
     }
     #endregion
 

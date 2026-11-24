@@ -140,6 +140,7 @@ public class ChestUI : MonoBehaviour
 
     private void OnEnable()
     {
+        InventoryButton.OnItemSelected -= HandleItemSelected;
         InventoryButton.OnItemSelected += HandleItemSelected;
         if (IsOpen && chestContainer != null)
         {
@@ -151,6 +152,15 @@ public class ChestUI : MonoBehaviour
     {
         InventoryButton.OnItemSelected -= HandleItemSelected;
         UnsubscribeEvents();
+        if (isExplicitlyOpened)
+        {
+            isExplicitlyOpened = false;
+            UIEscapeManager.NotifyModalClosed("Chest");
+            if (HomeChest.Instance != null && HomeChest.Instance.isOpen && gameObject.scene.isLoaded)
+            {
+                HomeChest.Instance.CloseChest();
+            }
+        }
     }
 
     private void OnDestroy()

@@ -23,6 +23,12 @@ public class Statue : MonoBehaviour, IInteractable
 
     public static Statue Instance { get; private set; }
 
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics()
+    {
+        Instance = null;
+    }
+
     #region State & References
     private PlayerStats playerStats;
     public bool playerInRange { get; private set; } = false;
@@ -105,12 +111,15 @@ public class Statue : MonoBehaviour, IInteractable
 
         if (playerInRange && Input.GetKeyDown(KeyCode.E))
         {
+            if (LoadingScreenUI.Instance != null && LoadingScreenUI.Instance.IsTransitioning) return;
+            if (TutorialManager.Instance != null && TutorialManager.Instance.IsInputBlocked) return;
+
             if (StatueUI.Instance != null && StatueUI.Instance.IsOpen)
             {
                 StatueUI.Instance.Close();
                 return;
             }
-            if (UIEscapeManager.IsAnyModalUIOpen()) return;
+            if (UIEscapeManager.IsAnyModalUIOpen(includeInventory: true, includeMainMenu: true)) return;
             Interact();
         }
     }

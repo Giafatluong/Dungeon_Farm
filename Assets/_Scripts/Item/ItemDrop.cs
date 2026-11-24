@@ -13,6 +13,7 @@ public class ItemDrop : MonoBehaviour
     private bool isMoving;
     private Rigidbody2D rb;
     private float collectCooldownUntil;
+    private float nextPlayerSearchTime;
 
     [Header("Drop Effect")]
     public float jumpForce = 3f;
@@ -120,8 +121,9 @@ public class ItemDrop : MonoBehaviour
         if (player != null) return;
         if (PlayerMovement.Instance != null) player = PlayerMovement.Instance.gameObject;
         else if (PlayerStats.Instance != null) player = PlayerStats.Instance.gameObject;
-        else
+        else if (Time.time >= nextPlayerSearchTime)
         {
+            nextPlayerSearchTime = Time.time + 0.5f;
             GameObject p = GameObject.FindGameObjectWithTag("Player");
             if (p != null) player = p;
         }
@@ -146,31 +148,36 @@ public class ItemDrop : MonoBehaviour
             }
         }
 
-        if (itemContainer != null && itemData != null)
+        if (itemContainer == null || itemData == null)
         {
-            if (!itemContainer.CanAddItem(itemData))
-            {
-                // Backpack full: Do not collect or destroy dropped item; cooldown prevents per-frame popup spam
-                isMoving = false;
-                collectCooldownUntil = Time.time + 1.5f;
-                DamagePopupManager.ShowText(transform.position + Vector3.up * 0.6f, "Ba Lô Đã Đầy!", new Color(1f, 0.4f, 0.4f), 3.0f);
-                return;
-            }
+            isMoving = false;
+            collectCooldownUntil = Time.time + 0.5f;
+            return;
+        }
 
-            bool added = itemContainer.AddItem(itemData, amount);
-            if (!added)
-            {
-                isMoving = false;
-                collectCooldownUntil = Time.time + 1.5f;
-                return;
-            }
+        int addAmt = Mathf.Max(1, amount);
+        if (!itemContainer.CanAddItem(itemData, addAmt))
+        {
+            // Backpack full: Do not collect or destroy dropped item; cooldown prevents per-frame popup spam
+            isMoving = false;
+            collectCooldownUntil = Time.time + 1.5f;
+            DamagePopupManager.ShowText(transform.position + Vector3.up * 0.6f, "Ba Lô Đã Đầy!", new Color(1f, 0.4f, 0.4f), 3.0f);
+            return;
+        }
 
-            PlayerStats.Instance?.SaveBackpack(false);
+        bool added = itemContainer.AddItem(itemData, addAmt);
+        if (!added)
+        {
+            isMoving = false;
+            collectCooldownUntil = Time.time + 1.5f;
+            return;
+        }
 
-            if (VFXManager.Instance != null)
-            {
-                VFXManager.Instance.PlayItemPickup(transform.position);
-            }
+        PlayerStats.Instance?.SaveBackpack(false);
+
+        if (VFXManager.Instance != null)
+        {
+            VFXManager.Instance.PlayItemPickup(transform.position);
         }
 
         Destroy(gameObject);

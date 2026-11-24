@@ -26,6 +26,12 @@ public class DayTransitionUI : MonoBehaviour
     }
     public static DayTransitionUI Instance { get; private set; }
 
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics()
+    {
+        Instance = null;
+    }
+
     [Header("UI References (Optional - Auto constructed if null)")]
     public Canvas targetCanvas;
     public CanvasGroup fadeCanvasGroup;
@@ -89,6 +95,12 @@ public class DayTransitionUI : MonoBehaviour
     private void OnDestroy()
     {
         UnityEngine.SceneManagement.SceneManager.sceneLoaded -= HandleSceneLoaded;
+        if (isTransitionActive)
+        {
+            isTransitionActive = false;
+            isWaitingForPlayerConfirm = false;
+            UIEscapeManager.NotifyModalClosed("DayTransition");
+        }
         if (Instance == this) Instance = null;
     }
 
@@ -155,8 +167,13 @@ public class DayTransitionUI : MonoBehaviour
             modalCanvasGroup.alpha = 0f;
             modalCanvasGroup.blocksRaycasts = false;
         }
+        bool wasActive = isTransitionActive;
         isTransitionActive = false;
         isWaitingForPlayerConfirm = false;
+        if (wasActive)
+        {
+            UIEscapeManager.NotifyModalClosed("DayTransition");
+        }
     }
 
     /// <summary>
@@ -172,6 +189,13 @@ public class DayTransitionUI : MonoBehaviour
         UIEscapeManager.NotifyModalOpened("DayTransition");
 
         EnsureUIConstructed();
+
+        if (!isActiveAndEnabled)
+        {
+            onDayAdvancedCallback?.Invoke();
+            UIEscapeManager.NotifyModalClosed("DayTransition");
+            return;
+        }
 
         if (activeTransitionRoutine != null)
         {
@@ -508,6 +532,7 @@ public class DayTransitionUI : MonoBehaviour
 
         if (targetCanvas != null)
         {
+            targetCanvas.sortingOrder = 9000;
             if (fadeCanvasGroup == null || fadeOverlayImage == null)
             {
                 Transform fadeT = targetCanvas.transform.Find("DayTransition_FadeOverlay");

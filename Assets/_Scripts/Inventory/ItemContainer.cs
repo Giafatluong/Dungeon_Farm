@@ -103,25 +103,34 @@ public class ItemContainer : ScriptableObject
         }
         else
         {
-            bool anyAdded = false;
+            int emptyCount = 0;
+            for (int i = 0; i < limit; i++)
+            {
+                if (itemSlots[i] == null || itemSlots[i].itemData == null || itemSlots[i].amount <= 0)
+                {
+                    emptyCount++;
+                    if (emptyCount >= amount) break;
+                }
+            }
+
+            if (emptyCount < amount)
+            {
+                return false;
+            }
+
             for (int i = 0; i < amount; i++)
             {
                 int slot = GetEmptySlot();
-
                 if (slot != -1)
                 {
                     if (itemSlots[slot] == null) itemSlots[slot] = new ItemSlot();
                     itemSlots[slot].itemData = itemData;
                     itemSlots[slot].amount = 1;
-                    anyAdded = true;
                 }
             }
 
-            if (anyAdded)
-            {
-                TriggerChange();
-            }
-            return anyAdded;
+            TriggerChange();
+            return true;
         }
     }
 

@@ -186,11 +186,21 @@ public partial class CombatUI
         row.name = $"Food_{food.itemName}";
         row.SetActive(true);
 
-        
+        LayoutElement rowLE = row.GetComponent<LayoutElement>();
+        if (rowLE != null)
+        {
+            rowLE.minHeight = rowHeight;
+            rowLE.preferredHeight = rowHeight;
+        }
 
-        
-
-        
+        Image rowBg = row.GetComponent<Image>();
+        if (rowBg != null)
+        {
+            if (!DungeonUIAssetHelper.ApplyCompSprite(rowBg, "Food_Card"))
+            {
+                rowBg.color = new Color(0.18f, 0.13f, 0.10f, 0.95f);
+            }
+        }
 
         Transform iconTrans = row.transform.Find("Icon");
         if (iconTrans != null)
@@ -234,9 +244,13 @@ public partial class CombatUI
         Transform btnTrans = row.transform.Find("EatBtn");
         if (btnTrans != null)
         {
-            
-
+            Image btnImg = btnTrans.GetComponent<Image>();
             Button btn = btnTrans.GetComponent<Button>();
+            if (btnImg != null && !DungeonUIAssetHelper.ApplyCompButton(btn, btnImg, "Comp_Merchant_TradeBtn"))
+            {
+                DungeonUIAssetHelper.StyleButton(btn, btnImg, new Color(0.20f, 0.55f, 0.28f, 1f));
+            }
+
             if (btn != null)
             {
                 btn.onClick.RemoveAllListeners();
@@ -260,6 +274,15 @@ public partial class CombatUI
     private void BindPrefabFoodData(GameObject rowGO, ItemData food, int count)
     {
         if (rowGO == null || food == null) return;
+
+        Image rootImg = rowGO.GetComponent<Image>();
+        if (rootImg != null && (rootImg.sprite == null || (rootImg.color.r > 0.7f && rootImg.color.g > 0.7f && rootImg.color.b > 0.7f && rootImg.sprite.name != "Food_Card")))
+        {
+            if (!DungeonUIAssetHelper.ApplyCompSprite(rootImg, "Food_Card"))
+            {
+                rootImg.color = new Color(0.18f, 0.13f, 0.10f, 0.95f);
+            }
+        }
 
         bool hasRawVitality = ProgressionManager.Instance != null && ProgressionManager.Instance.HasBlessing(BlessingType.RawVitality);
         bool hasEndlessFeast = ProgressionManager.Instance != null && ProgressionManager.Instance.HasBlessing(BlessingType.EndlessFeast);

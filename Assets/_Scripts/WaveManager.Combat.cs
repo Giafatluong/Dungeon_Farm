@@ -162,6 +162,12 @@ public partial class WaveManager
         }
 
         EnemyStats[] enemyArray = _cachedValidEnemies.ToArray();
+        if (enemyArray.Length == 0)
+        {
+            Debug.LogWarning("[WaveManager] No valid enemies spawned for combat wave! Continuing to next stage to avoid softlock.");
+            Continue();
+            return;
+        }
 
         combatManager.SetEnemies(enemyArray);
 

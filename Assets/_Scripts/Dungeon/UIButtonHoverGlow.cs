@@ -47,7 +47,13 @@ public class UIButtonHoverGlow : MonoBehaviour, IPointerEnterHandler, IPointerEx
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void AutoRegisterSceneButtons()
     {
-        SceneManager.sceneLoaded += (scene, mode) => AttachToAllButtons();
+        SceneManager.sceneLoaded -= OnSceneLoaded;
+        SceneManager.sceneLoaded += OnSceneLoaded;
+        AttachToAllButtons();
+    }
+
+    private static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+    {
         AttachToAllButtons();
     }
 

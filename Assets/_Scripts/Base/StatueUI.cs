@@ -206,6 +206,16 @@ public partial class StatueUI : MonoBehaviour
         }
     }
 
+    private void OnDisable()
+    {
+        if (isExplicitlyOpened)
+        {
+            isExplicitlyOpened = false;
+            UnsubscribeEvents();
+            UIEscapeManager.NotifyModalClosed("Statue");
+        }
+    }
+
     private void OnDestroy()
     {
         if (_instance == this)

@@ -562,16 +562,35 @@ public class InventoryButton : MonoBehaviour,
 
             itemContainer.SwapSlots(draggedButton.SlotIndex, slotIndex);
 
-            // Follow selection smoothly across dragged slot
+            // Follow selection smoothly across swap vs stack merge
+            ItemSlot targetAfter = (itemContainer.itemSlots != null && slotIndex >= 0 && slotIndex < itemContainer.itemSlots.Length) ? itemContainer.itemSlots[slotIndex] : null;
+            ItemSlot dragAfter = (itemContainer.itemSlots != null && draggedButton.SlotIndex >= 0 && draggedButton.SlotIndex < itemContainer.itemSlots.Length) ? itemContainer.itemSlots[draggedButton.SlotIndex] : null;
+            bool mergedIntoTarget = dragAfter == null || dragAfter.itemData == null || dragAfter.amount <= 0;
+
             if (wasDraggedSelected)
             {
-                selectedSlotIndex = slotIndex;
-                selectedButton = this;
+                if (targetAfter != null && targetAfter.itemData != null)
+                {
+                    selectedSlotIndex = slotIndex;
+                    selectedButton = this;
+                }
+                else
+                {
+                    ClearSelection();
+                }
             }
             else if (wasTargetSelected)
             {
-                selectedSlotIndex = draggedButton.SlotIndex;
-                selectedButton = draggedButton;
+                if (mergedIntoTarget)
+                {
+                    selectedSlotIndex = slotIndex;
+                    selectedButton = this;
+                }
+                else
+                {
+                    selectedSlotIndex = draggedButton.SlotIndex;
+                    selectedButton = draggedButton;
+                }
             }
             OnItemSelected?.Invoke(_selectedItem);
 

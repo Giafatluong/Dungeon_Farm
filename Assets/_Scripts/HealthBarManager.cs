@@ -27,10 +27,22 @@ public class HealthBarManager : MonoBehaviour
             if (canvas == null) canvas = FindFirstObjectByType<Canvas>();
             if (canvas != null) healthBarCanvas = canvas.transform;
         }
+        if (healthBarCanvas != null)
+        {
+            Canvas hbCanvas = healthBarCanvas.GetComponent<Canvas>();
+            if (hbCanvas != null && hbCanvas.renderMode == RenderMode.WorldSpace && hbCanvas.sortingOrder < 25)
+            {
+                hbCanvas.sortingOrder = 25;
+            }
+        }
 
         if (healthBarPrefab == null)
         {
             healthBarPrefab = Resources.Load<GameObject>("HealthBar");
+            if (healthBarPrefab == null && RuntimeAssetRegistry.Instance != null)
+            {
+                healthBarPrefab = RuntimeAssetRegistry.Instance.healthBarPrefab;
+            }
 #if UNITY_EDITOR
             if (healthBarPrefab == null)
             {

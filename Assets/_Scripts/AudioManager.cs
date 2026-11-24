@@ -14,7 +14,7 @@ public class AudioManager : MonoBehaviour
             if (isQuitting) return null;
             if (_instance == null)
             {
-                _instance = FindFirstObjectByType<AudioManager>();
+                _instance = FindFirstObjectByType<AudioManager>(FindObjectsInactive.Include);
                 if (_instance == null && Application.isPlaying)
                 {
                     GameObject go = new GameObject("AudioManager");
@@ -58,11 +58,15 @@ public class AudioManager : MonoBehaviour
     [Header("Crossfade Config")]
     [SerializeField] private float defaultCrossfadeDuration = 1.2f;
 
-    private AudioSource bgmSourceA;
-    private AudioSource bgmSourceB;
-    private AudioSource sfxSource;
+    [Header("Audio Sources (Scene Container)")]
+    [SerializeField] private AudioSource bgmSourceA;
+    [SerializeField] private AudioSource bgmSourceB;
+    [SerializeField] private AudioSource sfxSource;
+    [SerializeField] private AudioSource jingleSource;
+
     private bool isUsingSourceA = true;
     private Coroutine crossfadeCoroutine;
+    private Coroutine fadeOutCoroutine;
     private AudioClip currentBGMClip;
 
     private const string MasterVolKey = "Audio_MasterVolume";
@@ -106,6 +110,7 @@ public class AudioManager : MonoBehaviour
     {
         if (_instance != null && _instance != this)
         {
+            _instance.CopyMissingClipsFrom(this);
             Destroy(gameObject);
             return;
         }
@@ -113,10 +118,16 @@ public class AudioManager : MonoBehaviour
         _instance = this;
         DontDestroyOnLoad(gameObject);
 
-        // Load saved preferences
-        masterVolume = PlayerPrefs.GetFloat(MasterVolKey, masterVolume);
-        bgmVolume = PlayerPrefs.GetFloat(BGMVolKey, bgmVolume);
-        sfxVolume = PlayerPrefs.GetFloat(SFXVolKey, sfxVolume);
+        // Load saved preferences (respecting explicit 0f mute while defaulting when unset)
+        masterVolume = Mathf.Clamp01(PlayerPrefs.GetFloat(MasterVolKey, masterVolume));
+        bgmVolume = Mathf.Clamp01(PlayerPrefs.GetFloat(BGMVolKey, bgmVolume));
+        sfxVolume = Mathf.Clamp01(PlayerPrefs.GetFloat(SFXVolKey, sfxVolume));
+
+        AudioListener.pause = false;
+        if (AudioListener.volume <= 0.001f)
+        {
+            AudioListener.volume = 1f;
+        }
 
         InitializeAudioSources();
         AutoLoadClipsFromResources();
@@ -156,60 +167,107 @@ public class AudioManager : MonoBehaviour
 
     private void InitializeAudioSources()
     {
-        if (bgmSourceA == null)
-        {
-            bgmSourceA = gameObject.AddComponent<AudioSource>();
-            bgmSourceA.loop = true;
-            bgmSourceA.playOnAwake = false;
-        }
+        AudioSource[] existingSources = GetComponents<AudioSource>();
+        int nextExisting = 0;
 
-        if (bgmSourceB == null)
-        {
-            bgmSourceB = gameObject.AddComponent<AudioSource>();
-            bgmSourceB.loop = true;
-            bgmSourceB.playOnAwake = false;
-        }
-
-        if (sfxSource == null)
-        {
-            sfxSource = gameObject.AddComponent<AudioSource>();
-            sfxSource.loop = false;
-            sfxSource.playOnAwake = false;
-        }
-
-        if (jingleSource == null)
-        {
-            jingleSource = gameObject.AddComponent<AudioSource>();
-            jingleSource.loop = false;
-            jingleSource.playOnAwake = false;
-        }
+        bgmSourceA = ResolveAudioSource(bgmSourceA, existingSources, ref nextExisting, loop: true);
+        bgmSourceB = ResolveAudioSource(bgmSourceB, existingSources, ref nextExisting, loop: true);
+        sfxSource = ResolveAudioSource(sfxSource, existingSources, ref nextExisting, loop: false);
+        jingleSource = ResolveAudioSource(jingleSource, existingSources, ref nextExisting, loop: false);
 
         ApplyVolumeUpdates();
     }
 
+    private AudioSource ResolveAudioSource(AudioSource assigned, AudioSource[] existingSources, ref int nextExisting, bool loop)
+    {
+        AudioSource src = assigned;
+        while (src == null && nextExisting < existingSources.Length)
+        {
+            AudioSource candidate = existingSources[nextExisting++];
+            if (candidate != bgmSourceA && candidate != bgmSourceB && candidate != sfxSource && candidate != jingleSource)
+            {
+                src = candidate;
+            }
+        }
+        if (src == null)
+        {
+            src = gameObject.AddComponent<AudioSource>();
+        }
+
+        src.loop = loop;
+        src.playOnAwake = false;
+        src.spatialBlend = 0f;
+        return src;
+    }
+
     private void AutoLoadClipsFromResources()
     {
-        if (bgmMainMenu == null) bgmMainMenu = Resources.Load<AudioClip>("Audio/BGM_MainMenu");
-        if (bgmFarm == null) bgmFarm = Resources.Load<AudioClip>("Audio/BGM_Farm");
-        if (bgmCooking == null) bgmCooking = Resources.Load<AudioClip>("Audio/BGM_Cooking");
-        if (bgmDungeon == null) bgmDungeon = Resources.Load<AudioClip>("Audio/BGM_Dungeon");
-        if (bgmCombat == null) bgmCombat = Resources.Load<AudioClip>("Audio/BGM_Combat");
-        if (bgmBoss == null) bgmBoss = Resources.Load<AudioClip>("Audio/BGM_Boss");
-        if (bgmCamp == null) bgmCamp = Resources.Load<AudioClip>("Audio/BGM_Camp");
-        if (bgmMerchant == null) bgmMerchant = Resources.Load<AudioClip>("Audio/BGM_Merchant");
+        if (bgmMainMenu == null) bgmMainMenu = TryLoadAudioClip("BGM_MainMenu");
+        if (bgmFarm == null) bgmFarm = TryLoadAudioClip("BGM_Farm");
+        if (bgmCooking == null) bgmCooking = TryLoadAudioClip("BGM_Cooking");
+        if (bgmDungeon == null) bgmDungeon = TryLoadAudioClip("BGM_Dungeon");
+        if (bgmCombat == null) bgmCombat = TryLoadAudioClip("BGM_Combat");
+        if (bgmBoss == null) bgmBoss = TryLoadAudioClip("BGM_Boss");
+        if (bgmCamp == null) bgmCamp = TryLoadAudioClip("BGM_Camp");
+        if (bgmMerchant == null) bgmMerchant = TryLoadAudioClip("BGM_Merchant");
 
-        if (meVictory == null) meVictory = Resources.Load<AudioClip>("Audio/ME_Victory_Trimmed");
-        if (meVictory == null) meVictory = Resources.Load<AudioClip>("Audio/ME_Victory");
+        if (meVictory == null) meVictory = TryLoadAudioClip("ME_Victory_Trimmed") ?? TryLoadAudioClip("ME_Victory");
+        if (meDefeat == null) meDefeat = TryLoadAudioClip("ME_Defeat_Trimmed") ?? TryLoadAudioClip("ME_Defeat");
+        if (meNewDay == null) meNewDay = TryLoadAudioClip("ME_NewDay_Trimmed") ?? TryLoadAudioClip("ME_NewDay");
+        if (sfxChestReward == null) sfxChestReward = TryLoadAudioClip("SFX_Chest_Reward_Trimmed") ?? TryLoadAudioClip("SFX_Chest_Reward");
 
-        if (meDefeat == null) meDefeat = Resources.Load<AudioClip>("Audio/ME_Defeat_Trimmed");
-        if (meDefeat == null) meDefeat = Resources.Load<AudioClip>("Audio/ME_Defeat");
-
-        if (meNewDay == null) meNewDay = Resources.Load<AudioClip>("Audio/ME_NewDay_Trimmed");
-        if (meNewDay == null) meNewDay = Resources.Load<AudioClip>("Audio/ME_NewDay");
-
-        if (sfxChestReward == null) sfxChestReward = Resources.Load<AudioClip>("Audio/SFX_Chest_Reward_Trimmed");
-        if (sfxChestReward == null) sfxChestReward = Resources.Load<AudioClip>("Audio/SFX_Chest_Reward");
+        if (bgmMainMenu == null && bgmFarm == null && bgmDungeon == null)
+        {
+            Debug.LogWarning("[AudioManager] Chưa có AudioClip hợp lệ (.wav/.ogg/.mp3) được gán trên GameObject AudioManager trong Scene hoặc trong Assets/Resources/Audio.");
+        }
     }
+
+    private void CopyMissingClipsFrom(AudioManager other)
+    {
+        if (other == null) return;
+        if (bgmMainMenu == null) bgmMainMenu = other.bgmMainMenu;
+        if (bgmFarm == null) bgmFarm = other.bgmFarm;
+        if (bgmCooking == null) bgmCooking = other.bgmCooking;
+        if (bgmDungeon == null) bgmDungeon = other.bgmDungeon;
+        if (bgmCombat == null) bgmCombat = other.bgmCombat;
+        if (bgmBoss == null) bgmBoss = other.bgmBoss;
+        if (bgmCamp == null) bgmCamp = other.bgmCamp;
+        if (bgmMerchant == null) bgmMerchant = other.bgmMerchant;
+        if (meVictory == null) meVictory = other.meVictory;
+        if (meDefeat == null) meDefeat = other.meDefeat;
+        if (meNewDay == null) meNewDay = other.meNewDay;
+        if (sfxChestReward == null) sfxChestReward = other.sfxChestReward;
+    }
+
+    private static AudioClip TryLoadAudioClip(string clipName)
+    {
+        AudioClip clip = Resources.Load<AudioClip>($"Audio/{clipName}");
+        if (clip != null) return clip;
+
+#if UNITY_EDITOR
+        clip = TryLoadEditorClip(clipName);
+#endif
+        return clip;
+    }
+
+#if UNITY_EDITOR
+    private static AudioClip TryLoadEditorClip(string clipName)
+    {
+        string[] folders = { "Assets/Resources/Audio", "Assets/_Assets/Audio", "Assets/Music" };
+        string[] exts = { ".wav", ".ogg", ".mp3", ".aif", ".aiff" };
+
+        for (int f = 0; f < folders.Length; f++)
+        {
+            for (int e = 0; e < exts.Length; e++)
+            {
+                string path = $"{folders[f]}/{clipName}{exts[e]}";
+                AudioClip loaded = UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>(path);
+                if (loaded != null) return loaded;
+            }
+        }
+        return null;
+    }
+#endif
 
     private void HandleSceneLoaded(Scene scene, LoadSceneMode mode)
     {
@@ -220,7 +278,14 @@ public class AudioManager : MonoBehaviour
         }
         else if (sceneName == "Base" || sceneName.Contains("Base"))
         {
-            PlayFarmMusic();
+            if (MainMenuUI.Instance != null && MainMenuUI.Instance.IsOpen)
+            {
+                PlayMainMenuMusic();
+            }
+            else
+            {
+                PlayFarmMusic();
+            }
         }
         else if (sceneName == "Dungeon" || sceneName.Contains("Dungeon"))
         {
@@ -241,11 +306,17 @@ public class AudioManager : MonoBehaviour
     public void PlayBGM(AudioClip clip, float fadeDuration = -1f)
     {
         if (clip == null) return;
+        if (bgmSourceA == null || bgmSourceB == null) InitializeAudioSources();
         if (currentBGMClip == clip && IsPlaying()) return; // Already playing this track
 
         currentBGMClip = clip;
         float duration = fadeDuration >= 0f ? fadeDuration : defaultCrossfadeDuration;
 
+        if (fadeOutCoroutine != null)
+        {
+            StopCoroutine(fadeOutCoroutine);
+            fadeOutCoroutine = null;
+        }
         if (crossfadeCoroutine != null)
         {
             StopCoroutine(crossfadeCoroutine);
@@ -264,14 +335,13 @@ public class AudioManager : MonoBehaviour
         targetSource.Play();
 
         float startActiveVol = activeSource.volume;
-        float targetMaxVol = masterVolume * bgmVolume;
         float timer = 0f;
 
         if (duration <= 0.05f)
         {
             activeSource.volume = 0f;
             activeSource.Stop();
-            targetSource.volume = targetMaxVol;
+            targetSource.volume = masterVolume * bgmVolume;
         }
         else
         {
@@ -279,16 +349,17 @@ public class AudioManager : MonoBehaviour
             {
                 timer += Time.unscaledDeltaTime;
                 float progress = Mathf.Clamp01(timer / duration);
+                float liveTargetMax = masterVolume * bgmVolume;
 
                 activeSource.volume = Mathf.Lerp(startActiveVol, 0f, progress);
-                targetSource.volume = Mathf.Lerp(0f, targetMaxVol, progress);
+                targetSource.volume = Mathf.Lerp(0f, liveTargetMax, progress);
 
                 yield return null;
             }
 
             activeSource.volume = 0f;
             activeSource.Stop();
-            targetSource.volume = targetMaxVol;
+            targetSource.volume = masterVolume * bgmVolume;
         }
 
         isUsingSourceA = !isUsingSourceA;
@@ -298,37 +369,52 @@ public class AudioManager : MonoBehaviour
     public void StopMusic(float fadeDuration = 0.8f)
     {
         currentBGMClip = null;
-        if (crossfadeCoroutine != null) StopCoroutine(crossfadeCoroutine);
-        StartCoroutine(FadeOutCurrent(fadeDuration));
+        if (bgmSourceA == null || bgmSourceB == null) return;
+        if (crossfadeCoroutine != null)
+        {
+            StopCoroutine(crossfadeCoroutine);
+            crossfadeCoroutine = null;
+        }
+        if (fadeOutCoroutine != null)
+        {
+            StopCoroutine(fadeOutCoroutine);
+        }
+        fadeOutCoroutine = StartCoroutine(FadeOutAllMusic(fadeDuration));
     }
 
-    private IEnumerator FadeOutCurrent(float duration)
+    private IEnumerator FadeOutAllMusic(float duration)
     {
-        AudioSource activeSource = isUsingSourceA ? bgmSourceA : bgmSourceB;
-        float startVol = activeSource.volume;
+        float startA = bgmSourceA != null ? bgmSourceA.volume : 0f;
+        float startB = bgmSourceB != null ? bgmSourceB.volume : 0f;
         float timer = 0f;
 
-        while (timer < duration)
+        if (duration > 0.01f)
         {
-            timer += Time.unscaledDeltaTime;
-            activeSource.volume = Mathf.Lerp(startVol, 0f, timer / duration);
-            yield return null;
+            while (timer < duration)
+            {
+                timer += Time.unscaledDeltaTime;
+                float t = Mathf.Clamp01(timer / duration);
+                if (bgmSourceA != null) bgmSourceA.volume = Mathf.Lerp(startA, 0f, t);
+                if (bgmSourceB != null) bgmSourceB.volume = Mathf.Lerp(startB, 0f, t);
+                yield return null;
+            }
         }
 
-        activeSource.volume = 0f;
-        activeSource.Stop();
+        if (bgmSourceA != null) { bgmSourceA.volume = 0f; bgmSourceA.Stop(); }
+        if (bgmSourceB != null) { bgmSourceB.volume = 0f; bgmSourceB.Stop(); }
+        fadeOutCoroutine = null;
     }
 
     public void PauseMusic()
     {
-        bgmSourceA.Pause();
-        bgmSourceB.Pause();
+        if (bgmSourceA != null) bgmSourceA.Pause();
+        if (bgmSourceB != null) bgmSourceB.Pause();
     }
 
     public void ResumeMusic()
     {
-        bgmSourceA.UnPause();
-        bgmSourceB.UnPause();
+        if (bgmSourceA != null) bgmSourceA.UnPause();
+        if (bgmSourceB != null) bgmSourceB.UnPause();
     }
 
     public bool IsPlaying()
@@ -339,7 +425,7 @@ public class AudioManager : MonoBehaviour
 
     #region SFX & Jingle Methods
     private Coroutine jingleCoroutine;
-    private AudioSource jingleSource;
+    private System.Action pendingJingleCallback;
 
     public void PlayVictoryJingle(float maxDuration = 5.5f, float fadeDuration = 0.5f, bool resumeDungeonAfter = true)
     {
@@ -386,9 +472,10 @@ public class AudioManager : MonoBehaviour
             return;
         }
 
-        // If this exact jingle is already playing, let it continue playing without stuttering
+        // If this exact jingle is already playing, preserve any new completion callback without stuttering
         if (jingleSource != null && jingleSource.isPlaying && jingleSource.clip == clip)
         {
+            if (onComplete != null) pendingJingleCallback += onComplete;
             return;
         }
 
@@ -399,11 +486,19 @@ public class AudioManager : MonoBehaviour
             jingleSource.playOnAwake = false;
         }
 
-        if (jingleCoroutine != null) StopCoroutine(jingleCoroutine);
-        jingleCoroutine = StartCoroutine(TimedJingleRoutine(clip, duration, fadeDuration, onComplete));
+        if (jingleCoroutine != null)
+        {
+            StopCoroutine(jingleCoroutine);
+            jingleCoroutine = null;
+            var interruptedCallback = pendingJingleCallback;
+            pendingJingleCallback = null;
+            interruptedCallback?.Invoke();
+        }
+        pendingJingleCallback = onComplete;
+        jingleCoroutine = StartCoroutine(TimedJingleRoutine(clip, duration, fadeDuration));
     }
 
-    private IEnumerator TimedJingleRoutine(AudioClip clip, float duration, float fadeDuration, System.Action onComplete)
+    private IEnumerator TimedJingleRoutine(AudioClip clip, float duration, float fadeDuration)
     {
         jingleSource.clip = clip;
         float maxVol = masterVolume * sfxVolume;
@@ -425,7 +520,9 @@ public class AudioManager : MonoBehaviour
         jingleSource.Stop();
         jingleCoroutine = null;
 
-        onComplete?.Invoke();
+        var completedCallback = pendingJingleCallback;
+        pendingJingleCallback = null;
+        completedCallback?.Invoke();
     }
 
     public void PlaySFX(AudioClip clip, float volumeScale = 1f)
@@ -439,16 +536,19 @@ public class AudioManager : MonoBehaviour
 
     private void ApplyVolumeUpdates()
     {
-        float targetBGM = masterVolume * bgmVolume;
-        if (isUsingSourceA)
+        if (crossfadeCoroutine == null && fadeOutCoroutine == null)
         {
-            if (bgmSourceA != null) bgmSourceA.volume = targetBGM;
-            if (bgmSourceB != null) bgmSourceB.volume = 0f;
-        }
-        else
-        {
-            if (bgmSourceB != null) bgmSourceB.volume = targetBGM;
-            if (bgmSourceA != null) bgmSourceA.volume = 0f;
+            float targetBGM = masterVolume * bgmVolume;
+            if (isUsingSourceA)
+            {
+                if (bgmSourceA != null) bgmSourceA.volume = targetBGM;
+                if (bgmSourceB != null) bgmSourceB.volume = 0f;
+            }
+            else
+            {
+                if (bgmSourceB != null) bgmSourceB.volume = targetBGM;
+                if (bgmSourceA != null) bgmSourceA.volume = 0f;
+            }
         }
 
         if (sfxSource != null)

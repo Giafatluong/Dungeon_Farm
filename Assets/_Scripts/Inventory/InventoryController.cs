@@ -4,6 +4,12 @@ public class InventoryController : MonoBehaviour
 {
     public static InventoryController Instance { get; private set; }
 
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics()
+    {
+        Instance = null;
+    }
+
     [SerializeField] private InventoryPanel inventoryPanel;
     [SerializeField] private CurrentItemPanel currentItemPanel;
     public bool isInteractable = true;
@@ -118,7 +124,7 @@ public class InventoryController : MonoBehaviour
         if (inventoryPanel != null)
             inventoryPanel.gameObject.SetActive(false);
 
-        if (currentItemPanel != null)
+        if (currentItemPanel != null && !UIEscapeManager.IsAnyModalUIOpen(includeInventory: false, includeMainMenu: true))
         {
             currentItemPanel.gameObject.SetActive(true);
             currentItemPanel.SetCurrentItem();

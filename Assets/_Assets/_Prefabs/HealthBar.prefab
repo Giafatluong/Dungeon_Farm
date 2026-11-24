@@ -459,11 +459,12 @@ MonoBehaviour:
   m_GameObject: {fileID: 9134042499291741344}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 954fa62bc6f24903923eb0867f0c9cd9, type: 3}
+  m_Script: {fileID: 11500000, guid: 6c4477b5f5ee17b47b9bac9c71c86a26, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BuffBarUI
   iconSize: 22
   spacing: 4
+  iconTemplate: {fileID: 9134042499291741354}
 --- !u!1 &9134042499291741350
 GameObject:
   m_ObjectHideFlags: 0
@@ -550,7 +551,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 9134042499291741350}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b04cf946f6164e1b853cdba15b8c3d79, type: 3}
+  m_Script: {fileID: 11500000, guid: 80bf03e9b5162cc41aa20c8c6265a665, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BuffIconWidget
 --- !u!1 &9134042499291741355

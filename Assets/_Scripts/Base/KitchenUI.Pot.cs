@@ -127,13 +127,13 @@ public partial class KitchenUI
     {
         if (item == null || amount <= 0) return;
 
-        if (backpackContainer != null && backpackContainer.CanAddItem(item))
+        if (backpackContainer != null && backpackContainer.CanAddItem(item, amount))
         {
             backpackContainer.AddItem(item, amount);
             return;
         }
 
-        if (chestContainer != null && chestContainer.CanAddItem(item))
+        if (chestContainer != null && chestContainer.CanAddItem(item, amount))
         {
             chestContainer.AddItem(item, amount);
             chestContainer.NotifyChange();

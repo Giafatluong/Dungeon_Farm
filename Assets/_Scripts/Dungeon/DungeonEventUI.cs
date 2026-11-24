@@ -184,11 +184,11 @@ public class DungeonEventUI : MonoBehaviour
     {
         return category switch
         {
-            "MERCHANT" => new Color(1f, 0.85f, 0.35f),
-            "SHRINE" => new Color(0.85f, 0.55f, 1f),
-            "SANCTUARY" => new Color(0.4f, 0.9f, 1f),
-            "MYSTERY" => new Color(1f, 0.45f, 0.45f),
-            "ENCOUNTER" => new Color(0.55f, 0.95f, 0.65f),
+            "MERCHANT" or "THƯƠNG NHÂN" => new Color(1f, 0.85f, 0.35f),
+            "SHRINE" or "TƯỢNG THẦN" => new Color(0.85f, 0.55f, 1f),
+            "SANCTUARY" or "THÁNH ĐỊA" => new Color(0.4f, 0.9f, 1f),
+            "MYSTERY" or "BÍ ẨN" => new Color(1f, 0.45f, 0.45f),
+            "ENCOUNTER" or "GẶP GỠ" => new Color(0.55f, 0.95f, 0.65f),
             _ => Color.white
         };
     }

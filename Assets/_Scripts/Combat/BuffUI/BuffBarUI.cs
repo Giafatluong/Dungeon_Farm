@@ -51,13 +51,13 @@ public class BuffBarUI : MonoBehaviour
             if (px > 0.00001f && py > 0.00001f)
             {
                 float ratio = px / py;
-                if (Mathf.Abs(ratio - 1f) > 0.001f)
+                Vector3 desiredScale = Mathf.Abs(ratio - 1f) > 0.001f
+                    ? new Vector3(1f / ratio, 1f, 1f)
+                    : Vector3.one;
+
+                if ((transform.localScale - desiredScale).sqrMagnitude > 0.000001f)
                 {
-                    transform.localScale = new Vector3(1f / ratio, 1f, 1f);
-                }
-                else if (transform.localScale != Vector3.one)
-                {
-                    transform.localScale = Vector3.one;
+                    transform.localScale = desiredScale;
                 }
             }
         }
@@ -134,7 +134,8 @@ public class BuffBarUI : MonoBehaviour
                     var b = p.activeBuffs[i];
                     if (b != null)
                     {
-                        hash = hash * 31 + b.buffValue * 13 + b.remainingDuration * 7 + (int)b.buffDurationType;
+                        int bType = b.buff != null ? (int)b.buff.buffType : -1;
+                        hash = hash * 31 + b.buffValue * 13 + b.remainingDuration * 7 + (int)b.buffDurationType + bType * 3;
                     }
                 }
             }
@@ -162,7 +163,8 @@ public class BuffBarUI : MonoBehaviour
                     var b = e.activeBuffs[i];
                     if (b != null)
                     {
-                        hash = hash * 31 + b.buffValue * 13 + b.remainingDuration * 7 + (int)b.buffDurationType;
+                        int bType = b.buff != null ? (int)b.buff.buffType : -1;
+                        hash = hash * 31 + b.buffValue * 13 + b.remainingDuration * 7 + (int)b.buffDurationType + bType * 3;
                     }
                 }
             }
@@ -418,15 +420,19 @@ public class BuffBarUI : MonoBehaviour
             else
             {
                 widget = CreateWidgetInstance();
+                if (widget == null) continue;
                 activeWidgets.Add(widget);
             }
 
-            widget.Setup(displayList[i]);
+            if (widget != null) widget.Setup(displayList[i]);
         }
 
         // Adjust bar size
-        float totalWidth = Mathf.Max(0, displayList.Count * iconSize + Mathf.Max(0, displayList.Count - 1) * spacing);
-        rectTransform.sizeDelta = new Vector2(totalWidth, iconSize);
+        if (rectTransform != null)
+        {
+            float totalWidth = Mathf.Max(0, displayList.Count * iconSize + Mathf.Max(0, displayList.Count - 1) * spacing);
+            rectTransform.sizeDelta = new Vector2(totalWidth, iconSize);
+        }
     }
 
     private BuffIconWidget CreateWidgetInstance()

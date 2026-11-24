@@ -116,6 +116,12 @@ public partial class KitchenUI
             return;
         }
 
+        if (recipe.ingredients == null || recipe.ingredients.Length == 0)
+        {
+            RefreshUI();
+            return;
+        }
+
         // Calculate total items required across all ingredients
         int totalRequired = 0;
         for (int i = 0; i < recipe.ingredients.Length; i++)
@@ -153,13 +159,14 @@ public partial class KitchenUI
                         if (backpackContainer.HasItem(req.item, 1))
                         {
                             backpackContainer.RemoveItem(req.item, 1);
+                            potSlots.Add(new ItemSlot { itemData = req.item, amount = 1 });
                         }
                         else if (chestContainer != null && chestContainer.HasItem(req.item, 1))
                         {
                             chestContainer.RemoveItem(req.item, 1);
                             usedChest = true;
+                            potSlots.Add(new ItemSlot { itemData = req.item, amount = 1 });
                         }
-                        potSlots.Add(new ItemSlot { itemData = req.item, amount = 1 });
                     }
                 }
             }

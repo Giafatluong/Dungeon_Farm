@@ -16,6 +16,13 @@ public class DungeonBackgroundController : MonoBehaviour
 {
     public static DungeonBackgroundController Instance { get; private set; }
 
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics()
+    {
+        Instance = null;
+        _envSpriteCache.Clear();
+    }
+
     [System.Serializable]
     public class BackgroundTheme
     {
@@ -178,6 +185,7 @@ public class DungeonBackgroundController : MonoBehaviour
     private void OnDestroy()
     {
         PlayerCombatVisual.OnMoveTransitionStateChanged -= HandlePlayerMoveTransitionChanged;
+        runtimeGeneratedGroundSprites.Clear();
         if (Instance == this) Instance = null;
     }
 
@@ -207,6 +215,10 @@ public class DungeonBackgroundController : MonoBehaviour
         string path = $"Assets/Fantasy Adventure Pack/Sprites/Environment Sprites/{spriteName}.png";
         found = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>(path);
 #endif
+        if (found == null && RuntimeAssetRegistry.Instance != null)
+        {
+            found = RuntimeAssetRegistry.Instance.FindSprite(spriteName);
+        }
         if (found == null)
         {
             Sprite[] loaded = Resources.FindObjectsOfTypeAll<Sprite>();
@@ -786,6 +798,7 @@ public class DungeonBackgroundController : MonoBehaviour
     /// </summary>
     public void TriggerMove(float duration)
     {
+        if (!isActiveAndEnabled) return;
         StartCoroutine(ForcedMoveRoutine(duration));
     }
 

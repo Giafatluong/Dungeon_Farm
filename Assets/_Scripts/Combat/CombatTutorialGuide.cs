@@ -16,6 +16,12 @@ public class CombatTutorialGuide : MonoBehaviour
 {
     public static CombatTutorialGuide Instance { get; private set; }
 
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics()
+    {
+        Instance = null;
+    }
+
     public enum CombatPhase
     {
         None,
@@ -88,6 +94,10 @@ public class CombatTutorialGuide : MonoBehaviour
     private bool hasPlayerDefendedInTutorial = false;
     private bool hasPlayerEatenInTutorial = false;
     private EnemyStats currentTutorialEnemy;
+    private RectTransform cachedEatButtonRT;
+    private RectTransform cachedEndTurnButtonRT;
+    private Transform cachedFirstFoodTransform;
+    private RectTransform cachedFirstFoodRT;
 
     [Header("UI Elements")]
     private GameObject canvasRootGO;
@@ -154,6 +164,7 @@ public class CombatTutorialGuide : MonoBehaviour
 
     public void Initialize(CombatUI ui)
     {
+        UnsubscribeCombatEvents();
         combatUI = ui;
         combatManager = ui.combatManager != null ? ui.combatManager : Object.FindFirstObjectByType<CombatManager>();
 
@@ -176,7 +187,7 @@ public class CombatTutorialGuide : MonoBehaviour
         if (pointerGO != null) pointerGO.SetActive(false);
     }
 
-    private void OnDestroy()
+    private void UnsubscribeCombatEvents()
     {
         if (combatManager != null)
         {
@@ -188,6 +199,11 @@ public class CombatTutorialGuide : MonoBehaviour
             combatManager.OnPlayerDefendAction -= HandlePlayerDefend;
             combatManager.OnPlayerEndTurnAction -= HandlePlayerEndTurn;
         }
+    }
+
+    private void OnDestroy()
+    {
+        UnsubscribeCombatEvents();
         if (Instance == this) Instance = null;
     }
 
@@ -218,29 +234,35 @@ public class CombatTutorialGuide : MonoBehaviour
                         Transform firstItem = combatUI.foodListContainer.GetChild(0);
                         if (firstItem != null && firstItem.gameObject.activeInHierarchy)
                         {
-                            RectTransform itemRT = firstItem.GetComponent<RectTransform>();
-                            if (currentPointedTarget != itemRT)
+                            if (cachedFirstFoodTransform != firstItem)
                             {
-                                PointToButton(itemRT, "[CLICK ĂN SÚP]");
+                                cachedFirstFoodTransform = firstItem;
+                                cachedFirstFoodRT = firstItem.GetComponent<RectTransform>();
+                            }
+                            if (currentPointedTarget != cachedFirstFoodRT)
+                            {
+                                PointToButton(cachedFirstFoodRT, "[CLICK ĂN SÚP]");
                             }
                         }
                     }
                 }
                 else
                 {
-                    RectTransform eatRT = combatUI != null && combatUI.eatButton != null ? combatUI.eatButton.GetComponent<RectTransform>() : null;
-                    if (currentPointedTarget != eatRT)
+                    if (cachedEatButtonRT == null && combatUI != null && combatUI.eatButton != null)
+                        cachedEatButtonRT = combatUI.eatButton.GetComponent<RectTransform>();
+                    if (currentPointedTarget != cachedEatButtonRT)
                     {
-                        PointToButton(eatRT, "[EAT] ĂN SÚP (Phím 3)");
+                        PointToButton(cachedEatButtonRT, "[EAT] ĂN SÚP (Phím 3)");
                     }
                 }
             }
             else
             {
-                RectTransform endRT = combatUI != null && combatUI.endTurnButton != null ? combatUI.endTurnButton.GetComponent<RectTransform>() : null;
-                if (currentPointedTarget != endRT)
+                if (cachedEndTurnButtonRT == null && combatUI != null && combatUI.endTurnButton != null)
+                    cachedEndTurnButtonRT = combatUI.endTurnButton.GetComponent<RectTransform>();
+                if (currentPointedTarget != cachedEndTurnButtonRT)
                 {
-                    PointToButton(endRT, "[KẾT THÚC LƯỢT] (Space)");
+                    PointToButton(cachedEndTurnButtonRT, "[KẾT THÚC LƯỢT] (Space)");
                 }
             }
         }
@@ -370,6 +392,10 @@ public class CombatTutorialGuide : MonoBehaviour
 #if UNITY_EDITOR
         soup = UnityEditor.AssetDatabase.LoadAssetAtPath<FoodData>("Assets/_Assets/ScriptableObjects/Food/Data/Combo/Carrot soup.asset");
 #endif
+        if (soup == null && RuntimeAssetRegistry.Instance != null)
+        {
+            soup = RuntimeAssetRegistry.Instance.tutorialCarrotSoup;
+        }
         if (soup == null)
         {
             FoodData[] allFoods = GameAssetHelper.LoadAll<FoodData>();

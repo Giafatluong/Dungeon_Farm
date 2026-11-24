@@ -6,6 +6,12 @@ public class DungeonEventManager : MonoBehaviour
     #region Singleton & Events
     public static DungeonEventManager Instance { get; private set; }
 
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics()
+    {
+        Instance = null;
+    }
+
     [Header("Event Configuration")]
     [SerializeField] private List<DungeonEvent> customEvents = new();
     [Tooltip("If true, specialized merchant archetypes (Botanist, Chef, Quartermaster) can also appear dynamically in the random Event pool when the merchant calendar cycle is active.")]
@@ -428,7 +434,8 @@ public class DungeonEventManager : MonoBehaviour
             if (evt == null) continue;
 
             // When merchant has departed (stay duration expired), exclude all merchant archetypes
-            if (!isMerchantActive && evt.eventCategory == "MERCHANT")
+            bool isMerchantCategory = evt.eventCategory == "MERCHANT" || evt.eventCategory == "THƯƠNG NHÂN";
+            if (!isMerchantActive && isMerchantCategory)
             {
                 continue;
             }
@@ -471,6 +478,23 @@ public class DungeonEventManager : MonoBehaviour
             resultNarrative = $"Cannot perform: {failReason}";
             isSuccess = false;
             return false;
+        }
+
+        // Verify backpack capacity BEFORE deducting costs or applying effects if a reward item is guaranteed
+        if (choice.rewardItem != null && choice.rewardItemAmount > 0 && choice.gambleSuccessChance <= 0f)
+        {
+            if (backpack == null)
+            {
+                resultNarrative = "<color=#FF9900>Không tìm thấy ba lô để nhận vật phẩm!</color>";
+                isSuccess = false;
+                return true;
+            }
+            if (!backpack.CanAddItem(choice.rewardItem, choice.rewardItemAmount))
+            {
+                resultNarrative = $"<color=#FF9900>Ba lô đã đầy! Không đủ chỗ cho {choice.rewardItem.itemName} x{choice.rewardItemAmount}. Hãy dọn chỗ trước.</color>";
+                isSuccess = false;
+                return true;
+            }
         }
 
         // Deduct costs
@@ -545,7 +569,7 @@ public class DungeonEventManager : MonoBehaviour
                 Debug.LogWarning("[DungeonEventManager] Backpack is null - reward item could not be granted.");
                 resultNarrative += "\n<color=#FF9900>(Mất phần thưởng: không tìm thấy ba lô!)</color>";
             }
-            else if (!backpack.CanAddItem(choice.rewardItem))
+            else if (!backpack.CanAddItem(choice.rewardItem, choice.rewardItemAmount))
             {
                 Debug.LogWarning($"[DungeonEventManager] Backpack is full - '{choice.rewardItem.itemName}' could not be added.");
                 resultNarrative += $"\n<color=#FF9900>(Ba lô đã đầy! Không thể nhận {choice.rewardItem.itemName} x{choice.rewardItemAmount}.)</color>";

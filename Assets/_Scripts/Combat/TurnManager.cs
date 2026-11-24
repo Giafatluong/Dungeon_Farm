@@ -37,6 +37,12 @@ public class TurnManager : MonoBehaviour
             return;
         }
 
+        if (speedManager == null)
+        {
+            Debug.LogWarning("[TurnManager] SpeedManager is missing; cannot start round.");
+            return;
+        }
+
         currentRoundNumber++;
         isAmbushRound = isAmbush;
         speedManager.CreateSpeedOrder(isAmbushRound);
@@ -47,14 +53,13 @@ public class TurnManager : MonoBehaviour
             return;
         }
 
-        // Reset round state for all active enemies
+        // Reset round state for all active enemies (defend resets when each enemy's own turn begins)
         if (combatManager != null && combatManager.enemies != null)
         {
             foreach (var enemy in combatManager.enemies)
             {
                 if (enemy != null && enemy.currentHealth > 0)
                 {
-                    enemy.ResetDefend();
                     enemy.hasActedThisRound = false;
                     // Do not re-roll intent here because intent was already rolled during preparation or previous turn
                 }

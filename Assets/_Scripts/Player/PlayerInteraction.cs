@@ -72,7 +72,7 @@ public class PlayerInteraction : MonoBehaviour
     {
         if (LoadingScreenUI.Instance != null && LoadingScreenUI.Instance.IsActuallyVisible()) return;
         if (IsAnyUIOpen()) return;
-        if (inventoryController != null && !inventoryController.isInteractable) return;
+        if (inventoryController != null && (!inventoryController.isInteractable || inventoryController.IsInventoryOpen)) return;
         if (TutorialManager.Instance != null && TutorialManager.Instance.IsInputBlocked) return;
 
         // Continuous sweep farming: single click or drag/hold across plots

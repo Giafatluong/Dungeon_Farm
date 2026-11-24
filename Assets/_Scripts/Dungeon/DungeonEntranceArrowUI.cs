@@ -13,6 +13,12 @@ public class DungeonEntranceArrowUI : MonoBehaviour
 {
     public static DungeonEntranceArrowUI Instance { get; private set; }
 
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics()
+    {
+        Instance = null;
+    }
+
     [Header("UI References")]
     [SerializeField] public GameObject container;
     [SerializeField] public Button arrowButton;

@@ -15,6 +15,12 @@ public class LootUI : MonoBehaviour
 {
     public static LootUI Instance { get; private set; }
 
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics()
+    {
+        Instance = null;
+    }
+
     [Header("Panel Roots")]
     [SerializeField] public GameObject lootPanel;
     [SerializeField] public Transform lootSlotsParent;
@@ -69,6 +75,8 @@ public class LootUI : MonoBehaviour
 
         return null;
     }
+
+    private bool isBatchUpdating = false;
 
     private void Awake()
     {
@@ -417,38 +425,38 @@ public class LootUI : MonoBehaviour
         bool hasLootLeft = false;
         int itemsLooted = 0;
 
-        for (int i = 0; i < lootContainer.itemSlots.Length; i++)
+        isBatchUpdating = true;
+        try
         {
-            ItemSlot slot = lootContainer.itemSlots[i];
-            if (slot == null || slot.itemData == null || slot.amount <= 0)
-                continue;
+            for (int i = 0; i < lootContainer.itemSlots.Length; i++)
+            {
+                ItemSlot slot = lootContainer.itemSlots[i];
+                if (slot == null || slot.itemData == null || slot.amount <= 0)
+                    continue;
 
-            bool canTake = false;
-            if (slot.itemData.isStackable && backpackContainer.HasItem(slot.itemData))
-            {
-                canTake = true;
-            }
-            else if (backpackContainer.GetEmptySlot() != -1)
-            {
-                canTake = true;
+                bool canTake = backpackContainer.CanAddItem(slot.itemData, slot.amount);
+
+                if (canTake)
+                {
+                    backpackContainer.AddItem(slot.itemData, slot.amount);
+                    itemsLooted += slot.amount;
+                    slot.itemData = null;
+                    slot.amount = 0;
+                }
+                else
+                {
+                    hasLootLeft = true;
+                }
             }
 
-            if (canTake)
-            {
-                backpackContainer.AddItem(slot.itemData, slot.amount);
-                itemsLooted += slot.amount;
-                slot.itemData = null;
-                slot.amount = 0;
-            }
-            else
-            {
-                hasLootLeft = true;
-            }
+            lootContainer.NotifyChange();
+            backpackContainer.NotifyChange();
+            PlayerStats.Instance?.SaveBackpack(false);
         }
-
-        lootContainer.NotifyChange();
-        backpackContainer.NotifyChange();
-        PlayerStats.Instance?.SaveBackpack(false);
+        finally
+        {
+            isBatchUpdating = false;
+        }
         RefreshAll();
 
         if (hasLootLeft)
@@ -502,6 +510,14 @@ public class LootUI : MonoBehaviour
 
             if (btn != null)
             {
+                if (btn.name.StartsWith("PadSlot_"))
+                {
+                    btn.name = $"Slot_{i}";
+                    Image slotImg = btn.GetComponent<Image>();
+                    if (slotImg != null) slotImg.color = Color.white;
+                    Button uiBtn = btn.GetComponent<Button>();
+                    if (uiBtn != null) uiBtn.interactable = true;
+                }
                 btn.gameObject.SetActive(true);
                 btn.SetSlotData(container, i);
                 btn.SetCanvas(currentCanvas);
@@ -551,6 +567,7 @@ public class LootUI : MonoBehaviour
 
     public void RefreshAll()
     {
+        if (isBatchUpdating) return;
         RefreshPanel(lootButtons, lootContainer);
         RefreshPanel(backpackButtons, backpackContainer);
         UpdateBackpackTitle();
@@ -569,14 +586,14 @@ public class LootUI : MonoBehaviour
                 filled++;
             }
         }
-        backpackHeaderTitle.text = $"BA LÃ” Cá»¦A Báº N ({filled}/{backpackContainer.maxSlots})";
+        backpackHeaderTitle.text = $"BA LÔ CỦA BẠN ({filled}/{backpackContainer.maxSlots})";
     }
 
     private void UpdateLootHeader()
     {
         if (lootHeaderTitle != null)
         {
-            lootHeaderTitle.text = "Váº¬T PHáº¨M RÆ I RA";
+            lootHeaderTitle.text = "VẬT PHẨM RƠI RA";
         }
 
         if (lootSlotsParent != null)
@@ -610,7 +627,7 @@ public class LootUI : MonoBehaviour
             }
             if (lootAllTxt != null)
             {
-                lootAllTxt.text = "NHáº¶T Háº¾T";
+                lootAllTxt.text = "NHẶT HẾT";
                 lootAllTxt.color = hasLoot ? Color.white : new Color(0.7f, 0.7f, 0.7f);
             }
         }
@@ -623,7 +640,7 @@ public class LootUI : MonoBehaviour
             }
             if (contTxt != null)
             {
-                contTxt.text = "TIáº¾P Tá»¤C [->]";
+                contTxt.text = "TIẾP TỤC [->]";
             }
         }
     }

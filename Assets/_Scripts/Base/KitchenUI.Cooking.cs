@@ -31,15 +31,12 @@ public partial class KitchenUI
             return;
         }
 
-        if (CookingManager.Instance == null || backpackContainer == null) return;
+        if (CookingManager.Instance == null || backpackContainer == null || currentStation == null) return;
 
         RecipeData matchedRecipe = CookingManager.Instance.MatchRecipe(potSlots);
         potSlots.Clear();
 
-        if (currentStation != null)
-        {
-            currentStation.StartCooking(matchedRecipe, 4.0f);
-        }
+        currentStation.StartCooking(matchedRecipe, 4.0f);
         PlayerStats.Instance?.SaveBackpack(false);
 
         ShowToast("Bắt đầu nấu ăn! Bạn có thể đóng cửa sổ đi làm việc khác, món ăn sẽ tự sôi trên bếp.");
@@ -57,7 +54,8 @@ public partial class KitchenUI
         if (success)
         {
             TutorialManager.Instance?.NotifyDishCooked();
-            ShowToast($"Đã nhận món: <color=#88FF88>{dish.DisplayName}</color> x{amount} vào Balo!");
+            string dishName = dish != null ? dish.DisplayName : "Món ăn";
+            ShowToast($"Đã nhận món: <color=#88FF88>{dishName}</color> x{amount} vào Balo!");
             RefreshUI();
         }
         else

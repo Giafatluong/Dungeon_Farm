@@ -39,8 +39,9 @@ public class TutorialManager : MonoBehaviour
 
     [Header("Current Progress")]
     [SerializeField] private TutorialStep currentStep = TutorialStep.None;
+    private bool? _cachedTutorialDone;
     public TutorialStep CurrentStep => currentStep;
-    public bool IsTutorialCompleted => currentStep == TutorialStep.Completed || PlayerPrefs.GetInt(TutorialDoneKey, 0) == 1;
+    public bool IsTutorialCompleted => currentStep == TutorialStep.Completed || (_cachedTutorialDone ??= PlayerPrefs.GetInt(TutorialDoneKey, 0) == 1);
 
     /// <summary>
     /// True when input/interaction must be completely suspended (e.g. during cinematic cutscenes).
@@ -122,6 +123,7 @@ public class TutorialManager : MonoBehaviour
     private static void ResetStatics()
     {
         Instance = null;
+        _lastEnsureTutorialCropsTime = -1f;
     }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -159,6 +161,7 @@ public class TutorialManager : MonoBehaviour
         if (isAlreadyCompleted)
         {
             currentStep = TutorialStep.Completed;
+            _cachedTutorialDone = true;
             PlayerPrefs.SetInt(TutorialDoneKey, 1);
             PlayerPrefs.SetInt(TutorialStepKey, (int)TutorialStep.Completed);
             PlayerPrefs.SetInt(DungeonTutorialDoneKey, 1);
@@ -186,6 +189,14 @@ public class TutorialManager : MonoBehaviour
     private void OnDisable()
     {
         UnityEngine.SceneManagement.SceneManager.sceneLoaded -= HandleSceneLoaded;
+    }
+
+    private void OnDestroy()
+    {
+        if (Instance == this)
+        {
+            Instance = null;
+        }
     }
 
     private void HandleSceneLoaded(UnityEngine.SceneManagement.Scene scene, UnityEngine.SceneManagement.LoadSceneMode mode)
@@ -321,7 +332,7 @@ public class TutorialManager : MonoBehaviour
             CropData[] allCrops = GameAssetHelper.LoadAll<CropData>();
             for (int i = 0; i < allCrops.Length; i++)
             {
-                if (allCrops[i] != null && allCrops[i].cropName.ToLower().Contains("carrot"))
+                if (allCrops[i] != null && !string.IsNullOrEmpty(allCrops[i].cropName) && allCrops[i].cropName.ToLower().Contains("carrot"))
                 {
                     carrot = allCrops[i];
                     break;
@@ -337,9 +348,10 @@ public class TutorialManager : MonoBehaviour
                     {
                         for (int j = 0; j < allPlots[i].availableCrops.Count; j++)
                         {
-                            if (allPlots[i].availableCrops[j] != null && allPlots[i].availableCrops[j].cropName.ToLower().Contains("carrot"))
+                            var avail = allPlots[i].availableCrops[j];
+                            if (avail != null && !string.IsNullOrEmpty(avail.cropName) && avail.cropName.ToLower().Contains("carrot"))
                             {
-                                carrot = allPlots[i].availableCrops[j];
+                                carrot = avail;
                                 break;
                             }
                         }
@@ -412,7 +424,7 @@ public class TutorialManager : MonoBehaviour
         CropData[] allCrops = GameAssetHelper.LoadAll<CropData>();
         for (int i = 0; i < allCrops.Length; i++)
         {
-            if (allCrops[i] != null && allCrops[i].cropName.ToLower().Contains("carrot"))
+            if (allCrops[i] != null && !string.IsNullOrEmpty(allCrops[i].cropName) && allCrops[i].cropName.ToLower().Contains("carrot"))
             {
                 return allCrops[i];
             }
@@ -522,7 +534,7 @@ public class TutorialManager : MonoBehaviour
                 for (int i = 0; i < ps.itemContainer.itemSlots.Length; i++)
                 {
                     var slot = ps.itemContainer.itemSlots[i];
-                    if (slot != null && slot.itemData != null && (slot.itemData is FoodData || slot.itemData.name.ToLower().Contains("soup")) && slot.amount > 0)
+                    if (slot != null && slot.itemData != null && (slot.itemData is FoodData || slot.itemData.name.IndexOf("soup", System.StringComparison.OrdinalIgnoreCase) >= 0) && slot.amount > 0)
                     {
                         AdvanceToNextStep();
                         break;
@@ -938,6 +950,7 @@ public class TutorialManager : MonoBehaviour
     public void SkipOrCompleteTutorial()
     {
         currentStep = TutorialStep.Completed;
+        _cachedTutorialDone = true;
         PlayerPrefs.SetInt(TutorialDoneKey, 1);
         PlayerPrefs.SetInt(TutorialStepKey, (int)TutorialStep.Completed);
         PlayerPrefs.SetInt(DungeonTutorialDoneKey, 1);
@@ -991,6 +1004,7 @@ public class TutorialManager : MonoBehaviour
         distanceTraveled = 0f;
         lastReportedProgress = -1f;
         hasTrackedFirstPos = false;
+        _cachedTutorialDone = false;
         currentStep = TutorialStep.IntroCutscene;
         EnsureTutorialCropsReady(force: true);
     }

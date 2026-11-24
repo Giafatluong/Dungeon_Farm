@@ -184,6 +184,7 @@ public class MainMenuUI : MonoBehaviour
                 // Only open if no other blocking modal is open and escape was not consumed this frame
                 if (!IsOtherBlockingUIOpen())
                 {
+                    UIEscapeManager.ConsumeEscape();
                     Open();
                 }
             }
@@ -229,6 +230,7 @@ public class MainMenuUI : MonoBehaviour
 
         isMenuOpen = true;
         Time.timeScale = 0f; // Pause game action when in Main Menu
+        AudioManager.Instance?.PlayMainMenuMusic();
     }
 
     public void Close()
@@ -249,6 +251,18 @@ public class MainMenuUI : MonoBehaviour
 
         isMenuOpen = false;
         Time.timeScale = 1f; // Restore game time
+
+        if (isBaseScene)
+        {
+            if (KitchenUI.Instance != null && KitchenUI.Instance.IsOpen)
+            {
+                AudioManager.Instance?.PlayCookingMusic();
+            }
+            else
+            {
+                AudioManager.Instance?.PlayFarmMusic();
+            }
+        }
 
         // Resume/Start tutorial flow if tutorial is active
         if (TutorialManager.Instance != null)
@@ -549,6 +563,10 @@ public class MainMenuUI : MonoBehaviour
             targetCanvas = GetComponent<Canvas>();
             if (targetCanvas == null && menuRootGO != null)
                 targetCanvas = menuRootGO.GetComponentInParent<Canvas>();
+        }
+        if (targetCanvas != null)
+        {
+            targetCanvas.sortingOrder = 1000;
         }
 
         if (menuRootGO == null)

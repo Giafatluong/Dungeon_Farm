@@ -266,8 +266,9 @@ public class RewardChest : MonoBehaviour
             if (it == null) continue;
 
             string n = it.name.ToLower();
+            string inameLower = !string.IsNullOrEmpty(it.itemName) ? it.itemName.ToLower() : "";
             int amount = 1;
-            if (n.Contains("seed") || it.itemName.ToLower().Contains("seed"))
+            if (n.Contains("seed") || inameLower.Contains("seed"))
             {
                 // Seeds drop in stacks of 1 to 3
                 amount = Random.Range(1, 4);
@@ -313,7 +314,7 @@ public class RewardChest : MonoBehaviour
             return false;
         }
 
-        if (!backpack.CanAddItem(slot.itemData))
+        if (!backpack.CanAddItem(slot.itemData, slot.amount))
         {
             message = $"Ba lô đã đầy! Không thể nhận thêm {slot.itemData.itemName}.";
             return false;
@@ -344,7 +345,7 @@ public class RewardChest : MonoBehaviour
                 continue;
             }
 
-            if (backpack.CanAddItem(slot.itemData))
+            if (backpack.CanAddItem(slot.itemData, slot.amount))
             {
                 backpack.AddItem(slot.itemData, slot.amount);
                 currentChestLoot.RemoveAt(i);

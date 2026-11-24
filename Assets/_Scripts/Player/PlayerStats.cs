@@ -539,6 +539,8 @@ public class PlayerStats : MonoBehaviour
 
     public void TakeDamage(int damage, bool showFeedback = true)
     {
+        if (currentHealth <= 0) return;
+
         if (damage <= 0)
         {
             if (showFeedback)
@@ -679,7 +681,7 @@ public class PlayerStats : MonoBehaviour
 
     public void Heal(int amount)
     {
-        if (amount <= 0) return;
+        if (currentHealth <= 0 || amount <= 0) return;
         int oldHealth = currentHealth;
         currentHealth = Mathf.Min(maxHealth, currentHealth + amount);
         int actualHealed = currentHealth - oldHealth;

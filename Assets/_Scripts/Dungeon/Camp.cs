@@ -125,30 +125,26 @@ public class Camp : MonoBehaviour
                 break;
 
             case ActionType.Exercise:
-                if (playerStats != null)
+                if (playerStats == null) return false;
+                if (playerStats.currentHunger <= 0)
                 {
-                    if (playerStats.currentHunger <= 0)
-                    {
-                        Debug.LogWarning("[Camp] Fullness is already 0, cannot exercise!");
-                        return false;
-                    }
-                    playerStats.ReduceHunger(exerciseHungerReduction);
-                    Debug.Log($"[Camp] Exercised! Reduced {exerciseHungerReduction} fullness.");
+                    Debug.LogWarning("[Camp] Fullness is already 0, cannot exercise!");
+                    return false;
                 }
+                playerStats.ReduceHunger(exerciseHungerReduction);
+                Debug.Log($"[Camp] Exercised! Reduced {exerciseHungerReduction} fullness.");
                 encounterChance += exerciseRisk;
                 break;
 
             case ActionType.Rest:
-                if (playerStats != null)
+                if (playerStats == null) return false;
+                if (playerStats.currentHealth >= playerStats.maxHealth)
                 {
-                    if (playerStats.currentHealth >= playerStats.maxHealth)
-                    {
-                        Debug.LogWarning("[Camp] Health is already full!");
-                        return false;
-                    }
-                    playerStats.Heal(restHealAmount);
-                    Debug.Log($"[Camp] Rested by campfire! Recovered {restHealAmount} HP.");
+                    Debug.LogWarning("[Camp] Health is already full!");
+                    return false;
                 }
+                playerStats.Heal(restHealAmount);
+                Debug.Log($"[Camp] Rested by campfire! Recovered {restHealAmount} HP.");
                 encounterChance += restRisk;
                 break;
 

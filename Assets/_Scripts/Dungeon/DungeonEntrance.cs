@@ -14,6 +14,12 @@ public class DungeonEntrance : MonoBehaviour, IPointerClickHandler, IPointerEnte
     [SerializeField] private DungeonEntranceUI dungeonEntranceUI;
 
     public static DungeonEntrance Instance { get; private set; }
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics()
+    {
+        Instance = null;
+    }
     public bool playerInRange { get; private set; }
     private Collider2D col;
     private Transform playerTransform;
@@ -140,11 +146,15 @@ public class DungeonEntrance : MonoBehaviour, IPointerClickHandler, IPointerEnte
         }
     }
 
+    private Camera cachedMainCam;
+    private int lastOpenTriggerFrame = -1;
+
     private void HandleMouseInteraction()
     {
-        if (Camera.main == null || col == null) return;
+        if (cachedMainCam == null) cachedMainCam = Camera.main;
+        if (cachedMainCam == null || col == null) return;
 
-        Vector2 mouseWorld = Camera.main.ScreenToWorldPoint(Input.mousePosition);
+        Vector2 mouseWorld = cachedMainCam.ScreenToWorldPoint(Input.mousePosition);
         bool hovered = col.OverlapPoint(mouseWorld);
 
         if (hovered && !isHovered)
@@ -158,6 +168,9 @@ public class DungeonEntrance : MonoBehaviour, IPointerClickHandler, IPointerEnte
 
         if (hovered && Input.GetMouseButtonDown(0))
         {
+            if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject())
+                return;
+
             if (playerInRange)
             {
                 OpenDungeonUI();
@@ -203,6 +216,9 @@ public class DungeonEntrance : MonoBehaviour, IPointerClickHandler, IPointerEnte
 
     private void OnMouseDown()
     {
+        if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject())
+            return;
+
         if (playerInRange)
         {
             OpenDungeonUI();
@@ -211,6 +227,9 @@ public class DungeonEntrance : MonoBehaviour, IPointerClickHandler, IPointerEnte
 
     public void OpenDungeonUI()
     {
+        if (lastOpenTriggerFrame == Time.frameCount) return;
+        lastOpenTriggerFrame = Time.frameCount;
+
         if (TutorialManager.Instance != null && !TutorialManager.Instance.IsInteractionAllowed(TutorialManager.TutorialInteraction.DungeonGate))
         {
             DamagePopupManager.ShowText(transform.position + Vector3.up * 1.0f, "Cổng hầm ngục đang khóa! Hãy làm theo hướng dẫn.", Color.yellow, 2.0f);

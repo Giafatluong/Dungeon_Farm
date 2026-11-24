@@ -617,7 +617,7 @@ public class DungeonEntranceUI : MonoBehaviour
 
     private void ShowWarning(string warning)
     {
-        if (detailsText == null) return;
+        if (detailsText == null || !gameObject.activeInHierarchy) return;
 
         if (feedbackFlashCoroutine != null)
         {
@@ -631,7 +631,7 @@ public class DungeonEntranceUI : MonoBehaviour
     {
         detailsText.text = $"<b><color=#FF5252>[!] {warning}</color></b>";
 
-        yield return new WaitForSeconds(2.2f);
+        yield return new WaitForSecondsRealtime(2.2f);
 
         feedbackFlashCoroutine = null;
         RefreshUI();

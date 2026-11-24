@@ -110,7 +110,7 @@ public partial class CampUI
             enabledColor: new Color(0.2f, 0.7f, 0.35f, 1f),
             onClick: () =>
             {
-                if (camp != null && camp.PerformAction(Camp.ActionType.Eat, food))
+                if (camp != null && camp.PerformAction(Camp.ActionType.Eat, food) && !isSubscribed)
                 {
                     PopulateFoodModal();
                 }
@@ -196,7 +196,7 @@ public partial class CampUI
             enabledColor: new Color(0.85f, 0.45f, 0.1f, 1f),
             onClick: () =>
             {
-                if (camp != null && camp.PerformAction(Camp.ActionType.Cook, recipe))
+                if (camp != null && camp.PerformAction(Camp.ActionType.Cook, recipe) && !isSubscribed)
                 {
                     PopulateCookModal();
                 }
@@ -236,13 +236,19 @@ public partial class CampUI
         }
 
         Image bg = row.GetComponent<Image>();
-        
+        if (bg != null && !DungeonUIAssetHelper.ApplyCompSprite(bg, "Comp_Merchant_TradeRowBase"))
+        {
+            bg.color = new Color(0.18f, 0.13f, 0.10f, 0.95f);
+        }
 
         Transform slotTrans = row.transform.Find("IconSlot");
         if (slotTrans != null)
         {
             Image slotImg = slotTrans.GetComponent<Image>();
-            
+            if (slotImg != null && !DungeonUIAssetHelper.ApplyCompSprite(slotImg, "Comp_Merchant_ItemSlot"))
+            {
+                slotImg.color = new Color(0.10f, 0.07f, 0.05f, 0.95f);
+            }
 
             Image iconImg = slotTrans.Find("Icon")?.GetComponent<Image>();
             if (iconImg != null)
@@ -288,7 +294,13 @@ public partial class CampUI
             Image btnImg = btnTrans.GetComponent<Image>();
             Button btn = btnTrans.GetComponent<Button>();
             Color btnTint = interactable ? Color.white : new Color(0.55f, 0.55f, 0.58f, 0.8f);
-            
+            string compBtnName = enabledColor.r > enabledColor.g ? "Comp_Statue_RewardBadge" : "Comp_Merchant_TradeBtn";
+            if (btn != null && !DungeonUIAssetHelper.ApplyCompButton(btn, btnImg, compBtnName, btnTint))
+            {
+                Color fallbackBtnColor = interactable ? enabledColor : new Color(0.32f, 0.28f, 0.26f, 0.92f);
+                DungeonUIAssetHelper.StyleButton(btn, btnImg, fallbackBtnColor);
+            }
+
             if (btn != null)
             {
                 btn.interactable = interactable;

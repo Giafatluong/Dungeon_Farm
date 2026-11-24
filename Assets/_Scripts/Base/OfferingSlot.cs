@@ -242,6 +242,12 @@ public class OfferingSlot : MonoBehaviour, IDropHandler, IPointerClickHandler, I
         int slotIndex = dragged.SlotIndex;
         if (container == null || slotIndex < 0 || slotIndex >= container.itemSlots.Length) return;
 
+        if (ProgressionManager.Instance == null)
+        {
+            Debug.LogWarning("[OfferingSlot] ProgressionManager.Instance is null; aborting drag contribution.");
+            return;
+        }
+
         ItemSlot sourceSlot = container.itemSlots[slotIndex];
         if (sourceSlot == null || !ItemContainer.IsItemMatch(sourceSlot.itemData, requiredItem) || sourceSlot.amount <= 0) return;
 
@@ -269,6 +275,11 @@ public class OfferingSlot : MonoBehaviour, IDropHandler, IPointerClickHandler, I
     public void OnPointerClick(PointerEventData eventData)
     {
         if (isCompleted || parentOffering == null || requiredItem == null) return;
+        if (ProgressionManager.Instance == null)
+        {
+            Debug.LogWarning("[OfferingSlot] ProgressionManager.Instance is null; aborting click contribution.");
+            return;
+        }
 
         if (parentOffering != null && !parentOffering.IsUnlocked())
         {

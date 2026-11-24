@@ -64,17 +64,22 @@ public class InventoryPanel : MonoBehaviour
         }
     }
 
-    private void Start()
+    private void BindSlotDataIfNeeded()
     {
-        EnsureItemContainer();
-        EnsureButtons();
-
+        if (inventoryButtons == null) return;
         for (int i = 0; i < inventoryButtons.Count; i++)
         {
             if (inventoryButtons[i] == null) continue;
             inventoryButtons[i].SetSlotData(itemContainer, i);
             inventoryButtons[i].SetCanvas(canvas);
         }
+    }
+
+    private void Start()
+    {
+        EnsureItemContainer();
+        EnsureButtons();
+        BindSlotDataIfNeeded();
 
         SetInventoryButton();
 
@@ -88,6 +93,7 @@ public class InventoryPanel : MonoBehaviour
     {
         EnsureItemContainer();
         EnsureButtons();
+        BindSlotDataIfNeeded();
 
         if (itemContainer != null)
         {

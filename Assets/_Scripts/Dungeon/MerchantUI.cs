@@ -104,6 +104,22 @@ public class MerchantUI : MonoBehaviour
         }
     }
 
+    private void OnDisable()
+    {
+        UnsubscribeEvents();
+        if (isExplicitlyOpened)
+        {
+            isExplicitlyOpened = false;
+            UIEscapeManager.NotifyModalClosed("Merchant");
+            if (gameObject.scene.isLoaded && onContinueCallback != null)
+            {
+                var cb = onContinueCallback;
+                onContinueCallback = null;
+                cb.Invoke();
+            }
+        }
+    }
+
     private void OnDestroy()
     {
         UnsubscribeEvents();
@@ -174,16 +190,16 @@ public class MerchantUI : MonoBehaviour
 
         UIEscapeManager.NotifyModalOpened("Merchant");
 
-        SubscribeEvents();
-
-        BuildWaresList();
-        BuildBackpackSlots(backpackContainer);
-
         int floorNum = ProgressionManager.Instance != null && ProgressionManager.Instance.currentFloor > 0
             ? ProgressionManager.Instance.currentFloor
             : 1;
 
         MerchantEvent.RecordMerchantEncounter(floorNum);
+
+        SubscribeEvents();
+
+        BuildWaresList();
+        BuildBackpackSlots(backpackContainer);
         bool isMerchantActive = MerchantEvent.IsMerchantActiveForFloor(floorNum);
         int daysLeft = MerchantEvent.GetRemainingDaysForFloor(floorNum);
         int cdLeft = MerchantEvent.GetCooldownForFloor(floorNum);
@@ -346,7 +362,10 @@ public class MerchantUI : MonoBehaviour
         currentY += 110f + 6f;
 
         Image bg = cardGO.GetComponent<Image>();
-        
+        if (bg != null && !DungeonUIAssetHelper.ApplyCompSprite(bg, "Comp_Merchant_TradeRowBase"))
+        {
+            bg.color = new Color(0.18f, 0.13f, 0.10f, 0.95f);
+        }
 
         TextMeshProUGUI textTMP = cardGO.transform.Find("Text")?.GetComponent<TextMeshProUGUI>();
         if (textTMP != null)
@@ -360,9 +379,11 @@ public class MerchantUI : MonoBehaviour
         if (btnTrans != null)
         {
             Image btnBg = btnTrans.GetComponent<Image>();
-            
-
             Button btn = btnTrans.GetComponent<Button>();
+            if (btn != null && !DungeonUIAssetHelper.ApplyCompButton(btn, btnBg, "Comp_Merchant_TradeBtn"))
+            {
+                DungeonUIAssetHelper.StyleButton(btn, btnBg, new Color(0.20f, 0.55f, 0.28f, 1f));
+            }
             if (btn != null)
             {
                 btn.onClick.RemoveAllListeners();
@@ -402,7 +423,10 @@ public class MerchantUI : MonoBehaviour
         currentY += 26f + 6f;
 
         Image bannerImg = headerGO.GetComponent<Image>();
-        if (bannerImg != null) bannerImg.color = new Color(0.14f, 0.10f, 0.08f, 0.92f);
+        if (bannerImg != null && !DungeonUIAssetHelper.ApplyCompSprite(bannerImg, "Comp_Merchant_SectionBanner"))
+        {
+            bannerImg.color = new Color(0.14f, 0.10f, 0.08f, 0.92f);
+        }
 
         TextMeshProUGUI tmp = headerGO.GetComponentInChildren<TextMeshProUGUI>(true);
         if (tmp != null)
@@ -447,7 +471,10 @@ public class MerchantUI : MonoBehaviour
         currentY += 26f + 6f;
 
         Image barBg = barGO.GetComponent<Image>();
-        
+        if (barBg != null && !DungeonUIAssetHelper.ApplyCompSprite(barBg, "Comp_Merchant_HeaderPlaque"))
+        {
+            barBg.color = new Color(0.24f, 0.16f, 0.12f, 0.95f);
+        }
 
         TextMeshProUGUI[] labels = barGO.GetComponentsInChildren<TextMeshProUGUI>(true);
         for (int i = 0; i < labels.Length; i++)
@@ -472,7 +499,11 @@ public class MerchantUI : MonoBehaviour
         if (cardRT != null) cardRT.anchoredPosition = new Vector2(0, -currentY);
         currentY += 60f + 6f;
 
-        
+        Image cardBg = cardGO.GetComponent<Image>();
+        if (cardBg != null && !DungeonUIAssetHelper.ApplyCompSprite(cardBg, "Comp_Merchant_TradeRowBase"))
+        {
+            cardBg.color = new Color(0.18f, 0.13f, 0.10f, 0.95f);
+        }
 
         Transform outCol = cardGO.transform.Find("OutputCol");
         if (outCol != null)
@@ -481,7 +512,10 @@ public class MerchantUI : MonoBehaviour
             if (outSlot != null)
             {
                 Image outSlotImg = outSlot.GetComponent<Image>();
-                
+                if (outSlotImg != null && !DungeonUIAssetHelper.ApplyCompSprite(outSlotImg, "Comp_Merchant_ItemSlot"))
+                {
+                    outSlotImg.color = new Color(0.10f, 0.07f, 0.05f, 0.95f);
+                }
                 Image outIcon = outSlot.Find("OutIcon")?.GetComponent<Image>();
                 if (outIcon != null)
                 {
@@ -506,7 +540,7 @@ public class MerchantUI : MonoBehaviour
         if (arrowBg != null)
         {
             Image arrowBgImg = arrowBg.GetComponent<Image>();
-            if (arrowBgImg != null)
+            if (arrowBgImg != null && !DungeonUIAssetHelper.ApplyCompSprite(arrowBgImg, "Comp_Merchant_ArrowBadge"))
             {
                 arrowBgImg.color = new Color(0.18f, 0.12f, 0.08f, 0.9f);
             }
@@ -525,7 +559,10 @@ public class MerchantUI : MonoBehaviour
             if (inSlot != null)
             {
                 Image inSlotImg = inSlot.GetComponent<Image>();
-                
+                if (inSlotImg != null && !DungeonUIAssetHelper.ApplyCompSprite(inSlotImg, "Comp_Merchant_ItemSlot"))
+                {
+                    inSlotImg.color = new Color(0.10f, 0.07f, 0.05f, 0.95f);
+                }
                 Image inIcon = inSlot.Find("InIcon")?.GetComponent<Image>();
                 if (inIcon != null)
                 {
@@ -550,7 +587,11 @@ public class MerchantUI : MonoBehaviour
             Image btnBg = btnTrans.GetComponent<Image>();
             Button btn = btnTrans.GetComponent<Button>();
             Color btnTint = canAfford ? Color.white : new Color(0.55f, 0.55f, 0.58f, 0.85f);
-            
+            if (btn != null && !DungeonUIAssetHelper.ApplyCompButton(btn, btnBg, "Comp_Merchant_TradeBtn", btnTint))
+            {
+                Color fallbackBtn = canAfford ? new Color(0.20f, 0.55f, 0.28f, 1f) : new Color(0.32f, 0.28f, 0.26f, 0.85f);
+                DungeonUIAssetHelper.StyleButton(btn, btnBg, fallbackBtn);
+            }
             if (btn != null)
             {
                 btn.interactable = canAfford;
@@ -586,8 +627,6 @@ public class MerchantUI : MonoBehaviour
                 {
                     string outName = trade.outputSeed != null ? trade.outputSeed.itemName : "Hạt giống";
                     SetFeedback($"<color=#55FF88>Đổi thành công {trade.outputAmount}x {outName}!</color>");
-                    backpackContainer?.NotifyChange();
-                    BuildWaresList();
                 }
             },
             ref currentY
@@ -612,8 +651,6 @@ public class MerchantUI : MonoBehaviour
                 {
                     string outName = trade.outputFood != null ? trade.outputFood.itemName : "Lương thực";
                     SetFeedback($"<color=#77CCFF>Đổi thành công {trade.outputAmount}x {outName}!</color>");
-                    backpackContainer?.NotifyChange();
-                    BuildWaresList();
                 }
             },
             ref currentY
@@ -757,7 +794,7 @@ public class MerchantUI : MonoBehaviour
         int count = 0;
         for (int i = 0; i < container.itemSlots.Length; i++)
         {
-            if (container.itemSlots[i] != null && container.itemSlots[i].itemData == item)
+            if (container.itemSlots[i] != null && ItemContainer.IsItemMatch(container.itemSlots[i].itemData, item))
             {
                 count += container.itemSlots[i].amount;
             }

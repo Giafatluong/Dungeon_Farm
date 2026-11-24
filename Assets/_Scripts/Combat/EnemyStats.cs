@@ -256,7 +256,7 @@ public class EnemyStats : MonoBehaviour
         if (rawDamage < 0) rawDamage = dealtDamage;
         int def = GetCurrentDEF();
         bool isCrit = rawDamage >= 20 || (def > 0 && rawDamage >= def * 2 && rawDamage >= 12);
-        int maxHp = enemyData != null ? Mathf.Max(1, enemyData.maxHealth) : 1;
+        int maxHp = Mathf.Max(1, MaxHealth);
         float damagePercent = (float)dealtDamage / maxHp;
         bool isLethal = currentHealth <= 0;
 
@@ -277,8 +277,8 @@ public class EnemyStats : MonoBehaviour
 
     public void Heal(int amount)
     {
-        if (enemyData == null || amount <= 0) return;
-        currentHealth = Mathf.Min(currentHealth + amount, enemyData.maxHealth);
+        if (currentHealth <= 0 || amount <= 0) return;
+        currentHealth = Mathf.Min(currentHealth + amount, MaxHealth);
         DamagePopupManager.ShowHeal(transform.position + Vector3.up * 1.2f, amount);
     }
 
@@ -287,12 +287,13 @@ public class EnemyStats : MonoBehaviour
         if (buff == null) return;
 
         int finalValue = (buff.IsDebuff && value > 0) ? -value : value;
+        int safeDuration = Mathf.Max(1, duration);
 
         ActiveBuff newBuff = new ActiveBuff
         {
             buff = buff,
             buffValue = finalValue,
-            remainingDuration = duration,
+            remainingDuration = safeDuration,
             buffDurationType = durationType
         };
 
@@ -304,7 +305,7 @@ public class EnemyStats : MonoBehaviour
             if (buff.stackable == StatEffectData.Stackable.Yes)
             {
                 activeBuffs[i].buffValue += newBuff.buffValue;
-                activeBuffs[i].remainingDuration = Mathf.Max(activeBuffs[i].remainingDuration, duration);
+                activeBuffs[i].remainingDuration = Mathf.Max(activeBuffs[i].remainingDuration, safeDuration);
             }
             else
             {
@@ -313,7 +314,7 @@ public class EnemyStats : MonoBehaviour
                 else
                     activeBuffs[i].buffValue = Mathf.Min(activeBuffs[i].buffValue, newBuff.buffValue);
 
-                activeBuffs[i].remainingDuration = Mathf.Max(activeBuffs[i].remainingDuration, duration);
+                activeBuffs[i].remainingDuration = Mathf.Max(activeBuffs[i].remainingDuration, safeDuration);
             }
             return;
         }

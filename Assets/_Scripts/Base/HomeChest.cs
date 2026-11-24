@@ -279,15 +279,19 @@ public class HomeChest : MonoBehaviour, IInteractable
         if (available <= 0) return false;
         int toStore = Mathf.Min(amount, available);
 
-        if (!chestContainer.CanAddItem(item))
+        if (!chestContainer.CanAddItem(item, toStore))
         {
             Debug.LogWarning("[HomeChest] Chest is full, cannot store more items!");
             return false;
         }
 
-        chestContainer.AddItem(item, toStore);
+        if (!chestContainer.AddItem(item, toStore)) return false;
         backpackContainer.RemoveItem(item, toStore);
         SaveChestData();
+        if (PlayerStats.Instance != null)
+            PlayerStats.Instance.SaveBackpack(false);
+        else
+            ItemContainerPersistence.SaveContainer(backpackContainer, ItemContainerPersistence.BackpackKeyPrefix);
 
         Debug.Log($"[HomeChest] Stored {toStore}x {item.itemName} into Chest.");
         OnChestContentsChanged?.Invoke();
@@ -303,15 +307,19 @@ public class HomeChest : MonoBehaviour, IInteractable
         if (available <= 0) return false;
         int toRetrieve = Mathf.Min(amount, available);
 
-        if (!backpackContainer.CanAddItem(item))
+        if (!backpackContainer.CanAddItem(item, toRetrieve))
         {
             Debug.LogWarning("[HomeChest] Backpack is full, cannot retrieve more items!");
             return false;
         }
 
-        backpackContainer.AddItem(item, toRetrieve);
+        if (!backpackContainer.AddItem(item, toRetrieve)) return false;
         chestContainer.RemoveItem(item, toRetrieve);
         SaveChestData();
+        if (PlayerStats.Instance != null)
+            PlayerStats.Instance.SaveBackpack(false);
+        else
+            ItemContainerPersistence.SaveContainer(backpackContainer, ItemContainerPersistence.BackpackKeyPrefix);
 
         Debug.Log($"[HomeChest] Retrieved {toRetrieve}x {item.itemName} from Chest.");
         OnChestContentsChanged?.Invoke();

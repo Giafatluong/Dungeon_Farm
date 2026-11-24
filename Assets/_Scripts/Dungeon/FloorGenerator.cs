@@ -155,6 +155,7 @@ public class FloorGenerator : MonoBehaviour
     /// </summary>
     public WaveData[] GenerateFloor()
     {
+        CleanupRuntimeWaves();
         int maxAttempts = 200;
 
         for (int attempt = 0; attempt < maxAttempts; attempt++)
@@ -347,7 +348,10 @@ public class FloorGenerator : MonoBehaviour
                 }
                 if (resolved == null)
                 {
-                    resolved = ResolveWaveForType(WaveData.WaveType.Combat, sourceWave, activeFloor);
+                    WaveData combatFallback = ResolveWaveForType(WaveData.WaveType.Combat, sourceWave, activeFloor);
+                    resolved = combatFallback != null
+                        ? CloneWaveWithType(combatFallback, WaveData.WaveType.Boss, "Fallback Boss Stage")
+                        : CreateDefaultWave(WaveData.WaveType.Boss, "Fallback Boss Stage", sourceWave);
                 }
                 break;
         }

@@ -67,6 +67,12 @@ public partial class WaveManager : MonoBehaviour
                 return cachedActiveFloor;
             }
 #endif
+            if (RuntimeAssetRegistry.Instance != null && RuntimeAssetRegistry.Instance.tutorialFloorData != null)
+            {
+                tutorialFloorData = RuntimeAssetRegistry.Instance.tutorialFloorData;
+                cachedActiveFloor = tutorialFloorData;
+                return cachedActiveFloor;
+            }
 
             if (allFloors != null)
             {
@@ -155,6 +161,12 @@ public partial class WaveManager : MonoBehaviour
 
     #region Unity Lifecycle
     public static WaveManager Instance { get; private set; }
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics()
+    {
+        Instance = null;
+    }
 
     [Header("Entrance Room")]
     [Tooltip("Whether the player is currently in the safe entrance antechamber before wave 1.")]

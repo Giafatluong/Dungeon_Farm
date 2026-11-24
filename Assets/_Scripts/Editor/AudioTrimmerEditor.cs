@@ -40,6 +40,7 @@ public static class AudioTrimmerEditor
                 clip = AssetDatabase.LoadAssetAtPath<AudioClip>(assetPath);
             }
         }
+        if (clip == null) return;
 
         int channels = clip.channels;
         int sampleRate = clip.frequency;
@@ -55,13 +56,16 @@ public static class AudioTrimmerEditor
 
         // Apply smooth cosine fade out to the last fadeDuration seconds
         int fadeSamples = Mathf.RoundToInt(fadeDuration * sampleRate) * channels;
-        int fadeStart = Mathf.Max(0, totalElements - fadeSamples);
-
-        for (int i = fadeStart; i < totalElements; i++)
+        if (fadeSamples > 0)
         {
-            float t = (float)(i - fadeStart) / fadeSamples;
-            float fadeFactor = Mathf.Cos(t * Mathf.PI * 0.5f);
-            rawData[i] *= fadeFactor;
+            int fadeStart = Mathf.Max(0, totalElements - fadeSamples);
+
+            for (int i = fadeStart; i < totalElements; i++)
+            {
+                float t = (float)(i - fadeStart) / fadeSamples;
+                float fadeFactor = Mathf.Cos(t * Mathf.PI * 0.5f);
+                rawData[i] *= fadeFactor;
+            }
         }
 
         // Save as pristine 16-bit PCM WAV

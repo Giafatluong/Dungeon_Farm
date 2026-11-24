@@ -81,6 +81,9 @@ public class ItemTooltipUI : MonoBehaviour
     private int currentPlotStage = -1;
     private FarmPlot.State currentPlotState;
     private int currentPlotDaysInStage = -1;
+    private string currentBuffTitle;
+    private string currentBuffDesc;
+    private string currentBuffDuration;
     private bool isVisible = false;
 
     // Smooth animation & gliding state
@@ -148,7 +151,11 @@ public class ItemTooltipUI : MonoBehaviour
         if (Application.isPlaying) DontDestroyOnLoad(gameObject);
 
         if (parentCanvas == null) parentCanvas = GetComponentInParent<Canvas>();
-        if (canvasRT == null && parentCanvas != null) canvasRT = parentCanvas.GetComponent<RectTransform>();
+        if (parentCanvas != null)
+        {
+            parentCanvas.sortingOrder = 5000;
+            if (canvasRT == null) canvasRT = parentCanvas.GetComponent<RectTransform>();
+        }
 
         if (tooltipRoot == null)
         {
@@ -230,7 +237,11 @@ public class ItemTooltipUI : MonoBehaviour
     private void HandleSceneLoaded(UnityEngine.SceneManagement.Scene scene, UnityEngine.SceneManagement.LoadSceneMode mode)
     {
         parentCanvas = GetComponentInParent<Canvas>();
-        if (parentCanvas != null) canvasRT = parentCanvas.GetComponent<RectTransform>();
+        if (parentCanvas != null)
+        {
+            parentCanvas.sortingOrder = 5000;
+            canvasRT = parentCanvas.GetComponent<RectTransform>();
+        }
         Hide(immediate: true);
     }
 
@@ -472,6 +483,22 @@ public class ItemTooltipUI : MonoBehaviour
             return;
         }
 
+        string nextTitle = info.title ?? "";
+        string nextDesc = info.description ?? "";
+        string nextDur = info.durationText ?? "";
+
+        if (isVisible && !isShowingCrop && currentItem == null &&
+            currentBuffTitle == nextTitle &&
+            currentBuffDesc == nextDesc &&
+            currentBuffDuration == nextDur &&
+            tooltipRoot != null && tooltipRoot.activeSelf)
+        {
+            return;
+        }
+
+        currentBuffTitle = nextTitle;
+        currentBuffDesc = nextDesc;
+        currentBuffDuration = nextDur;
         currentPlot = null;
         currentPlotStage = -1;
         currentPlotDaysInStage = -1;

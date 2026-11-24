@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 using TMPro;
 
@@ -10,7 +11,10 @@ public partial class CombatUI
         if (targetReticle == null) return;
 
         bool hasValidTarget = targetSelector != null && targetSelector.selectedEnemy != null && targetSelector.selectedEnemy.currentHealth > 0;
-        targetReticle.gameObject.SetActive(hasValidTarget);
+        if (targetReticle.gameObject.activeSelf != hasValidTarget)
+        {
+            targetReticle.gameObject.SetActive(hasValidTarget);
+        }
 
         if (hasValidTarget)
         {
@@ -48,6 +52,21 @@ public partial class CombatUI
                 OnReturnToBaseAfterDefeatClicked();
                 return;
             }
+        }
+
+        // Ignore combat shortcuts when another blocking modal/UI (Camp, Loot, Merchant, Reward, Summary, Pause, Inventory) is active
+        if ((RewardUI.Instance != null && RewardUI.Instance.IsOpen) ||
+            (MerchantUI.Instance != null && MerchantUI.Instance.IsOpen) ||
+            (LootUI.Instance != null && LootUI.Instance.IsOpen) ||
+            (FloorVictoryUI.Instance != null && FloorVictoryUI.Instance.IsOpen) ||
+            (DungeonEventUI.Instance != null && DungeonEventUI.Instance.IsOpen) ||
+            (DungeonSummaryUI.Instance != null && DungeonSummaryUI.Instance.IsOpen) ||
+            (CampUI.Instance != null && CampUI.Instance.IsOpen) ||
+            (LoadingScreenUI.Instance != null && LoadingScreenUI.Instance.IsActuallyVisible()) ||
+            (MainMenuUI.Instance != null && MainMenuUI.Instance.IsOpen) ||
+            (InventoryController.Instance != null && InventoryController.Instance.IsInventoryOpen))
+        {
+            return;
         }
 
         // Target cycling is allowed whenever combat is active or preparing
@@ -140,6 +159,8 @@ public partial class CombatUI
     private void CheckMouseClickEnemy()
     {
         if (targetSelector == null) return;
+        if (UIEscapeManager.IsAnyModalUIOpen()) return;
+        if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject()) return;
         Camera cam = MainCamera;
         if (cam == null) return;
 

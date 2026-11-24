@@ -25,7 +25,7 @@ public static class ComprehensiveUIAudit
         // 2. Audit Dungeon.unity
         AuditAndFixScene("Assets/_Scenes/Dungeon.unity");
 
-        // 3. Audit UI Prefabs in Assets/_Prefabs
+        // 3. Audit UI Prefabs in Assets/_Assets/_Prefabs
         AuditAndFixPrefabs();
 
         AssetDatabase.SaveAssets();
@@ -58,8 +58,8 @@ public static class ComprehensiveUIAudit
 
     private static void AuditAndFixPrefabs()
     {
-        string[] prefabGuids = AssetDatabase.FindAssets("t:Prefab", new string[] { "Assets/_Prefabs" });
-        Debug.Log($"[ComprehensiveUIAudit] Auditing {prefabGuids.Length} prefabs in Assets/_Prefabs...");
+        string[] prefabGuids = AssetDatabase.FindAssets("t:Prefab", new string[] { "Assets/_Assets/_Prefabs" });
+        Debug.Log($"[ComprehensiveUIAudit] Auditing {prefabGuids.Length} prefabs in Assets/_Assets/_Prefabs...");
 
         foreach (string guid in prefabGuids)
         {

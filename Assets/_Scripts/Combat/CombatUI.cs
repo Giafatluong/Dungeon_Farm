@@ -8,6 +8,12 @@ public partial class CombatUI : MonoBehaviour
     #region Singleton & Core References
     public static CombatUI Instance { get; private set; }
 
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics()
+    {
+        Instance = null;
+    }
+
     [Header("Core Dependencies")]
     public CombatManager combatManager;
     public PlayerStats playerStats;
@@ -139,6 +145,7 @@ public partial class CombatUI : MonoBehaviour
     {
         CombatTutorialGuide.Cleanup();
         UnsubscribeEvents();
+        if (Instance == this) Instance = null;
     }
 
     private void Update()

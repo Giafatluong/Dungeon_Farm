@@ -13,6 +13,12 @@ using UnityEngine;
 public class CombatJuice : MonoBehaviour
 {
     private static CombatJuice instance;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics()
+    {
+        instance = null;
+    }
     public static CombatJuice Instance
     {
         get
@@ -20,7 +26,7 @@ public class CombatJuice : MonoBehaviour
             if (instance == null)
             {
                 instance = FindFirstObjectByType<CombatJuice>();
-                if (instance == null)
+                if (instance == null && Application.isPlaying)
                 {
                     GameObject go = new GameObject("[CombatJuice]");
                     instance = go.AddComponent<CombatJuice>();
@@ -67,6 +73,8 @@ public class CombatJuice : MonoBehaviour
     {
         // Safety: Always restore timeScale when disabled
         Time.timeScale = 1f;
+        hitStopRoutine = null;
+        slowMoRoutine = null;
 
         Camera cam = MainCam;
         if (cam != null && lastAppliedShakeOffset != Vector3.zero)
@@ -74,6 +82,11 @@ public class CombatJuice : MonoBehaviour
             cam.transform.position -= lastAppliedShakeOffset;
             lastAppliedShakeOffset = Vector3.zero;
         }
+    }
+
+    private void OnDestroy()
+    {
+        if (instance == this) instance = null;
     }
 
     private void LateUpdate()
@@ -130,7 +143,7 @@ public class CombatJuice : MonoBehaviour
     /// </summary>
     public void HitStop(float durationRealtime, float frozenScale = 0.04f)
     {
-        if (durationRealtime <= 0f) return;
+        if (durationRealtime <= 0f || !isActiveAndEnabled) return;
 
         if (hitStopRoutine != null)
         {
@@ -141,15 +154,17 @@ public class CombatJuice : MonoBehaviour
 
     private IEnumerator HitStopRoutine(float durationRealtime, float frozenScale)
     {
-        float targetScale = (CombatManager.Instance != null && CombatManager.Instance.isCombatActive && !CombatManager.Instance.isPreparingCombat)
-            ? CombatManager.BattleSpeed
-            : 1.0f;
-
         Time.timeScale = Mathf.Clamp(frozenScale, 0.01f, 1f);
 
         yield return new WaitForSecondsRealtime(durationRealtime);
 
-        Time.timeScale = targetScale;
+        if (slowMoRoutine == null)
+        {
+            float targetScale = (CombatManager.Instance != null && CombatManager.Instance.isCombatActive && !CombatManager.Instance.isPreparingCombat)
+                ? CombatManager.BattleSpeed
+                : 1.0f;
+            Time.timeScale = targetScale;
+        }
         hitStopRoutine = null;
     }
     #endregion
@@ -160,6 +175,7 @@ public class CombatJuice : MonoBehaviour
     /// </summary>
     public void PlayFinisherSlowMo(float slowScale = 0.5f, float durationRealtime = 0.18f)
     {
+        if (!isActiveAndEnabled) return;
         if (slowMoRoutine != null)
         {
             StopCoroutine(slowMoRoutine);

@@ -45,6 +45,15 @@ public class PlayerCombatVisual : MonoBehaviour
     public bool IsMovingTransition => isMovingTransition;
     public static event System.Action<bool> OnMoveTransitionStateChanged;
 
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics()
+    {
+        OnMoveTransitionStateChanged = null;
+        _cachedAttackSprites = null;
+        _cachedWeaponSprites = null;
+        _cachedIdleRightSprite = null;
+    }
+
     private void Awake()
     {
         if (spriteRenderer == null) spriteRenderer = GetComponent<SpriteRenderer>();
@@ -112,6 +121,11 @@ public class PlayerCombatVisual : MonoBehaviour
 
     public void PlayMoveTransition(float duration, System.Action onComplete = null)
     {
+        if (!isActiveAndEnabled)
+        {
+            onComplete?.Invoke();
+            return;
+        }
         if (currentVisualRoutine != null)
         {
             StopCoroutine(currentVisualRoutine);
@@ -219,6 +233,17 @@ public class PlayerCombatVisual : MonoBehaviour
         }
     }
 
+    private void OnDisable()
+    {
+        if (isMovingTransition)
+        {
+            isMovingTransition = false;
+            OnMoveTransitionStateChanged?.Invoke(false);
+        }
+        isAttacking = false;
+        currentVisualRoutine = null;
+    }
+
     private void OnDestroy()
     {
         if (playerStats != null)
@@ -313,6 +338,52 @@ public class PlayerCombatVisual : MonoBehaviour
         bool needWeapon = weaponSprites == null || weaponSprites.Length == 0;
         bool needIdle = idleRightSprite == null;
 
+        RuntimeAssetRegistry reg = RuntimeAssetRegistry.Instance;
+        if (reg != null)
+        {
+            if (needAttack && reg.playerAttackSprites != null && reg.playerAttackSprites.Length > 0)
+            {
+                List<Sprite> list = new();
+                for (int i = 16; i <= 19; i++)
+                {
+                    string targetName = $"Player_Attack_NoWeapon_{i}";
+                    for (int j = 0; j < reg.playerAttackSprites.Length; j++)
+                    {
+                        if (reg.playerAttackSprites[j] != null && reg.playerAttackSprites[j].name == targetName)
+                        {
+                            list.Add(reg.playerAttackSprites[j]);
+                            break;
+                        }
+                    }
+                }
+                if (list.Count > 0) { attackSprites = list.ToArray(); needAttack = false; }
+            }
+
+            if (needWeapon && reg.playerWeaponSprites != null && reg.playerWeaponSprites.Length > 0)
+            {
+                List<Sprite> list = new();
+                for (int i = 12; i <= 14; i++)
+                {
+                    string targetName = $"Player_Attack_OnlyWeapon_{i}";
+                    for (int j = 0; j < reg.playerWeaponSprites.Length; j++)
+                    {
+                        if (reg.playerWeaponSprites[j] != null && reg.playerWeaponSprites[j].name == targetName)
+                        {
+                            list.Add(reg.playerWeaponSprites[j]);
+                            break;
+                        }
+                    }
+                }
+                if (list.Count > 0) { weaponSprites = list.ToArray(); needWeapon = false; }
+            }
+
+            if (needIdle && reg.playerIdleRightSprite != null)
+            {
+                idleRightSprite = reg.playerIdleRightSprite;
+                needIdle = false;
+            }
+        }
+
         if (needAttack || needWeapon || needIdle)
         {
             Sprite[] allSprites = Resources.FindObjectsOfTypeAll<Sprite>();
@@ -375,6 +446,7 @@ public class PlayerCombatVisual : MonoBehaviour
 
     private void OnAttack(EnemyStats target, int damage)
     {
+        if (!isActiveAndEnabled) return;
         if (currentVisualRoutine != null) StopCoroutine(currentVisualRoutine);
         bool isCrit = damage >= 30;
         currentVisualRoutine = StartCoroutine(AttackLungeRoutine(target, damage, isCrit));
@@ -382,24 +454,28 @@ public class PlayerCombatVisual : MonoBehaviour
 
     private void OnDamaged(int damage)
     {
+        if (!isActiveAndEnabled) return;
         if (currentVisualRoutine != null) StopCoroutine(currentVisualRoutine);
         currentVisualRoutine = StartCoroutine(HurtFlashRoutine());
     }
 
     private void OnDefended()
     {
+        if (!isActiveAndEnabled) return;
         if (currentVisualRoutine != null) StopCoroutine(currentVisualRoutine);
         currentVisualRoutine = StartCoroutine(DefendPulseRoutine());
     }
 
     private void OnHealed(int amount)
     {
+        if (!isActiveAndEnabled) return;
         if (currentVisualRoutine != null) StopCoroutine(currentVisualRoutine);
         currentVisualRoutine = StartCoroutine(HealPulseRoutine());
     }
 
     private void OnDeath()
     {
+        if (!isActiveAndEnabled) return;
         if (currentVisualRoutine != null) StopCoroutine(currentVisualRoutine);
         currentVisualRoutine = StartCoroutine(DeathRoutine());
     }
@@ -410,6 +486,8 @@ public class PlayerCombatVisual : MonoBehaviour
         if (animator != null) animator.enabled = false;
 
         Vector3 startPos = originalPosition;
+        try
+        {
 
         // Move close to enemy position before executing the slash
         Vector3 targetPos;
@@ -571,32 +649,36 @@ public class PlayerCombatVisual : MonoBehaviour
         // -------------------------------------------------------------
         // Phase 5: Settle back into Idle facing right
         // -------------------------------------------------------------
-        transform.position = startPos;
-        transform.localScale = originalScale;
-        if (weaponOverlayRenderer != null)
-        {
-            weaponOverlayRenderer.sprite = null;
-        }
-
-        if (idleRightSprite != null && spriteRenderer != null)
-        {
-            spriteRenderer.sprite = idleRightSprite;
-        }
-
-        isAttacking = false;
-        if (animator != null)
-        {
-            animator.enabled = true;
-            animator.SetFloat(LastHorizontalHash, 1f);
-            animator.SetFloat(LastVerticalHash, 0f);
-            animator.SetFloat(HorizontalHash, 0f);
-            animator.SetFloat(VerticalHash, 0f);
-            animator.SetFloat(SpeedHash, 0f);
-            animator.Update(0f);
-        }
-
         SetIdle();
-        currentVisualRoutine = null;
+        }
+        finally
+        {
+            transform.position = startPos;
+            transform.localScale = originalScale;
+            if (weaponOverlayRenderer != null)
+            {
+                weaponOverlayRenderer.sprite = null;
+            }
+
+            if (idleRightSprite != null && spriteRenderer != null)
+            {
+                spriteRenderer.sprite = idleRightSprite;
+            }
+
+            isAttacking = false;
+            if (animator != null)
+            {
+                animator.enabled = true;
+                animator.SetFloat(LastHorizontalHash, 1f);
+                animator.SetFloat(LastVerticalHash, 0f);
+                animator.SetFloat(HorizontalHash, 0f);
+                animator.SetFloat(VerticalHash, 0f);
+                animator.SetFloat(SpeedHash, 0f);
+                animator.Update(0f);
+            }
+
+            if (currentVisualRoutine != null) currentVisualRoutine = null;
+        }
     }
 
     private IEnumerator HurtFlashRoutine()

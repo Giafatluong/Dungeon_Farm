@@ -14,6 +14,9 @@ public class HealthBar : MonoBehaviour, UnityEngine.EventSystems.IPointerClickHa
     private int lastMaxHealth = -1;
     private EnemyData.EnemyIntent? lastIntent = null;
     private int lastAtk = -1;
+    private Vector3 lastTargetPos;
+    private float lastColliderMaxY = float.NaN;
+    private bool hasCachedTargetPos = false;
 
     [SerializeField] private Image ghostHealthBar;
     [SerializeField] private BuffBarUI buffBar;
@@ -267,12 +270,20 @@ public class HealthBar : MonoBehaviour, UnityEngine.EventSystems.IPointerClickHa
 
         if (enemyTarget != null)
         {
-            float topY = offset.y;
-            if (cachedEnemyCollider != null)
+            Vector3 targetPos = enemyTarget.transform.position;
+            float boundsMaxY = cachedEnemyCollider != null ? cachedEnemyCollider.bounds.max.y : 0f;
+            if (!hasCachedTargetPos || targetPos != lastTargetPos || (cachedEnemyCollider != null && !Mathf.Approximately(boundsMaxY, lastColliderMaxY)))
             {
-                topY = Mathf.Max(offset.y, (cachedEnemyCollider.bounds.max.y - enemyTarget.transform.position.y) + 0.35f);
+                lastTargetPos = targetPos;
+                lastColliderMaxY = boundsMaxY;
+                hasCachedTargetPos = true;
+                float topY = offset.y;
+                if (cachedEnemyCollider != null)
+                {
+                    topY = Mathf.Max(offset.y, (boundsMaxY - targetPos.y) + 0.35f);
+                }
+                transform.position = targetPos + new Vector3(offset.x, topY, offset.z);
             }
-            transform.position = enemyTarget.transform.position + new Vector3(offset.x, topY, offset.z);
 
             int curHp = enemyTarget.currentHealth;
             int maxHp = enemyTarget != null ? enemyTarget.MaxHealth : 1;
@@ -325,7 +336,13 @@ public class HealthBar : MonoBehaviour, UnityEngine.EventSystems.IPointerClickHa
                 return;
             }
 
-            transform.position = playerTarget.transform.position + offset;
+            Vector3 targetPos = playerTarget.transform.position;
+            if (!hasCachedTargetPos || targetPos != lastTargetPos)
+            {
+                lastTargetPos = targetPos;
+                hasCachedTargetPos = true;
+                transform.position = targetPos + offset;
+            }
 
             int curHp = playerTarget.currentHealth;
             int maxHp = playerTarget.maxHealth;

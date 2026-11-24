@@ -119,15 +119,19 @@ public partial class CampUI : MonoBehaviour
 
     private void Update()
     {
+        bool foodOpen = foodModal != null && foodModal.activeSelf;
+        bool cookOpen = cookModal != null && cookModal.activeSelf;
+        if (!foodOpen && !cookOpen) return;
+
         if (Input.GetKeyDown(KeyCode.Escape))
         {
-            if (foodModal != null && foodModal.activeSelf)
+            if (foodOpen)
             {
                 UIEscapeManager.ConsumeEscape();
                 foodModal.SetActive(false);
                 return;
             }
-            if (cookModal != null && cookModal.activeSelf)
+            if (cookOpen)
             {
                 UIEscapeManager.ConsumeEscape();
                 cookModal.SetActive(false);
@@ -144,12 +148,15 @@ public partial class CampUI : MonoBehaviour
 
     public void InitializeCampUI()
     {
-        if (isInitialized) return;
+        if (isInitialized && isSubscribed) return;
         FindReferences();
-        BindButtons();
+        if (!isInitialized)
+        {
+            BindButtons();
+            ApplyCampGOTYStyling();
+            isInitialized = true;
+        }
         SubscribeEvents();
-        ApplyCampGOTYStyling();
-        isInitialized = true;
     }
 
     private void ApplyCampGOTYStyling()

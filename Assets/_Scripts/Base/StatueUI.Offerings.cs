@@ -62,6 +62,7 @@ public partial class StatueUI
             SetFeedback($"<color=#FFD700>PHƯỚC LÀNH CỔ XƯA! Đã hoàn thành {GetOfferingDisplayName(offering)}! (+{offering.rewardAmount} {GetStatDisplayName(offering.rewardStat)} vĩnh viễn)</color>");
             Debug.Log($"[StatueUI] Offering completed: {offering.offeringName}! Rewarded permanent +{offering.rewardAmount} {offering.rewardStat}");
             TutorialManager.Instance?.NotifyStatueOfferingDone();
+            GameSaveManager.SaveAll("StatueOffering");
 
             RefreshAllOfferingSlots();
             UpdatePermanentStatsDisplay();
@@ -77,6 +78,11 @@ public partial class StatueUI
     {
         if (offering == null || backpackContainer == null) return;
         if (offering.requiredItems == null || offering.requiredItems.Length == 0) return;
+        if (ProgressionManager.Instance == null)
+        {
+            Debug.LogWarning("[StatueUI] ProgressionManager.Instance is null; aborting QuickOffer to avoid item loss.");
+            return;
+        }
 
         if (!offering.IsUnlocked())
         {
@@ -84,8 +90,7 @@ public partial class StatueUI
             return;
         }
 
-        bool isDone = offering.completed ||
-            (ProgressionManager.Instance != null && ProgressionManager.Instance.IsOfferingCompleted(offering.offeringKey));
+        bool isDone = offering.completed || ProgressionManager.Instance.IsOfferingCompleted(offering.offeringKey);
         if (isDone)
         {
             SetFeedback("<color=#88FF88>Cột mốc dâng lễ này đã hoàn thành!</color>");
@@ -144,7 +149,6 @@ public partial class StatueUI
             PlayerStats.Instance?.SaveBackpack(false);
             SetFeedback($"<color=#FFD700>Đã dâng nhanh {totalDeposited} vật phẩm cho {GetOfferingDisplayName(offering)}!</color>");
             CheckOfferingCompletion(offering);
-            RefreshAllOfferingSlots();
         }
         else
         {
@@ -319,12 +323,15 @@ public partial class StatueUI
         cardGO.SetActive(true);
 
         Image cardBg = cardGO.GetComponent<Image>();
-        Color cardTint = isDone
-            ? new Color(0.92f, 1f, 0.92f, 1f)
-            : (!isUnlocked ? new Color(0.62f, 0.60f, 0.62f, 0.92f) : Color.white);
         if (cardBg != null)
         {
-            if (isDone) cardBg.color = new Color(0.92f, 1f, 0.92f, 1f);
+            if (cardBg.sprite == null)
+            {
+                cardBg.color = isDone
+                    ? new Color(0.14f, 0.26f, 0.18f, 0.96f)
+                    : (!isUnlocked ? new Color(0.16f, 0.15f, 0.18f, 0.92f) : new Color(0.18f, 0.13f, 0.10f, 0.96f));
+            }
+            else if (isDone) cardBg.color = new Color(0.92f, 1f, 0.92f, 1f);
             else if (!isUnlocked) cardBg.color = new Color(0.62f, 0.60f, 0.62f, 0.92f);
             else cardBg.color = Color.white;
         }
@@ -376,7 +383,10 @@ public partial class StatueUI
                     Offering.RewardStat.MaxHP => "Comp_Statue_ActionButton",
                     _ => "Comp_Statue_RewardBadge"
                 };
-                if (badgeImg != null) badgeImg.color = GetStatBadgeColor(off.rewardStat);
+                if (badgeImg != null && (badgeImg.sprite != null || !DungeonUIAssetHelper.ApplyCompSprite(badgeImg, badgeCompName)))
+                {
+                    badgeImg.color = GetStatBadgeColor(off.rewardStat);
+                }
 
                 TextMeshProUGUI badgeTMP = badgeTrans.GetComponentInChildren<TextMeshProUGUI>(true);
                 if (badgeTMP != null)
@@ -423,6 +433,13 @@ public partial class StatueUI
             {
                 Image btnBg = btnTrans.GetComponent<Image>();
                 Button btn = btnTrans.GetComponent<Button>();
+                if (btnBg != null && btnBg.sprite == null && btn != null)
+                {
+                    if (!DungeonUIAssetHelper.ApplyCompButton(btn, btnBg, "Comp_Statue_ActionButton"))
+                    {
+                        DungeonUIAssetHelper.StyleButton(btn, btnBg, new Color(0.20f, 0.52f, 0.28f, 1f));
+                    }
+                }
                 
                 if (btn != null)
                 {

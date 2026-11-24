@@ -14,6 +14,12 @@ public class IntroCutsceneController : MonoBehaviour
 {
     public static IntroCutsceneController Instance { get; private set; }
 
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics()
+    {
+        Instance = null;
+    }
+
     [Header("Intro Settings")]
     [SerializeField] private bool playOnStart = true;
 
@@ -54,6 +60,17 @@ public class IntroCutsceneController : MonoBehaviour
         UnityEngine.SceneManagement.SceneManager.sceneLoaded -= HandleSceneLoaded;
     }
 
+    private void OnDestroy()
+    {
+        if (isCutscenePlaying)
+        {
+            if (camController != null) camController.isCinematicOverride = false;
+            if (playerMovement != null) playerMovement.enabled = true;
+            isCutscenePlaying = false;
+        }
+        if (Instance == this) Instance = null;
+    }
+
     private void HandleSceneLoaded(UnityEngine.SceneManagement.Scene scene, UnityEngine.SceneManagement.LoadSceneMode mode)
     {
         mainCam = null;
@@ -66,12 +83,19 @@ public class IntroCutsceneController : MonoBehaviour
         }
     }
 
+    private Coroutine fadeOutRoutine;
+
     public void ResetForNewGame()
     {
         if (activeCutsceneRoutine != null)
         {
             StopCoroutine(activeCutsceneRoutine);
             activeCutsceneRoutine = null;
+        }
+        if (fadeOutRoutine != null)
+        {
+            StopCoroutine(fadeOutRoutine);
+            fadeOutRoutine = null;
         }
         isCutscenePlaying = false;
         advanceRequested = false;
@@ -141,6 +165,7 @@ public class IntroCutsceneController : MonoBehaviour
         // ESC: Skip cutscene entirely
         if (Input.GetKeyDown(KeyCode.Escape))
         {
+            UIEscapeManager.ConsumeEscape();
             SkipCutscene();
             return;
         }
@@ -165,6 +190,11 @@ public class IntroCutsceneController : MonoBehaviour
     public void PlayIntroCutscene()
     {
         if (activeCutsceneRoutine != null) return;
+        if (!isActiveAndEnabled)
+        {
+            EndCutscene(immediate: true);
+            return;
+        }
 
         FindReferences();
         EnsureUIConstructed();
@@ -320,8 +350,10 @@ public class IntroCutsceneController : MonoBehaviour
         else
         {
             // Smooth cinematic fade-out of the dark screen revealing the player waking up at farm
-            StartCoroutine(FadeOutScreenRoutine(0.75f, () =>
+            if (fadeOutRoutine != null) StopCoroutine(fadeOutRoutine);
+            fadeOutRoutine = StartCoroutine(FadeOutScreenRoutine(0.75f, () =>
             {
+                fadeOutRoutine = null;
                 if (cutsceneCanvasGO != null) cutsceneCanvasGO.SetActive(false);
                 FinishCutsceneCleanup();
             }));
@@ -410,6 +442,12 @@ public class IntroCutsceneController : MonoBehaviour
     public void BindSceneReferences()
     {
         if (cutsceneCanvasGO == null) return;
+        Canvas csCanvas = cutsceneCanvasGO.GetComponent<Canvas>();
+        if (csCanvas != null) csCanvas.sortingOrder = 9500;
+        if (cutsceneCanvasGO.GetComponent<UnityEngine.UI.GraphicRaycaster>() == null)
+        {
+            cutsceneCanvasGO.AddComponent<UnityEngine.UI.GraphicRaycaster>();
+        }
         Transform root = cutsceneCanvasGO.transform;
         canvasGroup = cutsceneCanvasGO.GetComponent<CanvasGroup>();
         if (fullscreenOverlay == null) fullscreenOverlay = root.Find("FullscreenOverlay")?.GetComponent<Image>();

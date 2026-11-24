@@ -204,10 +204,11 @@ public partial class KitchenUI : MonoBehaviour
 
         if (currentStation == null) currentStation = KitchenStation.Instance;
 
-        if (currentStation != null && currentStation.isCooking)
+        if (currentStation != null && currentStation.isCooking && IsOpen)
         {
             float elapsed = Time.time - currentStation.cookStartTime;
-            float pct = Mathf.Clamp01(elapsed / currentStation.cookDuration);
+            float dur = Mathf.Max(0.01f, currentStation.cookDuration);
+            float pct = Mathf.Clamp01(elapsed / dur);
 
             if (progressSlider != null) progressSlider.value = pct;
             if (progressFillImage != null)
@@ -217,7 +218,7 @@ public partial class KitchenUI : MonoBehaviour
             }
             if (progressStatusText != null)
             {
-                progressStatusText.text = $"ĐANG NẤU... {Mathf.RoundToInt(pct * 100)}% ({elapsed:0.0}s/{currentStation.cookDuration:0.0}s)";
+                progressStatusText.text = $"ĐANG NẤU... {Mathf.RoundToInt(pct * 100)}% ({elapsed:0.0}s/{dur:0.0}s)";
             }
             if (stoveSubtitleText != null)
             {
@@ -243,6 +244,11 @@ public partial class KitchenUI : MonoBehaviour
     {
         ReturnAllPotItemsToBackpack();
         UnsubscribeContainerEvents();
+        if (isExplicitlyOpened)
+        {
+            isExplicitlyOpened = false;
+            UIEscapeManager.NotifyModalClosed("Kitchen");
+        }
     }
 
     private void OnDestroy()

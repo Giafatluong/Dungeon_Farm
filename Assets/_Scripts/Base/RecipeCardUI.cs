@@ -89,7 +89,7 @@ public class RecipeCardUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
         if (!isUnlocked)
         {
             Sprite lockedCard = lockedCardSprite != null ? lockedCardSprite : DungeonUIAssetHelper.FindSprite("Atom_Card_Missing");
-            ApplyCardSprite(lockedCard, new Color(0.84f, 0.78f, 0.74f, 0.96f));
+            ApplyCardSprite(lockedCard, new Color(0.18f, 0.14f, 0.12f, 0.96f));
 
             if (titleText != null)
             {
@@ -128,7 +128,7 @@ public class RecipeCardUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
                     actionButtonText.color = Color.white;
                 }
                 Sprite missBtn = missingButtonSprite != null ? missingButtonSprite : DungeonUIAssetHelper.FindSprite("Btn_Missing_Ingredients");
-                ApplyActionButtonSprite(missBtn, new Color(0.88f, 0.82f, 0.78f, 0.95f));
+                ApplyActionButtonSprite(missBtn, new Color(0.28f, 0.22f, 0.20f, 0.95f));
                 actionButton.interactable = false;
             }
             return;
@@ -158,12 +158,20 @@ public class RecipeCardUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
         Sprite cardSpr = isCurrentlySelected
             ? (selectedCardSprite != null ? selectedCardSprite : DungeonUIAssetHelper.FindSprite("Atom_Card_Missing"))
             : (normalCardSprite != null ? normalCardSprite : DungeonUIAssetHelper.FindSprite("Atom_Card_Missing"));
-        ApplyCardSprite(cardSpr, isCurrentlySelected ? new Color(1f, 0.93f, 0.80f, 1f) : Color.white);
+        ApplyCardSprite(cardSpr, isCurrentlySelected ? new Color(0.32f, 0.24f, 0.14f, 0.98f) : new Color(0.20f, 0.15f, 0.12f, 0.96f));
 
-        if (dishIcon != null && recipe.resultFood != null)
+        if (dishIcon != null)
         {
-            dishIcon.sprite = recipe.resultFood.itemIcon;
-            dishIcon.gameObject.SetActive(dishIcon.sprite != null);
+            if (recipe.resultFood != null)
+            {
+                dishIcon.sprite = recipe.resultFood.itemIcon;
+                dishIcon.gameObject.SetActive(dishIcon.sprite != null);
+            }
+            else
+            {
+                dishIcon.sprite = null;
+                dishIcon.gameObject.SetActive(false);
+            }
         }
 
         // Details (Buffs / Stats & Ingredients)
@@ -262,7 +270,7 @@ public class RecipeCardUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
                     actionButtonText.color = Color.white;
                 }
                 Sprite autoBtn = autoFillButtonSprite != null ? autoFillButtonSprite : DungeonUIAssetHelper.FindSprite("Btn_Auto_Fill");
-                ApplyActionButtonSprite(autoBtn, Color.white);
+                ApplyActionButtonSprite(autoBtn, new Color(0.20f, 0.52f, 0.26f, 1f));
                 actionButton.interactable = true;
                 actionButton.onClick.AddListener(() => onAutoFill?.Invoke());
             }
@@ -274,7 +282,7 @@ public class RecipeCardUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
                     actionButtonText.color = new Color(0.92f, 0.86f, 0.78f, 1f);
                 }
                 Sprite missBtn = missingButtonSprite != null ? missingButtonSprite : DungeonUIAssetHelper.FindSprite("Btn_Missing_Ingredients");
-                ApplyActionButtonSprite(missBtn, Color.white);
+                ApplyActionButtonSprite(missBtn, new Color(0.28f, 0.22f, 0.20f, 0.95f));
                 actionButton.interactable = false;
             }
         }

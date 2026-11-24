@@ -107,7 +107,7 @@ public class BlessingCardUI : MonoBehaviour, IPointerEnterHandler, IPointerExitH
         if (cardCanvas != null)
         {
             cardCanvas.overrideSorting = true;
-            cardCanvas.sortingOrder = 30; // Float on top of neighboring cards in grid
+            cardCanvas.sortingOrder = 38; // Float cleanly above StatueCanvas (32) and neighboring cards
         }
 
         UpdateBorderVisuals();
@@ -146,6 +146,15 @@ public class BlessingCardUI : MonoBehaviour, IPointerEnterHandler, IPointerExitH
     /// Constructs and validates the card layout on this card.
     /// Preserves the exact user-designed card sprite (e.g. from scene / project).
     /// </summary>
+    private static readonly string[] RedundantLayerNames = {
+        "Card_Artwork",
+        "Card_Frame_Cutout",
+        "Card_Description_Panel",
+        "Center_Gem",
+        "Card_Title_Ribbon",
+        "Icon"
+    };
+
     public void EnsureFigmaCardStructure()
     {
         // 1. Assign cardBackground Image component
@@ -169,17 +178,9 @@ public class BlessingCardUI : MonoBehaviour, IPointerEnterHandler, IPointerExitH
         }
 
         // Hide legacy redundant layers if present
-        string[] redundantLayerNames = new[] {
-            "Card_Artwork",
-            "Card_Frame_Cutout",
-            "Card_Description_Panel",
-            "Center_Gem",
-            "Card_Title_Ribbon",
-            "Icon"
-        };
-        for (int i = 0; i < redundantLayerNames.Length; i++)
+        for (int i = 0; i < RedundantLayerNames.Length; i++)
         {
-            Transform tr = transform.Find(redundantLayerNames[i]);
+            Transform tr = transform.Find(RedundantLayerNames[i]);
             if (tr != null)
             {
                 tr.gameObject.SetActive(false);
@@ -399,6 +400,26 @@ public class BlessingCardUI : MonoBehaviour, IPointerEnterHandler, IPointerExitH
             if (sp != null) return sp;
         }
 #endif
+        if (RuntimeAssetRegistry.Instance != null)
+        {
+            string vnName = type switch
+            {
+                BlessingType.KeepLootOnDefeat => "Bảo hộ thần thánh",
+                BlessingType.BastionStrike    => "Thế thủ kiên cố",
+                BlessingType.SwiftMomentum    => "Đà Nhanh nhẹn",
+                BlessingType.StarvingFury     => "Cơn đói cuồng nộ",
+                BlessingType.GluttonousAegis  => "Khiên phàm ăn",
+                BlessingType.EndlessFeast     => "đại tiệc vô tận",
+                BlessingType.BitterDecay      => "Ăn mòn",
+                BlessingType.RawVitality      => "SInh khí nguyên bản",
+                _                             => null
+            };
+            if (!string.IsNullOrEmpty(vnName))
+            {
+                Sprite sp = RuntimeAssetRegistry.Instance.FindSprite(vnName);
+                if (sp != null) return sp;
+            }
+        }
 
         return null;
     }

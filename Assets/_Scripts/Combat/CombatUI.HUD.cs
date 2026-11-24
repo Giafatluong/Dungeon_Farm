@@ -16,12 +16,16 @@ public partial class CombatUI
     private bool? cachedIsAlive = null;
     private bool? cachedIsActing = null;
     private bool? cachedCanFreeEat = null;
+    private bool? cachedIsAtEntrance = null;
+    private bool? cachedHasDefended = null;
+    private bool? cachedHasEaten = null;
+    private int cachedPreviewAtk = -1;
+    private int cachedTargetDef = -1;
     private int cachedTutPhase = -999;
 
     public void InvalidateHUDCache()
     {
-        cachedHp = -1; cachedMaxHp = -1;
-        cachedHunger = -1; cachedMaxHunger = -1;
+        cachedHp = -1; cachedMaxHp = -1; cachedHunger = -1; cachedMaxHunger = -1;
         cachedAP = -1; cachedMaxAP = -1;
         cachedAtk = -1; cachedDef = -1; cachedSpd = -1; cachedDefendCount = -1;
         cachedBuffCount = -1;
@@ -30,6 +34,11 @@ public partial class CombatUI
         cachedIsAlive = null;
         cachedIsActing = null;
         cachedCanFreeEat = null;
+        cachedIsAtEntrance = null;
+        cachedHasDefended = null;
+        cachedHasEaten = null;
+        cachedPreviewAtk = -1;
+        cachedTargetDef = -1;
         cachedTutPhase = -999;
     }
 
@@ -154,7 +163,7 @@ public partial class CombatUI
                 ActiveBuff b = playerStats.activeBuffs[i];
                 if (b != null && b.buff != null)
                 {
-                    buffHash = unchecked(buffHash * 397 ^ (b.buffValue * 17 + b.remainingDuration * 31 + (int)b.buffDurationType));
+                    buffHash = unchecked(buffHash * 397 ^ (b.buffValue * 17 + b.remainingDuration * 31 + (int)b.buffDurationType + (int)b.buff.buffType * 7));
                 }
             }
         }
@@ -195,7 +204,7 @@ public partial class CombatUI
         }
 
         EnsurePlayerBuffBar();
-        if (playerBuffBar != null)
+        if (playerBuffBar != null && playerBuffBar.trackedPlayer != playerStats)
         {
             playerBuffBar.SetPlayerTarget(playerStats);
         }

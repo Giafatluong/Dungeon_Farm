@@ -11,6 +11,12 @@ using UnityEngine.UI;
 public class InteractionPromptUI : MonoBehaviour
 {
     public static InteractionPromptUI Instance { get; private set; }
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics()
+    {
+        Instance = null;
+    }
     public bool IsPromptVisible => canvasGroup != null && canvasGroup.alpha > 0.05f;
 
     [Header("Layout")]
@@ -140,7 +146,7 @@ public class InteractionPromptUI : MonoBehaviour
         if (show && label != currentLabel)
         {
             currentLabel = label;
-            labelText.text = label;
+            if (labelText != null) labelText.text = label;
             popScale = 0.8f;
         }
 
@@ -209,7 +215,7 @@ public class InteractionPromptUI : MonoBehaviour
         if (kitchen != null && kitchen.playerInRange && !kitchen.isOpen)
         {
             string kLabel;
-            if (kitchen.hasCompletedFood)
+            if (kitchen.hasCompletedFood && kitchen.completedRecipe != null)
             {
                 if (_cachedCompletedRecipe != kitchen.completedRecipe)
                 {
@@ -217,6 +223,10 @@ public class InteractionPromptUI : MonoBehaviour
                     _cachedFoodClaimLabel = $"Nhận: {kitchen.completedRecipe.DisplayName}";
                 }
                 kLabel = _cachedFoodClaimLabel;
+            }
+            else if (kitchen.hasCompletedFood)
+            {
+                kLabel = "Nhận món ăn";
             }
             else
             {

@@ -81,6 +81,12 @@ public class DayManager : MonoBehaviour
     /// </summary>
     public void Sleep()
     {
+        DayTransitionUI transitionUI = DayTransitionUI.EnsureInstance();
+        if (transitionUI != null && transitionUI.IsOpen)
+        {
+            return;
+        }
+
         Debug.Log($"[DayManager] Player is sleeping... Advancing from Day {currentDay}.");
         OnDaySleep?.Invoke();
 
@@ -101,9 +107,7 @@ public class DayManager : MonoBehaviour
             }
         }
 
-        DayTransitionUI transitionUI = DayTransitionUI.EnsureInstance();
-
-        if (transitionUI != null && !transitionUI.IsOpen)
+        if (transitionUI != null)
         {
             transitionUI.PlayTransition(currentDay, () => AdvanceDay());
         }
@@ -128,7 +132,15 @@ public class DayManager : MonoBehaviour
         if (PlayerStats.Instance != null)
         {
             PlayerStats.Instance.ClearTemporaryBuffs();
-            PlayerStats.Instance.Heal(PlayerStats.Instance.maxHealth);
+            if (PlayerStats.Instance.currentHealth <= 0)
+            {
+                PlayerStats.Instance.currentHealth = PlayerStats.Instance.maxHealth;
+                PlayerStats.Instance.healthBar?.SetHealthBar(PlayerStats.Instance.currentHealth, PlayerStats.Instance.maxHealth);
+            }
+            else
+            {
+                PlayerStats.Instance.Heal(PlayerStats.Instance.maxHealth);
+            }
             PlayerStats.Instance.currentAP = PlayerStats.Instance.maxAP;
         }
 

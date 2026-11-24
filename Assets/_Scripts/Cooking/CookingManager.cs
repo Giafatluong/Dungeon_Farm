@@ -1,5 +1,5 @@
-using UnityEngine;
 using System.Collections.Generic;
+using UnityEngine;
 
 public class CookingManager : MonoBehaviour
 {
@@ -180,7 +180,7 @@ public class CookingManager : MonoBehaviour
 
     public static bool IsVeggieIngredient(ItemData item)
     {
-        if (item == null) return false;
+        if (item == null || IsMeatIngredient(item)) return false;
         string n = item.name.ToLower();
         string d = !string.IsNullOrEmpty(item.itemName) ? item.itemName.ToLower() : "";
         return n.Contains("carrot") || d.Contains("cà rốt") ||
@@ -441,13 +441,14 @@ public class CookingManager : MonoBehaviour
         {
             if (destinationContainer != null && matchedRecipe.resultFood != null)
             {
-                if (!destinationContainer.CanAddItem(matchedRecipe.resultFood))
+                int outAmount = Mathf.Max(1, matchedRecipe.resultAmount);
+                if (!destinationContainer.CanAddItem(matchedRecipe.resultFood, outAmount))
                 {
                     failReason = "Ba lô đã đầy! Hãy dọn chỗ trống trước khi nấu.";
                     OnCookFailed?.Invoke(failReason);
                     return false;
                 }
-                destinationContainer.AddItem(matchedRecipe.resultFood, matchedRecipe.resultAmount);
+                destinationContainer.AddItem(matchedRecipe.resultFood, outAmount);
             }
 
             if (ProgressionManager.Instance != null)
@@ -550,23 +551,32 @@ public class CookingManager : MonoBehaviour
         }
 
         // Check dish storage capacity before deducting ingredients
-        bool hasInitialSpace = primaryResultContainer.CanAddItem(recipe.resultFood);
+        int resultAmount = Mathf.Max(1, recipe.resultAmount);
+        bool hasInitialSpace = primaryResultContainer.CanAddItem(recipe.resultFood, resultAmount);
         if (!hasInitialSpace)
         {
             // Check if consuming ingredients will free up at least 1 slot in the primary container
             bool willFreeSlot = false;
             if (recipe.isCategoryRecipe)
             {
+                int simMeatNeeded = recipe.requiredMeatCount;
+                int simVeggieNeeded = recipe.requiredVeggieCount;
                 for (int s = 0; s < primaryResultContainer.itemSlots.Length; s++)
                 {
                     var slot = primaryResultContainer.itemSlots[s];
                     if (slot != null && slot.itemData != null && slot.amount > 0)
                     {
-                        if ((recipe.requiredMeatCount > 0 && IsMeatIngredient(slot.itemData)) ||
-                            (recipe.requiredVeggieCount > 0 && IsVeggieIngredient(slot.itemData)))
+                        if (simMeatNeeded > 0 && IsMeatIngredient(slot.itemData))
                         {
-                            willFreeSlot = true;
-                            break;
+                            int take = Mathf.Min(simMeatNeeded, slot.amount);
+                            simMeatNeeded -= take;
+                            if (take >= slot.amount) { willFreeSlot = true; break; }
+                        }
+                        else if (simVeggieNeeded > 0 && IsVeggieIngredient(slot.itemData))
+                        {
+                            int take = Mathf.Min(simVeggieNeeded, slot.amount);
+                            simVeggieNeeded -= take;
+                            if (take >= slot.amount) { willFreeSlot = true; break; }
                         }
                     }
                 }
@@ -610,23 +620,24 @@ public class CookingManager : MonoBehaviour
                 ItemContainer cont = ingredientContainers[c];
                 if (cont == null || cont.itemSlots == null) continue;
 
-                for (int s = 0; s < cont.itemSlots.Length; s++)
+                for (int s = 0; s < cont.itemSlots.Length && (meatNeeded > 0 || veggieNeeded > 0); s++)
                 {
                     ItemSlot slot = cont.itemSlots[s];
                     if (slot == null || slot.itemData == null || slot.amount <= 0) continue;
 
-                    if (meatNeeded > 0 && IsMeatIngredient(slot.itemData))
+                    ItemData itemToTake = slot.itemData;
+                    if (meatNeeded > 0 && IsMeatIngredient(itemToTake))
                     {
                         int take = Mathf.Min(meatNeeded, slot.amount);
-                        cont.RemoveItem(slot.itemData, take);
-                        deductions.Add((cont, slot.itemData, take));
+                        cont.RemoveItem(itemToTake, take);
+                        deductions.Add((cont, itemToTake, take));
                         meatNeeded -= take;
                     }
-                    else if (veggieNeeded > 0 && IsVeggieIngredient(slot.itemData))
+                    else if (veggieNeeded > 0 && IsVeggieIngredient(itemToTake))
                     {
                         int take = Mathf.Min(veggieNeeded, slot.amount);
-                        cont.RemoveItem(slot.itemData, take);
-                        deductions.Add((cont, slot.itemData, take));
+                        cont.RemoveItem(itemToTake, take);
+                        deductions.Add((cont, itemToTake, take));
                         veggieNeeded -= take;
                     }
                 }
@@ -668,7 +679,7 @@ public class CookingManager : MonoBehaviour
             }
         }
 
-        if (!allDeducted || !primaryResultContainer.CanAddItem(recipe.resultFood))
+        if (!allDeducted || !primaryResultContainer.CanAddItem(recipe.resultFood, resultAmount))
         {
             // Rollback all deductions if any deduction failed or container still has no room
             for (int d = 0; d < deductions.Count; d++)
@@ -685,7 +696,7 @@ public class CookingManager : MonoBehaviour
         }
 
         // Add cooked food product
-        primaryResultContainer.AddItem(recipe.resultFood, recipe.resultAmount);
+        primaryResultContainer.AddItem(recipe.resultFood, resultAmount);
         PlayerStats.Instance?.SaveBackpack(false);
 
         if (ProgressionManager.Instance != null)
@@ -694,7 +705,7 @@ public class CookingManager : MonoBehaviour
             ProgressionManager.Instance.UnlockRecipe(recipe);
         }
 
-        Debug.Log($"Successfully cooked: {recipe.DisplayName} x{recipe.resultAmount}");
+        Debug.Log($"Successfully cooked: {recipe.DisplayName} x{resultAmount}");
         OnCookSuccess?.Invoke(recipe);
         return true;
     }

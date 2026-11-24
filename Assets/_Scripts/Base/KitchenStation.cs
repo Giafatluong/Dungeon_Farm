@@ -362,13 +362,14 @@ public class KitchenStation : MonoBehaviour, IInteractable
             return false;
         }
 
-        if (!destinationContainer.CanAddItem(completedRecipe.resultFood))
+        int claimAmt = Mathf.Max(1, completedAmount);
+        if (!destinationContainer.CanAddItem(completedRecipe.resultFood, claimAmt))
         {
             failReason = "Balo đầy! Hãy dọn chỗ trống trước khi nhận món ăn.";
             return false;
         }
 
-        destinationContainer.AddItem(completedRecipe.resultFood, completedAmount);
+        destinationContainer.AddItem(completedRecipe.resultFood, claimAmt);
         PlayerStats.Instance?.SaveBackpack(true);
 
         if (ProgressionManager.Instance != null)
