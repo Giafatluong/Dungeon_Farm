@@ -159,6 +159,8 @@ public class EnemyStats : MonoBehaviour
 
     #region Intent
 
+    private static readonly List<EnemyData.EnemyIntent> _intentPool = new(8);
+
     public void SelectNextIntent()
     {
         if (isIntentLocked)
@@ -177,7 +179,7 @@ public class EnemyStats : MonoBehaviour
         // Smart intent selection:
         // 1. Anti-spam Defend: Monsters cannot defend two turns consecutively.
         // 2. Weight Attack as primary intent (~60%) for punchy, dynamic combat pacing.
-        List<EnemyData.EnemyIntent> pool = new List<EnemyData.EnemyIntent>();
+        _intentPool.Clear();
         bool canDefend = !isDefending;
 
         for (int i = 0; i < enemyData.possibleIntents.Length; i++)
@@ -188,17 +190,17 @@ public class EnemyStats : MonoBehaviour
 
             if (intent == EnemyData.EnemyIntent.Attack)
             {
-                pool.Add(intent);
-                pool.Add(intent); // 2x weighting for Attack
+                _intentPool.Add(intent);
+                _intentPool.Add(intent); // 2x weighting for Attack
             }
             else
             {
-                pool.Add(intent);
+                _intentPool.Add(intent);
             }
         }
 
-        if (pool.Count == 0) pool.Add(EnemyData.EnemyIntent.Attack);
-        currentIntent = pool[Random.Range(0, pool.Count)];
+        if (_intentPool.Count == 0) _intentPool.Add(EnemyData.EnemyIntent.Attack);
+        currentIntent = _intentPool[Random.Range(0, _intentPool.Count)];
         OnIntentChanged?.Invoke(this, currentIntent);
     }
 
@@ -271,6 +273,8 @@ public class EnemyStats : MonoBehaviour
             CombatJuice.Instance.OnEnemyDamaged(transform.position, dealtDamage, damagePercent, isLethal);
         }
 
+        AudioManager.Instance?.PlayEnemyHurtSFX();
+
         EnemyCombatVisual visual = CombatVisual != null ? CombatVisual : (CombatVisual = GetComponent<EnemyCombatVisual>());
         if (visual != null) visual.PlayHitAnimation();
     }
@@ -287,6 +291,7 @@ public class EnemyStats : MonoBehaviour
         if (buff == null) return;
 
         int finalValue = (buff.IsDebuff && value > 0) ? -value : value;
+        if (finalValue >= 0) AudioManager.Instance?.PlayBuffSFX(); else AudioManager.Instance?.PlayDebuffSFX();
         int safeDuration = Mathf.Max(1, duration);
 
         ActiveBuff newBuff = new ActiveBuff
@@ -465,6 +470,7 @@ public class EnemyStats : MonoBehaviour
     {
         Debug.Log($"[EnemyStats] {(enemyData != null ? enemyData.enemyName : "Enemy")} died!");
 
+        AudioManager.Instance?.PlayEnemyDeathSFX();
         OnEnemyDeath?.Invoke(this);
 
         if (targetSelector != null)

@@ -97,7 +97,8 @@ public partial class CampUI
             labelStr = $"<b>{food.itemName}</b> x{count}\n<size=11><color=#FF6B6B><b>+6 Máu</b></color> | <color=#FFD043><b>+15 Độ No</b></color> <color=#94A3B8>(Ăn Thô)</color></size>";
         }
 
-        bool canEat = playerStats != null && playerStats.currentHunger < playerStats.maxHunger;
+        bool hasBuffs = food is FoodData buffFood && buffFood.foodBuff != null && buffFood.foodBuff.Length > 0;
+        bool canEat = playerStats != null && (playerStats.currentHunger < playerStats.maxHunger || playerStats.currentHealth < playerStats.maxHealth || hasBuffs);
         return BuildCampActionRow(
             rowName: $"Food_{food.itemName}",
             height: 66f,

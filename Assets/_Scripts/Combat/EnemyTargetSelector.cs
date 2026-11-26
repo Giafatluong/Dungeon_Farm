@@ -78,36 +78,38 @@ public class EnemyTargetSelector : MonoBehaviour
         ClearTarget();
     }
 
+    private readonly System.Collections.Generic.List<EnemyStats> _cachedAliveEnemies = new(8);
+
     public void CycleTarget(EnemyStats[] enemies, bool forward = true)
     {
         if (enemies == null || enemies.Length == 0) return;
 
-        System.Collections.Generic.List<EnemyStats> aliveEnemies = new();
+        _cachedAliveEnemies.Clear();
         for (int i = 0; i < enemies.Length; i++)
         {
             if (enemies[i] != null && enemies[i].currentHealth > 0)
             {
-                aliveEnemies.Add(enemies[i]);
+                _cachedAliveEnemies.Add(enemies[i]);
             }
         }
 
-        if (aliveEnemies.Count == 0)
+        if (_cachedAliveEnemies.Count == 0)
         {
             ClearTarget();
             return;
         }
 
-        int curIdx = aliveEnemies.IndexOf(selectedEnemy);
+        int curIdx = _cachedAliveEnemies.IndexOf(selectedEnemy);
         if (curIdx < 0)
         {
-            SelectEnemy(aliveEnemies[0]);
+            SelectEnemy(_cachedAliveEnemies[0]);
             return;
         }
 
         int nextIdx = forward
-            ? (curIdx + 1) % aliveEnemies.Count
-            : (curIdx - 1 + aliveEnemies.Count) % aliveEnemies.Count;
+            ? (curIdx + 1) % _cachedAliveEnemies.Count
+            : (curIdx - 1 + _cachedAliveEnemies.Count) % _cachedAliveEnemies.Count;
 
-        SelectEnemy(aliveEnemies[nextIdx]);
+        SelectEnemy(_cachedAliveEnemies[nextIdx]);
     }
 }

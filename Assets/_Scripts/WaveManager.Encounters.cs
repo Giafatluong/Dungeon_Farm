@@ -121,7 +121,6 @@ public partial class WaveManager
         if (!isMerchantActive)
         {
             Debug.Log("[WaveManager] Merchant event expired / on cooldown during HandleMerchantStage. Reverting stage to Random!");
-            if (CurrentWave != null) CurrentWave.waveType = WaveData.WaveType.Random;
 
             WaveData.WaveType resolvedType = floorGenerator != null
                 ? floorGenerator.DetermineRandomWaveType(currentFloorScore, lastResolvedType, 0, 4)
@@ -134,16 +133,23 @@ public partial class WaveManager
             switch (resolvedType)
             {
                 case WaveData.WaveType.Combat:
+                    AudioManager.Instance?.PlayCombatMusic();
+                    SpawnEnemies(CurrentWave, isAmbush: false);
+                    break;
                 case WaveData.WaveType.Boss:
+                    AudioManager.Instance?.PlayBossMusic();
                     SpawnEnemies(CurrentWave, isAmbush: false);
                     break;
                 case WaveData.WaveType.Camp:
+                    AudioManager.Instance?.PlayCampMusic();
                     HandleCampStage();
                     break;
                 case WaveData.WaveType.Event:
+                    AudioManager.Instance?.PlayDungeonMusic();
                     HandleEventStage();
                     break;
                 case WaveData.WaveType.Reward:
+                    AudioManager.Instance?.PlayDungeonMusic();
                     HandleRewardStage();
                     break;
                 default:

@@ -47,6 +47,7 @@ public class Camp : MonoBehaviour
         encounterChance = 0f;
         ambushState = false;
         mustContinue = false;
+        hasLeftCamp = false;
         isCampOpen = true;
 
         gameObject.SetActive(true);
@@ -132,6 +133,7 @@ public class Camp : MonoBehaviour
                     return false;
                 }
                 playerStats.ReduceHunger(exerciseHungerReduction);
+                AudioManager.Instance?.PlayBuffSFX();
                 Debug.Log($"[Camp] Exercised! Reduced {exerciseHungerReduction} fullness.");
                 encounterChance += exerciseRisk;
                 break;
@@ -144,6 +146,7 @@ public class Camp : MonoBehaviour
                     return false;
                 }
                 playerStats.Heal(restHealAmount);
+                AudioManager.Instance?.PlayCampRestSFX();
                 Debug.Log($"[Camp] Rested by campfire! Recovered {restHealAmount} HP.");
                 encounterChance += restRisk;
                 break;
@@ -168,6 +171,9 @@ public class Camp : MonoBehaviour
 
     public void ReturnHome()
     {
+        if (hasLeftCamp || ambushTransitionCoroutine != null || ambushState || mustContinue) return;
+        hasLeftCamp = true;
+
         Debug.Log("[Camp] Returning safely to Base. Keeping 100% loot!");
         encounterChance = 0f;
         ambushState = false;
@@ -221,6 +227,7 @@ public class Camp : MonoBehaviour
     }
 
     private Coroutine ambushTransitionCoroutine;
+    private bool hasLeftCamp = false;
 
     private void TriggerAmbush()
     {
@@ -244,7 +251,13 @@ public class Camp : MonoBehaviour
 
     private System.Collections.IEnumerator TriggerAmbushAfterAlertRoutine()
     {
-        yield return new WaitForSecondsRealtime(1.0f);
+        float elapsed = 0f;
+        while (elapsed < 1.0f)
+        {
+            elapsed += Time.unscaledDeltaTime;
+            yield return null;
+        }
+
         ambushTransitionCoroutine = null;
         OnCampClosed?.Invoke();
 
@@ -256,6 +269,9 @@ public class Camp : MonoBehaviour
 
     public void ContinueToNextStage()
     {
+        if (hasLeftCamp || ambushTransitionCoroutine != null) return;
+        hasLeftCamp = true;
+
         encounterChance = 0f;
         ambushState = false;
         mustContinue = false;

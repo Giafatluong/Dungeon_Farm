@@ -156,6 +156,7 @@ public class FloorVictoryUI : MonoBehaviour
             victoryPanel.SetActive(true);
             victoryPanel.transform.SetAsLastSibling();
         }
+        UIEscapeManager.NotifyModalOpened("FloorVictory");
 
         AudioManager.Instance?.PlayVictoryJingle(resumeDungeonAfter: false);
 
@@ -225,6 +226,7 @@ public class FloorVictoryUI : MonoBehaviour
             victoryPanel.SetActive(true);
             victoryPanel.transform.SetAsLastSibling();
         }
+        UIEscapeManager.NotifyModalOpened("FloorVictory");
 
         AudioManager.Instance?.PlayVictoryJingle(resumeDungeonAfter: false);
 
@@ -306,11 +308,13 @@ public class FloorVictoryUI : MonoBehaviour
 
     public void Close()
     {
+        if (!IsOpen) return;
         PlayerStats.Instance?.SaveBackpack(false);
         if (victoryPanel != null)
         {
             victoryPanel.SetActive(false);
         }
+        UIEscapeManager.NotifyModalClosed("FloorVictory");
     }
 
     private void LoadHomeChestContainer()
@@ -903,7 +907,11 @@ public class FloorVictoryUI : MonoBehaviour
     #region Action Buttons Click Handlers
     public void OnReturnToBaseClicked()
     {
+        if (!IsOpen) return;
         OnLootAllClicked();
+        var retCb = onReturnCallback;
+        onReturnCallback = null;
+        onNextFloorCallback = null;
         Close();
 
         DungeonSummaryUI summary = DungeonSummaryUI.EnsureInstance();
@@ -911,19 +919,23 @@ public class FloorVictoryUI : MonoBehaviour
         {
             summary.Show(DungeonSummaryUI.ExpeditionResult.Victory, () =>
             {
-                onReturnCallback?.Invoke();
+                retCb?.Invoke();
             });
             return;
         }
 
-        onReturnCallback?.Invoke();
+        retCb?.Invoke();
     }
 
     public void OnNextFloorClicked()
     {
+        if (!IsOpen) return;
         OnLootAllClicked();
+        var nextCb = onNextFloorCallback;
+        onReturnCallback = null;
+        onNextFloorCallback = null;
         Close();
-        onNextFloorCallback?.Invoke();
+        nextCb?.Invoke();
     }
     #endregion
 

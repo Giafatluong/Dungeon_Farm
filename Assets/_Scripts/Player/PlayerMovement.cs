@@ -220,6 +220,10 @@ public class PlayerMovement : MonoBehaviour
                 rb.linearVelocity = Vector2.zero;
             }
             rb.MovePosition(rb.position + movement * GetCurrentMoveSpeed() * Time.fixedDeltaTime);
+            if (movement.sqrMagnitude > 0.01f)
+            {
+                AudioManager.Instance?.PlayFootstepSFX(isSprinting);
+            }
         }
     }
 }

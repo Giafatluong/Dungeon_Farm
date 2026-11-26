@@ -206,6 +206,8 @@ public class MainMenuUI : MonoBehaviour
     #region Open & Close Controls
     public void Open()
     {
+        if (isMenuOpen) return;
+
         // Auto-save current game progress when opening the menu
         GameSaveManager.SaveAll("MainMenuOpened");
 
@@ -250,7 +252,9 @@ public class MainMenuUI : MonoBehaviour
         SetGameplayEntitiesVisible(true);
 
         isMenuOpen = false;
-        Time.timeScale = 1f; // Restore game time
+        Time.timeScale = (CombatManager.Instance != null && CombatManager.Instance.isCombatActive && !CombatManager.Instance.isPreparingCombat)
+            ? CombatManager.BattleSpeed
+            : 1f; // Restore game time (preserving active combat BattleSpeed if any)
 
         if (isBaseScene)
         {
@@ -522,7 +526,26 @@ public class MainMenuUI : MonoBehaviour
 
     public void OnToggleSound()
     {
-        AudioListener.volume = AudioListener.volume > 0f ? 0f : 1f;
+        if (AudioManager.Instance != null)
+        {
+            if (AudioManager.Instance.IsMuted)
+            {
+                AudioManager.Instance.IsMuted = false;
+                AudioManager.Instance.MasterVolume = 1f;
+            }
+            else
+            {
+                float cur = AudioManager.Instance.MasterVolume;
+                if (cur > 0.87f) AudioManager.Instance.MasterVolume = 0.75f;
+                else if (cur > 0.62f) AudioManager.Instance.MasterVolume = 0.50f;
+                else if (cur > 0.37f) AudioManager.Instance.MasterVolume = 0.25f;
+                else AudioManager.Instance.IsMuted = true;
+            }
+        }
+        else
+        {
+            AudioListener.volume = AudioListener.volume > 0f ? 0f : 1f;
+        }
         UpdateSettingsButtonsText();
     }
 
@@ -534,7 +557,22 @@ public class MainMenuUI : MonoBehaviour
         }
         if (soundBtnText != null)
         {
-            soundBtnText.text = AudioListener.volume > 0f ? "Âm Thanh: [ BẬT 100% ]" : "Âm Thanh: [ TẮT TIẾNG ]";
+            if (AudioManager.Instance != null)
+            {
+                if (AudioManager.Instance.IsMuted || AudioManager.Instance.MasterVolume <= 0.01f)
+                {
+                    soundBtnText.text = "Âm Thanh: [ TẮT TIẾNG ]";
+                }
+                else
+                {
+                    int pct = Mathf.RoundToInt(AudioManager.Instance.MasterVolume * 100f);
+                    soundBtnText.text = $"Âm Thanh: [ BẬT {pct}% ]";
+                }
+            }
+            else
+            {
+                soundBtnText.text = AudioListener.volume > 0f ? "Âm Thanh: [ BẬT 100% ]" : "Âm Thanh: [ TẮT TIẾNG ]";
+            }
         }
     }
 

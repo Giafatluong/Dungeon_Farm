@@ -187,12 +187,16 @@ public partial class WaveManager
     #endregion
 
     #region Enemy Visual Animations
-    private static bool HasAnimatorParam(Animator animator, string paramName)
+    private static readonly int AnimHorizontalHash = Animator.StringToHash("Horizontal");
+    private static readonly int AnimSpeedHash = Animator.StringToHash("Speed");
+
+    private static bool HasAnimatorParam(Animator animator, int paramHash)
     {
         if (animator == null || animator.runtimeAnimatorController == null) return false;
-        for (int i = 0; i < animator.parameters.Length; i++)
+        int count = animator.parameterCount;
+        for (int i = 0; i < count; i++)
         {
-            if (animator.parameters[i].name == paramName) return true;
+            if (animator.GetParameter(i).nameHash == paramHash) return true;
         }
         return false;
     }
@@ -204,8 +208,8 @@ public partial class WaveManager
         Animator enemyAnim = enemyObj.GetComponent<Animator>();
         if (enemyAnim != null && enemyAnim.isActiveAndEnabled)
         {
-            if (HasAnimatorParam(enemyAnim, "Horizontal")) enemyAnim.SetFloat("Horizontal", -1f);
-            if (HasAnimatorParam(enemyAnim, "Speed")) enemyAnim.SetFloat("Speed", 1f);
+            if (HasAnimatorParam(enemyAnim, AnimHorizontalHash)) enemyAnim.SetFloat(AnimHorizontalHash, -1f);
+            if (HasAnimatorParam(enemyAnim, AnimSpeedHash)) enemyAnim.SetFloat(AnimSpeedHash, 1f);
         }
 
         float elapsed = 0f;
@@ -227,8 +231,8 @@ public partial class WaveManager
 
             if (enemyAnim != null && enemyAnim.isActiveAndEnabled)
             {
-                if (HasAnimatorParam(enemyAnim, "Horizontal")) enemyAnim.SetFloat("Horizontal", 0f);
-                if (HasAnimatorParam(enemyAnim, "Speed")) enemyAnim.SetFloat("Speed", 0f);
+                if (HasAnimatorParam(enemyAnim, AnimHorizontalHash)) enemyAnim.SetFloat(AnimHorizontalHash, 0f);
+                if (HasAnimatorParam(enemyAnim, AnimSpeedHash)) enemyAnim.SetFloat(AnimSpeedHash, 0f);
             }
         }
     }

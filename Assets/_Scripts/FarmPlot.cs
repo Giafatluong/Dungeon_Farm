@@ -125,6 +125,7 @@ public class FarmPlot : MonoBehaviour
             VFXManager.Instance.PlayPlantingDust(transform.position);
         }
 
+        AudioManager.Instance?.PlayPlantSFX();
         return true;
     }
 
@@ -204,6 +205,7 @@ public class FarmPlot : MonoBehaviour
             VFXManager.Instance.PlayHarvestSparkles(transform.position);
         }
 
+        AudioManager.Instance?.PlayHarvestSFX();
         TutorialManager.Instance?.NotifyCropHarvested();
 
         SetDefault();

@@ -162,6 +162,10 @@ public static class UIEscapeManager
         if (visible && CombatManager.Instance != null && (CombatManager.Instance.isCombatActive || CombatManager.Instance.isPreparingCombat))
             return;
 
+        // Don't show HUD if any blocking modal, main menu, or intro cutscene is still active
+        if (visible && IsAnyModalUIOpen(includeInventory: true, includeMainMenu: true))
+            return;
+
         if (_cachedHotbar == null)
             _cachedHotbar = Object.FindFirstObjectByType<CurrentItemPanel>(FindObjectsInactive.Include);
         if (_cachedHotbar != null)

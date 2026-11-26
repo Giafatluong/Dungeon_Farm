@@ -139,9 +139,16 @@ public class DungeonTutorialController : MonoBehaviour
         // 2. Safe entrance guide auto-trigger & tracking
         if (waveManager.isAtEntrance)
         {
-            if (!hasShownEntranceGuide && isTutorialFloor && PlayerPrefs.GetInt(TutorialManager.DungeonTutorialDoneKey, 0) == 0)
+            if (!hasShownEntranceGuide && isTutorialFloor)
             {
-                ShowEntranceRoomGuide();
+                if (PlayerPrefs.GetInt(TutorialManager.DungeonTutorialDoneKey, 0) == 0)
+                {
+                    ShowEntranceRoomGuide();
+                }
+                else
+                {
+                    hasShownEntranceGuide = true;
+                }
             }
         }
         else
@@ -259,9 +266,12 @@ public class DungeonTutorialController : MonoBehaviour
         }
     }
 
+    private static readonly WaitForSeconds Wait02 = new(0.2f);
+    private static readonly WaitForSeconds Wait04 = new(0.4f);
+
     private IEnumerator ShowRewardStageGuideDelayed()
     {
-        yield return new WaitForSeconds(0.4f);
+        yield return Wait04;
 
         int stageNum = waveManager != null ? waveManager.GetCurrentWaveIndex() + 1 : 2;
         int totalStages = waveManager != null ? waveManager.GetTotalStages() : 5;
@@ -301,13 +311,13 @@ public class DungeonTutorialController : MonoBehaviour
                 }
                 yield break;
             }
-            yield return new WaitForSeconds(0.2f);
+            yield return Wait02;
         }
     }
 
     private IEnumerator ShowEventStageGuideDelayed()
     {
-        yield return new WaitForSeconds(0.4f);
+        yield return Wait04;
 
         int stageNum = waveManager != null ? waveManager.GetCurrentWaveIndex() + 1 : 3;
         int totalStages = waveManager != null ? waveManager.GetTotalStages() : 5;
@@ -344,13 +354,13 @@ public class DungeonTutorialController : MonoBehaviour
                 PointToTarget(eventUI.continueButton.GetComponent<RectTransform>(), "BẤM [TIẾP TỤC]");
                 yield break;
             }
-            yield return new WaitForSeconds(0.2f);
+            yield return Wait02;
         }
     }
 
     private IEnumerator ShowMerchantStageGuideDelayed()
     {
-        yield return new WaitForSeconds(0.4f);
+        yield return Wait04;
 
         int stageNum = waveManager != null ? waveManager.GetCurrentWaveIndex() + 1 : 4;
         int totalStages = waveManager != null ? waveManager.GetTotalStages() : 5;
@@ -377,7 +387,7 @@ public class DungeonTutorialController : MonoBehaviour
 
     private IEnumerator ShowCampStageGuideDelayed()
     {
-        yield return new WaitForSeconds(0.4f);
+        yield return Wait04;
 
         int stageNum = waveManager != null ? waveManager.GetCurrentWaveIndex() + 1 : 5;
         int totalStages = waveManager != null ? waveManager.GetTotalStages() : 5;

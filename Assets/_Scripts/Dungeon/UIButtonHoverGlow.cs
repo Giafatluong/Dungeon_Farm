@@ -77,6 +77,8 @@ public class UIButtonHoverGlow : MonoBehaviour, IPointerEnterHandler, IPointerEx
         if (btn == null) return null;
         // Inventory slots have specialized state handling in InventoryButton
         if (btn.GetComponent<InventoryButton>() != null) return null;
+        // Skip layout/container GameObjects with an unused graphicless Button component
+        if (btn.GetComponent<Graphic>() == null && btn.targetGraphic == null) return null;
 
         UIButtonHoverGlow glow = btn.GetComponent<UIButtonHoverGlow>();
         if (glow == null)
@@ -195,9 +197,11 @@ public class UIButtonHoverGlow : MonoBehaviour, IPointerEnterHandler, IPointerEx
         }
     }
 
+    private bool isAnimatingScale = true;
+
     private void Update()
     {
-        if (!enableScaleEffect) return;
+        if (!enableScaleEffect || !isAnimatingScale) return;
 
         targetScale = isPressed 
             ? (defaultScale * pressScale) 
@@ -209,7 +213,12 @@ public class UIButtonHoverGlow : MonoBehaviour, IPointerEnterHandler, IPointerEx
             if (Vector3.Distance(transform.localScale, targetScale) < 0.001f)
             {
                 transform.localScale = targetScale;
+                isAnimatingScale = false;
             }
+        }
+        else
+        {
+            isAnimatingScale = false;
         }
     }
 
@@ -217,13 +226,16 @@ public class UIButtonHoverGlow : MonoBehaviour, IPointerEnterHandler, IPointerEx
     {
         if (selectable != null && !selectable.interactable) return;
         isHovered = true;
+        isAnimatingScale = true;
         UpdateVisual();
+        AudioManager.Instance?.PlayUIHover();
     }
 
     public void OnPointerExit(PointerEventData eventData)
     {
         isHovered = false;
         isPressed = false;
+        isAnimatingScale = true;
         UpdateVisual();
     }
 
@@ -231,24 +243,29 @@ public class UIButtonHoverGlow : MonoBehaviour, IPointerEnterHandler, IPointerEx
     {
         if (selectable != null && !selectable.interactable) return;
         isPressed = true;
+        isAnimatingScale = true;
         UpdateVisual();
+        AudioManager.Instance?.PlayUIClick();
     }
 
     public void OnPointerUp(PointerEventData eventData)
     {
         isPressed = false;
+        isAnimatingScale = true;
         UpdateVisual();
     }
 
     public void OnSelect(BaseEventData eventData)
     {
         isSelected = true;
+        isAnimatingScale = true;
         UpdateVisual();
     }
 
     public void OnDeselect(BaseEventData eventData)
     {
         isSelected = false;
+        isAnimatingScale = true;
         UpdateVisual();
     }
 

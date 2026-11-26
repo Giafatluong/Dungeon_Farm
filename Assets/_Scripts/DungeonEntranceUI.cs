@@ -330,6 +330,8 @@ public class DungeonEntranceUI : MonoBehaviour
 
     public void EnterFloorDirectly(int floor)
     {
+        if (LoadingScreenUI.Instance != null && LoadingScreenUI.Instance.IsTransitioning) return;
+
         Close();
         TutorialManager.Instance?.NotifyDungeonEntered();
 

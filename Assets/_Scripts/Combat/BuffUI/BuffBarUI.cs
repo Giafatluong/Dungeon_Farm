@@ -172,20 +172,22 @@ public class BuffBarUI : MonoBehaviour
         }
     }
 
+    private readonly List<BuffDisplayInfo> _cachedDisplayList = new(8);
+
     public void Refresh()
     {
-        List<BuffDisplayInfo> displayList = new();
+        _cachedDisplayList.Clear();
 
         if (trackedPlayer != null)
         {
-            CollectPlayerBuffs(trackedPlayer, displayList);
+            CollectPlayerBuffs(trackedPlayer, _cachedDisplayList);
         }
         else if (trackedEnemy != null)
         {
-            CollectEnemyBuffs(trackedEnemy, displayList);
+            CollectEnemyBuffs(trackedEnemy, _cachedDisplayList);
         }
 
-        UpdateWidgets(displayList);
+        UpdateWidgets(_cachedDisplayList);
     }
 
     private void CollectPlayerBuffs(PlayerStats p, List<BuffDisplayInfo> list)

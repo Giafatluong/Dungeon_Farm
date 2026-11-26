@@ -109,6 +109,22 @@ public class DungeonEventInteractable : MonoBehaviour, IPointerClickHandler, IPo
         if (promptCanvas != null)
         {
             promptCanvas.sortingOrder = 50;
+            Transform existingPanelT = promptCanvas.transform.Find("PromptPanel");
+            if (existingPanelT != null)
+            {
+                if (promptPanelRect == null) promptPanelRect = existingPanelT.GetComponent<RectTransform>();
+                if (promptCanvasGroup == null) promptCanvasGroup = existingPanelT.GetComponent<CanvasGroup>();
+                if (promptTitleText == null) promptTitleText = existingPanelT.Find("TitleText")?.GetComponent<TextMeshProUGUI>();
+                if (promptHintText == null) promptHintText = existingPanelT.Find("HintText")?.GetComponent<TextMeshProUGUI>();
+                if (promptClickButton == null) promptClickButton = existingPanelT.GetComponent<Button>();
+            }
+            if (promptClickButton != null)
+            {
+                promptClickButton.onClick.RemoveListener(TriggerInteraction);
+                promptClickButton.onClick.AddListener(TriggerInteraction);
+                UIButtonHoverGlow.Ensure(promptClickButton);
+            }
+            if (!isAwaitingInteraction) HidePromptImmediate();
             return;
         }
 
@@ -150,11 +166,26 @@ public class DungeonEventInteractable : MonoBehaviour, IPointerClickHandler, IPo
                     promptClickButton.onClick.AddListener(TriggerInteraction);
                     UIButtonHoverGlow.Ensure(promptClickButton);
                 }
+                if (!isAwaitingInteraction) HidePromptImmediate();
                 return;
             }
         }
 
         Debug.LogWarning("[DungeonEventInteractable] EventPromptCanvas not found in scene!");
+    }
+
+    private void HidePromptImmediate()
+    {
+        if (promptCanvasGroup != null)
+        {
+            promptCanvasGroup.alpha = 0f;
+            promptCanvasGroup.interactable = false;
+            promptCanvasGroup.blocksRaycasts = false;
+        }
+        if (promptCanvas != null)
+        {
+            promptCanvas.gameObject.SetActive(false);
+        }
     }
 
     public void Setup(DungeonEvent evt, PlayerStats player, ItemContainer backpack, System.Action onComplete)
@@ -268,8 +299,14 @@ public class DungeonEventInteractable : MonoBehaviour, IPointerClickHandler, IPo
             if (UIEscapeManager.IsAnyModalUIOpen(includeInventory: true, includeMainMenu: true))
                 return;
 
-            if (CombatUI.Instance != null && CombatUI.Instance.foodPanel != null && CombatUI.Instance.foodPanel.activeSelf)
-                return;
+            if (CombatUI.Instance != null)
+            {
+                if ((CombatUI.Instance.foodPanel != null && CombatUI.Instance.foodPanel.activeSelf) ||
+                    (CombatUI.Instance.rewardPanel != null && CombatUI.Instance.rewardPanel.activeSelf) ||
+                    (CombatUI.Instance.victoryPanel != null && CombatUI.Instance.victoryPanel.activeSelf) ||
+                    (CombatUI.Instance.defeatPanel != null && CombatUI.Instance.defeatPanel.activeSelf))
+                    return;
+            }
 
             if (overPrompt)
             {

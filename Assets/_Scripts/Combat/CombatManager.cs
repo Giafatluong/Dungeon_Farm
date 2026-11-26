@@ -85,7 +85,7 @@ public class CombatManager : MonoBehaviour
         BattleSpeed = Mathf.Clamp(speed, 1.0f, 2.0f);
         PlayerPrefs.SetFloat("Combat_BattleSpeed", BattleSpeed);
         PlayerPrefs.Save();
-        if (Instance != null && Instance.isCombatActive && !Instance.isPreparingCombat)
+        if (Instance != null && Instance.isCombatActive && !Instance.isPreparingCombat && Time.timeScale > 0f)
         {
             Time.timeScale = BattleSpeed;
         }
@@ -103,7 +103,7 @@ public class CombatManager : MonoBehaviour
     private void Awake()
     {
         Instance = this;
-        BattleSpeed = PlayerPrefs.GetFloat("Combat_BattleSpeed", 1.0f);
+        BattleSpeed = Mathf.Clamp(PlayerPrefs.GetFloat("Combat_BattleSpeed", 1.0f), 1.0f, 2.0f);
         if (turnManager == null) turnManager = GetComponent<TurnManager>();
         if (speedManager == null) speedManager = GetComponent<SpeedManager>();
         if (targetSelector == null) targetSelector = GetComponent<EnemyTargetSelector>();
@@ -488,12 +488,14 @@ public class CombatManager : MonoBehaviour
         }
 
         // Blessing: Starving Fury - 1.5x crit damage when hunger < 35%
+        bool isHungerCrit = false;
         if (ProgressionManager.Instance != null && ProgressionManager.Instance.HasBlessing(BlessingType.StarvingFury)
             && playerStats.maxHunger > 0 && playerStats.currentHunger <= playerStats.maxHunger * 0.35f)
         {
             if (Random.value < 0.35f)
             {
                 atk = Mathf.RoundToInt(atk * 1.5f);
+                isHungerCrit = true;
                 DamagePopupManager.ShowText(target.transform.position + Vector3.up * 1.6f, "HUNGER CRIT!", Color.red, 5f);
             }
         }
@@ -501,6 +503,7 @@ public class CombatManager : MonoBehaviour
         int dealtDamage = target.TakeDamage(atk, showFeedback: false);
         playerStats.currentAP--;
         OnPlayerAttackAction?.Invoke(target, dealtDamage);
+        AudioManager.Instance?.PlayAttackSFX(isHungerCrit || atk >= 20);
 
         LogMessage($"Bạn đã tấn công {target.enemyData?.enemyName ?? "kẻ địch"}, gây {dealtDamage} sát thương!");
 
@@ -550,6 +553,7 @@ public class CombatManager : MonoBehaviour
         DamagePopupManager.ShowText(playerStats.transform.position + Vector3.up * 1.1f, $"+{playerStats.defendValue} Thủ", new Color(0.4f, 0.75f, 1f), 4.6f);
         LogMessage($"Bạn vào thế phòng thủ! (+{playerStats.defendValue} giáp mỗi cộng dồn, hiện có {playerStats.defendCount} cộng dồn)");
         OnPlayerDefendAction?.Invoke();
+        AudioManager.Instance?.PlayDefendSFX();
     }
 
     public void PlayerEat(ItemData food)
@@ -580,6 +584,7 @@ public class CombatManager : MonoBehaviour
         }
 
         StartPlayerActionCooldown();
+        AudioManager.Instance?.PlayEatHealSFX();
 
         hasEatenThisTurn = true;
 

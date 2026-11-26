@@ -203,23 +203,23 @@ public class HomeChest : MonoBehaviour, IInteractable
         }
 
         LoadChestData();
-        _isOpen = true;
-        UpdateVisualState(true);
-
-        Debug.Log("[HomeChest] Opened Home Chest. Stored items are 100% safe!");
-        OnChestToggled?.Invoke(true);
 
         ChestUI ui = ChestUI.EnsureInstance();
         if (ui != null && chestContainer != null && backpackContainer != null)
         {
+            _isOpen = true;
+            UpdateVisualState(true);
+
+            Debug.Log("[HomeChest] Opened Home Chest. Stored items are 100% safe!");
+            OnChestToggled?.Invoke(true);
+            AudioManager.Instance?.PlayChestOpenSFX();
+
             ui.Open(chestContainer, backpackContainer);
-        }
-        else if (ui == null)
-        {
-            Debug.LogWarning("[HomeChest] ChestUI not found in scene!");
         }
         else
         {
+            _isOpen = false;
+            if (ui == null) Debug.LogWarning("[HomeChest] ChestUI not found in scene!");
             if (chestContainer == null) Debug.LogWarning("[HomeChest] chestContainer is not assigned!");
             if (backpackContainer == null) Debug.LogWarning("[HomeChest] backpackContainer is not assigned!");
         }
@@ -247,6 +247,7 @@ public class HomeChest : MonoBehaviour, IInteractable
 
             Debug.Log("[HomeChest] Closed Home Chest.");
             OnChestToggled?.Invoke(false);
+            AudioManager.Instance?.PlayChestCloseSFX();
             TutorialManager.Instance?.NotifyChestUsed();
 
             if (ChestUI.Instance != null && ChestUI.Instance.IsOpen)

@@ -318,7 +318,7 @@ public class TutorialDialogueUI : MonoBehaviour
     /// <summary>
     /// Displays completion fanfare before advancing.
     /// </summary>
-    private static readonly WaitForSecondsRealtime _typewriterDelay = new WaitForSecondsRealtime(0.015f);
+
 
     public void ShowCompletionFeedback(System.Action onComplete)
     {
@@ -435,7 +435,16 @@ public class TutorialDialogueUI : MonoBehaviour
             {
                 dialogueBodyText.maxVisibleCharacters = i;
             }
-            yield return _typewriterDelay;
+            if (i % 3 == 1)
+            {
+                AudioManager.Instance?.PlayDialogueBlipSFX();
+            }
+            float charDelay = 0f;
+            while (charDelay < 0.015f)
+            {
+                charDelay += Time.unscaledDeltaTime;
+                yield return null;
+            }
         }
 
         isTyping = false;

@@ -296,11 +296,14 @@ public class GameSaveManager : MonoBehaviour
         float bgmVol = hasBgm ? PlayerPrefs.GetFloat("Audio_BGMVolume", 0.8f) : 0.8f;
         bool hasSfx = PlayerPrefs.HasKey("Audio_SFXVolume");
         float sfxVol = hasSfx ? PlayerPrefs.GetFloat("Audio_SFXVolume", 1f) : 1f;
+        bool hasMuted = PlayerPrefs.HasKey("Audio_Muted");
+        int mutedVal = hasMuted ? PlayerPrefs.GetInt("Audio_Muted", 0) : 0;
 
         PlayerPrefs.DeleteAll();
         if (hasMaster) PlayerPrefs.SetFloat("Audio_MasterVolume", masterVol);
         if (hasBgm) PlayerPrefs.SetFloat("Audio_BGMVolume", bgmVol);
         if (hasSfx) PlayerPrefs.SetFloat("Audio_SFXVolume", sfxVol);
+        if (hasMuted) PlayerPrefs.SetInt("Audio_Muted", mutedVal);
         PlayerPrefs.SetInt("Farm_CurrentDay", 1);
         PlayerPrefs.SetInt("Dungeon_HighestUnlockedFloor", 1);
         PlayerPrefs.Save();
@@ -326,6 +329,10 @@ public class GameSaveManager : MonoBehaviour
         }
 
         InventoryButton.selectedItem = null;
+        SceneTransitionManager.SpawnAtDungeonEntranceOnBaseLoad = false;
+        DungeonSummaryUI.HasConfirmedReturn = false;
+        ProgressionManager.LastLostItems.Clear();
+        KitchenStation.Instance?.CancelCooking();
 
         // 3. Reset all ProgressionManager progression
         if (ProgressionManager.Instance != null)

@@ -142,7 +142,7 @@ public class FarmCursorHighlight : MonoBehaviour
         {
             bool hasSeedSelected = InventoryButton.selectedItem != null &&
                                   (InventoryButton.selectedItem.itemType == ItemData.ItemType.Seed ||
-                                   (!string.IsNullOrEmpty(InventoryButton.selectedItem.itemName) && InventoryButton.selectedItem.itemName.ToLower().Contains("seed")));
+                                   (!string.IsNullOrEmpty(InventoryButton.selectedItem.itemName) && InventoryButton.selectedItem.itemName.IndexOf("seed", System.StringComparison.OrdinalIgnoreCase) >= 0));
             if (hasSeedSelected)
             {
                 targetColor = new Color(0.32f, 0.98f, 0.48f, 0.88f); // Emerald Planting Green

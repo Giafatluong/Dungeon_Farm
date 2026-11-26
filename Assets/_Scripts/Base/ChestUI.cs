@@ -484,7 +484,7 @@ public class ChestUI : MonoBehaviour
 
     private void RefreshPanel(List<InventoryButton> slotList, ItemContainer container)
     {
-        if (container == null)
+        if (container == null || container.itemSlots == null)
             return;
 
         for (int i = 0; i < slotList.Count; i++)
@@ -508,10 +508,11 @@ public class ChestUI : MonoBehaviour
         if (chestCapacityText != null && chestContainer != null)
         {
             int chestOccupied = 0;
-            int total = chestContainer.itemSlots != null ? chestContainer.itemSlots.Length : chestContainer.maxSlots;
-            for (int i = 0; i < total; i++)
+            int slotLen = chestContainer.itemSlots != null ? chestContainer.itemSlots.Length : 0;
+            int total = slotLen > 0 ? slotLen : chestContainer.maxSlots;
+            for (int i = 0; i < slotLen; i++)
             {
-                if (i < chestContainer.itemSlots.Length && chestContainer.itemSlots[i] != null && chestContainer.itemSlots[i].itemData != null && chestContainer.itemSlots[i].amount > 0)
+                if (chestContainer.itemSlots[i] != null && chestContainer.itemSlots[i].itemData != null && chestContainer.itemSlots[i].amount > 0)
                     chestOccupied++;
             }
             chestCapacityText.text = $"Sức chứa: <color=#FFE082><b>{chestOccupied}</b></color> / {total} ô";
@@ -520,10 +521,11 @@ public class ChestUI : MonoBehaviour
         if (backpackCapacityText != null && backpackContainer != null)
         {
             int bpOccupied = 0;
-            int total = backpackContainer.itemSlots != null ? backpackContainer.itemSlots.Length : backpackContainer.maxSlots;
-            for (int i = 0; i < total; i++)
+            int slotLen = backpackContainer.itemSlots != null ? backpackContainer.itemSlots.Length : 0;
+            int total = slotLen > 0 ? slotLen : backpackContainer.maxSlots;
+            for (int i = 0; i < slotLen; i++)
             {
-                if (i < backpackContainer.itemSlots.Length && backpackContainer.itemSlots[i] != null && backpackContainer.itemSlots[i].itemData != null && backpackContainer.itemSlots[i].amount > 0)
+                if (backpackContainer.itemSlots[i] != null && backpackContainer.itemSlots[i].itemData != null && backpackContainer.itemSlots[i].amount > 0)
                     bpOccupied++;
             }
             backpackCapacityText.text = $"Đang chứa: <color=#A5D6A7><b>{bpOccupied}</b></color> / {total} ô";
@@ -679,6 +681,8 @@ public class ChestUI : MonoBehaviour
         }
     }
 
+    private static readonly List<(ItemData itemData, int amount)> _sortBuffer = new(64);
+
     public static void SortContainer(ItemContainer container)
     {
         if (container == null || container.itemSlots == null) return;
@@ -702,19 +706,19 @@ public class ChestUI : MonoBehaviour
             }
         }
 
-        // 2. Extract valid items
-        var items = new List<ItemSlot>();
+        // 2. Extract valid items into reusable buffer
+        _sortBuffer.Clear();
         for (int i = 0; i < container.itemSlots.Length; i++)
         {
             ItemSlot slot = container.itemSlots[i];
             if (slot != null && slot.itemData != null && slot.amount > 0)
             {
-                items.Add(new ItemSlot { itemData = slot.itemData, amount = slot.amount });
+                _sortBuffer.Add((slot.itemData, slot.amount));
             }
         }
 
         // 3. Sort by ItemType order, then by Name, then by amount descending
-        items.Sort((a, b) =>
+        _sortBuffer.Sort((a, b) =>
         {
             int typeCompare = a.itemData.itemType.CompareTo(b.itemData.itemType);
             if (typeCompare != 0) return typeCompare;
@@ -732,10 +736,10 @@ public class ChestUI : MonoBehaviour
         {
             if (container.itemSlots[i] == null) container.itemSlots[i] = new ItemSlot();
 
-            if (i < items.Count)
+            if (i < _sortBuffer.Count)
             {
-                container.itemSlots[i].itemData = items[i].itemData;
-                container.itemSlots[i].amount = items[i].amount;
+                container.itemSlots[i].itemData = _sortBuffer[i].itemData;
+                container.itemSlots[i].amount = _sortBuffer[i].amount;
             }
             else
             {
@@ -743,6 +747,7 @@ public class ChestUI : MonoBehaviour
                 container.itemSlots[i].amount = 0;
             }
         }
+        _sortBuffer.Clear();
 
         container.NotifyChange();
         HomeChest.Instance?.SaveChestData();
@@ -754,7 +759,7 @@ public class ChestUI : MonoBehaviour
     public static void TransferItem(ItemContainer source, int sourceIndex,
                                      ItemContainer target, int targetIndex)
     {
-        if (source == null || target == null)
+        if (source == null || target == null || source.itemSlots == null || target.itemSlots == null)
             return;
 
         if (sourceIndex < 0 || sourceIndex >= source.itemSlots.Length)
@@ -766,7 +771,7 @@ public class ChestUI : MonoBehaviour
         ItemSlot sourceSlot = source.itemSlots[sourceIndex];
         ItemSlot targetSlot = target.itemSlots[targetIndex];
 
-        if (sourceSlot == null || sourceSlot.itemData == null)
+        if (sourceSlot == null || sourceSlot.itemData == null || sourceSlot.amount <= 0)
             return;
 
         if (targetSlot == null)

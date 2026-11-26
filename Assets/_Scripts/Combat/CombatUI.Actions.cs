@@ -138,25 +138,25 @@ public partial class CombatUI
             if (attackButton != null)
             {
                 attackButton.interactable = false;
-                var txt = attackButton.GetComponentInChildren<TextMeshProUGUI>();
+                var txt = GetButtonLabel(attackButton, ref _cachedAttackOwner, ref _cachedAttackLabel);
                 if (txt != null) txt.text = "TẤN CÔNG [1]\n<size=11><color=#888888>(Phòng an toàn)</color></size>";
             }
             if (defendButton != null)
             {
                 defendButton.interactable = false;
-                var txt = defendButton.GetComponentInChildren<TextMeshProUGUI>();
+                var txt = GetButtonLabel(defendButton, ref _cachedDefendOwner, ref _cachedDefendLabel);
                 if (txt != null) txt.text = "PHÒNG THỦ [2]\n<size=11><color=#888888>(Phòng an toàn)</color></size>";
             }
             if (eatButton != null)
             {
                 eatButton.interactable = isAlive && !isActing;
-                var txt = eatButton.GetComponentInChildren<TextMeshProUGUI>();
+                var txt = GetButtonLabel(eatButton, ref _cachedEatOwner, ref _cachedEatLabel);
                 if (txt != null) txt.text = "ĂN [3]\n<size=11><color=#50FA7B>Ăn trước trận (1 AP)</color></size>";
             }
             if (endTurnButton != null)
             {
                 endTurnButton.interactable = isAlive && !isActing;
-                var txt = endTurnButton.GetComponentInChildren<TextMeshProUGUI>();
+                var txt = GetButtonLabel(endTurnButton, ref _cachedEndTurnOwner, ref _cachedEndTurnLabel);
                 if (txt != null) txt.text = "TIẾP TỤC [Space]";
             }
             return;
@@ -181,7 +181,7 @@ public partial class CombatUI
         if (attackButton != null)
         {
             attackButton.interactable = allowAttack;
-            var txt = attackButton.GetComponentInChildren<TextMeshProUGUI>();
+            var txt = GetButtonLabel(attackButton, ref _cachedAttackOwner, ref _cachedAttackLabel);
             if (txt != null)
             {
                 EnemyStats curTarget = targetSelector != null ? targetSelector.selectedEnemy : null;
@@ -199,7 +199,7 @@ public partial class CombatUI
         if (defendButton != null)
         {
             defendButton.interactable = allowDefend;
-            var txt = defendButton.GetComponentInChildren<TextMeshProUGUI>();
+            var txt = GetButtonLabel(defendButton, ref _cachedDefendOwner, ref _cachedDefendLabel);
             if (txt != null)
             {
                 int defVal = playerStats != null ? playerStats.defendValue : 5;
@@ -211,7 +211,7 @@ public partial class CombatUI
         if (eatButton != null)
         {
             eatButton.interactable = allowEat;
-            var txt = eatButton.GetComponentInChildren<TextMeshProUGUI>();
+            var txt = GetButtonLabel(eatButton, ref _cachedEatOwner, ref _cachedEatLabel);
             if (txt != null)
             {
                 bool isFreeEat = ProgressionManager.Instance != null && ProgressionManager.Instance.HasBlessing(BlessingType.EndlessFeast) && combatManager != null && !combatManager.hasEatenThisTurn;
@@ -220,6 +220,20 @@ public partial class CombatUI
             }
         }
         if (endTurnButton != null) endTurnButton.interactable = allowEndTurn;
+    }
+
+    private Button _cachedAttackOwner, _cachedDefendOwner, _cachedEatOwner, _cachedEndTurnOwner;
+    private TextMeshProUGUI _cachedAttackLabel, _cachedDefendLabel, _cachedEatLabel, _cachedEndTurnLabel;
+
+    private static TextMeshProUGUI GetButtonLabel(Button btn, ref Button cachedOwner, ref TextMeshProUGUI cachedLabel)
+    {
+        if (btn == null) return null;
+        if (cachedOwner != btn || cachedLabel == null)
+        {
+            cachedOwner = btn;
+            cachedLabel = btn.GetComponentInChildren<TextMeshProUGUI>();
+        }
+        return cachedLabel;
     }
 
     public void UpdateTurnBanner()

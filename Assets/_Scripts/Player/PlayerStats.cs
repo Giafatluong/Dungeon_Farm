@@ -484,6 +484,7 @@ public class PlayerStats : MonoBehaviour
         if (buff == null) return;
 
         int finalValue = (buff.IsDebuff && value > 0) ? -value : value;
+        if (finalValue >= 0) AudioManager.Instance?.PlayBuffSFX(); else AudioManager.Instance?.PlayDebuffSFX();
         int safeDuration = Mathf.Max(1, duration);
 
         ActiveBuff newBuff = new()
@@ -547,6 +548,7 @@ public class PlayerStats : MonoBehaviour
             {
                 DamagePopupManager.ShowText(transform.position + Vector3.up * 1.1f, "BLOCKED!", new Color(0.4f, 0.85f, 1f), 4.2f);
             }
+            AudioManager.Instance?.PlayDefendSFX();
             return;
         }
 
@@ -558,6 +560,11 @@ public class PlayerStats : MonoBehaviour
         if (CombatJuice.Instance != null && damage > 0)
         {
             CombatJuice.Instance.OnPlayerDamaged(transform.position, damage);
+        }
+
+        if (currentHealth > 0)
+        {
+            AudioManager.Instance?.PlayPlayerHurtSFX();
         }
 
         // Blessing: Gluttonous Aegis - Reflect 40% damage when well-fed (>70% Hunger)

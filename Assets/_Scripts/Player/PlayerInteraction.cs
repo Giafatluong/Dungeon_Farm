@@ -46,6 +46,7 @@ public class PlayerInteraction : MonoBehaviour
     private void Awake()
     {
         if (currentFarmPlots != null) currentFarmPlots.Clear();
+        if (currentBeds != null) currentBeds.Clear();
         mainCam = Camera.main;
         if (inventoryController == null)
         {

@@ -211,6 +211,8 @@ public class KitchenStation : MonoBehaviour, IInteractable
                     VFXManager.Instance.PlayCookingSparkles(transform.position);
                 }
 
+                AudioManager.Instance?.PlayCookCompleteSFX();
+
                 if (KitchenUI.Instance != null && KitchenUI.Instance.IsOpen)
                 {
                     KitchenUI.Instance.OnStationFinishedCooking();
@@ -337,6 +339,7 @@ public class KitchenStation : MonoBehaviour, IInteractable
         cookingRecipe = recipe;
         completedRecipe = null;
         completedAmount = 0;
+        AudioManager.Instance?.PlayCookStartSFX();
     }
 
     public void CancelCooking()
@@ -382,6 +385,8 @@ public class KitchenStation : MonoBehaviour, IInteractable
         {
             VFXManager.Instance.PlayCookingSparkles(transform.position);
         }
+
+        AudioManager.Instance?.PlayPickupSFX();
 
         completedRecipe = null;
         completedAmount = 0;

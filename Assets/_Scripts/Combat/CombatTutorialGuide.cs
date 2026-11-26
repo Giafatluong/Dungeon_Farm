@@ -211,13 +211,14 @@ public class CombatTutorialGuide : MonoBehaviour
     {
         if (currentPhase == CombatPhase.None || currentPhase == CombatPhase.Finished) return;
 
-        // ESC to dismiss / skip combat tutorial (do not skip if food panel is active, let food panel close instead)
+        // ESC to dismiss / skip combat tutorial (do not skip if food panel or another modal is active)
         if (Input.GetKeyDown(KeyCode.Escape))
         {
-            if (combatUI != null && combatUI.foodPanel != null && combatUI.foodPanel.activeSelf)
+            if (UIEscapeManager.IsEscapeConsumedThisFrame() || UIEscapeManager.IsAnyModalUIOpen())
             {
                 return;
             }
+            UIEscapeManager.ConsumeEscape();
             SkipTutorial();
             return;
         }
@@ -231,8 +232,18 @@ public class CombatTutorialGuide : MonoBehaviour
                 {
                     if (combatUI.foodListContainer != null && combatUI.foodListContainer.childCount > 0)
                     {
-                        Transform firstItem = combatUI.foodListContainer.GetChild(0);
-                        if (firstItem != null && firstItem.gameObject.activeInHierarchy)
+                        Transform firstItem = null;
+                        for (int c = 0; c < combatUI.foodListContainer.childCount; c++)
+                        {
+                            Transform child = combatUI.foodListContainer.GetChild(c);
+                            if (child != null && child.gameObject.activeInHierarchy)
+                            {
+                                firstItem = child;
+                                break;
+                            }
+                        }
+
+                        if (firstItem != null)
                         {
                             if (cachedFirstFoodTransform != firstItem)
                             {

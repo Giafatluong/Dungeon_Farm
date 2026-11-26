@@ -166,31 +166,36 @@ public class CookingManager : MonoBehaviour
         return false;
     }
 
+    private static bool ContainsIgnoreCase(string source, string term)
+    {
+        return !string.IsNullOrEmpty(source) && source.IndexOf(term, System.StringComparison.OrdinalIgnoreCase) >= 0;
+    }
+
     public static bool IsMeatIngredient(ItemData item)
     {
         if (item == null) return false;
-        string n = item.name.ToLower();
-        string d = !string.IsNullOrEmpty(item.itemName) ? item.itemName.ToLower() : "";
-        return n.Contains("meat") || d.Contains("thịt") ||
-               n.Contains("bone") || d.Contains("xương") ||
-               n.Contains("batwing") || d.Contains("dạ lan") ||
-               n.Contains("imptalon") || d.Contains("dạ quỷ") ||
-               n.Contains("slime") || d.Contains("slime");
+        string n = item.name;
+        string d = item.itemName;
+        return ContainsIgnoreCase(n, "meat") || ContainsIgnoreCase(d, "thịt") ||
+               ContainsIgnoreCase(n, "bone") || ContainsIgnoreCase(d, "xương") ||
+               ContainsIgnoreCase(n, "batwing") || ContainsIgnoreCase(d, "dạ lan") ||
+               ContainsIgnoreCase(n, "imptalon") || ContainsIgnoreCase(d, "dạ quỷ") ||
+               ContainsIgnoreCase(n, "slime") || ContainsIgnoreCase(d, "slime");
     }
 
     public static bool IsVeggieIngredient(ItemData item)
     {
         if (item == null || IsMeatIngredient(item)) return false;
-        string n = item.name.ToLower();
-        string d = !string.IsNullOrEmpty(item.itemName) ? item.itemName.ToLower() : "";
-        return n.Contains("carrot") || d.Contains("cà rốt") ||
-               n.Contains("tomato") || d.Contains("cà chua") ||
-               n.Contains("cabbage") || d.Contains("bắp cải") ||
-               n.Contains("cucumber") || d.Contains("dưa chuột") ||
-               n.Contains("corn") || d.Contains("bắp") ||
-               n.Contains("wheat") || d.Contains("lúa mì") ||
-               n.Contains("chilli") || n.Contains("chili") || d.Contains("ớt") ||
-               n.Contains("spicyspore") || d.Contains("nấm") ||
+        string n = item.name;
+        string d = item.itemName;
+        return ContainsIgnoreCase(n, "carrot") || ContainsIgnoreCase(d, "cà rốt") ||
+               ContainsIgnoreCase(n, "tomato") || ContainsIgnoreCase(d, "cà chua") ||
+               ContainsIgnoreCase(n, "cabbage") || ContainsIgnoreCase(d, "bắp cải") ||
+               ContainsIgnoreCase(n, "cucumber") || ContainsIgnoreCase(d, "dưa chuột") ||
+               ContainsIgnoreCase(n, "corn") || ContainsIgnoreCase(d, "bắp") ||
+               ContainsIgnoreCase(n, "wheat") || ContainsIgnoreCase(d, "lúa mì") ||
+               ContainsIgnoreCase(n, "chilli") || ContainsIgnoreCase(n, "chili") || ContainsIgnoreCase(d, "ớt") ||
+               ContainsIgnoreCase(n, "spicyspore") || ContainsIgnoreCase(d, "nấm") ||
                item.itemType == ItemData.ItemType.Produce;
     }
 
@@ -525,7 +530,7 @@ public class CookingManager : MonoBehaviour
 
     public bool Cook(RecipeData recipe, ItemContainer primaryResultContainer, params ItemContainer[] ingredientContainers)
     {
-        if (recipe == null)
+        if (recipe == null || recipe.resultFood == null)
         {
             OnCookFailed?.Invoke("Invalid recipe.");
             return false;
@@ -555,49 +560,54 @@ public class CookingManager : MonoBehaviour
         bool hasInitialSpace = primaryResultContainer.CanAddItem(recipe.resultFood, resultAmount);
         if (!hasInitialSpace)
         {
-            // Check if consuming ingredients will free up at least 1 slot in the primary container
-            bool willFreeSlot = false;
-            if (recipe.isCategoryRecipe)
+            // Check if consuming ingredients will free up enough slots in the primary container
+            int slotsNeeded = recipe.resultFood.isStackable ? 1 : resultAmount;
+            int freedSlots = 0;
+            if (primaryResultContainer.itemSlots != null)
             {
-                int simMeatNeeded = recipe.requiredMeatCount;
-                int simVeggieNeeded = recipe.requiredVeggieCount;
-                for (int s = 0; s < primaryResultContainer.itemSlots.Length; s++)
+                if (recipe.isCategoryRecipe)
                 {
-                    var slot = primaryResultContainer.itemSlots[s];
-                    if (slot != null && slot.itemData != null && slot.amount > 0)
+                    int simMeatNeeded = recipe.requiredMeatCount;
+                    int simVeggieNeeded = recipe.requiredVeggieCount;
+                    for (int s = 0; s < primaryResultContainer.itemSlots.Length; s++)
                     {
-                        if (simMeatNeeded > 0 && IsMeatIngredient(slot.itemData))
+                        var slot = primaryResultContainer.itemSlots[s];
+                        if (slot != null && slot.itemData != null && slot.amount > 0)
                         {
-                            int take = Mathf.Min(simMeatNeeded, slot.amount);
-                            simMeatNeeded -= take;
-                            if (take >= slot.amount) { willFreeSlot = true; break; }
+                            if (simMeatNeeded > 0 && IsMeatIngredient(slot.itemData))
+                            {
+                                int take = Mathf.Min(simMeatNeeded, slot.amount);
+                                simMeatNeeded -= take;
+                                if (take >= slot.amount) freedSlots++;
+                            }
+                            else if (simVeggieNeeded > 0 && IsVeggieIngredient(slot.itemData))
+                            {
+                                int take = Mathf.Min(simVeggieNeeded, slot.amount);
+                                simVeggieNeeded -= take;
+                                if (take >= slot.amount) freedSlots++;
+                            }
+                            if (freedSlots >= slotsNeeded) break;
                         }
-                        else if (simVeggieNeeded > 0 && IsVeggieIngredient(slot.itemData))
+                    }
+                }
+                else if (recipe.ingredients != null)
+                {
+                    for (int i = 0; i < recipe.ingredients.Length; i++)
+                    {
+                        ItemRequirement req = recipe.ingredients[i];
+                        if (req == null || req.item == null || req.amount <= 0) continue;
+
+                        int countInPrimary = primaryResultContainer.GetItemCount(req.item);
+                        if (countInPrimary > 0 && countInPrimary <= req.amount)
                         {
-                            int take = Mathf.Min(simVeggieNeeded, slot.amount);
-                            simVeggieNeeded -= take;
-                            if (take >= slot.amount) { willFreeSlot = true; break; }
+                            freedSlots++;
+                            if (freedSlots >= slotsNeeded) break;
                         }
                     }
                 }
             }
-            else if (recipe.ingredients != null)
-            {
-                for (int i = 0; i < recipe.ingredients.Length; i++)
-                {
-                    ItemRequirement req = recipe.ingredients[i];
-                    if (req == null || req.item == null || req.amount <= 0) continue;
 
-                    int countInPrimary = primaryResultContainer.GetItemCount(req.item);
-                    if (countInPrimary > 0 && countInPrimary <= req.amount)
-                    {
-                        willFreeSlot = true;
-                        break;
-                    }
-                }
-            }
-
-            if (!willFreeSlot)
+            if (freedSlots < slotsNeeded)
             {
                 string failMsg = "Ba lô đã đầy! Hãy dọn chỗ trống trước khi nấu.";
                 OnCookFailed?.Invoke(failMsg);

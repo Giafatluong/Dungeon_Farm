@@ -255,11 +255,16 @@ public class OfferingSlot : MonoBehaviour, IDropHandler, IPointerClickHandler, I
         if (deposit <= 0) return;
 
         // Deduct from player container slot
+        bool shouldClearSelection = dragged.IsThisSlotSelected() && sourceSlot.amount <= deposit;
         sourceSlot.amount -= deposit;
         if (sourceSlot.amount <= 0)
         {
             sourceSlot.itemData = null;
             sourceSlot.amount = 0;
+        }
+        if (shouldClearSelection)
+        {
+            InventoryButton.ClearSelection();
         }
         container.NotifyChange();
         CurrentItemPanel.RefreshHotbar();
@@ -336,6 +341,7 @@ public class OfferingSlot : MonoBehaviour, IDropHandler, IPointerClickHandler, I
         }
 
         UpdateVisuals();
+        AudioManager.Instance?.PlayTradeSFX();
 
         if (StatueUI.Instance != null)
         {

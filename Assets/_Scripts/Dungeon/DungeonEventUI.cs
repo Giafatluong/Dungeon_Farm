@@ -96,7 +96,11 @@ public class DungeonEventUI : MonoBehaviour
         if (IsOpen && Input.GetKeyDown(KeyCode.Escape))
         {
             UIEscapeManager.ConsumeEscape();
-            OnContinueClicked();
+            bool outcomeResolved = continueButton == null || continueButton.gameObject.activeSelf || activeChoiceButtons.Count == 0;
+            if (outcomeResolved)
+            {
+                OnContinueClicked();
+            }
         }
     }
     #endregion
@@ -141,6 +145,7 @@ public class DungeonEventUI : MonoBehaviour
 
     public void Close()
     {
+        if (!IsOpen && onCompleteCallback == null) return;
         PlayerStats.Instance?.SaveBackpack(false);
         if (eventPanel != null)
         {
@@ -151,8 +156,9 @@ public class DungeonEventUI : MonoBehaviour
         DungeonTutorialController.Instance?.HideBanner();
         DungeonTutorialController.Instance?.HidePointer();
 
-        onCompleteCallback?.Invoke();
+        System.Action cb = onCompleteCallback;
         onCompleteCallback = null;
+        cb?.Invoke();
     }
     #endregion
 

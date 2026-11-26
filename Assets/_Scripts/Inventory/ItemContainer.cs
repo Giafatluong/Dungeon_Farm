@@ -236,7 +236,7 @@ public class ItemContainer : ScriptableObject
         int limit = itemSlots.Length;
         for (int i = 0; i < limit; i++)
         {
-            if (itemSlots[i] == null || itemSlots[i].itemData == null)
+            if (itemSlots[i] == null || itemSlots[i].itemData == null || itemSlots[i].amount <= 0)
             {
                 return i;
             }
@@ -255,7 +255,7 @@ public class ItemContainer : ScriptableObject
         int limit = itemSlots.Length;
         for (int i = 0; i < limit; i++)
         {
-            if (itemSlots[i] == null || itemSlots[i].itemData == null)
+            if (itemSlots[i] == null || itemSlots[i].itemData == null || itemSlots[i].amount <= 0)
             {
                 emptyCount++;
                 if (itemData.isStackable || emptyCount >= amount) return true;

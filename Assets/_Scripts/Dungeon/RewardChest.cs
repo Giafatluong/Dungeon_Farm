@@ -61,10 +61,10 @@ public class RewardChest : MonoBehaviour
                 }
             }
 
-            string n = item.name.ToLower();
-            string iname = item.itemName != null ? item.itemName.ToLower() : "";
-            if (n.Contains("salad") || n.Contains("soup") || n.Contains("butter") || n.Contains("spicy") ||
-                iname.Contains("salad") || iname.Contains("soup") || iname.Contains("bơ") || iname.Contains("cay"))
+            string n = item.name;
+            string iname = item.itemName;
+            if (ContainsIgnoreCase(n, "salad") || ContainsIgnoreCase(n, "soup") || ContainsIgnoreCase(n, "butter") || ContainsIgnoreCase(n, "spicy") ||
+                ContainsIgnoreCase(iname, "salad") || ContainsIgnoreCase(iname, "soup") || ContainsIgnoreCase(iname, "bơ") || ContainsIgnoreCase(iname, "cay"))
             {
                 return true;
             }
@@ -83,6 +83,11 @@ public class RewardChest : MonoBehaviour
         return false;
     }
 
+    private static bool ContainsIgnoreCase(string source, string term)
+    {
+        return !string.IsNullOrEmpty(source) && source.IndexOf(term, System.StringComparison.OrdinalIgnoreCase) >= 0;
+    }
+
     /// <summary>
     /// Checks whether an item is a Boss drop, rare relic, or goddess statue offering trophy.
     /// These items must NEVER drop from regular dungeon chests (they only drop from Boss fights or floor completion rewards).
@@ -93,15 +98,15 @@ public class RewardChest : MonoBehaviour
         if (item.isRare) return true;
         if (item.GetRarity() == ItemData.ItemRarity.Epic) return true;
 
-        string n = item.name.ToLower();
-        string iname = !string.IsNullOrEmpty(item.itemName) ? item.itemName.ToLower() : "";
-        if (n.Contains("boss") || iname.Contains("boss") ||
-            n.Contains("crown") || iname.Contains("vương miện") ||
-            n.Contains("slimecore") || iname.Contains("lõi slime") ||
-            n.Contains("ancientcrown") || iname.Contains("hoa hồng cổ") ||
-            n.Contains("darkessence") || iname.Contains("tinh thể") ||
-            n.Contains("offering") || iname.Contains("hiến tế") ||
-            n.Contains("item_monster") || iname.Contains("quái") || iname.Contains("mảnh xương") || iname.Contains("cánh dơi") || iname.Contains("vuốt quỷ") || iname.Contains("thỏi vàng") || iname.Contains("hoa") || iname.Contains("thạch") || iname.Contains("nấm"))
+        string n = item.name;
+        string iname = item.itemName;
+        if (ContainsIgnoreCase(n, "boss") || ContainsIgnoreCase(iname, "boss") ||
+            ContainsIgnoreCase(n, "crown") || ContainsIgnoreCase(iname, "vương miện") ||
+            ContainsIgnoreCase(n, "slimecore") || ContainsIgnoreCase(iname, "lõi slime") ||
+            ContainsIgnoreCase(n, "ancientcrown") || ContainsIgnoreCase(iname, "hoa hồng cổ") ||
+            ContainsIgnoreCase(n, "darkessence") || ContainsIgnoreCase(iname, "tinh thể") ||
+            ContainsIgnoreCase(n, "offering") || ContainsIgnoreCase(iname, "hiến tế") ||
+            ContainsIgnoreCase(n, "item_monster") || ContainsIgnoreCase(iname, "quái") || ContainsIgnoreCase(iname, "mảnh xương") || ContainsIgnoreCase(iname, "cánh dơi") || ContainsIgnoreCase(iname, "vuốt quỷ") || ContainsIgnoreCase(iname, "thỏi vàng") || ContainsIgnoreCase(iname, "hoa") || ContainsIgnoreCase(iname, "thạch") || ContainsIgnoreCase(iname, "nấm"))
         {
             return true;
         }
@@ -195,7 +200,7 @@ public class RewardChest : MonoBehaviour
                 if (IsBossOrRareTrophyItem(it)) continue;
 
                 // Filter seeds by floor: Higher-tier seeds only drop on deeper floors
-                if (it.itemType == ItemData.ItemType.Seed || it.name.ToLower().Contains("seed"))
+                if (it.itemType == ItemData.ItemType.Seed || ContainsIgnoreCase(it.name, "seed"))
                 {
                     int minFloor = ProgressionManager.GetSeedMinFloor(it);
                     if (floorNumber < minFloor)
@@ -222,7 +227,7 @@ public class RewardChest : MonoBehaviour
                     continue;
                 }
 
-                if (it.itemType == ItemData.ItemType.Seed || it.name.ToLower().Contains("seed"))
+                if (it.itemType == ItemData.ItemType.Seed || ContainsIgnoreCase(it.name, "seed"))
                 {
                     if (floorNumber < ProgressionManager.GetSeedMinFloor(it))
                     {
@@ -265,10 +270,8 @@ public class RewardChest : MonoBehaviour
             ItemData it = candidateItems[i];
             if (it == null) continue;
 
-            string n = it.name.ToLower();
-            string inameLower = !string.IsNullOrEmpty(it.itemName) ? it.itemName.ToLower() : "";
             int amount = 1;
-            if (n.Contains("seed") || inameLower.Contains("seed"))
+            if (ContainsIgnoreCase(it.name, "seed") || ContainsIgnoreCase(it.itemName, "seed"))
             {
                 // Seeds drop in stacks of 1 to 3
                 amount = Random.Range(1, 4);

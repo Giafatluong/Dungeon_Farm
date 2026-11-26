@@ -388,6 +388,7 @@ public class LootUI : MonoBehaviour
         if (source == null || Instance.lootContainer == null || Instance.backpackContainer == null) return;
 
         ItemContainer target = (source == Instance.lootContainer) ? Instance.backpackContainer : Instance.lootContainer;
+        if (source.itemSlots == null || target.itemSlots == null) return;
         if (sourceIndex < 0 || sourceIndex >= source.itemSlots.Length) return;
 
         ItemSlot sourceSlot = source.itemSlots[sourceIndex];
@@ -413,13 +414,14 @@ public class LootUI : MonoBehaviour
         if (emptyOrStackIndex != -1)
         {
             ChestUI.TransferItem(source, sourceIndex, target, emptyOrStackIndex);
+            AudioManager.Instance?.PlayPickupSFX();
             Instance.RefreshAll();
         }
     }
 
     public void OnLootAllClicked()
     {
-        if (lootContainer == null || backpackContainer == null)
+        if (lootContainer == null || backpackContainer == null || lootContainer.itemSlots == null)
             return;
 
         bool hasLootLeft = false;
@@ -452,6 +454,10 @@ public class LootUI : MonoBehaviour
             lootContainer.NotifyChange();
             backpackContainer.NotifyChange();
             PlayerStats.Instance?.SaveBackpack(false);
+            if (itemsLooted > 0)
+            {
+                AudioManager.Instance?.PlayPickupSFX();
+            }
         }
         finally
         {
@@ -577,7 +583,7 @@ public class LootUI : MonoBehaviour
 
     private void UpdateBackpackTitle()
     {
-        if (backpackHeaderTitle == null || backpackContainer == null) return;
+        if (backpackHeaderTitle == null || backpackContainer == null || backpackContainer.itemSlots == null) return;
         int filled = 0;
         for (int i = 0; i < backpackContainer.itemSlots.Length; i++)
         {
@@ -605,7 +611,7 @@ public class LootUI : MonoBehaviour
     private void UpdateControlsState()
     {
         int remainingCount = 0;
-        if (lootContainer != null)
+        if (lootContainer != null && lootContainer.itemSlots != null)
         {
             for (int i = 0; i < lootContainer.itemSlots.Length; i++)
             {

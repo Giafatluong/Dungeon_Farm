@@ -213,24 +213,47 @@ public partial class KitchenUI : MonoBehaviour
             if (progressSlider != null) progressSlider.value = pct;
             if (progressFillImage != null)
             {
-                progressFillImage.gameObject.SetActive(pct > 0.001f);
-                progressFillImage.color = new Color(1.0f, 0.65f, 0.15f, 1f);
+                bool showFill = pct > 0.001f;
+                if (progressFillImage.gameObject.activeSelf != showFill)
+                {
+                    progressFillImage.gameObject.SetActive(showFill);
+                }
+                if (!_wasCookingUIApplied)
+                {
+                    progressFillImage.color = new Color(1.0f, 0.65f, 0.15f, 1f);
+                }
             }
-            if (progressStatusText != null)
+
+            int elapsedTenths = Mathf.FloorToInt(elapsed * 10f);
+            if (!_wasCookingUIApplied || elapsedTenths != _lastCookProgressTenths)
             {
-                progressStatusText.text = $"ĐANG NẤU... {Mathf.RoundToInt(pct * 100)}% ({elapsed:0.0}s/{dur:0.0}s)";
+                _lastCookProgressTenths = elapsedTenths;
+                if (progressStatusText != null)
+                {
+                    progressStatusText.text = $"ĐANG NẤU... {Mathf.RoundToInt(pct * 100)}% ({elapsed:0.0}s/{dur:0.0}s)";
+                }
             }
-            if (stoveSubtitleText != null)
+
+            if (!_wasCookingUIApplied)
             {
-                stoveSubtitleText.text = "Bếp Đang Nấu Sôi Sùng Sục - Bạn Có Thể Đóng Cửa Sổ Đi Làm Việc Khác...";
+                _wasCookingUIApplied = true;
+                if (stoveSubtitleText != null)
+                {
+                    stoveSubtitleText.text = "Bếp Đang Nấu Sôi Sùng Sục - Bạn Có Thể Đóng Cửa Sổ Đi Làm Việc Khác...";
+                }
+                if (cookButtonText != null) cookButtonText.text = "ĐANG NẤU...";
+                if (cookButton != null) cookButton.interactable = false;
+                if (cancelPotButton != null)
+                {
+                    cancelPotButton.gameObject.SetActive(true);
+                    cancelPotButton.interactable = true;
+                }
             }
-            if (cookButtonText != null) cookButtonText.text = "ĐANG NẤU...";
-            if (cookButton != null) cookButton.interactable = false;
-            if (cancelPotButton != null)
-            {
-                cancelPotButton.gameObject.SetActive(true);
-                cancelPotButton.interactable = true;
-            }
+        }
+        else if (_wasCookingUIApplied)
+        {
+            _wasCookingUIApplied = false;
+            _lastCookProgressTenths = -1;
         }
 
         if (IsOpen && Input.GetKeyDown(KeyCode.Escape))
@@ -240,22 +263,34 @@ public partial class KitchenUI : MonoBehaviour
         }
     }
 
+    private bool _wasCookingUIApplied = false;
+    private int _lastCookProgressTenths = -1;
+
     private void OnDisable()
     {
-        ReturnAllPotItemsToBackpack();
+        CleanupOnTeardown(allowItemReturn: gameObject.scene.isLoaded);
+    }
+
+    private void OnDestroy()
+    {
+        CleanupOnTeardown(allowItemReturn: false);
+        if (_instance == this)
+        {
+            _instance = null;
+        }
+    }
+
+    private void CleanupOnTeardown(bool allowItemReturn)
+    {
+        if (allowItemReturn)
+        {
+            ReturnAllPotItemsToBackpack();
+        }
         UnsubscribeContainerEvents();
         if (isExplicitlyOpened)
         {
             isExplicitlyOpened = false;
             UIEscapeManager.NotifyModalClosed("Kitchen");
-        }
-    }
-
-    private void OnDestroy()
-    {
-        if (_instance == this)
-        {
-            _instance = null;
         }
     }
     #endregion

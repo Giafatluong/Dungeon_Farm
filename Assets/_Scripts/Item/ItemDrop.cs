@@ -54,8 +54,11 @@ public class ItemDrop : MonoBehaviour
         UpdateVisual();
         float randomX = Random.Range(-horizontalForce, horizontalForce);
 
-        rb.bodyType = RigidbodyType2D.Dynamic;
-        rb.linearVelocity = new Vector2(randomX, jumpForce);
+        if (rb != null)
+        {
+            rb.bodyType = RigidbodyType2D.Dynamic;
+            rb.linearVelocity = new Vector2(randomX, jumpForce);
+        }
 
         StartCoroutine(StopDrop());
     }
@@ -64,8 +67,11 @@ public class ItemDrop : MonoBehaviour
     {
         yield return new WaitForSeconds(dropTime);
 
-        rb.linearVelocity = Vector2.zero;
-        rb.bodyType = RigidbodyType2D.Kinematic;
+        if (rb != null)
+        {
+            rb.linearVelocity = Vector2.zero;
+            rb.bodyType = RigidbodyType2D.Kinematic;
+        }
 
         canCollect = true;
     }
@@ -77,8 +83,11 @@ public class ItemDrop : MonoBehaviour
         player = targetPlayer;
         isMoving = true;
 
-        rb.bodyType = RigidbodyType2D.Kinematic;
-        rb.linearVelocity = Vector2.zero;
+        if (rb != null)
+        {
+            rb.bodyType = RigidbodyType2D.Kinematic;
+            rb.linearVelocity = Vector2.zero;
+        }
     }
 
     private void Update()
@@ -173,6 +182,8 @@ public class ItemDrop : MonoBehaviour
             return;
         }
 
+        canCollect = false;
+        isMoving = false;
         PlayerStats.Instance?.SaveBackpack(false);
 
         if (VFXManager.Instance != null)

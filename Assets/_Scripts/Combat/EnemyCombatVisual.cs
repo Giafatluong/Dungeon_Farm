@@ -64,7 +64,6 @@ public class EnemyCombatVisual : MonoBehaviour
 
     private static readonly WaitForSeconds WaitRelease = new(0.12f);
     private static readonly WaitForSeconds WaitFollowThrough = new(0.14f);
-    private static readonly WaitForSecondsRealtime WaitDeadFade = new(0.1f);
 
     private static readonly Queue<GameObject> ProjectilePool = new();
     private static Transform ProjectilePoolRoot;
@@ -474,6 +473,8 @@ public class EnemyCombatVisual : MonoBehaviour
             Debug.LogWarning($"[EnemyCombatVisual] Could not setup projectile: {ex.Message}");
         }
 
+        AudioManager.Instance?.PlayProjectileShootSFX();
+
         float dist = Vector3.Distance(origin, destination);
         float flightDuration = Mathf.Clamp(dist / Mathf.Max(6f, projectileSpeed), 0.14f, 0.28f);
         float elapsed = 0f;
@@ -727,6 +728,7 @@ public class EnemyCombatVisual : MonoBehaviour
         {
             TryPlayIdle();
         }
+        hurtFlashRoutine = null;
     }
 
     public void PlayDeathEffect()
@@ -755,7 +757,12 @@ public class EnemyCombatVisual : MonoBehaviour
     private IEnumerator FadeOutRoutine()
     {
         // Allow the monster to cleanly play death animation before fading out
-        yield return WaitDeadFade;
+        float waitElapsed = 0f;
+        while (waitElapsed < 0.1f)
+        {
+            waitElapsed += Time.unscaledDeltaTime;
+            yield return null;
+        }
 
         float elapsed = 0f;
         float duration = 0.22f;

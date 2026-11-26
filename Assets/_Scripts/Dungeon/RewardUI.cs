@@ -184,6 +184,7 @@ public class RewardUI : MonoBehaviour
 
     public void Close()
     {
+        if (!IsOpen && onCompleteCallback == null) return;
         PlayerStats.Instance?.SaveBackpack(false);
         if (backpackContainer != null)
         {
@@ -201,8 +202,9 @@ public class RewardUI : MonoBehaviour
         UIEscapeManager.NotifyModalClosed("Reward");
         CurrentItemPanel.RefreshHotbar();
 
-        onCompleteCallback?.Invoke();
+        System.Action cb = onCompleteCallback;
         onCompleteCallback = null;
+        cb?.Invoke();
     }
     #endregion
 

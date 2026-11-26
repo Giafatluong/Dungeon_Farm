@@ -43,6 +43,15 @@ public partial class WaveManager : MonoBehaviour
     private readonly List<WaveData> runtimeInstantiatedWaves = new List<WaveData>();
     private readonly List<int> _cachedMerchantCandidateIndices = new List<int>(8);
     private readonly List<EnemyStats> _cachedValidEnemies = new List<EnemyStats>(4);
+    private PlayerCombatVisual _cachedPlayerVisual;
+    private static readonly WaitForSeconds WaitEntranceMove = new(1.4f);
+    private static readonly WaitForSeconds WaitStandardMove = new(1.8f);
+
+    private PlayerCombatVisual GetPlayerVisual()
+    {
+        if (_cachedPlayerVisual == null) _cachedPlayerVisual = FindFirstObjectByType<PlayerCombatVisual>();
+        return _cachedPlayerVisual;
+    }
 
     public FloorData GetActiveFloor()
     {
@@ -325,7 +334,7 @@ public partial class WaveManager : MonoBehaviour
         float moveDuration = 1.4f;
 
         // Player walking forward animation between entrance and stage 1
-        PlayerCombatVisual playerVisual = FindFirstObjectByType<PlayerCombatVisual>();
+        PlayerCombatVisual playerVisual = GetPlayerVisual();
         if (playerVisual != null)
         {
             playerVisual.PlayMoveTransition(moveDuration);
@@ -336,13 +345,12 @@ public partial class WaveManager : MonoBehaviour
             CombatUI.Instance.LogMessage("Entering the first stage...");
         }
 
-        yield return new WaitForSeconds(moveDuration);
+        yield return WaitEntranceMove;
 
         currentWaveIndex = 0;
         UpdateProgressBar();
-        StartWave();
-
         isTransitioning = false;
+        StartWave();
     }
 
     public void StartFirstWave()
@@ -407,7 +415,10 @@ public partial class WaveManager : MonoBehaviour
                 if (!isMerchantActive)
                 {
                     Debug.Log($"[WaveManager] Pre-existing Merchant stage at Stage {i + 1} converted to Random because Merchant has expired/on cooldown (CD: {GetMerchantCooldown()}).");
-                    runtimeWaves[i].waveType = WaveData.WaveType.Random;
+                    WaveData randomCopy = Instantiate(runtimeWaves[i]);
+                    runtimeInstantiatedWaves.Add(randomCopy);
+                    randomCopy.waveType = WaveData.WaveType.Random;
+                    runtimeWaves[i] = randomCopy;
                 }
                 else
                 {
@@ -509,13 +520,13 @@ public partial class WaveManager : MonoBehaviour
 
         // 3. Player walking forward animation across the chamber
         float moveDuration = 1.8f;
-        PlayerCombatVisual playerVisual = FindFirstObjectByType<PlayerCombatVisual>();
+        PlayerCombatVisual playerVisual = GetPlayerVisual();
         if (playerVisual != null)
         {
             playerVisual.PlayMoveTransition(moveDuration);
         }
 
-        yield return new WaitForSeconds(moveDuration);
+        yield return WaitStandardMove;
 
         // 4. Update banner at destination
         if (CombatUI.Instance != null && CombatUI.Instance.turnBannerText != null)
@@ -594,6 +605,7 @@ public partial class WaveManager : MonoBehaviour
         }
         else
         {
+            isTransitioning = false;
             if (isEmptyBoss)
             {
                 ProceedToNextFloor(floorNum + 1);
@@ -727,13 +739,13 @@ public partial class WaveManager : MonoBehaviour
         float moveDuration = Mathf.Max(configuredDelay, 1.8f);
 
         // Player walking forward animation between stages
-        PlayerCombatVisual playerVisual = FindFirstObjectByType<PlayerCombatVisual>();
+        PlayerCombatVisual playerVisual = GetPlayerVisual();
         if (playerVisual != null)
         {
             playerVisual.PlayMoveTransition(moveDuration);
         }
 
-        yield return new WaitForSeconds(moveDuration);
+        yield return Mathf.Approximately(moveDuration, 1.8f) ? WaitStandardMove : new WaitForSeconds(moveDuration);
 
         currentWaveIndex++;
 
@@ -747,9 +759,8 @@ public partial class WaveManager : MonoBehaviour
         }
 
         UpdateProgressBar();
-        StartWave();
-
         isTransitioning = false;
+        StartWave();
     }
 
     private void StartWave()
@@ -768,7 +779,6 @@ public partial class WaveManager : MonoBehaviour
         if (currentFloorNum != 0 && effectiveType == WaveData.WaveType.Merchant && (!MerchantEvent.IsMerchantActiveForFloor(currentFloorNum) || GetMerchantCooldown() > 0))
         {
             Debug.Log($"[WaveManager] Merchant event time expired / on cooldown on Floor {currentFloorNum} (CD: {GetMerchantCooldown()}). Stage {currentWaveIndex + 1} reverts to Random tile.");
-            wave.waveType = WaveData.WaveType.Random;
             effectiveType = WaveData.WaveType.Random;
         }
 

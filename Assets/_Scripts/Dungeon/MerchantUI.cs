@@ -227,6 +227,7 @@ public class MerchantUI : MonoBehaviour
 
     public void Close()
     {
+        if (!isExplicitlyOpened && !IsOpen && onContinueCallback == null) return;
         isExplicitlyOpened = false;
         UnsubscribeEvents();
 
@@ -242,8 +243,9 @@ public class MerchantUI : MonoBehaviour
         CurrentItemPanel.RefreshHotbar();
         PlayerStats.Instance?.SaveBackpack(false);
 
-        onContinueCallback?.Invoke();
+        System.Action cb = onContinueCallback;
         onContinueCallback = null;
+        cb?.Invoke();
     }
 
     public void SetFeedback(string message)
@@ -625,6 +627,7 @@ public class MerchantUI : MonoBehaviour
                 bool success = currentMerchant.TradeSeed(trade, backpackContainer);
                 if (success)
                 {
+                    AudioManager.Instance?.PlayTradeSFX();
                     string outName = trade.outputSeed != null ? trade.outputSeed.itemName : "Hạt giống";
                     SetFeedback($"<color=#55FF88>Đổi thành công {trade.outputAmount}x {outName}!</color>");
                 }
@@ -649,6 +652,7 @@ public class MerchantUI : MonoBehaviour
                 bool success = currentMerchant.TradeRation(trade, backpackContainer);
                 if (success)
                 {
+                    AudioManager.Instance?.PlayTradeSFX();
                     string outName = trade.outputFood != null ? trade.outputFood.itemName : "Lương thực";
                     SetFeedback($"<color=#77CCFF>Đổi thành công {trade.outputAmount}x {outName}!</color>");
                 }

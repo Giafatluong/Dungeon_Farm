@@ -432,40 +432,47 @@ public partial class KitchenUI
         }
     }
 
+    private readonly List<RecipeData> _cachedFilteredRecipes = new(24);
+    private readonly StringBuilder _recipeCardSb = new(192);
+
     private void RefreshRecipeNotebook()
     {
         if (recipeContent == null || recipeCardTemplate == null) return;
 
         List<RecipeData> allRecipes = CookingManager.Instance != null
             ? CookingManager.Instance.GetAllAvailableRecipes()
-            : new List<RecipeData>();
+            : null;
 
         // Filter recipes (locked recipes only show as mystery slots under All, never leaking their category in sub-tabs)
-        List<RecipeData> filtered = new List<RecipeData>();
-        for (int i = 0; i < allRecipes.Count; i++)
+        List<RecipeData> filtered = _cachedFilteredRecipes;
+        filtered.Clear();
+        if (allRecipes != null)
         {
-            RecipeData r = allRecipes[i];
-            if (r == null) continue;
-
-            bool isUnlocked = ProgressionManager.Instance != null
-                ? ProgressionManager.Instance.IsRecipeUnlocked(r)
-                : r.isDefaultUnlocked;
-
-            if (!isUnlocked && currentFilter != RecipeFilter.All)
+            for (int i = 0; i < allRecipes.Count; i++)
             {
-                continue;
+                RecipeData r = allRecipes[i];
+                if (r == null) continue;
+
+                bool isUnlocked = ProgressionManager.Instance != null
+                    ? ProgressionManager.Instance.IsRecipeUnlocked(r)
+                    : r.isDefaultUnlocked;
+
+                if (!isUnlocked && currentFilter != RecipeFilter.All)
+                {
+                    continue;
+                }
+
+                bool matches = currentFilter switch
+                {
+                    RecipeFilter.All => true,
+                    RecipeFilter.Recovery => r.resultFood != null && (r.resultFood.healthValue > 0 || r.resultFood.hungerValue > 0),
+                    RecipeFilter.Speed => r.resultFood != null && r.resultFood.foodBuff != null && r.resultFood.foodBuff.Length > 0,
+                    RecipeFilter.Other => r.resultFood == null || (r.resultFood.healthValue == 0 && r.resultFood.hungerValue == 0 && (r.resultFood.foodBuff == null || r.resultFood.foodBuff.Length == 0)),
+                    _ => true
+                };
+
+                if (matches) filtered.Add(r);
             }
-
-            bool matches = currentFilter switch
-            {
-                RecipeFilter.All => true,
-                RecipeFilter.Recovery => r.resultFood != null && (r.resultFood.healthValue > 0 || r.resultFood.hungerValue > 0),
-                RecipeFilter.Speed => r.resultFood != null && r.resultFood.foodBuff != null && r.resultFood.foodBuff.Length > 0,
-                RecipeFilter.Other => r.resultFood == null || (r.resultFood.healthValue == 0 && r.resultFood.hungerValue == 0 && (r.resultFood.foodBuff == null || r.resultFood.foodBuff.Length == 0)),
-                _ => true
-            };
-
-            if (matches) filtered.Add(r);
         }
 
         // Sort unlocked recipes to the top of the notebook so the 2 starter recipes and discovered recipes appear first
@@ -639,11 +646,11 @@ public partial class KitchenUI
 
         if (detail != null)
         {
-            
             detail.color = inkBody;
             detail.enableAutoSizing = true;
             detail.fontSizeMin = 8.5f;
-            StringBuilder sb = new StringBuilder();
+            StringBuilder sb = _recipeCardSb;
+            sb.Clear();
             if (recipe.resultFood != null)
             {
                 if (recipe.resultFood.healthValue > 0) sb.Append($"<color=#FF8A80><b>+{recipe.resultFood.healthValue} Máu</b></color>");
@@ -657,10 +664,17 @@ public partial class KitchenUI
             if (recipe.isCategoryRecipe)
             {
                 sb.Append("<color=#D6CBBE>Cần: </color>");
-                List<string> catReqs = new List<string>();
-                if (recipe.requiredVeggieCount > 0) catReqs.Add($"<color=#FFF3DC><b>{recipe.requiredVeggieCount} Rau củ bất kỳ</b></color>");
-                if (recipe.requiredMeatCount > 0) catReqs.Add($"<color=#FFF3DC><b>{recipe.requiredMeatCount} Thịt bất kỳ</b></color>");
-                sb.Append(string.Join("<color=#C7B8A6> + </color>", catReqs));
+                bool hasCatReq = false;
+                if (recipe.requiredVeggieCount > 0)
+                {
+                    sb.Append($"<color=#FFF3DC><b>{recipe.requiredVeggieCount} Rau củ bất kỳ</b></color>");
+                    hasCatReq = true;
+                }
+                if (recipe.requiredMeatCount > 0)
+                {
+                    if (hasCatReq) sb.Append("<color=#C7B8A6> + </color>");
+                    sb.Append($"<color=#FFF3DC><b>{recipe.requiredMeatCount} Thịt bất kỳ</b></color>");
+                }
             }
             else
             {

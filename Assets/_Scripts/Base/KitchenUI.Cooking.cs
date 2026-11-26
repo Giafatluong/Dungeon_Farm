@@ -134,7 +134,8 @@ public partial class KitchenUI
         else if (currentStation != null && currentStation.isCooking)
         {
             float elapsed = Time.time - currentStation.cookStartTime;
-            float pct = Mathf.Clamp01(elapsed / currentStation.cookDuration);
+            float dur = Mathf.Max(0.01f, currentStation.cookDuration);
+            float pct = Mathf.Clamp01(elapsed / dur);
             if (progressSlider != null) progressSlider.value = pct;
             if (progressFillImage != null)
             {

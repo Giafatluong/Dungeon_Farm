@@ -484,7 +484,13 @@ public partial class CampUI : MonoBehaviour
 
     private System.Collections.IEnumerator CloseCampAfterAmbushDelay()
     {
-        yield return new WaitForSecondsRealtime(1.0f);
+        float elapsed = 0f;
+        while (elapsed < 1.0f)
+        {
+            elapsed += Time.unscaledDeltaTime;
+            yield return null;
+        }
+
         HideCampScreen();
     }
 

@@ -320,12 +320,12 @@ public partial class CombatUI
         {
             for (int i = 0; i < tmpTexts.Length; i++)
             {
-                string n = tmpTexts[i].gameObject.name.ToLower();
-                if (n.Contains("name") || n.Contains("title"))
+                string objName = tmpTexts[i].gameObject.name;
+                if (ContainsIgnoreCase(objName, "name") || ContainsIgnoreCase(objName, "title"))
                 {
                     tmpTexts[i].text = $"{food.itemName} x{count}";
                 }
-                else if (n.Contains("stat") || n.Contains("desc") || n.Contains("info") || n.Contains("buff"))
+                else if (ContainsIgnoreCase(objName, "stat") || ContainsIgnoreCase(objName, "desc") || ContainsIgnoreCase(objName, "info") || ContainsIgnoreCase(objName, "buff"))
                 {
                     tmpTexts[i].text = !string.IsNullOrEmpty(buffInfo) ? $"{statInfo}\n<b>Hiệu ứng:</b> {buffInfo}" : statInfo;
                 }
@@ -337,13 +337,18 @@ public partial class CombatUI
         {
             for (int i = 0; i < images.Length; i++)
             {
-                if (images[i].gameObject.name.ToLower().Contains("icon") && food.itemIcon != null)
+                if (ContainsIgnoreCase(images[i].gameObject.name, "icon") && food.itemIcon != null)
                 {
                     images[i].sprite = food.itemIcon;
                     break;
                 }
             }
         }
+    }
+
+    private static bool ContainsIgnoreCase(string source, string term)
+    {
+        return !string.IsNullOrEmpty(source) && source.IndexOf(term, System.StringComparison.OrdinalIgnoreCase) >= 0;
     }
 
     public static string GetBuffStatLabel(StatEffectData buff)
