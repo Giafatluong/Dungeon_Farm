@@ -4918,7 +4918,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 1}
   m_AnchorMax: {x: 0.5, y: 1}
   m_AnchoredPosition: {x: 0, y: -18}
-  m_SizeDelta: {x: 548, y: 58}
+  m_SizeDelta: {x: 500, y: 58}
   m_Pivot: {x: 0.5, y: 1}
 --- !u!222 &7814688379321866683
 CanvasRenderer:
@@ -8691,7 +8691,7 @@ MonoBehaviour:
   m_FillClockwise: 1
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
-  m_PixelsPerUnitMultiplier: 1
+  m_PixelsPerUnitMultiplier: 1.5
 --- !u!114 &8802377212774830685
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -13398,7 +13398,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\u0110\u1EBEN T\u01AF\u1EE2NG N\u1EEF TH\u1EA6N"
+  m_text: "\u0110\u1EBEN T\u01AF\u1EE2NG N\u1EEE TH\u1EA6N"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2100000, guid: 79459efec17a4d00a321bdcc27bbc385, type: 2}
@@ -13546,7 +13546,7 @@ MonoBehaviour:
   m_FillClockwise: 1
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
-  m_PixelsPerUnitMultiplier: 1
+  m_PixelsPerUnitMultiplier: 1.5
 --- !u!114 &8800000000000000036
 MonoBehaviour:
   m_ObjectHideFlags: 0
