@@ -181,10 +181,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.VerticalLayoutGroup
   m_Padding:
-    m_Left: 26
-    m_Right: 26
-    m_Top: 14
-    m_Bottom: 24
+    m_Left: 28
+    m_Right: 28
+    m_Top: 16
+    m_Bottom: 28
   m_ChildAlignment: 4
   m_Spacing: 4
   m_ChildForceExpandWidth: 1

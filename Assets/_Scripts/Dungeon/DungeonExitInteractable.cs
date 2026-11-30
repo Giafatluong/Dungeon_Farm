@@ -205,7 +205,7 @@ public class DungeonExitInteractable : MonoBehaviour, IPointerClickHandler, IPoi
         VerticalLayoutGroup vLayout = panelGO.GetComponent<VerticalLayoutGroup>();
         if (vLayout != null)
         {
-            vLayout.padding = new RectOffset(26, 26, 14, 24);
+            vLayout.padding = new RectOffset(28, 28, 16, 28);
             vLayout.spacing = 4f;
         }
 

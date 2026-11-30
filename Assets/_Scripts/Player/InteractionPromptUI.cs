@@ -123,7 +123,82 @@ public class InteractionPromptUI : MonoBehaviour
         {
             if (allGraphics[i] != null) allGraphics[i].raycastTarget = false;
         }
+        ApplyPromptLayoutPolish();
         return panelRect != null && canvasGroup != null;
+    }
+
+    private void ApplyPromptLayoutPolish()
+    {
+        if (panelRect == null) return;
+
+        Image bgImg = panelRect.GetComponent<Image>();
+        if (bgImg != null)
+        {
+            bgImg.pixelsPerUnitMultiplier = 1.5f;
+        }
+
+        HorizontalLayoutGroup hlg = panelRect.GetComponent<HorizontalLayoutGroup>();
+        if (hlg != null)
+        {
+            hlg.padding = new RectOffset(20, 24, 13, 17);
+            hlg.spacing = 8f;
+            hlg.childAlignment = TextAnchor.MiddleCenter;
+            hlg.childControlWidth = true;
+            hlg.childControlHeight = true;
+            hlg.childForceExpandWidth = false;
+            hlg.childForceExpandHeight = false;
+        }
+
+        Transform keyT = panelRect.Find("Key");
+        if (keyT != null)
+        {
+            LayoutElement le = keyT.GetComponent<LayoutElement>();
+            if (le != null)
+            {
+                le.minWidth = 32f;
+                le.minHeight = 32f;
+                le.preferredWidth = 32f;
+                le.preferredHeight = 32f;
+            }
+
+            Shadow keyShadow = keyT.GetComponent<Shadow>();
+            if (keyShadow != null)
+            {
+                keyShadow.enabled = false;
+            }
+
+            Transform keyTextT = keyT.Find("KeyText");
+            if (keyTextT != null)
+            {
+                RectTransform keyTextRT = keyTextT.GetComponent<RectTransform>();
+                if (keyTextRT != null)
+                {
+                    keyTextRT.anchoredPosition = new Vector2(0f, 2f);
+                    keyTextRT.sizeDelta = new Vector2(0f, -4f);
+                }
+
+                TextMeshProUGUI keyTMP = keyTextT.GetComponent<TextMeshProUGUI>();
+                if (keyTMP != null)
+                {
+                    keyTMP.fontSize = 18f;
+                    keyTMP.fontStyle = FontStyles.Bold;
+                    keyTMP.alignment = TextAlignmentOptions.Center;
+                    keyTMP.color = new Color(1f, 0.96f, 0.84f, 1f);
+                }
+            }
+        }
+
+        if (labelText != null)
+        {
+            labelText.fontSize = 19f;
+            labelText.fontStyle = FontStyles.Bold;
+            labelText.horizontalAlignment = HorizontalAlignmentOptions.Left;
+            labelText.verticalAlignment = VerticalAlignmentOptions.Middle;
+            labelText.textWrappingMode = TextWrappingModes.NoWrap;
+            labelText.margin = new Vector4(0f, 0f, 0f, 4f);
+        }
+
+        LayoutRebuilder.ForceRebuildLayoutImmediate(panelRect);
     }
 
     public void BuildUI()
@@ -147,6 +222,7 @@ public class InteractionPromptUI : MonoBehaviour
         {
             currentLabel = label;
             if (labelText != null) labelText.text = label;
+            LayoutRebuilder.ForceRebuildLayoutImmediate(panelRect);
             popScale = 0.8f;
         }
 

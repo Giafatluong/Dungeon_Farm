@@ -82747,10 +82747,6 @@ PrefabInstance:
       value: InteractionPromptCanvas
       objectReference: {fileID: 0}
     - target: {fileID: 7286961482804011605, guid: 386a192b0eac7a24689b25cedc82bcfc, type: 3}
-      propertyPath: m_fontColor32.rgba
-      value: 4279050030
-      objectReference: {fileID: 0}
-    - target: {fileID: 7286961482804011605, guid: 386a192b0eac7a24689b25cedc82bcfc, type: 3}
       propertyPath: m_TextStyleHashCode
       value: -1183493901
       objectReference: {fileID: 0}
