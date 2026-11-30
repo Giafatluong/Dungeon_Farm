@@ -159,3 +159,21 @@ x86/
 
 # Built Visual Studio Code Extensions
 *.vsix
+
+### FMOD
+# Keep FMOD for Unity native libraries despite global C++ *.dll/*.so/*.a/*.dylib/*.lib ignores
+!Assets/Plugins/FMOD/**/*.dll
+!Assets/Plugins/FMOD/**/*.so
+!Assets/Plugins/FMOD/**/*.a
+!Assets/Plugins/FMOD/**/*.dylib
+!Assets/Plugins/FMOD/**/*.lib
+!Assets/Plugins/FMOD/**/*.bundle
+
+# Ignore FMOD Studio local cache/user files and Unity editor cache/logs
+FMODProject/.cache/
+FMODProject/.user/
+FMODProject/.unsaved/
+Assets/Plugins/FMOD/Cache/Editor/FMODStudioCache.asset
+Assets/Plugins/FMOD/Cache/Editor/FMODStudioCache.asset.meta
+fmod.log
+fmod_editor.log
