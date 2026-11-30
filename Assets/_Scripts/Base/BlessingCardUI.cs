@@ -68,6 +68,28 @@ public class BlessingCardUI : MonoBehaviour, IPointerEnterHandler, IPointerExitH
 
     private System.Action<BlessingType> onSelectCallback;
 
+    // Runtime-constructed glow & active badge elements
+    private static Sprite _outerGlowFrameSprite;
+    private static Sprite _crispBorderSprite;
+    private static Sprite _badgePillSprite;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics()
+    {
+        _outerGlowFrameSprite = null;
+        _crispBorderSprite = null;
+        _badgePillSprite = null;
+    }
+
+    private Image outerGlowImage;
+    private GameObject activeBadgeGO;
+    private Image activeBadgeBg;
+    private Outline activeBadgeOutline;
+    private TextMeshProUGUI activeBadgeText;
+    private Material activeBadgeTextMat;
+    private float selectionFlashTimer = 0f;
+    private const float SELECTION_FLASH_DURATION = 0.5f;
+
     private void Awake()
     {
         defaultScale = transform.localScale;
@@ -78,11 +100,21 @@ public class BlessingCardUI : MonoBehaviour, IPointerEnterHandler, IPointerExitH
     private void OnDisable()
     {
         isHovered = false;
+        selectionFlashTimer = 0f;
         targetScale = defaultScale;
         transform.localScale = defaultScale;
         if (cardCanvas != null)
         {
             cardCanvas.overrideSorting = false;
+        }
+    }
+
+    private void OnDestroy()
+    {
+        if (activeBadgeTextMat != null)
+        {
+            Destroy(activeBadgeTextMat);
+            activeBadgeTextMat = null;
         }
     }
 
@@ -95,6 +127,30 @@ public class BlessingCardUI : MonoBehaviour, IPointerEnterHandler, IPointerExitH
             {
                 transform.localScale = targetScale;
             }
+        }
+
+        if (selectionFlashTimer > 0f)
+        {
+            selectionFlashTimer = Mathf.Max(0f, selectionFlashTimer - Time.unscaledDeltaTime);
+        }
+
+        if (isCurrentActive)
+        {
+            AnimateActiveGlow();
+        }
+        else if (isHovered && isUnlocked)
+        {
+            AnimateHoverGlow();
+        }
+    }
+
+    public void PlaySelectionFlash()
+    {
+        selectionFlashTimer = SELECTION_FLASH_DURATION;
+        transform.localScale = defaultScale * 1.09f;
+        if (isCurrentActive)
+        {
+            AnimateActiveGlow();
         }
     }
 
@@ -195,15 +251,141 @@ public class BlessingCardUI : MonoBehaviour, IPointerEnterHandler, IPointerExitH
             selectButton.gameObject.SetActive(false);
         }
 
-        // 3. Bind optional Border Highlight if present in scene
-        Transform borderTr = transform.Find("Card_Border_Highlight");
-        if (borderTr != null)
+        // 3. Ensure Outer Glow & Crisp Border Highlight layers
+        Transform outerTr = transform.Find("Card_OuterGlow");
+        if (outerTr == null)
         {
-            borderTr.SetAsLastSibling();
-            if (borderHighlight == null) borderHighlight = borderTr.GetComponent<Image>();
-            if (borderOutline == null) borderOutline = borderTr.GetComponent<Outline>();
-            if (borderHighlight != null) borderHighlight.raycastTarget = false;
+            GameObject outerGO = new GameObject("Card_OuterGlow", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+            outerGO.layer = gameObject.layer;
+            outerGO.transform.SetParent(transform, false);
+            outerTr = outerGO.transform;
         }
+        if (outerTr is RectTransform outerRT)
+        {
+            outerRT.anchorMin = Vector2.zero;
+            outerRT.anchorMax = Vector2.one;
+            outerRT.pivot = new Vector2(0.5f, 0.5f);
+            outerRT.offsetMin = new Vector2(-10f, -10f);
+            outerRT.offsetMax = new Vector2(10f, 10f);
+        }
+        outerGlowImage = outerTr.GetComponent<Image>();
+        if (outerGlowImage != null)
+        {
+            outerGlowImage.sprite = GetOuterGlowFrameSprite();
+            outerGlowImage.type = Image.Type.Sliced;
+            outerGlowImage.raycastTarget = false;
+        }
+
+        Transform borderTr = transform.Find("Card_Border_Highlight");
+        if (borderTr == null)
+        {
+            GameObject borderGO = new GameObject("Card_Border_Highlight", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+            borderGO.layer = gameObject.layer;
+            borderGO.transform.SetParent(transform, false);
+            borderTr = borderGO.transform;
+        }
+        if (borderTr is RectTransform borderRT)
+        {
+            borderRT.anchorMin = Vector2.zero;
+            borderRT.anchorMax = Vector2.one;
+            borderRT.pivot = new Vector2(0.5f, 0.5f);
+            borderRT.offsetMin = new Vector2(-3f, -3f);
+            borderRT.offsetMax = new Vector2(3f, 3f);
+        }
+        borderTr.SetAsLastSibling();
+        if (borderHighlight == null) borderHighlight = borderTr.GetComponent<Image>();
+        if (borderOutline == null) borderOutline = borderTr.GetComponent<Outline>();
+        if (borderHighlight != null)
+        {
+            if (borderHighlight.sprite == null) borderHighlight.sprite = GetCrispBorderSprite();
+            borderHighlight.type = Image.Type.Sliced;
+            borderHighlight.raycastTarget = false;
+        }
+
+        // 4. Ensure floating "★ ĐANG CHỌN ★" badge with glowing text outline
+        Transform badgeTr = transform.Find("Card_ActiveBadge");
+        if (badgeTr == null)
+        {
+            GameObject badgeGO = new GameObject("Card_ActiveBadge", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Outline));
+            badgeGO.layer = gameObject.layer;
+            badgeGO.transform.SetParent(transform, false);
+            badgeTr = badgeGO.transform;
+
+            GameObject badgeTextGO = new GameObject("BadgeText", typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
+            badgeTextGO.layer = gameObject.layer;
+            badgeTextGO.transform.SetParent(badgeTr, false);
+        }
+        activeBadgeGO = badgeTr.gameObject;
+        badgeTr.SetAsLastSibling();
+        if (badgeTr is RectTransform badgeRT)
+        {
+            badgeRT.anchorMin = new Vector2(0.5f, 1f);
+            badgeRT.anchorMax = new Vector2(0.5f, 1f);
+            badgeRT.pivot = new Vector2(0.5f, 0.5f);
+            badgeRT.anchoredPosition = new Vector2(0f, 2f);
+            badgeRT.sizeDelta = new Vector2(158f, 28f);
+        }
+
+        activeBadgeBg = activeBadgeGO.GetComponent<Image>();
+        if (activeBadgeBg != null)
+        {
+            activeBadgeBg.sprite = GetBadgePillSprite();
+            activeBadgeBg.type = Image.Type.Sliced;
+            activeBadgeBg.color = new Color(0.14f, 0.08f, 0.03f, 0.96f);
+            activeBadgeBg.raycastTarget = false;
+        }
+
+        activeBadgeOutline = activeBadgeGO.GetComponent<Outline>();
+        if (activeBadgeOutline != null)
+        {
+            activeBadgeOutline.effectColor = ColorActiveBorder;
+            activeBadgeOutline.effectDistance = new Vector2(2f, -2f);
+        }
+
+        Transform badgeTextTr = badgeTr.Find("BadgeText");
+        if (badgeTextTr is RectTransform badgeTextRT)
+        {
+            badgeTextRT.anchorMin = Vector2.zero;
+            badgeTextRT.anchorMax = Vector2.one;
+            badgeTextRT.offsetMin = new Vector2(6f, 0f);
+            badgeTextRT.offsetMax = new Vector2(-6f, 0f);
+        }
+        activeBadgeText = badgeTextTr != null ? badgeTextTr.GetComponent<TextMeshProUGUI>() : null;
+        if (activeBadgeText != null)
+        {
+            TMP_FontAsset targetFont = (titleText != null && titleText.font != null)
+                ? titleText.font
+                : (StatueUI.Instance != null ? StatueUI.Instance.GetDefaultFont() : TMP_Settings.defaultFontAsset);
+            if (targetFont != null) activeBadgeText.font = targetFont;
+
+            activeBadgeText.text = "★ ĐANG CHỌN ★";
+            activeBadgeText.fontSize = 13f;
+            activeBadgeText.fontStyle = FontStyles.Bold;
+            activeBadgeText.alignment = TextAlignmentOptions.Center;
+            activeBadgeText.textWrappingMode = TextWrappingModes.NoWrap;
+            activeBadgeText.raycastTarget = false;
+            activeBadgeText.color = new Color(1f, 0.97f, 0.80f, 1f);
+
+            if (activeBadgeTextMat == null && activeBadgeText.fontSharedMaterial != null)
+            {
+                activeBadgeTextMat = new Material(activeBadgeText.fontSharedMaterial);
+                activeBadgeTextMat.hideFlags = HideFlags.HideAndDontSave;
+                activeBadgeTextMat.EnableKeyword(ShaderUtilities.Keyword_Outline);
+                activeBadgeTextMat.EnableKeyword(ShaderUtilities.Keyword_Glow);
+                if (activeBadgeTextMat.HasProperty(ShaderUtilities.ID_OutlineWidth))
+                    activeBadgeTextMat.SetFloat(ShaderUtilities.ID_OutlineWidth, 0.24f);
+                if (activeBadgeTextMat.HasProperty(ShaderUtilities.ID_OutlineColor))
+                    activeBadgeTextMat.SetColor(ShaderUtilities.ID_OutlineColor, new Color(1f, 0.72f, 0.08f, 1f));
+                if (activeBadgeTextMat.HasProperty(ShaderUtilities.ID_GlowColor))
+                    activeBadgeTextMat.SetColor(ShaderUtilities.ID_GlowColor, new Color(1f, 0.85f, 0.20f, 0.9f));
+                if (activeBadgeTextMat.HasProperty(ShaderUtilities.ID_GlowOuter))
+                    activeBadgeTextMat.SetFloat(ShaderUtilities.ID_GlowOuter, 0.45f);
+                if (activeBadgeTextMat.HasProperty(ShaderUtilities.ID_GlowPower))
+                    activeBadgeTextMat.SetFloat(ShaderUtilities.ID_GlowPower, 0.65f);
+                activeBadgeText.fontMaterial = activeBadgeTextMat;
+            }
+        }
+        activeBadgeGO.SetActive(false);
 
         // Card outer outline component on root card image (authored in scene)
         if (cardOutline == null) cardOutline = GetComponent<Outline>();
@@ -222,7 +404,12 @@ public class BlessingCardUI : MonoBehaviour, IPointerEnterHandler, IPointerExitH
     {
         if (isCurrentActive)
         {
-            // ACTIVATED BLESSING: Radiant Sunlight Gold Border
+            // ACTIVATED BLESSING: Radiant Sunlight Gold Border + Animated Glowing Text Badge
+            if (outerGlowImage != null)
+            {
+                outerGlowImage.enabled = true;
+            }
+
             if (borderHighlight != null)
             {
                 borderHighlight.enabled = true;
@@ -239,15 +426,30 @@ public class BlessingCardUI : MonoBehaviour, IPointerEnterHandler, IPointerExitH
             {
                 cardOutline.enabled = true;
                 cardOutline.effectColor = isHovered ? new Color(1f, 0.88f, 0.25f, 0.95f) : new Color(1f, 0.75f, 0.10f, 0.85f);
-                cardOutline.effectDistance = new Vector2(3f, -3f);
+                cardOutline.effectDistance = new Vector2(4.5f, -4.5f);
             }
+
+            if (activeBadgeGO != null)
+            {
+                activeBadgeGO.SetActive(true);
+            }
+
+            AnimateActiveGlow();
         }
         else if (isHovered)
         {
+            if (activeBadgeGO != null) activeBadgeGO.SetActive(false);
+
             // HOVERED: Luminous Highlight Border
             if (borderHighlight != null) borderHighlight.enabled = true;
             if (!isUnlocked)
             {
+                if (outerGlowImage != null)
+                {
+                    outerGlowImage.enabled = true;
+                    outerGlowImage.color = new Color(0.95f, 0.28f, 0.28f, 0.65f);
+                    outerGlowImage.rectTransform.localScale = Vector3.one;
+                }
                 if (borderHighlight != null) borderHighlight.color = ColorLockedHover;
                 if (borderOutline != null)
                 {
@@ -263,6 +465,7 @@ public class BlessingCardUI : MonoBehaviour, IPointerEnterHandler, IPointerExitH
             }
             else
             {
+                if (outerGlowImage != null) outerGlowImage.enabled = true;
                 if (borderHighlight != null) borderHighlight.color = ColorHoverHighlight;
                 if (borderOutline != null)
                 {
@@ -275,15 +478,240 @@ public class BlessingCardUI : MonoBehaviour, IPointerEnterHandler, IPointerExitH
                     cardOutline.effectColor = new Color(0.2f, 0.9f, 1f, 0.85f);
                     cardOutline.effectDistance = new Vector2(3f, -3f);
                 }
+                AnimateHoverGlow();
             }
         }
         else
         {
             // INACTIVE & NOT HOVERED
+            if (outerGlowImage != null)
+            {
+                outerGlowImage.enabled = false;
+                outerGlowImage.rectTransform.localScale = Vector3.one;
+            }
             if (borderHighlight != null) borderHighlight.enabled = false;
             if (borderOutline != null) borderOutline.enabled = false;
             if (cardOutline != null) cardOutline.enabled = false;
+            if (activeBadgeGO != null) activeBadgeGO.SetActive(false);
         }
+    }
+
+    private void AnimateActiveGlow()
+    {
+        float pulse = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 4.2f);
+        float flash = selectionFlashTimer > 0f ? (selectionFlashTimer / SELECTION_FLASH_DURATION) : 0f;
+
+        if (outerGlowImage != null)
+        {
+            Color glowCol = Color.Lerp(new Color(1f, 0.76f, 0.14f, 1f), new Color(1f, 0.96f, 0.62f, 1f), Mathf.Clamp01(pulse * 0.75f + flash * 0.6f));
+            glowCol.a = Mathf.Clamp01(Mathf.Lerp(0.50f, 0.95f, pulse) + flash * 0.25f);
+            outerGlowImage.color = glowCol;
+            float s = 1f + 0.018f * pulse + 0.03f * flash;
+            outerGlowImage.rectTransform.localScale = new Vector3(s, s, 1f);
+        }
+
+        if (borderHighlight != null)
+        {
+            Color rimCol = Color.Lerp(ColorActiveBorder, Color.Lerp(ColorActiveHovered, Color.white, flash * 0.6f), Mathf.Clamp01(pulse + flash));
+            borderHighlight.color = rimCol;
+        }
+
+        if (cardOutline != null)
+        {
+            Color outCol = Color.Lerp(new Color(1f, 0.74f, 0.10f, 0.82f), new Color(1f, 0.92f, 0.42f, 1f), Mathf.Clamp01(pulse + flash));
+            cardOutline.effectColor = outCol;
+            float dist = 4.5f + pulse * 1.2f;
+            cardOutline.effectDistance = new Vector2(dist, -dist);
+        }
+
+        if (activeBadgeOutline != null)
+        {
+            activeBadgeOutline.effectColor = Color.Lerp(new Color(1f, 0.82f, 0.15f, 1f), new Color(1f, 0.97f, 0.72f, 1f), Mathf.Clamp01(pulse + flash));
+            float bDist = 2f + pulse * 0.8f;
+            activeBadgeOutline.effectDistance = new Vector2(bDist, -bDist);
+        }
+
+        if (activeBadgeText != null)
+        {
+            activeBadgeText.color = Color.Lerp(new Color(1f, 0.92f, 0.58f, 1f), new Color(1f, 1f, 0.92f, 1f), Mathf.Clamp01(pulse + flash));
+            if (activeBadgeTextMat != null)
+            {
+                if (activeBadgeTextMat.HasProperty(ShaderUtilities.ID_OutlineWidth))
+                    activeBadgeTextMat.SetFloat(ShaderUtilities.ID_OutlineWidth, Mathf.Clamp(Mathf.Lerp(0.20f, 0.32f, pulse) + flash * 0.08f, 0f, 0.5f));
+                if (activeBadgeTextMat.HasProperty(ShaderUtilities.ID_OutlineColor))
+                    activeBadgeTextMat.SetColor(ShaderUtilities.ID_OutlineColor, Color.Lerp(new Color(0.95f, 0.62f, 0.04f, 1f), new Color(1f, 0.90f, 0.35f, 1f), Mathf.Clamp01(pulse + flash)));
+                if (activeBadgeTextMat.HasProperty(ShaderUtilities.ID_GlowPower))
+                    activeBadgeTextMat.SetFloat(ShaderUtilities.ID_GlowPower, Mathf.Clamp01(Mathf.Lerp(0.45f, 0.95f, pulse) + flash * 0.25f));
+            }
+        }
+    }
+
+    private void AnimateHoverGlow()
+    {
+        float pulse = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 4.5f);
+        if (outerGlowImage != null)
+        {
+            Color col = ColorHoverHighlight;
+            col.a = Mathf.Lerp(0.35f, 0.70f, pulse);
+            outerGlowImage.color = col;
+            float s = 1f + 0.012f * pulse;
+            outerGlowImage.rectTransform.localScale = new Vector3(s, s, 1f);
+        }
+        if (borderHighlight != null)
+        {
+            borderHighlight.color = Color.Lerp(new Color(0.10f, 0.82f, 0.96f, 0.85f), new Color(0.45f, 0.98f, 1f, 1f), pulse);
+        }
+    }
+
+    private static Sprite GetOuterGlowFrameSprite()
+    {
+        if (_outerGlowFrameSprite != null) return _outerGlowFrameSprite;
+
+        const int size = 64;
+        Texture2D tex = new Texture2D(size, size, TextureFormat.RGBA32, false)
+        {
+            hideFlags = HideFlags.HideAndDontSave,
+            filterMode = FilterMode.Bilinear,
+            wrapMode = TextureWrapMode.Clamp
+        };
+
+        float half = (size - 1) * 0.5f;
+        const float boxHalf = 22f;
+        const float cornerR = 6f;
+
+        Color32[] pixels = new Color32[size * size];
+        for (int y = 0; y < size; y++)
+        {
+            for (int x = 0; x < size; x++)
+            {
+                float dx = Mathf.Abs(x - half);
+                float dy = Mathf.Abs(y - half);
+                float qx = Mathf.Max(0f, dx - (boxHalf - cornerR));
+                float qy = Mathf.Max(0f, dy - (boxHalf - cornerR));
+                float sdf = Mathf.Sqrt(qx * qx + qy * qy) - cornerR;
+
+                float a = 0f;
+                if (sdf >= 0f && sdf <= 9.5f)
+                {
+                    a = Mathf.Pow(1f - Mathf.Clamp01(sdf / 9.5f), 1.6f);
+                }
+                else if (sdf < 0f && sdf >= -2f)
+                {
+                    a = Mathf.Clamp01(1f + sdf * 0.5f);
+                }
+                pixels[y * size + x] = new Color32(255, 255, 255, (byte)Mathf.RoundToInt(a * 255f));
+            }
+        }
+        tex.SetPixels32(pixels);
+        tex.Apply(false, true);
+
+        _outerGlowFrameSprite = Sprite.Create(
+            tex,
+            new Rect(0f, 0f, size, size),
+            new Vector2(0.5f, 0.5f),
+            100f,
+            0,
+            SpriteMeshType.FullRect,
+            new Vector4(22f, 22f, 22f, 22f)
+        );
+        return _outerGlowFrameSprite;
+    }
+
+    private static Sprite GetCrispBorderSprite()
+    {
+        if (_crispBorderSprite != null) return _crispBorderSprite;
+
+        const int size = 64;
+        Texture2D tex = new Texture2D(size, size, TextureFormat.RGBA32, false)
+        {
+            hideFlags = HideFlags.HideAndDontSave,
+            filterMode = FilterMode.Bilinear,
+            wrapMode = TextureWrapMode.Clamp
+        };
+
+        float half = (size - 1) * 0.5f;
+        const float outerHalf = 30.5f;
+        const float outerR = 7f;
+        const float innerHalf = 26.5f;
+        const float innerR = 5f;
+
+        Color32[] pixels = new Color32[size * size];
+        for (int y = 0; y < size; y++)
+        {
+            for (int x = 0; x < size; x++)
+            {
+                float dx = Mathf.Abs(x - half);
+                float dy = Mathf.Abs(y - half);
+
+                float oqx = Mathf.Max(0f, dx - (outerHalf - outerR));
+                float oqy = Mathf.Max(0f, dy - (outerHalf - outerR));
+                float sdfOuter = Mathf.Sqrt(oqx * oqx + oqy * oqy) - outerR;
+
+                float iqx = Mathf.Max(0f, dx - (innerHalf - innerR));
+                float iqy = Mathf.Max(0f, dy - (innerHalf - innerR));
+                float sdfInner = Mathf.Sqrt(iqx * iqx + iqy * iqy) - innerR;
+
+                float a = Mathf.Clamp01(1f - sdfOuter) * Mathf.Clamp01(sdfInner + 1f);
+                pixels[y * size + x] = new Color32(255, 255, 255, (byte)Mathf.RoundToInt(a * 255f));
+            }
+        }
+        tex.SetPixels32(pixels);
+        tex.Apply(false, true);
+
+        _crispBorderSprite = Sprite.Create(
+            tex,
+            new Rect(0f, 0f, size, size),
+            new Vector2(0.5f, 0.5f),
+            100f,
+            0,
+            SpriteMeshType.FullRect,
+            new Vector4(16f, 16f, 16f, 16f)
+        );
+        return _crispBorderSprite;
+    }
+
+    private static Sprite GetBadgePillSprite()
+    {
+        if (_badgePillSprite != null) return _badgePillSprite;
+
+        const int w = 32;
+        const int h = 16;
+        Texture2D tex = new Texture2D(w, h, TextureFormat.RGBA32, false)
+        {
+            hideFlags = HideFlags.HideAndDontSave,
+            filterMode = FilterMode.Bilinear,
+            wrapMode = TextureWrapMode.Clamp
+        };
+
+        float radius = (h - 1) * 0.5f;
+        float cy = radius;
+        float minCx = radius;
+        float maxCx = (w - 1) - radius;
+
+        Color32[] pixels = new Color32[w * h];
+        for (int y = 0; y < h; y++)
+        {
+            for (int x = 0; x < w; x++)
+            {
+                float cx = Mathf.Clamp(x, minCx, maxCx);
+                float dist = Mathf.Sqrt((x - cx) * (x - cx) + (y - cy) * (y - cy));
+                float a = Mathf.Clamp01(radius - dist + 0.5f);
+                pixels[y * w + x] = new Color32(255, 255, 255, (byte)Mathf.RoundToInt(a * 255f));
+            }
+        }
+        tex.SetPixels32(pixels);
+        tex.Apply(false, true);
+
+        _badgePillSprite = Sprite.Create(
+            tex,
+            new Rect(0f, 0f, w, h),
+            new Vector2(0.5f, 0.5f),
+            100f,
+            0,
+            SpriteMeshType.FullRect,
+            new Vector4(8f, 0f, 8f, 0f)
+        );
+        return _badgePillSprite;
     }
 
     /// <summary>

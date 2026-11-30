@@ -6,6 +6,11 @@ using TMPro;
 public partial class StatueUI
 {
     #region Run Blessings UI (Divine Blessings & Build Paths)
+    private Material blessingStatusGlowMat;
+    private float blessingSelectBurstTimer = 0f;
+    private bool hasActiveBlessingGlow = false;
+    private Color activeBlessingGlowColor = new Color(1f, 0.84f, 0.22f, 1f);
+
     public void UpdateBlessingDisplay()
     {
         if (blessingStatusText == null) return;
@@ -17,6 +22,8 @@ public partial class StatueUI
         {
             blessingStatusText.text = "<b><color=#55CCFF>[BẢO HỘ TÂN THỦ] Thần Linh Che Chở:</color></b> Tự động bảo vệ ba lô của bạn (không bị rơi vật phẩm khi gục ngã ở Tầng 1-2)!";
             if (blessingButtonText != null) blessingButtonText.text = "Đổi Phước Lành";
+            hasActiveBlessingGlow = true;
+            activeBlessingGlowColor = new Color(0.35f, 0.82f, 1f, 1f);
         }
         else if (currentType != BlessingType.None)
         {
@@ -27,11 +34,87 @@ public partial class StatueUI
             string desc = info != null ? info.description : "";
             blessingStatusText.text = $"<b><color=#{hex}>[HIỆU LỰC] {icon} {title}:</color></b> {desc} <i><color=#AAAAAA>(Hết hạn vào cuối ngày, khi gục ngã hoặc hoàn thành hầm ngục)</color></i>";
             if (blessingButtonText != null) blessingButtonText.text = "Đổi Phước Lành";
+            hasActiveBlessingGlow = true;
+            activeBlessingGlowColor = info != null ? info.color : new Color(1f, 0.84f, 0.22f, 1f);
         }
         else
         {
             blessingStatusText.text = "<b><color=#FFCC44>[CHƯA CHỌN PHƯỚC LÀNH]</color></b> Hãy chọn một phước lành để gia tăng sức mạnh trước khi tiến vào Hầm Ngục!";
             if (blessingButtonText != null) blessingButtonText.text = "Chọn Phước Lành";
+            hasActiveBlessingGlow = false;
+        }
+
+        EnsureBlessingStatusGlowMaterial();
+        ApplyBlessingStatusGlowState();
+    }
+
+    private void EnsureBlessingStatusGlowMaterial()
+    {
+        if (blessingStatusText == null || blessingStatusGlowMat != null) return;
+        if (blessingStatusText.fontSharedMaterial == null) return;
+
+        blessingStatusGlowMat = new Material(blessingStatusText.fontSharedMaterial);
+        blessingStatusGlowMat.hideFlags = HideFlags.HideAndDontSave;
+        blessingStatusText.fontMaterial = blessingStatusGlowMat;
+    }
+
+    private void ApplyBlessingStatusGlowState()
+    {
+        if (blessingStatusGlowMat == null) return;
+
+        if (hasActiveBlessingGlow)
+        {
+            blessingStatusGlowMat.EnableKeyword(ShaderUtilities.Keyword_Outline);
+            blessingStatusGlowMat.EnableKeyword(ShaderUtilities.Keyword_Glow);
+            if (blessingStatusGlowMat.HasProperty(ShaderUtilities.ID_GlowOuter))
+                blessingStatusGlowMat.SetFloat(ShaderUtilities.ID_GlowOuter, 0.35f);
+            UpdateBlessingTextGlowAnimation();
+        }
+        else
+        {
+            blessingStatusGlowMat.DisableKeyword(ShaderUtilities.Keyword_Outline);
+            blessingStatusGlowMat.DisableKeyword(ShaderUtilities.Keyword_Glow);
+            if (blessingStatusGlowMat.HasProperty(ShaderUtilities.ID_OutlineWidth))
+                blessingStatusGlowMat.SetFloat(ShaderUtilities.ID_OutlineWidth, 0f);
+            if (blessingStatusGlowMat.HasProperty(ShaderUtilities.ID_GlowPower))
+                blessingStatusGlowMat.SetFloat(ShaderUtilities.ID_GlowPower, 0f);
+        }
+    }
+
+    private void UpdateBlessingTextGlowAnimation()
+    {
+        if (!hasActiveBlessingGlow || blessingStatusText == null || !blessingStatusText.gameObject.activeInHierarchy) return;
+
+        if (blessingSelectBurstTimer > 0f)
+        {
+            blessingSelectBurstTimer = Mathf.Max(0f, blessingSelectBurstTimer - Time.unscaledDeltaTime);
+        }
+
+        EnsureBlessingStatusGlowMaterial();
+        if (blessingStatusGlowMat == null) return;
+
+        float pulse = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 3.8f);
+        float burst = blessingSelectBurstTimer > 0f ? (blessingSelectBurstTimer / 1.2f) : 0f;
+
+        Color brightCol = Color.Lerp(activeBlessingGlowColor, new Color(1f, 0.96f, 0.72f, 1f), Mathf.Clamp01(pulse * 0.45f + burst * 0.65f));
+        brightCol.a = 1f;
+
+        if (blessingStatusGlowMat.HasProperty(ShaderUtilities.ID_OutlineWidth))
+            blessingStatusGlowMat.SetFloat(ShaderUtilities.ID_OutlineWidth, Mathf.Clamp(Mathf.Lerp(0.14f, 0.24f, pulse) + burst * 0.08f, 0f, 0.45f));
+        if (blessingStatusGlowMat.HasProperty(ShaderUtilities.ID_OutlineColor))
+            blessingStatusGlowMat.SetColor(ShaderUtilities.ID_OutlineColor, brightCol);
+        if (blessingStatusGlowMat.HasProperty(ShaderUtilities.ID_GlowColor))
+            blessingStatusGlowMat.SetColor(ShaderUtilities.ID_GlowColor, new Color(brightCol.r, brightCol.g, brightCol.b, 0.75f));
+        if (blessingStatusGlowMat.HasProperty(ShaderUtilities.ID_GlowPower))
+            blessingStatusGlowMat.SetFloat(ShaderUtilities.ID_GlowPower, Mathf.Clamp01(Mathf.Lerp(0.35f, 0.85f, pulse) + burst * 0.25f));
+    }
+
+    private void CleanupBlessingTextGlowMaterial()
+    {
+        if (blessingStatusGlowMat != null)
+        {
+            Destroy(blessingStatusGlowMat);
+            blessingStatusGlowMat = null;
         }
     }
 
@@ -134,12 +217,25 @@ public partial class StatueUI
 
     private void OnBlessingCardSelected(BlessingType type)
     {
+        blessingSelectBurstTimer = 1.2f;
         if (ProgressionManager.Instance != null)
         {
             ProgressionManager.Instance.SetBlessing(type);
         }
+        AudioManager.Instance?.PlayBuffSFX();
         UpdateBlessingDisplay();
         RefreshBlessingCards(); // Instantly update active card gold border, keep modal open for free switching
+        if (blessingCards != null)
+        {
+            for (int i = 0; i < blessingCards.Count; i++)
+            {
+                if (blessingCards[i] != null && blessingCards[i].blessingType == type)
+                {
+                    blessingCards[i].PlaySelectionFlash();
+                    break;
+                }
+            }
+        }
         BlessingInfo info = BlessingDatabase.GetBlessingInfo(type);
         SetFeedback($"<color=#55FF88>[PHƯỚC LÀNH ĐÃ ĐỔI] Kích hoạt nhánh: {info?.title ?? type.ToString()}!</color>");
     }

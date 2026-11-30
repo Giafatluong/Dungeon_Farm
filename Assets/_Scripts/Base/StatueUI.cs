@@ -190,8 +190,20 @@ public partial class StatueUI : MonoBehaviour
         RegisterButtonEvents();
     }
 
+    public TMP_FontAsset GetDefaultFont()
+    {
+        if (blessingStatusText != null && blessingStatusText.font != null) return blessingStatusText.font;
+        if (titleText != null && titleText.font != null) return titleText.font;
+        return TMP_Settings.defaultFontAsset;
+    }
+
     private void Update()
     {
+        if (IsOpen)
+        {
+            UpdateBlessingTextGlowAnimation();
+        }
+
         if (blessingModalPanel != null && blessingModalPanel.activeSelf && Input.GetKeyDown(KeyCode.Escape))
         {
             UIEscapeManager.ConsumeEscape();
@@ -223,6 +235,7 @@ public partial class StatueUI : MonoBehaviour
             _instance = null;
         }
         UnsubscribeEvents();
+        CleanupBlessingTextGlowMaterial();
     }
 
     private void SubscribeEvents()

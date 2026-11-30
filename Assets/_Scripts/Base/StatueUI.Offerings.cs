@@ -216,6 +216,21 @@ public partial class StatueUI
             CreateOfferingCard(filtered[i], offeringsContainer);
         }
 
+        if (offeringsContainer is RectTransform contentRT)
+        {
+            LayoutRebuilder.ForceRebuildLayoutImmediate(contentRT);
+        }
+
+        MaskableGraphic[] graphics = offeringsContainer.GetComponentsInChildren<MaskableGraphic>(false);
+        for (int i = 0; i < graphics.Length; i++)
+        {
+            if (graphics[i] != null)
+            {
+                graphics[i].maskable = true;
+                graphics[i].RecalculateClipping();
+            }
+        }
+
         if (resetScroll && sr != null)
         {
             Canvas.ForceUpdateCanvases();
@@ -233,24 +248,40 @@ public partial class StatueUI
             headerRT.anchorMin = new Vector2(0f, 1f);
             headerRT.anchorMax = new Vector2(1f, 1f);
             headerRT.pivot = new Vector2(0.5f, 1f);
-            headerRT.anchoredPosition = new Vector2(0f, -6f);
-            headerRT.sizeDelta = new Vector2(-20f, 22f);
+            headerRT.anchoredPosition = new Vector2(0f, -10f);
+            headerRT.sizeDelta = new Vector2(-24f, 24f);
+        }
+
+        Transform tabsTrans = columnTransform.Find("CategoryTabsRow");
+        if (tabsTrans is RectTransform tabsRT)
+        {
+            tabsRT.anchorMin = new Vector2(0f, 1f);
+            tabsRT.anchorMax = new Vector2(1f, 1f);
+            tabsRT.pivot = new Vector2(0.5f, 1f);
+            tabsRT.anchoredPosition = new Vector2(0f, -38f);
+            tabsRT.sizeDelta = new Vector2(-24f, 32f);
         }
 
         if (sr != null && sr.transform is RectTransform srRT)
         {
+            srRT.SetAsFirstSibling();
             srRT.anchorMin = new Vector2(0f, 0f);
             srRT.anchorMax = new Vector2(1f, 1f);
             srRT.pivot = new Vector2(0.5f, 0.5f);
-            srRT.offsetMin = new Vector2(8f, 8f);
-            srRT.offsetMax = new Vector2(-8f, -64f);
+            srRT.offsetMin = new Vector2(10f, 10f);
+            srRT.offsetMax = new Vector2(-10f, -78f);
 
             if (sr.viewport != null)
             {
-                sr.viewport.anchorMin = new Vector2(0.015f, 0.01f);
+                sr.viewport.anchorMin = new Vector2(0.015f, 0f);
                 sr.viewport.anchorMax = new Vector2(0.955f, 1f);
                 sr.viewport.offsetMin = Vector2.zero;
                 sr.viewport.offsetMax = Vector2.zero;
+
+                RectMask2D mask = sr.viewport.GetComponent<RectMask2D>();
+                if (mask == null) mask = sr.viewport.gameObject.AddComponent<RectMask2D>();
+                mask.enabled = true;
+                mask.padding = Vector4.zero;
             }
         }
     }
