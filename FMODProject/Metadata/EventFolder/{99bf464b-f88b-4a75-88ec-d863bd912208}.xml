@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<objects serializationModel="Studio.02.03.00">
+	<object class="EventFolder" id="{99bf464b-f88b-4a75-88ec-d863bd912208}">
+		<property name="name">
+			<value>BGM</value>
+		</property>
+		<relationship name="folder">
+			<destination>{0a2f9b21-8846-4f7a-ad1c-6561c933b048}</destination>
+		</relationship>
+	</object>
+</objects>

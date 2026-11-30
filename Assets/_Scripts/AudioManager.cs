@@ -1,12 +1,15 @@
+using System;
 using System.Collections;
+using FMOD.Studio;
+using FMODUnity;
 using UnityEngine;
-using UnityEngine.Audio;
 using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
+using STOP_MODE = FMOD.Studio.STOP_MODE;
 
 /// <summary>
-/// Semantic SFX & Jingle triggers modeled after LapTrinhAmThanh (ExampleAudioManager + AudioDescription).
+/// Semantic SFX & Jingle triggers across gameplay, UI, farming, cooking, and combat.
 /// </summary>
 public enum TriggerSound
 {
@@ -54,6 +57,10 @@ public enum BackgroundTrack
     Merchant
 }
 
+/// <summary>
+/// Thin FMOD Studio controller: delegates mixing, VCAs, AHDSR fades, sidechain ducking,
+/// and pitch randomization directly to FMOD Studio while preserving the full public audio API.
+/// </summary>
 public class AudioManager : MonoBehaviour
 {
     private static AudioManager _instance;
@@ -79,7 +86,6 @@ public class AudioManager : MonoBehaviour
         private set => _instance = value;
     }
 
-    // Alias matching ExampleAudioManager convention
     public static AudioManager instance => Instance;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -89,106 +95,134 @@ public class AudioManager : MonoBehaviour
         isQuitting = false;
     }
 
-    [Header("BGM Audio Clips (Optional: Auto-loads from Resources/Audio if empty)")]
-    [SerializeField] private AudioClip bgmMainMenu;
-    [SerializeField] private AudioClip bgmFarm;
-    [SerializeField] private AudioClip bgmCooking;
-    [SerializeField] private AudioClip bgmDungeon;
-    [SerializeField] private AudioClip bgmCombat;
-    [SerializeField] private AudioClip bgmBoss;
-    [SerializeField] private AudioClip bgmCamp;
-    [SerializeField] private AudioClip bgmMerchant;
+    [Header("FMOD VCA & Master Bus Paths")]
+    [SerializeField] private string masterVcaPath = "vca:/Master";
+    [SerializeField] private string bgmVcaPath = "vca:/BGM";
+    [SerializeField] private string sfxVcaPath = "vca:/SFX";
+    [SerializeField] private string masterBusPath = "bus:/";
+
+    [Header("BGM Events (Optional: Auto-resolves from event:/BGM/* if empty)")]
+    [SerializeField] private EventReference bgmMainMenu;
+    [SerializeField] private EventReference bgmFarm;
+    [SerializeField] private EventReference bgmCooking;
+    [SerializeField] private EventReference bgmDungeon;
+    [SerializeField] private EventReference bgmCombat;
+    [SerializeField] private EventReference bgmBoss;
+    [SerializeField] private EventReference bgmCamp;
+    [SerializeField] private EventReference bgmMerchant;
 
     [Header("Background Playlists (Optional Multi-Track Rotation)")]
-    [SerializeField] private AudioClip[] backgroundMainMenu;
-    [SerializeField] private AudioClip[] backgroundFarm;
-    [SerializeField] private AudioClip[] backgroundCooking;
-    [SerializeField] private AudioClip[] backgroundDungeon;
-    [SerializeField] private AudioClip[] backgroundCombat;
-    [SerializeField] private AudioClip[] backgroundBoss;
-    [SerializeField] private AudioClip[] backgroundCamp;
-    [SerializeField] private AudioClip[] backgroundMerchant;
+    [SerializeField] private EventReference[] backgroundMainMenu;
+    [SerializeField] private EventReference[] backgroundFarm;
+    [SerializeField] private EventReference[] backgroundCooking;
+    [SerializeField] private EventReference[] backgroundDungeon;
+    [SerializeField] private EventReference[] backgroundCombat;
+    [SerializeField] private EventReference[] backgroundBoss;
+    [SerializeField] private EventReference[] backgroundCamp;
+    [SerializeField] private EventReference[] backgroundMerchant;
     [SerializeField] private bool enablePlaylistRotation = true;
 
-    [Header("Short Jingles & SFX (Auto-loads from Resources/Audio if empty)")]
-    [SerializeField] private AudioClip meVictory;
-    [SerializeField] private AudioClip meDefeat;
-    [SerializeField] private AudioClip meNewDay;
-    [SerializeField] private AudioClip sfxChestReward;
+    [Header("Short Jingles & ME Events (Optional: Auto-resolves from event:/ME/* if empty)")]
+    [SerializeField] private EventReference meVictory;
+    [SerializeField] private EventReference meDefeat;
+    [SerializeField] private EventReference meNewDay;
+    [SerializeField] private EventReference sfxChestReward;
 
-    [Header("Gameplay & UI SFX (Auto-loads from Resources/Audio if empty)")]
-    [SerializeField] private AudioClip sfxUIClick;
-    [SerializeField] private AudioClip sfxUIHover;
-    [SerializeField] private AudioClip sfxAttackSlash;
-    [SerializeField] private AudioClip sfxAttackCrit;
-    [SerializeField] private AudioClip sfxPlayerHurt;
-    [SerializeField] private AudioClip sfxEnemyHurt;
-    [SerializeField] private AudioClip sfxEnemyDeath;
-    [SerializeField] private AudioClip sfxDefend;
-    [SerializeField] private AudioClip sfxEatHeal;
-    [SerializeField] private AudioClip sfxFarmPlant;
-    [SerializeField] private AudioClip sfxFarmHarvest;
-    [SerializeField] private AudioClip sfxChestOpen;
-    [SerializeField] private AudioClip sfxCookComplete;
-    [SerializeField] private AudioClip sfxCoinTrade;
-    [SerializeField] private AudioClip sfxPickup;
-    [SerializeField] private AudioClip sfxChestClose;
-    [SerializeField] private AudioClip sfxCookStart;
-    [SerializeField] private AudioClip sfxProjectileShoot;
-    [SerializeField] private AudioClip sfxBuff;
-    [SerializeField] private AudioClip sfxDebuff;
-    [SerializeField] private AudioClip sfxCampRest;
-    [SerializeField] private AudioClip sfxDialogueBlip;
-    [SerializeField] private AudioClip sfxFootstep;
+    [Header("Gameplay & UI SFX Events (Optional: Auto-resolves from event:/SFX/* if empty)")]
+    [SerializeField] private EventReference sfxUIClick;
+    [SerializeField] private EventReference sfxUIHover;
+    [SerializeField] private EventReference sfxAttackSlash;
+    [SerializeField] private EventReference sfxAttackCrit;
+    [SerializeField] private EventReference sfxPlayerHurt;
+    [SerializeField] private EventReference sfxEnemyHurt;
+    [SerializeField] private EventReference sfxEnemyDeath;
+    [SerializeField] private EventReference sfxDefend;
+    [SerializeField] private EventReference sfxEatHeal;
+    [SerializeField] private EventReference sfxFarmPlant;
+    [SerializeField] private EventReference sfxFarmHarvest;
+    [SerializeField] private EventReference sfxChestOpen;
+    [SerializeField] private EventReference sfxCookComplete;
+    [SerializeField] private EventReference sfxCoinTrade;
+    [SerializeField] private EventReference sfxPickup;
+    [SerializeField] private EventReference sfxChestClose;
+    [SerializeField] private EventReference sfxCookStart;
+    [SerializeField] private EventReference sfxProjectileShoot;
+    [SerializeField] private EventReference sfxBuff;
+    [SerializeField] private EventReference sfxDebuff;
+    [SerializeField] private EventReference sfxCampRest;
+    [SerializeField] private EventReference sfxDialogueBlip;
+    [SerializeField] private EventReference sfxFootstep;
 
     [Header("Volume Settings (0.0 to 1.0)")]
     [Range(0f, 1f)][SerializeField] private float masterVolume = 1f;
     [Range(0f, 1f)][SerializeField] private float bgmVolume = 0.8f;
     [Range(0f, 1f)][SerializeField] private float sfxVolume = 1f;
 
-    [Header("Crossfade & Ducking Config")]
-    [SerializeField] private float defaultCrossfadeDuration = 1.2f;
-    [SerializeField] private float duckVolumeMultiplier = 0.45f;
-    [SerializeField] private float duckFadeSpeed = 8f;
+    private const string EventBgmMainMenu = "event:/BGM/MainMenu";
+    private const string EventBgmFarm = "event:/BGM/Farm";
+    private const string EventBgmCooking = "event:/BGM/Cooking";
+    private const string EventBgmDungeon = "event:/BGM/Dungeon";
+    private const string EventBgmCombat = "event:/BGM/Combat";
+    private const string EventBgmBoss = "event:/BGM/Boss";
+    private const string EventBgmCamp = "event:/BGM/Camp";
+    private const string EventBgmMerchant = "event:/BGM/Merchant";
 
-    [Header("Audio Mixer & Sources (Scene Container)")]
-    [SerializeField] private AudioMixer mixer;
-    [SerializeField] private AudioMixerGroup bgmMixerGroup;
-    [SerializeField] private AudioMixerGroup sfxDuckMixerGroup;
-    [SerializeField] private AudioMixerGroup sfxNonDuckMixerGroup;
-    [SerializeField] private string masterVolumeParam = "MasterVolume";
-    [SerializeField] private string musicVolumeParam = "MusicVolume";
-    [SerializeField] private string sfxVolumeParam = "SFXVolume";
-    [SerializeField] private AudioSource bgmSourceA;
-    [SerializeField] private AudioSource bgmSourceB;
-    [SerializeField] private AudioSource sfxSource;
-    [SerializeField] private AudioSource triggerNotDuckSource;
-    [SerializeField] private AudioSource jingleSource;
+    private const string EventMeVictory = "event:/ME/Victory";
+    private const string EventMeDefeat = "event:/ME/Defeat";
+    private const string EventMeNewDay = "event:/ME/NewDay";
 
-    private bool isUsingSourceA = true;
-    private Coroutine crossfadeCoroutine;
-    private Coroutine fadeOutCoroutine;
-    private AudioClip currentBGMClip;
-    private BackgroundTrack currentTrack = BackgroundTrack.Farm;
-    private bool isMuted = false;
-    private bool mixerHasMasterParam = false;
-    private bool mixerHasMusicParam = false;
-    private bool mixerHasSfxParam = false;
-
-    private float backgroundChangeTime = -1f;
-    private float currentDuckMultiplier = 1f;
-    private float duckUntilUnscaledTime = -1f;
-    private bool needsDuckVolumeSync = false;
-
-    private float lastHoverSfxTime = -1f;
-    private float lastClickSfxTime = -1f;
-    private float lastDialogueBlipTime = -1f;
-    private float lastFootstepTime = -1f;
+    private const string EventSfxUIClick = "event:/SFX/UI_Click";
+    private const string EventSfxUIHover = "event:/SFX/UI_Hover";
+    private const string EventSfxDialogueBlip = "event:/SFX/Dialogue_Blip";
+    private const string EventSfxAttackSlash = "event:/SFX/Attack_Slash";
+    private const string EventSfxAttackCrit = "event:/SFX/Attack_Crit";
+    private const string EventSfxPlayerHurt = "event:/SFX/Player_Hurt";
+    private const string EventSfxEnemyHurt = "event:/SFX/Enemy_Hurt";
+    private const string EventSfxEnemyDeath = "event:/SFX/Enemy_Death";
+    private const string EventSfxDefend = "event:/SFX/Defend";
+    private const string EventSfxEatHeal = "event:/SFX/Eat_Heal";
+    private const string EventSfxFarmPlant = "event:/SFX/Farm_Plant";
+    private const string EventSfxFarmHarvest = "event:/SFX/Farm_Harvest";
+    private const string EventSfxChestOpen = "event:/SFX/Chest_Open";
+    private const string EventSfxChestClose = "event:/SFX/Chest_Close";
+    private const string EventSfxChestReward = "event:/SFX/Chest_Reward";
+    private const string EventSfxCookStart = "event:/SFX/Cook_Start";
+    private const string EventSfxCookComplete = "event:/SFX/Cook_Complete";
+    private const string EventSfxCoinTrade = "event:/SFX/Coin_Trade";
+    private const string EventSfxPickup = "event:/SFX/Pickup";
+    private const string EventSfxProjectileShoot = "event:/SFX/Projectile_Shoot";
+    private const string EventSfxBuff = "event:/SFX/Buff";
+    private const string EventSfxDebuff = "event:/SFX/Debuff";
+    private const string EventSfxCampRest = "event:/SFX/Camp_Rest";
+    private const string EventSfxFootstep = "event:/SFX/Footstep";
 
     private const string MasterVolKey = "Audio_MasterVolume";
     private const string BGMVolKey = "Audio_BGMVolume";
     private const string SFXVolKey = "Audio_SFXVolume";
     private const string MutedKey = "Audio_Muted";
+
+    private VCA vcaMaster;
+    private VCA vcaBgm;
+    private VCA vcaSfx;
+    private Bus masterBus;
+
+    private EventInstance activeBgmInstance;
+    private EventInstance activeJingleInstance;
+
+    private FMOD.GUID currentBgmEventGuid;
+    private FMOD.GUID currentJingleEventGuid;
+    private BackgroundTrack currentTrack = BackgroundTrack.Farm;
+
+    private Coroutine jingleCoroutine;
+    private Action pendingJingleCallback;
+
+    private bool isMuted = false;
+    private float backgroundChangeTime = -1f;
+
+    private float lastHoverSfxTime = -1f;
+    private float lastClickSfxTime = -1f;
+    private float lastDialogueBlipTime = -1f;
+    private float lastFootstepTime = -1f;
 
     public bool IsMuted
     {
@@ -238,7 +272,6 @@ public class AudioManager : MonoBehaviour
         }
     }
 
-    // Convenience UI slider/button bindings (matching MusicManager.cs)
     public void SetMasterVolume(float volume) => MasterVolume = volume;
     public void SetBGMVolume(float volume) => BGMVolume = volume;
     public void SetSFXVolume(float volume) => SFXVolume = volume;
@@ -248,7 +281,7 @@ public class AudioManager : MonoBehaviour
     {
         if (_instance != null && _instance != this)
         {
-            _instance.CopyMissingClipsFrom(this);
+            _instance.CopyMissingEventsFrom(this);
             Destroy(gameObject);
             return;
         }
@@ -256,15 +289,15 @@ public class AudioManager : MonoBehaviour
         _instance = this;
         DontDestroyOnLoad(gameObject);
 
+        CleanupLegacyAudioSources();
+
         masterVolume = Mathf.Clamp01(PlayerPrefs.GetFloat(MasterVolKey, masterVolume));
         bgmVolume = Mathf.Clamp01(PlayerPrefs.GetFloat(BGMVolKey, bgmVolume));
         sfxVolume = Mathf.Clamp01(PlayerPrefs.GetFloat(SFXVolKey, sfxVolume));
         isMuted = PlayerPrefs.GetInt(MutedKey, 0) == 1;
 
-        AudioListener.pause = false;
-
-        InitializeAudioSources();
-        AutoLoadClipsFromResources();
+        EnsureStudioListener();
+        TryInitializeControls();
         UpdateVolume(restartAmbient: false);
     }
 
@@ -281,10 +314,12 @@ public class AudioManager : MonoBehaviour
     private void OnApplicationQuit()
     {
         isQuitting = true;
+        ReleaseAllInstances();
     }
 
     private void OnDestroy()
     {
+        ReleaseAllInstances();
         if (_instance == this)
         {
             _instance = null;
@@ -293,7 +328,7 @@ public class AudioManager : MonoBehaviour
 
     private void Start()
     {
-        if (currentBGMClip == null)
+        if (currentBgmEventGuid.IsNull)
         {
             PlayBackgroundAmbient();
         }
@@ -301,38 +336,18 @@ public class AudioManager : MonoBehaviour
 
     private void Update()
     {
-        // 1. Multi-track playlist rotation when configured (> 1 clip in playlist)
-        if (enablePlaylistRotation && backgroundChangeTime > 0f)
+        // Multi-track playlist rotation when configured (> 1 event in playlist)
+        if (enablePlaylistRotation && backgroundChangeTime > 0f && IsPlaying())
         {
-            AudioSource active = isUsingSourceA ? bgmSourceA : bgmSourceB;
-            if (active != null && active.isPlaying)
+            backgroundChangeTime -= Time.unscaledDeltaTime;
+            if (backgroundChangeTime <= 0f)
             {
-                backgroundChangeTime -= Time.unscaledDeltaTime;
-                if (backgroundChangeTime <= 0f)
-                {
-                    backgroundChangeTime = -1f;
-                    PlayBackground(currentTrack);
-                }
+                backgroundChangeTime = -1f;
+                PlayBackground(currentTrack);
             }
         }
 
-        // 2. Smooth software BGM ducking recovery when no AudioMixer DSP duck group is active
-        if (IsSoftwareDuckingActive() && (needsDuckVolumeSync || !Mathf.Approximately(currentDuckMultiplier, 1f)))
-        {
-            float targetDuck = Time.unscaledTime < duckUntilUnscaledTime
-                ? Mathf.Clamp(duckVolumeMultiplier, 0.1f, 1f)
-                : 1f;
-
-            currentDuckMultiplier = Mathf.MoveTowards(currentDuckMultiplier, targetDuck, Time.unscaledDeltaTime * duckFadeSpeed);
-            ApplyActiveBgmDuckVolume();
-
-            if (Time.unscaledTime >= duckUntilUnscaledTime && Mathf.Approximately(currentDuckMultiplier, 1f))
-            {
-                needsDuckVolumeSync = false;
-            }
-        }
-
-        // 3. Global UI click detection (covers Toggles & plain Buttons without UIButtonHoverGlow)
+        // Global UI click detection (covers Toggles & plain Buttons without UIButtonHoverGlow)
         if (Input.GetMouseButtonDown(0) && EventSystem.current != null && EventSystem.current.IsPointerOverGameObject())
         {
             GameObject selected = EventSystem.current.currentSelectedGameObject;
@@ -358,7 +373,7 @@ public class AudioManager : MonoBehaviour
                                 PlayTriggerSound(TriggerSound.ClickDialog, isDuck: false);
                                 break;
                             case "GameBtn":
-                                PlayTriggerSound(TriggerSound.ClickUI, isDuck: false, volumeScale: 0.8f, pitchMin: 0.96f, pitchMax: 1.04f);
+                                PlayTriggerSound(TriggerSound.ClickUI, isDuck: false);
                                 break;
                             default:
                                 PlayUIClick();
@@ -372,22 +387,30 @@ public class AudioManager : MonoBehaviour
 
     public void UpdateVolume(bool restartAmbient = false)
     {
-        AudioListener.volume = isMuted ? 0f : 1f;
-
-        if (mixer != null)
+        if (!vcaMaster.isValid() || !vcaBgm.isValid() || !vcaSfx.isValid() || !masterBus.isValid())
         {
-            mixerHasMasterParam = !string.IsNullOrEmpty(masterVolumeParam) && mixer.SetFloat(masterVolumeParam, LinearToDecibel(isMuted ? 0f : masterVolume));
-            mixerHasMusicParam = !string.IsNullOrEmpty(musicVolumeParam) && mixer.SetFloat(musicVolumeParam, LinearToDecibel(bgmVolume));
-            mixerHasSfxParam = !string.IsNullOrEmpty(sfxVolumeParam) && mixer.SetFloat(sfxVolumeParam, LinearToDecibel(sfxVolume));
-        }
-        else
-        {
-            mixerHasMasterParam = false;
-            mixerHasMusicParam = false;
-            mixerHasSfxParam = false;
+            TryInitializeControls();
         }
 
-        ApplyVolumeUpdates();
+        if (masterBus.isValid())
+        {
+            masterBus.setMute(isMuted);
+        }
+
+        if (vcaMaster.isValid())
+        {
+            vcaMaster.setVolume(isMuted ? 0f : masterVolume);
+        }
+
+        if (vcaBgm.isValid())
+        {
+            vcaBgm.setVolume(bgmVolume);
+        }
+
+        if (vcaSfx.isValid())
+        {
+            vcaSfx.setVolume(sfxVolume);
+        }
 
         if (restartAmbient)
         {
@@ -395,217 +418,155 @@ public class AudioManager : MonoBehaviour
         }
     }
 
-    private bool IsSoftwareDuckingActive() => mixer == null || sfxDuckMixerGroup == null;
-
-    private float GetEffectiveBgmScale()
+    private void TryInitializeControls()
     {
-        float master = mixerHasMasterParam ? 1f : masterVolume;
-        float bgm = mixerHasMusicParam ? 1f : bgmVolume;
-        float duck = IsSoftwareDuckingActive() ? currentDuckMultiplier : 1f;
-        return master * bgm * duck;
-    }
-
-    private float GetEffectiveSfxScale()
-    {
-        float master = mixerHasMasterParam ? 1f : masterVolume;
-        float sfx = mixerHasSfxParam ? 1f : sfxVolume;
-        return master * sfx;
-    }
-
-    private static float LinearToDecibel(float linear)
-    {
-        if (linear <= 0.0001f) return -80f;
-        return Mathf.Log10(Mathf.Clamp(linear, 0.0001f, 1f)) * 20f;
-    }
-
-    private void InitializeAudioSources()
-    {
-        if (mixer == null)
+        try
         {
-            mixer = Resources.Load<AudioMixer>("Audio/GameAudioMixer")
-                 ?? Resources.Load<AudioMixer>("Audio/AudioMixer");
+            if (!string.IsNullOrEmpty(masterVcaPath))
+                vcaMaster = RuntimeManager.GetVCA(masterVcaPath);
         }
+        catch (Exception) { }
 
-        AudioSource[] existingSources = GetComponents<AudioSource>();
-        int nextExisting = 0;
+        try
+        {
+            if (!string.IsNullOrEmpty(bgmVcaPath))
+                vcaBgm = RuntimeManager.GetVCA(bgmVcaPath);
+        }
+        catch (Exception) { }
 
-        bgmSourceA = ResolveAudioSource(bgmSourceA, existingSources, ref nextExisting, loop: true, bgmMixerGroup);
-        bgmSourceB = ResolveAudioSource(bgmSourceB, existingSources, ref nextExisting, loop: true, bgmMixerGroup);
-        sfxSource = ResolveAudioSource(sfxSource, existingSources, ref nextExisting, loop: false, sfxDuckMixerGroup);
-        jingleSource = ResolveAudioSource(jingleSource, existingSources, ref nextExisting, loop: false, sfxDuckMixerGroup);
-        triggerNotDuckSource = ResolveAudioSource(triggerNotDuckSource, existingSources, ref nextExisting, loop: false, sfxNonDuckMixerGroup);
+        try
+        {
+            if (!string.IsNullOrEmpty(sfxVcaPath))
+                vcaSfx = RuntimeManager.GetVCA(sfxVcaPath);
+        }
+        catch (Exception) { }
 
-        ApplyVolumeUpdates();
+        try
+        {
+            if (!string.IsNullOrEmpty(masterBusPath))
+                masterBus = RuntimeManager.GetBus(masterBusPath);
+        }
+        catch (Exception) { }
     }
 
-    private AudioSource ResolveAudioSource(
-        AudioSource assigned,
-        AudioSource[] existingSources,
-        ref int nextExisting,
-        bool loop,
-        AudioMixerGroup group)
+    private void CleanupLegacyAudioSources()
     {
-        AudioSource src = assigned;
-        while (src == null && nextExisting < existingSources.Length)
+        AudioSource[] legacySources = GetComponents<AudioSource>();
+        for (int i = 0; i < legacySources.Length; i++)
         {
-            AudioSource candidate = existingSources[nextExisting++];
-            if (candidate != bgmSourceA
-                && candidate != bgmSourceB
-                && candidate != sfxSource
-                && candidate != jingleSource
-                && candidate != triggerNotDuckSource)
+            if (legacySources[i] != null)
             {
-                src = candidate;
+                Destroy(legacySources[i]);
             }
         }
-        if (src == null)
-        {
-            src = gameObject.AddComponent<AudioSource>();
-        }
-
-        src.loop = loop;
-        src.playOnAwake = false;
-        src.spatialBlend = 0f;
-        if (group != null && src.outputAudioMixerGroup == null)
-        {
-            src.outputAudioMixerGroup = group;
-        }
-        return src;
     }
 
-    private void AutoLoadClipsFromResources()
+    private static void EnsureStudioListener()
     {
-        if (bgmMainMenu == null) bgmMainMenu = TryLoadAudioClip("BGM_MainMenu");
-        if (bgmFarm == null) bgmFarm = TryLoadAudioClip("BGM_Farm");
-        if (bgmCooking == null) bgmCooking = TryLoadAudioClip("BGM_Cooking");
-        if (bgmDungeon == null) bgmDungeon = TryLoadAudioClip("BGM_Dungeon");
-        if (bgmCombat == null) bgmCombat = TryLoadAudioClip("BGM_Combat");
-        if (bgmBoss == null) bgmBoss = TryLoadAudioClip("BGM_Boss");
-        if (bgmCamp == null) bgmCamp = TryLoadAudioClip("BGM_Camp");
-        if (bgmMerchant == null) bgmMerchant = TryLoadAudioClip("BGM_Merchant");
+        Camera mainCam = Camera.main;
+        if (mainCam == null) return;
 
-        if (meVictory == null) meVictory = TryLoadAudioClip("ME_Victory_Trimmed") ?? TryLoadAudioClip("ME_Victory");
-        if (meDefeat == null) meDefeat = TryLoadAudioClip("ME_Defeat_Trimmed") ?? TryLoadAudioClip("ME_Defeat");
-        if (meNewDay == null) meNewDay = TryLoadAudioClip("ME_NewDay_Trimmed") ?? TryLoadAudioClip("ME_NewDay");
-        if (sfxChestReward == null) sfxChestReward = TryLoadAudioClip("SFX_Chest_Reward_Trimmed") ?? TryLoadAudioClip("SFX_Chest_Reward");
-
-        if (sfxUIClick == null) sfxUIClick = TryLoadAudioClip("SFX_UI_Click");
-        if (sfxUIHover == null) sfxUIHover = TryLoadAudioClip("SFX_UI_Hover");
-        if (sfxAttackSlash == null) sfxAttackSlash = TryLoadAudioClip("SFX_Attack_Slash");
-        if (sfxAttackCrit == null) sfxAttackCrit = TryLoadAudioClip("SFX_Attack_Crit");
-        if (sfxPlayerHurt == null) sfxPlayerHurt = TryLoadAudioClip("SFX_Player_Hurt");
-        if (sfxEnemyHurt == null) sfxEnemyHurt = TryLoadAudioClip("SFX_Enemy_Hurt");
-        if (sfxEnemyDeath == null) sfxEnemyDeath = TryLoadAudioClip("SFX_Enemy_Death");
-        if (sfxDefend == null) sfxDefend = TryLoadAudioClip("SFX_Defend");
-        if (sfxEatHeal == null) sfxEatHeal = TryLoadAudioClip("SFX_Eat_Heal");
-        if (sfxFarmPlant == null) sfxFarmPlant = TryLoadAudioClip("SFX_Farm_Plant");
-        if (sfxFarmHarvest == null) sfxFarmHarvest = TryLoadAudioClip("SFX_Farm_Harvest");
-        if (sfxChestOpen == null) sfxChestOpen = TryLoadAudioClip("SFX_Chest_Open");
-        if (sfxCookComplete == null) sfxCookComplete = TryLoadAudioClip("SFX_Cook_Complete");
-        if (sfxCoinTrade == null) sfxCoinTrade = TryLoadAudioClip("SFX_Coin_Trade");
-        if (sfxPickup == null) sfxPickup = TryLoadAudioClip("SFX_Pickup");
-        if (sfxChestClose == null) sfxChestClose = TryLoadAudioClip("SFX_Chest_Close");
-        if (sfxCookStart == null) sfxCookStart = TryLoadAudioClip("SFX_Cook_Start");
-        if (sfxProjectileShoot == null) sfxProjectileShoot = TryLoadAudioClip("SFX_Projectile_Shoot");
-        if (sfxBuff == null) sfxBuff = TryLoadAudioClip("SFX_Buff");
-        if (sfxDebuff == null) sfxDebuff = TryLoadAudioClip("SFX_Debuff");
-        if (sfxCampRest == null) sfxCampRest = TryLoadAudioClip("SFX_Camp_Rest");
-        if (sfxDialogueBlip == null) sfxDialogueBlip = TryLoadAudioClip("SFX_Dialogue_Blip");
-        if (sfxFootstep == null) sfxFootstep = TryLoadAudioClip("SFX_Footstep");
-
-        if (bgmMainMenu == null && bgmFarm == null && bgmDungeon == null)
+        AudioListener legacyListener = mainCam.GetComponent<AudioListener>();
+        if (legacyListener != null)
         {
-            Debug.LogWarning("[AudioManager] Chưa có AudioClip hợp lệ (.wav/.ogg/.mp3) được gán trên AudioManager hoặc trong Assets/Resources/Audio.");
+            Destroy(legacyListener);
+        }
+
+        if (!mainCam.TryGetComponent<StudioListener>(out _))
+        {
+            mainCam.gameObject.AddComponent<StudioListener>();
         }
     }
 
-    private void CopyMissingClipsFrom(AudioManager other)
+    private void CopyMissingEventsFrom(AudioManager other)
     {
         if (other == null) return;
-        if (mixer == null) mixer = other.mixer;
-        if (bgmMixerGroup == null) bgmMixerGroup = other.bgmMixerGroup;
-        if (sfxDuckMixerGroup == null) sfxDuckMixerGroup = other.sfxDuckMixerGroup;
-        if (sfxNonDuckMixerGroup == null) sfxNonDuckMixerGroup = other.sfxNonDuckMixerGroup;
 
-        if (bgmMainMenu == null) bgmMainMenu = other.bgmMainMenu;
-        if (bgmFarm == null) bgmFarm = other.bgmFarm;
-        if (bgmCooking == null) bgmCooking = other.bgmCooking;
-        if (bgmDungeon == null) bgmDungeon = other.bgmDungeon;
-        if (bgmCombat == null) bgmCombat = other.bgmCombat;
-        if (bgmBoss == null) bgmBoss = other.bgmBoss;
-        if (bgmCamp == null) bgmCamp = other.bgmCamp;
-        if (bgmMerchant == null) bgmMerchant = other.bgmMerchant;
+        if (bgmMainMenu.IsNull) bgmMainMenu = other.bgmMainMenu;
+        if (bgmFarm.IsNull) bgmFarm = other.bgmFarm;
+        if (bgmCooking.IsNull) bgmCooking = other.bgmCooking;
+        if (bgmDungeon.IsNull) bgmDungeon = other.bgmDungeon;
+        if (bgmCombat.IsNull) bgmCombat = other.bgmCombat;
+        if (bgmBoss.IsNull) bgmBoss = other.bgmBoss;
+        if (bgmCamp.IsNull) bgmCamp = other.bgmCamp;
+        if (bgmMerchant.IsNull) bgmMerchant = other.bgmMerchant;
 
-        if (backgroundMainMenu == null || backgroundMainMenu.Length == 0) backgroundMainMenu = other.backgroundMainMenu;
-        if (backgroundFarm == null || backgroundFarm.Length == 0) backgroundFarm = other.backgroundFarm;
-        if (backgroundCooking == null || backgroundCooking.Length == 0) backgroundCooking = other.backgroundCooking;
-        if (backgroundDungeon == null || backgroundDungeon.Length == 0) backgroundDungeon = other.backgroundDungeon;
-        if (backgroundCombat == null || backgroundCombat.Length == 0) backgroundCombat = other.backgroundCombat;
-        if (backgroundBoss == null || backgroundBoss.Length == 0) backgroundBoss = other.backgroundBoss;
-        if (backgroundCamp == null || backgroundCamp.Length == 0) backgroundCamp = other.backgroundCamp;
-        if (backgroundMerchant == null || backgroundMerchant.Length == 0) backgroundMerchant = other.backgroundMerchant;
+        if (meVictory.IsNull) meVictory = other.meVictory;
+        if (meDefeat.IsNull) meDefeat = other.meDefeat;
+        if (meNewDay.IsNull) meNewDay = other.meNewDay;
+        if (sfxChestReward.IsNull) sfxChestReward = other.sfxChestReward;
 
-        if (meVictory == null) meVictory = other.meVictory;
-        if (meDefeat == null) meDefeat = other.meDefeat;
-        if (meNewDay == null) meNewDay = other.meNewDay;
-        if (sfxChestReward == null) sfxChestReward = other.sfxChestReward;
-        if (sfxUIClick == null) sfxUIClick = other.sfxUIClick;
-        if (sfxUIHover == null) sfxUIHover = other.sfxUIHover;
-        if (sfxAttackSlash == null) sfxAttackSlash = other.sfxAttackSlash;
-        if (sfxAttackCrit == null) sfxAttackCrit = other.sfxAttackCrit;
-        if (sfxPlayerHurt == null) sfxPlayerHurt = other.sfxPlayerHurt;
-        if (sfxEnemyHurt == null) sfxEnemyHurt = other.sfxEnemyHurt;
-        if (sfxEnemyDeath == null) sfxEnemyDeath = other.sfxEnemyDeath;
-        if (sfxDefend == null) sfxDefend = other.sfxDefend;
-        if (sfxEatHeal == null) sfxEatHeal = other.sfxEatHeal;
-        if (sfxFarmPlant == null) sfxFarmPlant = other.sfxFarmPlant;
-        if (sfxFarmHarvest == null) sfxFarmHarvest = other.sfxFarmHarvest;
-        if (sfxChestOpen == null) sfxChestOpen = other.sfxChestOpen;
-        if (sfxCookComplete == null) sfxCookComplete = other.sfxCookComplete;
-        if (sfxCoinTrade == null) sfxCoinTrade = other.sfxCoinTrade;
-        if (sfxPickup == null) sfxPickup = other.sfxPickup;
-        if (sfxChestClose == null) sfxChestClose = other.sfxChestClose;
-        if (sfxCookStart == null) sfxCookStart = other.sfxCookStart;
-        if (sfxProjectileShoot == null) sfxProjectileShoot = other.sfxProjectileShoot;
-        if (sfxBuff == null) sfxBuff = other.sfxBuff;
-        if (sfxDebuff == null) sfxDebuff = other.sfxDebuff;
-        if (sfxCampRest == null) sfxCampRest = other.sfxCampRest;
-        if (sfxDialogueBlip == null) sfxDialogueBlip = other.sfxDialogueBlip;
-        if (sfxFootstep == null) sfxFootstep = other.sfxFootstep;
+        if (sfxUIClick.IsNull) sfxUIClick = other.sfxUIClick;
+        if (sfxUIHover.IsNull) sfxUIHover = other.sfxUIHover;
+        if (sfxAttackSlash.IsNull) sfxAttackSlash = other.sfxAttackSlash;
+        if (sfxAttackCrit.IsNull) sfxAttackCrit = other.sfxAttackCrit;
+        if (sfxPlayerHurt.IsNull) sfxPlayerHurt = other.sfxPlayerHurt;
+        if (sfxEnemyHurt.IsNull) sfxEnemyHurt = other.sfxEnemyHurt;
+        if (sfxEnemyDeath.IsNull) sfxEnemyDeath = other.sfxEnemyDeath;
+        if (sfxDefend.IsNull) sfxDefend = other.sfxDefend;
+        if (sfxEatHeal.IsNull) sfxEatHeal = other.sfxEatHeal;
+        if (sfxFarmPlant.IsNull) sfxFarmPlant = other.sfxFarmPlant;
+        if (sfxFarmHarvest.IsNull) sfxFarmHarvest = other.sfxFarmHarvest;
+        if (sfxChestOpen.IsNull) sfxChestOpen = other.sfxChestOpen;
+        if (sfxCookComplete.IsNull) sfxCookComplete = other.sfxCookComplete;
+        if (sfxCoinTrade.IsNull) sfxCoinTrade = other.sfxCoinTrade;
+        if (sfxPickup.IsNull) sfxPickup = other.sfxPickup;
+        if (sfxChestClose.IsNull) sfxChestClose = other.sfxChestClose;
+        if (sfxCookStart.IsNull) sfxCookStart = other.sfxCookStart;
+        if (sfxProjectileShoot.IsNull) sfxProjectileShoot = other.sfxProjectileShoot;
+        if (sfxBuff.IsNull) sfxBuff = other.sfxBuff;
+        if (sfxDebuff.IsNull) sfxDebuff = other.sfxDebuff;
+        if (sfxCampRest.IsNull) sfxCampRest = other.sfxCampRest;
+        if (sfxDialogueBlip.IsNull) sfxDialogueBlip = other.sfxDialogueBlip;
+        if (sfxFootstep.IsNull) sfxFootstep = other.sfxFootstep;
     }
 
-    private static AudioClip TryLoadAudioClip(string clipName)
+    private static EventReference ResolveEventReference(EventReference serialized, string fallbackPath)
     {
-        AudioClip clip = Resources.Load<AudioClip>($"Audio/{clipName}");
-        if (clip != null) return clip;
-
-#if UNITY_EDITOR
-        clip = TryLoadEditorClip(clipName);
-#endif
-        return clip;
-    }
-
-#if UNITY_EDITOR
-    private static AudioClip TryLoadEditorClip(string clipName)
-    {
-        string[] folders = { "Assets/Resources/Audio", "Assets/_Assets/Audio", "Assets/Music" };
-        string[] exts = { ".wav", ".ogg", ".mp3", ".aif", ".aiff" };
-
-        for (int f = 0; f < folders.Length; f++)
+        if (!serialized.Guid.IsNull)
         {
-            for (int e = 0; e < exts.Length; e++)
+            return serialized;
+        }
+
+        try
+        {
+#if UNITY_EDITOR
+            if (!string.IsNullOrEmpty(serialized.Path))
             {
-                string path = $"{folders[f]}/{clipName}{exts[e]}";
-                AudioClip loaded = UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>(path);
-                if (loaded != null) return loaded;
+                EventReference fromEditorPath = RuntimeManager.PathToEventReference(serialized.Path);
+                if (!fromEditorPath.Guid.IsNull) return fromEditorPath;
+            }
+#endif
+            if (!string.IsNullOrEmpty(fallbackPath))
+            {
+                EventReference resolved = RuntimeManager.PathToEventReference(fallbackPath);
+                if (!resolved.Guid.IsNull) return resolved;
             }
         }
-        return null;
+        catch (Exception)
+        {
+        }
+
+        return default;
     }
-#endif
+
+    private static EventReference ResolveEventByPath(string eventPath)
+    {
+        if (string.IsNullOrEmpty(eventPath)) return default;
+        try
+        {
+            EventReference resolved = RuntimeManager.PathToEventReference(eventPath);
+            return resolved.Guid.IsNull ? default : resolved;
+        }
+        catch (Exception)
+        {
+            return default;
+        }
+    }
 
     private void HandleSceneLoaded(Scene scene, LoadSceneMode mode)
     {
+        EnsureStudioListener();
         PlayBackgroundAmbient();
     }
 
@@ -650,25 +611,33 @@ public class AudioManager : MonoBehaviour
     public void PlayBackground(BackgroundTrack track, float fadeDuration = -1f)
     {
         currentTrack = track;
-        AudioClip[] playlist = GetPlaylistForTrack(track);
-        AudioClip fallback = GetSingleClipForTrack(track);
+        EventReference[] playlist = GetPlaylistForTrack(track);
+        EventReference fallback = ResolveSingleTrackEvent(track);
 
-        AudioClip chosen = (playlist != null && playlist.Length > 0)
-            ? SelectRandomAudio(playlist, exclude: playlist.Length > 1 ? currentBGMClip : null)
+        EventReference chosen = (playlist != null && playlist.Length > 0)
+            ? SelectRandomEvent(playlist, excludeGuid: playlist.Length > 1 ? currentBgmEventGuid : default)
             : fallback;
 
-        if (chosen == null) chosen = fallback;
-        if (chosen == null) return;
+        if (chosen.Guid.IsNull) chosen = fallback;
+        if (chosen.Guid.IsNull) return;
 
         bool hasPlaylistRotation = enablePlaylistRotation && playlist != null && playlist.Length > 1;
-        backgroundChangeTime = hasPlaylistRotation
-            ? Random.Range(0.3f * chosen.length, 0.8f * chosen.length)
-            : -1f;
+        if (hasPlaylistRotation)
+        {
+            float lengthSec = GetEventLengthSeconds(chosen);
+            backgroundChangeTime = lengthSec > 1f
+                ? UnityEngine.Random.Range(0.3f * lengthSec, 0.8f * lengthSec)
+                : -1f;
+        }
+        else
+        {
+            backgroundChangeTime = -1f;
+        }
 
         PlayBGM(chosen, fadeDuration);
     }
 
-    private AudioClip[] GetPlaylistForTrack(BackgroundTrack track)
+    private EventReference[] GetPlaylistForTrack(BackgroundTrack track)
     {
         return track switch
         {
@@ -684,199 +653,133 @@ public class AudioManager : MonoBehaviour
         };
     }
 
-    private AudioClip GetSingleClipForTrack(BackgroundTrack track)
+    private EventReference ResolveSingleTrackEvent(BackgroundTrack track)
     {
         return track switch
         {
-            BackgroundTrack.MainMenu => bgmMainMenu,
-            BackgroundTrack.Farm => bgmFarm,
-            BackgroundTrack.Cooking => bgmCooking,
-            BackgroundTrack.Dungeon => bgmDungeon,
-            BackgroundTrack.Combat => bgmCombat,
-            BackgroundTrack.Boss => bgmBoss,
-            BackgroundTrack.Camp => bgmCamp,
-            BackgroundTrack.Merchant => bgmMerchant,
-            _ => bgmFarm
+            BackgroundTrack.MainMenu => ResolveEventReference(bgmMainMenu, EventBgmMainMenu),
+            BackgroundTrack.Farm => ResolveEventReference(bgmFarm, EventBgmFarm),
+            BackgroundTrack.Cooking => ResolveEventReference(bgmCooking, EventBgmCooking),
+            BackgroundTrack.Dungeon => ResolveEventReference(bgmDungeon, EventBgmDungeon),
+            BackgroundTrack.Combat => ResolveEventReference(bgmCombat, EventBgmCombat),
+            BackgroundTrack.Boss => ResolveEventReference(bgmBoss, EventBgmBoss),
+            BackgroundTrack.Camp => ResolveEventReference(bgmCamp, EventBgmCamp),
+            BackgroundTrack.Merchant => ResolveEventReference(bgmMerchant, EventBgmMerchant),
+            _ => ResolveEventReference(bgmFarm, EventBgmFarm)
         };
     }
 
-    private static AudioClip SelectRandomAudio(AudioClip[] clips, AudioClip exclude = null)
+    private static EventReference SelectRandomEvent(EventReference[] events, FMOD.GUID excludeGuid)
     {
-        if (clips == null || clips.Length == 0) return null;
-        if (clips.Length == 1) return clips[0];
+        if (events == null || events.Length == 0) return default;
+        if (events.Length == 1) return ResolveEventReference(events[0], null);
 
-        int rand = Random.Range(0, clips.Length);
-        if (clips[rand] != null && clips[rand] != exclude) return clips[rand];
+        int rand = UnityEngine.Random.Range(0, events.Length);
+        EventReference first = ResolveEventReference(events[rand], null);
+        if (!first.Guid.IsNull && !first.Guid.Equals(excludeGuid)) return first;
 
-        for (int i = 0; i < clips.Length; i++)
+        for (int i = 0; i < events.Length; i++)
         {
-            AudioClip candidate = clips[(rand + i) % clips.Length];
-            if (candidate != null && candidate != exclude) return candidate;
+            EventReference candidate = ResolveEventReference(events[(rand + i) % events.Length], null);
+            if (!candidate.Guid.IsNull && !candidate.Guid.Equals(excludeGuid)) return candidate;
         }
-        return clips[rand];
+
+        return first;
     }
 
-    public void PlayBGM(AudioClip clip, float fadeDuration = -1f)
+    private static float GetEventLengthSeconds(EventReference eventRef)
     {
-        if (clip == null) return;
-        if (bgmSourceA == null || bgmSourceB == null) InitializeAudioSources();
-        if (currentBGMClip == clip && IsPlaying()) return;
-
-        currentBGMClip = clip;
-        float duration = fadeDuration >= 0f ? fadeDuration : defaultCrossfadeDuration;
-
-        if (fadeOutCoroutine != null)
+        if (eventRef.Guid.IsNull) return 0f;
+        try
         {
-            StopCoroutine(fadeOutCoroutine);
-            fadeOutCoroutine = null;
-        }
-        if (crossfadeCoroutine != null)
-        {
-            StopCoroutine(crossfadeCoroutine);
-            crossfadeCoroutine = null;
-        }
-
-        if (!isActiveAndEnabled)
-        {
-            AudioSource activeSource = isUsingSourceA ? bgmSourceA : bgmSourceB;
-            AudioSource otherSource = isUsingSourceA ? bgmSourceB : bgmSourceA;
-            if (otherSource != null) { otherSource.volume = 0f; otherSource.Stop(); }
-            if (activeSource != null)
+            EventDescription desc = RuntimeManager.GetEventDescription(eventRef.Guid);
+            if (desc.isValid() && desc.getLength(out int lengthMs) == FMOD.RESULT.OK)
             {
-                activeSource.clip = clip;
-                activeSource.volume = GetTargetBgmVolume();
-                activeSource.Play();
+                return lengthMs / 1000f;
             }
-            return;
         }
-
-        crossfadeCoroutine = StartCoroutine(CrossfadeRoutine(clip, duration));
+        catch (Exception)
+        {
+        }
+        return 0f;
     }
 
-    private float GetTargetBgmVolume()
+    public void PlayBGM(string eventPath, float fadeDuration = -1f)
     {
-        return GetEffectiveBgmScale();
+        EventReference evRef = ResolveEventByPath(eventPath);
+        PlayBGM(evRef, fadeDuration);
     }
 
-    private IEnumerator CrossfadeRoutine(AudioClip newClip, float duration)
+    public void PlayBGM(EventReference eventRef, float fadeDuration = -1f)
     {
-        AudioSource activeSource = isUsingSourceA ? bgmSourceA : bgmSourceB;
-        AudioSource targetSource = isUsingSourceA ? bgmSourceB : bgmSourceA;
+        EventReference resolved = ResolveEventReference(eventRef, null);
+        if (resolved.Guid.IsNull) return;
 
-        targetSource.clip = newClip;
-        targetSource.volume = 0f;
-        targetSource.Play();
+        if (currentBgmEventGuid.Equals(resolved.Guid) && IsPlaying()) return;
 
-        float startActiveVol = activeSource.volume;
-        float timer = 0f;
-
-        if (duration <= 0.05f)
+        if (!vcaMaster.isValid() || !vcaBgm.isValid() || !vcaSfx.isValid() || !masterBus.isValid())
         {
-            activeSource.volume = 0f;
-            activeSource.Stop();
-            targetSource.volume = GetTargetBgmVolume();
-        }
-        else
-        {
-            while (timer < duration)
-            {
-                timer += Time.unscaledDeltaTime;
-                float progress = Mathf.Clamp01(timer / duration);
-                float liveTargetMax = GetTargetBgmVolume();
-
-                activeSource.volume = Mathf.Lerp(startActiveVol, 0f, progress);
-                targetSource.volume = Mathf.Lerp(0f, liveTargetMax, progress);
-
-                yield return null;
-            }
-
-            activeSource.volume = 0f;
-            activeSource.Stop();
-            targetSource.volume = GetTargetBgmVolume();
+            TryInitializeControls();
+            UpdateVolume(restartAmbient: false);
         }
 
-        isUsingSourceA = !isUsingSourceA;
-        crossfadeCoroutine = null;
+        // FMOD Studio's AHDSR on each BGM event handles fade-out and fade-in natively
+        STOP_MODE stopMode = Mathf.Approximately(fadeDuration, 0f) ? STOP_MODE.IMMEDIATE : STOP_MODE.ALLOWFADEOUT;
+        ReleaseEventInstance(ref activeBgmInstance, stopMode);
+
+        try
+        {
+            activeBgmInstance = RuntimeManager.CreateInstance(resolved);
+            activeBgmInstance.start();
+            currentBgmEventGuid = resolved.Guid;
+        }
+        catch (Exception)
+        {
+            activeBgmInstance = default;
+            currentBgmEventGuid = default;
+        }
     }
 
     public void StopMusic(float fadeDuration = 0.8f)
     {
-        currentBGMClip = null;
+        currentBgmEventGuid = default;
         backgroundChangeTime = -1f;
-        if (bgmSourceA == null || bgmSourceB == null) return;
 
-        if (crossfadeCoroutine != null)
-        {
-            StopCoroutine(crossfadeCoroutine);
-            crossfadeCoroutine = null;
-        }
-        if (fadeOutCoroutine != null)
-        {
-            StopCoroutine(fadeOutCoroutine);
-            fadeOutCoroutine = null;
-        }
-
-        if (!isActiveAndEnabled)
-        {
-            if (bgmSourceA != null) { bgmSourceA.volume = 0f; bgmSourceA.Stop(); }
-            if (bgmSourceB != null) { bgmSourceB.volume = 0f; bgmSourceB.Stop(); }
-            return;
-        }
-
-        fadeOutCoroutine = StartCoroutine(FadeOutAllMusic(fadeDuration));
-    }
-
-    private IEnumerator FadeOutAllMusic(float duration)
-    {
-        float startA = bgmSourceA != null ? bgmSourceA.volume : 0f;
-        float startB = bgmSourceB != null ? bgmSourceB.volume : 0f;
-        float timer = 0f;
-
-        if (duration > 0.01f)
-        {
-            while (timer < duration)
-            {
-                timer += Time.unscaledDeltaTime;
-                float t = Mathf.Clamp01(timer / duration);
-                if (bgmSourceA != null) bgmSourceA.volume = Mathf.Lerp(startA, 0f, t);
-                if (bgmSourceB != null) bgmSourceB.volume = Mathf.Lerp(startB, 0f, t);
-                yield return null;
-            }
-        }
-
-        if (bgmSourceA != null) { bgmSourceA.volume = 0f; bgmSourceA.Stop(); }
-        if (bgmSourceB != null) { bgmSourceB.volume = 0f; bgmSourceB.Stop(); }
-        fadeOutCoroutine = null;
+        STOP_MODE stopMode = fadeDuration <= 0.01f ? STOP_MODE.IMMEDIATE : STOP_MODE.ALLOWFADEOUT;
+        ReleaseEventInstance(ref activeBgmInstance, stopMode);
     }
 
     public void PauseMusic()
     {
-        if (bgmSourceA != null) bgmSourceA.Pause();
-        if (bgmSourceB != null) bgmSourceB.Pause();
+        if (activeBgmInstance.isValid()) activeBgmInstance.setPaused(true);
     }
 
     public void ResumeMusic()
     {
-        if (bgmSourceA != null) bgmSourceA.UnPause();
-        if (bgmSourceB != null) bgmSourceB.UnPause();
+        if (activeBgmInstance.isValid()) activeBgmInstance.setPaused(false);
     }
 
     public bool IsPlaying()
     {
-        return (bgmSourceA != null && bgmSourceA.isPlaying) || (bgmSourceB != null && bgmSourceB.isPlaying);
+        return IsInstancePlaying(activeBgmInstance);
+    }
+
+    private static bool IsInstancePlaying(EventInstance instance)
+    {
+        if (!instance.isValid()) return false;
+        if (instance.getPlaybackState(out PLAYBACK_STATE state) != FMOD.RESULT.OK) return false;
+        return state == PLAYBACK_STATE.PLAYING || state == PLAYBACK_STATE.STARTING;
     }
     #endregion
 
     #region SFX, Jingles & TriggerSound Router
-    private Coroutine jingleCoroutine;
-    private System.Action pendingJingleCallback;
-
     public void PlayVictoryJingle(float maxDuration = 5.5f, float fadeDuration = 0.5f, bool resumeDungeonAfter = true)
     {
         StopMusic(0.3f);
-        PlayTimedJingle(meVictory, maxDuration, fadeDuration, onComplete: () =>
+        EventReference evRef = ResolveEventReference(meVictory, EventMeVictory);
+        PlayTimedJingle(evRef, maxDuration, fadeDuration, onComplete: () =>
         {
-            if (resumeDungeonAfter && currentBGMClip == null)
+            if (resumeDungeonAfter && currentBgmEventGuid.IsNull)
             {
                 PlayBackgroundAmbient(1.5f);
             }
@@ -886,85 +789,107 @@ public class AudioManager : MonoBehaviour
     public void PlayDefeatJingle(float maxDuration = 4.5f, float fadeDuration = 0.5f)
     {
         StopMusic(0.3f);
-        PlayTimedJingle(meDefeat, maxDuration, fadeDuration);
+        EventReference evRef = ResolveEventReference(meDefeat, EventMeDefeat);
+        PlayTimedJingle(evRef, maxDuration, fadeDuration);
     }
 
     public void PlayNewDayJingle(float maxDuration = 3.5f, float fadeDuration = 0.4f)
     {
-        PlayTimedJingle(meNewDay, maxDuration, fadeDuration);
+        EventReference evRef = ResolveEventReference(meNewDay, EventMeNewDay);
+        PlayTimedJingle(evRef, maxDuration, fadeDuration);
     }
 
     public void PlayChestRewardSFX(float maxDuration = 2.5f, float fadeDuration = 0.3f)
     {
-        PlayTimedJingle(sfxChestReward, maxDuration, fadeDuration);
+        EventReference evRef = ResolveEventReference(sfxChestReward, EventSfxChestReward);
+        PlayTimedJingle(evRef, maxDuration, fadeDuration);
     }
 
-    public void PlayTimedJingle(AudioClip clip, float duration, float fadeDuration = 0.4f, System.Action onComplete = null)
+    public void PlayTimedJingle(string eventPath, float duration, float fadeDuration = 0.4f, Action onComplete = null)
     {
-        if (clip == null || !isActiveAndEnabled)
+        EventReference evRef = ResolveEventByPath(eventPath);
+        PlayTimedJingle(evRef, duration, fadeDuration, onComplete);
+    }
+
+    public void PlayTimedJingle(EventReference eventRef, float duration, float fadeDuration = 0.4f, Action onComplete = null)
+    {
+        EventReference resolved = ResolveEventReference(eventRef, null);
+        if (resolved.Guid.IsNull || !isActiveAndEnabled)
         {
             onComplete?.Invoke();
             return;
         }
 
-        if (jingleSource != null && jingleSource.isPlaying && jingleSource.clip == clip)
+        if (IsInstancePlaying(activeJingleInstance) && currentJingleEventGuid.Equals(resolved.Guid))
         {
             if (onComplete != null) pendingJingleCallback += onComplete;
             return;
-        }
-
-        if (jingleSource == null)
-        {
-            InitializeAudioSources();
         }
 
         if (jingleCoroutine != null)
         {
             StopCoroutine(jingleCoroutine);
             jingleCoroutine = null;
-            var interruptedCallback = pendingJingleCallback;
+            ReleaseEventInstance(ref activeJingleInstance, STOP_MODE.ALLOWFADEOUT);
+            currentJingleEventGuid = default;
+
+            Action interruptedCallback = pendingJingleCallback;
             pendingJingleCallback = null;
             interruptedCallback?.Invoke();
         }
 
+        EventInstance instance;
+        try
+        {
+            instance = RuntimeManager.CreateInstance(resolved);
+        }
+        catch (Exception)
+        {
+            onComplete?.Invoke();
+            return;
+        }
+
+        activeJingleInstance = instance;
+        currentJingleEventGuid = resolved.Guid;
         pendingJingleCallback = onComplete;
-        jingleCoroutine = StartCoroutine(TimedJingleRoutine(clip, duration, fadeDuration));
+        jingleCoroutine = StartCoroutine(TimedJingleRoutine(duration, fadeDuration));
     }
 
-    private IEnumerator TimedJingleRoutine(AudioClip clip, float duration, float fadeDuration)
+    private IEnumerator TimedJingleRoutine(float duration, float fadeDuration)
     {
-        jingleSource.clip = clip;
-        float maxVol = GetEffectiveSfxScale();
-        jingleSource.volume = maxVol;
-        jingleSource.Play();
-
-        float playDuration = Mathf.Max(0.1f, duration - fadeDuration);
-        float waitElapsed = 0f;
-        while (waitElapsed < playDuration)
+        if (activeJingleInstance.isValid())
         {
-            waitElapsed += Time.unscaledDeltaTime;
+            activeJingleInstance.start();
+        }
+
+        float playBudget = Mathf.Max(0.1f, duration - Mathf.Max(0f, fadeDuration));
+        float elapsed = 0f;
+        while (elapsed < playBudget && activeJingleInstance.isValid())
+        {
+            if (activeJingleInstance.getPlaybackState(out PLAYBACK_STATE state) == FMOD.RESULT.OK
+                && state == PLAYBACK_STATE.STOPPED)
+            {
+                break;
+            }
+
+            elapsed += Time.unscaledDeltaTime;
             yield return null;
         }
 
-        float timer = 0f;
-        while (timer < fadeDuration)
-        {
-            timer += Time.unscaledDeltaTime;
-            jingleSource.volume = Mathf.Lerp(maxVol, 0f, Mathf.Clamp01(timer / Mathf.Max(0.01f, fadeDuration)));
-            yield return null;
-        }
-
-        jingleSource.volume = 0f;
-        jingleSource.Stop();
+        // FMOD Studio's AHDSR release handles the smooth jingle fade-out natively
+        STOP_MODE stopMode = fadeDuration <= 0.01f ? STOP_MODE.IMMEDIATE : STOP_MODE.ALLOWFADEOUT;
+        ReleaseEventInstance(ref activeJingleInstance, stopMode);
+        currentJingleEventGuid = default;
         jingleCoroutine = null;
 
-        var completedCallback = pendingJingleCallback;
+        Action completedCallback = pendingJingleCallback;
         pendingJingleCallback = null;
         completedCallback?.Invoke();
     }
 
     /// <summary>
-    /// Plays any TriggerSound by enum, supporting both Duck (sfxSource) and Non-Duck (triggerNotDuckSource) routing.
+    /// Triggers any semantic sound via FMOD Studio. Bus ducking, volume balance, and pitch variation
+    /// are authored inside FMOD Studio; optional override parameters remain supported for callers.
     /// </summary>
     public void PlayTriggerSound(TriggerSound sound, bool isDuck = true, float volumeScale = 1f, float pitchMin = 1f, float pitchMax = 1f)
     {
@@ -984,128 +909,129 @@ public class AudioManager : MonoBehaviour
                 return;
         }
 
-        AudioClip clip = ResolveClipForTrigger(sound);
-        if (isMuted || clip == null) return;
-        if (sfxSource == null || triggerNotDuckSource == null) InitializeAudioSources();
+        EventReference eventRef = ResolveEventForTrigger(sound);
+        if (isMuted || eventRef.Guid.IsNull) return;
 
-        AudioSource source = isDuck ? sfxSource : triggerNotDuckSource;
-        if (source == null) return;
-
-        source.loop = false;
-        source.pitch = (Mathf.Approximately(pitchMin, 1f) && Mathf.Approximately(pitchMax, 1f))
-            ? 1f
-            : Random.Range(pitchMin, pitchMax);
-
-        source.volume = GetEffectiveSfxScale();
-        source.PlayOneShot(clip, Mathf.Clamp01(volumeScale));
-
-        if (isDuck && IsSoftwareDuckingActive())
-        {
-            TriggerBgmDuck(Mathf.Clamp(clip.length, 0.12f, 0.55f));
-        }
+        PlaySFX(eventRef, volumeScale, pitchMin, pitchMax);
     }
 
-    private AudioClip ResolveClipForTrigger(TriggerSound sound)
+    private EventReference ResolveEventForTrigger(TriggerSound sound)
     {
         return sound switch
         {
-            TriggerSound.ClickUI => sfxUIClick,
-            TriggerSound.HoverUI => sfxUIHover,
-            TriggerSound.ClickDialog => sfxDialogueBlip,
-            TriggerSound.AttackSlash => sfxAttackSlash,
-            TriggerSound.AttackCrit => sfxAttackCrit,
-            TriggerSound.PlayerHurt => sfxPlayerHurt,
-            TriggerSound.EnemyHurt => sfxEnemyHurt,
-            TriggerSound.EnemyDeath => sfxEnemyDeath,
-            TriggerSound.Defend => sfxDefend,
-            TriggerSound.EatHeal => sfxEatHeal,
-            TriggerSound.FarmPlant => sfxFarmPlant,
-            TriggerSound.FarmHarvest => sfxFarmHarvest,
-            TriggerSound.ChestOpen => sfxChestOpen,
-            TriggerSound.ChestClose => sfxChestClose,
-            TriggerSound.ChestReward => sfxChestReward,
-            TriggerSound.CookStart => sfxCookStart,
-            TriggerSound.CookComplete => sfxCookComplete,
-            TriggerSound.CoinTrade => sfxCoinTrade,
-            TriggerSound.Pickup => sfxPickup,
-            TriggerSound.ProjectileShoot => sfxProjectileShoot,
-            TriggerSound.Buff => sfxBuff,
-            TriggerSound.Debuff => sfxDebuff,
-            TriggerSound.CampRest => sfxCampRest,
-            TriggerSound.Footstep => sfxFootstep,
-            TriggerSound.Win => meVictory,
-            TriggerSound.Fail => meDefeat,
-            TriggerSound.NewDay => meNewDay,
-            _ => null
+            TriggerSound.ClickUI => ResolveEventReference(sfxUIClick, EventSfxUIClick),
+            TriggerSound.HoverUI => ResolveEventReference(sfxUIHover, EventSfxUIHover),
+            TriggerSound.ClickDialog => ResolveEventReference(sfxDialogueBlip, EventSfxDialogueBlip),
+            TriggerSound.AttackSlash => ResolveEventReference(sfxAttackSlash, EventSfxAttackSlash),
+            TriggerSound.AttackCrit => ResolveEventReference(sfxAttackCrit, EventSfxAttackCrit),
+            TriggerSound.PlayerHurt => ResolveEventReference(sfxPlayerHurt, EventSfxPlayerHurt),
+            TriggerSound.EnemyHurt => ResolveEventReference(sfxEnemyHurt, EventSfxEnemyHurt),
+            TriggerSound.EnemyDeath => ResolveEventReference(sfxEnemyDeath, EventSfxEnemyDeath),
+            TriggerSound.Defend => ResolveEventReference(sfxDefend, EventSfxDefend),
+            TriggerSound.EatHeal => ResolveEventReference(sfxEatHeal, EventSfxEatHeal),
+            TriggerSound.FarmPlant => ResolveEventReference(sfxFarmPlant, EventSfxFarmPlant),
+            TriggerSound.FarmHarvest => ResolveEventReference(sfxFarmHarvest, EventSfxFarmHarvest),
+            TriggerSound.ChestOpen => ResolveEventReference(sfxChestOpen, EventSfxChestOpen),
+            TriggerSound.ChestClose => ResolveEventReference(sfxChestClose, EventSfxChestClose),
+            TriggerSound.ChestReward => ResolveEventReference(sfxChestReward, EventSfxChestReward),
+            TriggerSound.CookStart => ResolveEventReference(sfxCookStart, EventSfxCookStart),
+            TriggerSound.CookComplete => ResolveEventReference(sfxCookComplete, EventSfxCookComplete),
+            TriggerSound.CoinTrade => ResolveEventReference(sfxCoinTrade, EventSfxCoinTrade),
+            TriggerSound.Pickup => ResolveEventReference(sfxPickup, EventSfxPickup),
+            TriggerSound.ProjectileShoot => ResolveEventReference(sfxProjectileShoot, EventSfxProjectileShoot),
+            TriggerSound.Buff => ResolveEventReference(sfxBuff, EventSfxBuff),
+            TriggerSound.Debuff => ResolveEventReference(sfxDebuff, EventSfxDebuff),
+            TriggerSound.CampRest => ResolveEventReference(sfxCampRest, EventSfxCampRest),
+            TriggerSound.Footstep => ResolveEventReference(sfxFootstep, EventSfxFootstep),
+            TriggerSound.Win => ResolveEventReference(meVictory, EventMeVictory),
+            TriggerSound.Fail => ResolveEventReference(meDefeat, EventMeDefeat),
+            TriggerSound.NewDay => ResolveEventReference(meNewDay, EventMeNewDay),
+            _ => default
         };
     }
 
-    private void TriggerBgmDuck(float holdDuration)
+    public void PlaySFX(string eventPath, float volumeScale = 1f, float pitchMin = 1f, float pitchMax = 1f)
     {
-        float targetUntil = Time.unscaledTime + holdDuration;
-        if (targetUntil > duckUntilUnscaledTime)
-        {
-            duckUntilUnscaledTime = targetUntil;
-        }
-        needsDuckVolumeSync = true;
+        EventReference evRef = ResolveEventByPath(eventPath);
+        PlaySFX(evRef, volumeScale, pitchMin, pitchMax);
     }
 
-    public void PlaySFX(AudioClip clip, float volumeScale = 1f, float pitchMin = 1f, float pitchMax = 1f)
+    public void PlaySFX(EventReference eventRef, float volumeScale = 1f, float pitchMin = 1f, float pitchMax = 1f)
     {
-        if (isMuted || clip == null) return;
-        if (sfxSource == null) InitializeAudioSources();
+        EventReference resolved = ResolveEventReference(eventRef, null);
+        if (isMuted || resolved.Guid.IsNull) return;
 
-        sfxSource.pitch = (Mathf.Approximately(pitchMin, 1f) && Mathf.Approximately(pitchMax, 1f))
-            ? 1f
-            : Random.Range(pitchMin, pitchMax);
+        bool hasCustomVolume = !Mathf.Approximately(volumeScale, 1f);
+        bool hasCustomPitch = !Mathf.Approximately(pitchMin, 1f) || !Mathf.Approximately(pitchMax, 1f);
 
-        sfxSource.volume = GetEffectiveSfxScale();
-        sfxSource.PlayOneShot(clip, Mathf.Clamp01(volumeScale));
+        try
+        {
+            if (!hasCustomVolume && !hasCustomPitch)
+            {
+                RuntimeManager.PlayOneShot(resolved);
+                return;
+            }
+
+            EventInstance instance = RuntimeManager.CreateInstance(resolved);
+            if (hasCustomVolume)
+            {
+                instance.setVolume(Mathf.Clamp01(volumeScale));
+            }
+            if (hasCustomPitch)
+            {
+                instance.setPitch(UnityEngine.Random.Range(pitchMin, pitchMax));
+            }
+
+            instance.start();
+            instance.release();
+        }
+        catch (Exception)
+        {
+        }
     }
 
     public void PlayUIClick()
     {
         if (Time.unscaledTime - lastClickSfxTime < 0.04f) return;
         lastClickSfxTime = Time.unscaledTime;
-        PlayTriggerSound(TriggerSound.ClickUI, isDuck: false, 0.75f, 0.96f, 1.04f);
+        PlayTriggerSound(TriggerSound.ClickUI, isDuck: false);
     }
 
     public void PlayUIHover()
     {
         if (Time.unscaledTime - lastHoverSfxTime < 0.045f) return;
         lastHoverSfxTime = Time.unscaledTime;
-        PlayTriggerSound(TriggerSound.HoverUI, isDuck: false, 0.45f, 0.98f, 1.03f);
+        PlayTriggerSound(TriggerSound.HoverUI, isDuck: false);
     }
 
     public void PlayAttackSFX(bool isCrit = false)
     {
-        TriggerSound sound = isCrit && sfxAttackCrit != null ? TriggerSound.AttackCrit : TriggerSound.AttackSlash;
-        PlayTriggerSound(sound, isDuck: true, isCrit ? 0.95f : 0.85f, 0.93f, 1.07f);
+        PlayTriggerSound(isCrit ? TriggerSound.AttackCrit : TriggerSound.AttackSlash, isDuck: true);
     }
 
-    public void PlayPlayerHurtSFX() => PlayTriggerSound(TriggerSound.PlayerHurt, isDuck: true, 0.9f, 0.94f, 1.06f);
-    public void PlayEnemyHurtSFX() => PlayTriggerSound(TriggerSound.EnemyHurt, isDuck: false, 0.85f, 0.92f, 1.08f);
-    public void PlayEnemyDeathSFX() => PlayTriggerSound(TriggerSound.EnemyDeath, isDuck: true, 0.9f, 0.95f, 1.05f);
-    public void PlayDefendSFX() => PlayTriggerSound(TriggerSound.Defend, isDuck: true, 0.85f, 0.95f, 1.05f);
-    public void PlayEatHealSFX() => PlayTriggerSound(TriggerSound.EatHeal, isDuck: true, 0.85f, 0.97f, 1.03f);
-    public void PlayPlantSFX() => PlayTriggerSound(TriggerSound.FarmPlant, isDuck: false, 0.8f, 0.92f, 1.08f);
-    public void PlayHarvestSFX() => PlayTriggerSound(TriggerSound.FarmHarvest, isDuck: true, 0.85f, 0.95f, 1.05f);
-    public void PlayChestOpenSFX() => PlayTriggerSound(TriggerSound.ChestOpen, isDuck: true, 0.85f, 0.97f, 1.03f);
-    public void PlayChestCloseSFX() => PlayTriggerSound(TriggerSound.ChestClose, isDuck: false, 0.8f, 0.96f, 1.04f);
-    public void PlayCookStartSFX() => PlayTriggerSound(TriggerSound.CookStart, isDuck: true, 0.8f, 0.95f, 1.05f);
-    public void PlayCookCompleteSFX() => PlayTriggerSound(TriggerSound.CookComplete, isDuck: true, 0.9f);
-    public void PlayTradeSFX() => PlayTriggerSound(TriggerSound.CoinTrade, isDuck: true, 0.85f, 0.96f, 1.04f);
-    public void PlayPickupSFX() => PlayTriggerSound(TriggerSound.Pickup, isDuck: false, 0.8f, 0.96f, 1.04f);
-    public void PlayProjectileShootSFX() => PlayTriggerSound(TriggerSound.ProjectileShoot, isDuck: false, 0.8f, 0.92f, 1.08f);
-    public void PlayBuffSFX() => PlayTriggerSound(TriggerSound.Buff, isDuck: true, 0.8f, 0.97f, 1.03f);
-    public void PlayDebuffSFX() => PlayTriggerSound(TriggerSound.Debuff, isDuck: true, 0.8f, 0.95f, 1.05f);
-    public void PlayCampRestSFX() => PlayTriggerSound(TriggerSound.CampRest, isDuck: true, 0.85f);
+    public void PlayPlayerHurtSFX() => PlayTriggerSound(TriggerSound.PlayerHurt, isDuck: true);
+    public void PlayEnemyHurtSFX() => PlayTriggerSound(TriggerSound.EnemyHurt, isDuck: false);
+    public void PlayEnemyDeathSFX() => PlayTriggerSound(TriggerSound.EnemyDeath, isDuck: true);
+    public void PlayDefendSFX() => PlayTriggerSound(TriggerSound.Defend, isDuck: true);
+    public void PlayEatHealSFX() => PlayTriggerSound(TriggerSound.EatHeal, isDuck: true);
+    public void PlayPlantSFX() => PlayTriggerSound(TriggerSound.FarmPlant, isDuck: false);
+    public void PlayHarvestSFX() => PlayTriggerSound(TriggerSound.FarmHarvest, isDuck: true);
+    public void PlayChestOpenSFX() => PlayTriggerSound(TriggerSound.ChestOpen, isDuck: true);
+    public void PlayChestCloseSFX() => PlayTriggerSound(TriggerSound.ChestClose, isDuck: false);
+    public void PlayCookStartSFX() => PlayTriggerSound(TriggerSound.CookStart, isDuck: true);
+    public void PlayCookCompleteSFX() => PlayTriggerSound(TriggerSound.CookComplete, isDuck: true);
+    public void PlayTradeSFX() => PlayTriggerSound(TriggerSound.CoinTrade, isDuck: true);
+    public void PlayPickupSFX() => PlayTriggerSound(TriggerSound.Pickup, isDuck: false);
+    public void PlayProjectileShootSFX() => PlayTriggerSound(TriggerSound.ProjectileShoot, isDuck: false);
+    public void PlayBuffSFX() => PlayTriggerSound(TriggerSound.Buff, isDuck: true);
+    public void PlayDebuffSFX() => PlayTriggerSound(TriggerSound.Debuff, isDuck: true);
+    public void PlayCampRestSFX() => PlayTriggerSound(TriggerSound.CampRest, isDuck: true);
 
     public void PlayDialogueBlipSFX()
     {
         if (Time.unscaledTime - lastDialogueBlipTime < 0.055f) return;
         lastDialogueBlipTime = Time.unscaledTime;
-        PlayTriggerSound(TriggerSound.ClickDialog, isDuck: false, 0.45f, 0.92f, 1.12f);
+        PlayTriggerSound(TriggerSound.ClickDialog, isDuck: false);
     }
 
     public void PlayFootstepSFX(bool isSprinting = false)
@@ -1113,44 +1039,28 @@ public class AudioManager : MonoBehaviour
         float interval = isSprinting ? 0.24f : 0.35f;
         if (Time.time - lastFootstepTime < interval) return;
         lastFootstepTime = Time.time;
-        PlayTriggerSound(TriggerSound.Footstep, isDuck: false, isSprinting ? 0.50f : 0.38f, 0.88f, 1.14f);
+        PlayTriggerSound(TriggerSound.Footstep, isDuck: false, volumeScale: isSprinting ? 1f : 0.75f);
     }
     #endregion
 
-    private void ApplyActiveBgmDuckVolume()
+    private void ReleaseAllInstances()
     {
-        if (crossfadeCoroutine != null || fadeOutCoroutine != null) return;
-        float targetBGM = GetTargetBgmVolume();
-        if (isUsingSourceA)
-        {
-            if (bgmSourceA != null) bgmSourceA.volume = targetBGM;
-        }
-        else
-        {
-            if (bgmSourceB != null) bgmSourceB.volume = targetBGM;
-        }
+        ReleaseEventInstance(ref activeBgmInstance, STOP_MODE.IMMEDIATE);
+        ReleaseEventInstance(ref activeJingleInstance, STOP_MODE.IMMEDIATE);
+        currentBgmEventGuid = default;
+        currentJingleEventGuid = default;
     }
 
-    private void ApplyVolumeUpdates()
+    private static void ReleaseEventInstance(ref EventInstance instance, STOP_MODE stopMode = STOP_MODE.IMMEDIATE)
     {
-        if (crossfadeCoroutine == null && fadeOutCoroutine == null)
+        if (!instance.isValid())
         {
-            float targetBGM = GetTargetBgmVolume();
-            if (isUsingSourceA)
-            {
-                if (bgmSourceA != null) bgmSourceA.volume = targetBGM;
-                if (bgmSourceB != null) bgmSourceB.volume = 0f;
-            }
-            else
-            {
-                if (bgmSourceB != null) bgmSourceB.volume = targetBGM;
-                if (bgmSourceA != null) bgmSourceA.volume = 0f;
-            }
+            instance = default;
+            return;
         }
 
-        float targetSfx = GetEffectiveSfxScale();
-        if (sfxSource != null) sfxSource.volume = targetSfx;
-        if (triggerNotDuckSource != null) triggerNotDuckSource.volume = targetSfx;
-        if (jingleSource != null) jingleSource.volume = targetSfx;
+        instance.stop(stopMode);
+        instance.release();
+        instance = default;
     }
 }

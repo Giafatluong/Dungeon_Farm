@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<objects serializationModel="Studio.02.03.00">
+	<object class="MixerGroup" id="{84ab02f2-7af6-4841-818f-8aadc7ff622e}">
+		<property name="name">
+			<value>Ducking</value>
+		</property>
+		<relationship name="effectChain">
+			<destination>{04515ad1-8897-45d3-b99e-608d525266af}</destination>
+		</relationship>
+		<relationship name="panner">
+			<destination>{300d79cb-91af-41d9-bd58-53eef80147de}</destination>
+		</relationship>
+		<relationship name="output">
+			<destination>{3ac81d45-b17e-4bd3-8ade-5eff69d2b702}</destination>
+		</relationship>
+	</object>
+	<object class="MixerBusEffectChain" id="{04515ad1-8897-45d3-b99e-608d525266af}">
+		<relationship name="effects">
+			<destination>{200ba5f0-56ba-4463-a58a-97257b79ea27}</destination>
+			<destination>{df8ef7a9-18bd-4504-9996-6b950046a393}</destination>
+		</relationship>
+	</object>
+	<object class="MixerBusPanner" id="{300d79cb-91af-41d9-bd58-53eef80147de}" />
+	<object class="MixerBusFader" id="{200ba5f0-56ba-4463-a58a-97257b79ea27}" />
+	<object class="Sidechain" id="{df8ef7a9-18bd-4504-9996-6b950046a393}" />
+</objects>

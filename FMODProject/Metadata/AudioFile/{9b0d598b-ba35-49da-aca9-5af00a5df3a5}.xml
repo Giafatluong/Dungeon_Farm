@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<objects serializationModel="Studio.02.03.00">
+	<object class="AudioFile" id="{9b0d598b-ba35-49da-aca9-5af00a5df3a5}">
+		<property name="assetPath">
+			<value>SFX_Chest_Open.wav</value>
+		</property>
+		<property name="frequencyInKHz">
+			<value>44.0999985</value>
+		</property>
+		<property name="channelCount">
+			<value>1</value>
+		</property>
+		<property name="length">
+			<value>0.28000000000000003</value>
+		</property>
+		<relationship name="masterAssetFolder">
+			<destination>{5eaf683e-21dd-4461-b107-1f749c6eb245}</destination>
+		</relationship>
+	</object>
+</objects>

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<objects serializationModel="Studio.02.03.00">
+	<object class="AudioFile" id="{b10eeb45-4eca-4776-863e-d45c65a94c59}">
+		<property name="assetPath">
+			<value>BGM_Cooking.wav</value>
+		</property>
+		<property name="isStreaming">
+			<value>true</value>
+		</property>
+		<property name="frequencyInKHz">
+			<value>44.0999985</value>
+		</property>
+		<property name="channelCount">
+			<value>1</value>
+		</property>
+		<property name="length">
+			<value>16</value>
+		</property>
+		<relationship name="masterAssetFolder">
+			<destination>{5eaf683e-21dd-4461-b107-1f749c6eb245}</destination>
+		</relationship>
+	</object>
+</objects>

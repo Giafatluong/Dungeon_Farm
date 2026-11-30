@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<objects serializationModel="Studio.02.03.00">
+	<object class="AudioFile" id="{5c71c412-5075-48a3-a44f-0a294f3aa982}">
+		<property name="assetPath">
+			<value>SFX_Cook_Complete.wav</value>
+		</property>
+		<property name="frequencyInKHz">
+			<value>44.0999985</value>
+		</property>
+		<property name="channelCount">
+			<value>1</value>
+		</property>
+		<property name="length">
+			<value>0.41999999999999998</value>
+		</property>
+		<relationship name="masterAssetFolder">
+			<destination>{5eaf683e-21dd-4461-b107-1f749c6eb245}</destination>
+		</relationship>
+	</object>
+</objects>

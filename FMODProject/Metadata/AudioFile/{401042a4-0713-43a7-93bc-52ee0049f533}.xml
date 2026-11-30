@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<objects serializationModel="Studio.02.03.00">
+	<object class="AudioFile" id="{401042a4-0713-43a7-93bc-52ee0049f533}">
+		<property name="assetPath">
+			<value>BGM_Merchant.wav</value>
+		</property>
+		<property name="isStreaming">
+			<value>true</value>
+		</property>
+		<property name="frequencyInKHz">
+			<value>44.0999985</value>
+		</property>
+		<property name="channelCount">
+			<value>1</value>
+		</property>
+		<property name="length">
+			<value>17.454535147392289</value>
+		</property>
+		<relationship name="masterAssetFolder">
+			<destination>{5eaf683e-21dd-4461-b107-1f749c6eb245}</destination>
+		</relationship>
+	</object>
+</objects>
