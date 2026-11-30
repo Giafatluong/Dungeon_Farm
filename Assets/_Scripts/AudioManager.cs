@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using FMOD.Studio;
 using FMODUnity;
 using UnityEngine;
@@ -65,6 +66,7 @@ public class AudioManager : MonoBehaviour
 {
     private static AudioManager _instance;
     private static bool isQuitting = false;
+    private static readonly HashSet<string> _loggedWarnings = new HashSet<string>();
 
     public static AudioManager Instance
     {
@@ -93,6 +95,7 @@ public class AudioManager : MonoBehaviour
     {
         _instance = null;
         isQuitting = false;
+        _loggedWarnings.Clear();
     }
 
     [Header("FMOD VCA & Master Bus Paths")]
@@ -214,6 +217,7 @@ public class AudioManager : MonoBehaviour
     private BackgroundTrack currentTrack = BackgroundTrack.Farm;
 
     private Coroutine jingleCoroutine;
+    private Coroutine waitForBanksCoroutine;
     private Action pendingJingleCallback;
 
     private bool isMuted = false;
@@ -277,6 +281,21 @@ public class AudioManager : MonoBehaviour
     public void SetSFXVolume(float volume) => SFXVolume = volume;
     public void ToggleMute() => IsMuted = !IsMuted;
 
+    /// <summary>
+    /// Updates master volume immediately during continuous UI slider dragging without forcing a disk flush every frame.
+    /// Call PlayerPrefs.Save() on pointer release or when leaving settings.
+    /// </summary>
+    public void SetMasterVolumeLive(float volume, bool saveToDisk = false)
+    {
+        float clamped = Mathf.Clamp01(volume);
+        masterVolume = clamped;
+        isMuted = clamped <= 0.001f;
+        PlayerPrefs.SetFloat(MasterVolKey, masterVolume);
+        PlayerPrefs.SetInt(MutedKey, isMuted ? 1 : 0);
+        if (saveToDisk) PlayerPrefs.Save();
+        UpdateVolume(restartAmbient: false);
+    }
+
     private void Awake()
     {
         if (_instance != null && _instance != this)
@@ -328,9 +347,15 @@ public class AudioManager : MonoBehaviour
 
     private void Start()
     {
-        if (currentBgmEventGuid.IsNull)
+        if (!currentBgmEventGuid.IsNull) return;
+
+        if (AreBanksReady())
         {
             PlayBackgroundAmbient();
+        }
+        else if (waitForBanksCoroutine == null && isActiveAndEnabled)
+        {
+            waitForBanksCoroutine = StartCoroutine(WaitForBanksAndStartAmbient());
         }
     }
 
@@ -395,6 +420,10 @@ public class AudioManager : MonoBehaviour
         if (masterBus.isValid())
         {
             masterBus.setMute(isMuted);
+            if (!vcaMaster.isValid())
+            {
+                masterBus.setVolume(isMuted ? 0f : masterVolume);
+            }
         }
 
         if (vcaMaster.isValid())
@@ -418,35 +447,94 @@ public class AudioManager : MonoBehaviour
         }
     }
 
+    private static bool AreBanksReady()
+    {
+        try
+        {
+            return RuntimeManager.HaveAllBanksLoaded;
+        }
+        catch (Exception)
+        {
+            return false;
+        }
+    }
+
+    private IEnumerator WaitForBanksAndStartAmbient()
+    {
+        float elapsed = 0f;
+        while (!AreBanksReady() && elapsed < 5f)
+        {
+            elapsed += Time.unscaledDeltaTime;
+            yield return null;
+        }
+
+        waitForBanksCoroutine = null;
+        TryInitializeControls();
+        UpdateVolume(restartAmbient: false);
+
+        if (currentBgmEventGuid.IsNull && AreBanksReady())
+        {
+            PlayBackgroundAmbient();
+        }
+        else if (!AreBanksReady())
+        {
+            LogWarningOnce("banks_timeout", "Timed out waiting for FMOD banks to load after 5s.");
+        }
+    }
+
+    private static void LogWarningOnce(string key, string message)
+    {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        if (_loggedWarnings.Add(key))
+        {
+            Debug.LogWarning($"[AudioManager] {message}");
+        }
+#endif
+    }
+
     private void TryInitializeControls()
     {
+        bool banksReady = AreBanksReady();
+
         try
         {
             if (!string.IsNullOrEmpty(masterVcaPath))
                 vcaMaster = RuntimeManager.GetVCA(masterVcaPath);
         }
-        catch (Exception) { }
+        catch (Exception ex)
+        {
+            if (banksReady) LogWarningOnce($"vca_{masterVcaPath}", $"Failed to get VCA '{masterVcaPath}': {ex.Message}");
+        }
 
         try
         {
             if (!string.IsNullOrEmpty(bgmVcaPath))
                 vcaBgm = RuntimeManager.GetVCA(bgmVcaPath);
         }
-        catch (Exception) { }
+        catch (Exception ex)
+        {
+            if (banksReady) LogWarningOnce($"vca_{bgmVcaPath}", $"Failed to get VCA '{bgmVcaPath}': {ex.Message}");
+        }
 
         try
         {
             if (!string.IsNullOrEmpty(sfxVcaPath))
                 vcaSfx = RuntimeManager.GetVCA(sfxVcaPath);
         }
-        catch (Exception) { }
+        catch (Exception ex)
+        {
+            if (banksReady) LogWarningOnce($"vca_{sfxVcaPath}", $"Failed to get VCA '{sfxVcaPath}': {ex.Message}");
+        }
 
         try
         {
             if (!string.IsNullOrEmpty(masterBusPath))
                 masterBus = RuntimeManager.GetBus(masterBusPath);
         }
-        catch (Exception) { }
+        catch (Exception ex)
+        {
+            if (banksReady) LogWarningOnce($"bus_{masterBusPath}", $"Failed to get Bus '{masterBusPath}': {ex.Message}");
+        }
     }
 
     private void CleanupLegacyAudioSources()
@@ -463,18 +551,25 @@ public class AudioManager : MonoBehaviour
 
     private static void EnsureStudioListener()
     {
-        Camera mainCam = Camera.main;
-        if (mainCam == null) return;
-
-        AudioListener legacyListener = mainCam.GetComponent<AudioListener>();
-        if (legacyListener != null)
+        AudioListener[] legacyListeners = FindObjectsByType<AudioListener>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+        for (int i = 0; i < legacyListeners.Length; i++)
         {
-            Destroy(legacyListener);
+            if (legacyListeners[i] != null)
+            {
+                Destroy(legacyListeners[i]);
+            }
         }
 
-        if (!mainCam.TryGetComponent<StudioListener>(out _))
+        if (FindFirstObjectByType<StudioListener>(FindObjectsInactive.Include) != null)
         {
-            mainCam.gameObject.AddComponent<StudioListener>();
+            return;
+        }
+
+        Camera targetCam = Camera.main ?? FindFirstObjectByType<Camera>();
+        GameObject targetGo = targetCam != null ? targetCam.gameObject : (_instance != null ? _instance.gameObject : null);
+        if (targetGo != null)
+        {
+            targetGo.AddComponent<StudioListener>();
         }
     }
 
@@ -541,10 +636,19 @@ public class AudioManager : MonoBehaviour
             {
                 EventReference resolved = RuntimeManager.PathToEventReference(fallbackPath);
                 if (!resolved.Guid.IsNull) return resolved;
+
+                if (AreBanksReady())
+                {
+                    LogWarningOnce($"missing_event_{fallbackPath}", $"FMOD event not found: '{fallbackPath}'.");
+                }
             }
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            if (AreBanksReady() && !string.IsNullOrEmpty(fallbackPath))
+            {
+                LogWarningOnce($"resolve_err_{fallbackPath}", $"Error resolving FMOD event '{fallbackPath}': {ex.Message}");
+            }
         }
 
         return default;
@@ -556,10 +660,20 @@ public class AudioManager : MonoBehaviour
         try
         {
             EventReference resolved = RuntimeManager.PathToEventReference(eventPath);
-            return resolved.Guid.IsNull ? default : resolved;
+            if (!resolved.Guid.IsNull) return resolved;
+
+            if (AreBanksReady())
+            {
+                LogWarningOnce($"missing_event_{eventPath}", $"FMOD event not found: '{eventPath}'.");
+            }
+            return default;
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            if (AreBanksReady())
+            {
+                LogWarningOnce($"resolve_err_{eventPath}", $"Error resolving FMOD event '{eventPath}': {ex.Message}");
+            }
             return default;
         }
     }
@@ -573,6 +687,15 @@ public class AudioManager : MonoBehaviour
     #region Music Player Methods
     public void PlayBackgroundAmbient(float fadeDuration = -1f)
     {
+        if (!AreBanksReady())
+        {
+            if (waitForBanksCoroutine == null && isActiveAndEnabled)
+            {
+                waitForBanksCoroutine = StartCoroutine(WaitForBanksAndStartAmbient());
+            }
+            return;
+        }
+
         string sceneName = SceneManager.GetActiveScene().name;
         if (sceneName == "MainMenu" || sceneName.Contains("Menu") || sceneName.Contains("Title"))
         {
@@ -733,10 +856,11 @@ public class AudioManager : MonoBehaviour
             activeBgmInstance.start();
             currentBgmEventGuid = resolved.Guid;
         }
-        catch (Exception)
+        catch (Exception ex)
         {
             activeBgmInstance = default;
             currentBgmEventGuid = default;
+            LogWarningOnce($"play_bgm_{resolved.Guid}", $"Failed to play FMOD BGM '{resolved}': {ex.Message}");
         }
     }
 
@@ -843,8 +967,9 @@ public class AudioManager : MonoBehaviour
         {
             instance = RuntimeManager.CreateInstance(resolved);
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            LogWarningOnce($"play_jingle_{resolved.Guid}", $"Failed to create jingle '{resolved}': {ex.Message}");
             onComplete?.Invoke();
             return;
         }
@@ -985,8 +1110,9 @@ public class AudioManager : MonoBehaviour
             instance.start();
             instance.release();
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            LogWarningOnce($"play_sfx_{resolved.Guid}", $"Failed to play FMOD SFX '{resolved}': {ex.Message}");
         }
     }
 

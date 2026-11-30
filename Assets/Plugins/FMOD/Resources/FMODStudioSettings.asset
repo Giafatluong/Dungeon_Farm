@@ -406,7 +406,6 @@ MonoBehaviour:
   MasterBanks:
   - Master
   Banks:
-  - Master
   - BGM
   - SFX
   BanksToLoad: []
