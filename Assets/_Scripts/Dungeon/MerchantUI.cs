@@ -190,11 +190,14 @@ public class MerchantUI : MonoBehaviour
 
         UIEscapeManager.NotifyModalOpened("Merchant");
 
-        int floorNum = ProgressionManager.Instance != null && ProgressionManager.Instance.currentFloor > 0
+        int floorNum = ProgressionManager.Instance != null && ProgressionManager.Instance.currentFloor >= 0
             ? ProgressionManager.Instance.currentFloor
             : 1;
 
-        MerchantEvent.RecordMerchantEncounter(floorNum);
+        if (floorNum > 0)
+        {
+            MerchantEvent.RecordMerchantEncounter(floorNum);
+        }
 
         SubscribeEvents();
 
@@ -208,7 +211,9 @@ public class MerchantUI : MonoBehaviour
         {
             if (subtitleText != null)
             {
-                subtitleText.text = $"Thương Nhân Du Mục Tầng {floorNum} | Thời gian ghé thăm còn: {daysLeft} ngày";
+                subtitleText.text = floorNum == 0
+                    ? "Thương Nhân Du Mục (Hướng Dẫn) | Trao đổi hạt giống & lương thảo"
+                    : $"Thương Nhân Du Mục Tầng {floorNum} | Thời gian ghé thăm còn: {daysLeft} ngày";
                 subtitleText.color = new Color(0.78f, 0.82f, 0.92f);
             }
             SetFeedback("Chào mừng nhà thám hiểm dũng cảm! Hãy xem qua các công thức hiếm, đổi hạt giống hoặc mua lương khô nóng hổi mang theo.");
@@ -394,8 +399,9 @@ public class MerchantUI : MonoBehaviour
                     PlayerStats ps = PlayerStats.Instance != null ? PlayerStats.Instance : FindFirstObjectByType<PlayerStats>();
                     if (ps != null)
                     {
-                        ps.currentHealth = Mathf.Min(ps.maxHealth, ps.currentHealth + 20);
-                        ps.currentHunger = Mathf.Min(ps.maxHunger, ps.currentHunger + 10);
+                        ps.Heal(20);
+                        ps.AddHunger(10);
+                        CombatUI.Instance?.RefreshAll();
                     }
                     Close();
                 });

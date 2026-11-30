@@ -40,6 +40,12 @@ public class Camp : MonoBehaviour
 
     public void OpenCamp(PlayerStats pStats, ItemContainer container, WaveManager wManager)
     {
+        if (ambushTransitionCoroutine != null)
+        {
+            StopCoroutine(ambushTransitionCoroutine);
+            ambushTransitionCoroutine = null;
+        }
+
         playerStats = pStats;
         itemContainer = container;
         waveManager = wManager;
@@ -228,6 +234,15 @@ public class Camp : MonoBehaviour
 
     private Coroutine ambushTransitionCoroutine;
     private bool hasLeftCamp = false;
+
+    private void OnDisable()
+    {
+        if (ambushTransitionCoroutine != null)
+        {
+            StopCoroutine(ambushTransitionCoroutine);
+            ambushTransitionCoroutine = null;
+        }
+    }
 
     private void TriggerAmbush()
     {

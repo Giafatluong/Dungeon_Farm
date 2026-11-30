@@ -115,12 +115,22 @@ public partial class WaveManager
             }
         }
 
-        bool isMerchantActive = merchantEvent != null && merchantEvent.merchantActive && merchantEvent.remainingDays > 0 && GetMerchantCooldown() <= 0;
+        int floorNum = ProgressionManager.Instance != null && ProgressionManager.Instance.currentFloor >= 0
+            ? ProgressionManager.Instance.currentFloor
+            : (GetActiveFloor() != null ? GetActiveFloor().floorNumber : 1);
 
-        // When merchant event has expired, revert stage to random encounter
+        bool isTutorialFloor = floorNum == 0;
+        bool isMerchantActive = isTutorialFloor || (merchantEvent != null && merchantEvent.merchantActive && merchantEvent.remainingDays > 0 && GetMerchantCooldown() <= 0);
+
+        // When merchant event has expired, revert stage to random encounter (never during Floor 0 tutorial)
         if (!isMerchantActive)
         {
             Debug.Log("[WaveManager] Merchant event expired / on cooldown during HandleMerchantStage. Reverting stage to Random!");
+
+            if (floorGenerator != null)
+            {
+                currentFloorScore -= floorGenerator.GetScoreForWaveType(WaveData.WaveType.Merchant);
+            }
 
             WaveData.WaveType resolvedType = floorGenerator != null
                 ? floorGenerator.DetermineRandomWaveType(currentFloorScore, lastResolvedType, 0, 4)
@@ -164,11 +174,10 @@ public partial class WaveManager
             : (PlayerStats.Instance != null ? PlayerStats.Instance : FindFirstObjectByType<PlayerStats>());
         ItemContainer backpack = ps != null ? ps.itemContainer : null;
 
-        int floorNum = ProgressionManager.Instance != null && ProgressionManager.Instance.currentFloor > 0
-            ? ProgressionManager.Instance.currentFloor
-            : (GetActiveFloor() != null ? GetActiveFloor().floorNumber : 1);
-
-        MerchantEvent.RecordMerchantEncounter(floorNum);
+        if (floorNum > 0)
+        {
+            MerchantEvent.RecordMerchantEncounter(floorNum);
+        }
 
         MerchantUI merchantUI = MerchantUI.EnsureInstance();
         if (merchantUI != null)

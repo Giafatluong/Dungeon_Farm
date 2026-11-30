@@ -295,7 +295,7 @@ public partial class WaveManager : MonoBehaviour
         if (CombatUI.Instance != null)
         {
             CombatUI.Instance.RefreshAll();
-            CombatUI.Instance.LogMessage($"Welcome to Dungeon Floor {floorNum}! Press the right arrow to enter the first stage.");
+            CombatUI.Instance.LogMessage($"Chào mừng đến Hầm Ngục Tầng {floorNum}! Nhấn mũi tên sang phải để vào chặng đầu tiên.");
         }
 
         DungeonEntranceArrowUI arrowUI = DungeonEntranceArrowUI.EnsureInstance();
@@ -342,7 +342,7 @@ public partial class WaveManager : MonoBehaviour
 
         if (CombatUI.Instance != null)
         {
-            CombatUI.Instance.LogMessage("Entering the first stage...");
+            CombatUI.Instance.LogMessage("Đang tiến vào chặng đầu tiên...");
         }
 
         yield return WaitEntranceMove;
@@ -472,6 +472,12 @@ public partial class WaveManager : MonoBehaviour
     public void Continue()
     {
         if (isTransitioning)
+            return;
+
+        PlayerStats ps = (combatManager != null && combatManager.playerStats != null)
+            ? combatManager.playerStats
+            : (PlayerStats.Instance != null ? PlayerStats.Instance : FindFirstObjectByType<PlayerStats>());
+        if (ps != null && ps.currentHealth <= 0)
             return;
 
         FloorData activeFloor = GetActiveFloor();
@@ -670,7 +676,7 @@ public partial class WaveManager : MonoBehaviour
         {
             if (CombatUI.Instance != null)
             {
-                CombatUI.Instance.ShowVictoryScreen("DUNGEON VICTORY!\n\nYou cleared all stages and defeated the Boss!\nAll loot and crops have been secured.");
+                CombatUI.Instance.ShowVictoryScreen("CHIẾN THẮNG HẦM NGỤC!\n\nBạn đã vượt qua mọi chặng và đánh bại Thủ Lĩnh!\nToàn bộ chiến lợi phẩm và nông sản đã được bảo toàn.");
             }
             else if (ProgressionManager.Instance != null)
             {
@@ -869,7 +875,7 @@ public partial class WaveManager : MonoBehaviour
 
         if (CombatUI.Instance != null)
         {
-            CombatUI.Instance.LogMessage($"[Empty Boss Room] Floor {floorNum} Boss has not respawned ({daysLeft} days remaining). Area is completely safe!");
+            CombatUI.Instance.LogMessage($"[Phòng Trùm Trống] Thủ Lĩnh Tầng {floorNum} chưa hồi sinh (còn {daysLeft} ngày). Khu vực hoàn toàn an toàn!");
             if (CombatUI.Instance.turnBannerText != null)
             {
                 CombatUI.Instance.turnBannerText.text = "PHÒNG TRỐNG (BOSS CHƯA HỒI SINH) - TIẾN ĐẾN CỔNG RA";

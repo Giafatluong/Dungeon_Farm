@@ -46,6 +46,7 @@ public static class DungeonUIAssetHelper
     private static TMP_FontAsset _fontAsset;
     private static Material _outlineMaterial;
     private static readonly Dictionary<string, Sprite> _spriteCache = new(System.StringComparer.OrdinalIgnoreCase);
+    private static readonly HashSet<string> _missingSpriteCache = new(System.StringComparer.OrdinalIgnoreCase);
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     public static void ResetStatics()
@@ -68,6 +69,7 @@ public static class DungeonUIAssetHelper
         s_CachedWoodFrameSprite = null;
         s_CachedRiskFillSprite = null;
         _spriteCache.Clear();
+        _missingSpriteCache.Clear();
     }
     #endregion
 
@@ -665,6 +667,10 @@ public static class DungeonUIAssetHelper
         {
             return cached;
         }
+        if (_missingSpriteCache.Contains(spriteName))
+        {
+            return null;
+        }
 
         Sprite found = null;
 
@@ -815,7 +821,14 @@ public static class DungeonUIAssetHelper
             }
         }
 
-        _spriteCache[spriteName] = found;
+        if (found != null)
+        {
+            _spriteCache[spriteName] = found;
+        }
+        else
+        {
+            _missingSpriteCache.Add(spriteName);
+        }
         return found;
     }
 

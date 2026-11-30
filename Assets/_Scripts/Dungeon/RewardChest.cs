@@ -324,6 +324,10 @@ public class RewardChest : MonoBehaviour
         }
 
         backpack.AddItem(slot.itemData, slot.amount);
+        if ((slot.itemData.itemType == ItemData.ItemType.Seed || ContainsIgnoreCase(slot.itemData.name, "seed")) && ProgressionManager.Instance != null)
+        {
+            ProgressionManager.Instance.UnlockSeed(slot.itemData);
+        }
         PlayerStats.Instance?.SaveBackpack(false);
         message = $"{slot.amount}x {slot.itemData.itemName}";
         currentChestLoot.RemoveAt(index);
@@ -351,6 +355,10 @@ public class RewardChest : MonoBehaviour
             if (backpack.CanAddItem(slot.itemData, slot.amount))
             {
                 backpack.AddItem(slot.itemData, slot.amount);
+                if ((slot.itemData.itemType == ItemData.ItemType.Seed || ContainsIgnoreCase(slot.itemData.name, "seed")) && ProgressionManager.Instance != null)
+                {
+                    ProgressionManager.Instance.UnlockSeed(slot.itemData);
+                }
                 currentChestLoot.RemoveAt(i);
                 claimedCount++;
             }

@@ -9,7 +9,7 @@ public partial class WaveManager
     {
         if (CombatUI.Instance != null)
         {
-            CombatUI.Instance.LogMessage("WARNING: Ambushed! Enemies attack first!");
+            CombatUI.Instance.LogMessage("CẢNH BÁO: Bị phục kích! Quái vật ra đòn trước!");
         }
 
         SpawnEnemies(CurrentWave, isAmbush: true);

@@ -345,13 +345,13 @@ public class BuffBarUI : MonoBehaviour
             list.Add(new BuffDisplayInfo
             {
                 id = "enemy_corrode",
-                title = $"Ăn Mòn Giáp (-{e.defenseReduction} DEF)",
+                title = $"Ăn Mòn Giáp (-{e.defenseReduction} Thủ)",
                 category = "[BẤT LỢI]",
                 categoryColor = new Color(0.85f, 0.3f, 1f),
                 icon = BuffSpriteFactory.GetSprite("poison"),
                 stackBadge = $"-{e.defenseReduction}",
                 durationText = "Hết Trận",
-                description = $"Giáp phòng ngự bị độc tố ăn mòn vĩnh viễn trong trận đấu: Giảm <b>-{e.defenseReduction} DEF</b>, chịu thêm sát thương từ mọi đòn tấn công."
+                description = $"Giáp phòng ngự bị độc tố ăn mòn vĩnh viễn trong trận đấu: Giảm <b>-{e.defenseReduction} Thủ</b>, chịu thêm sát thương từ mọi đòn tấn công."
             });
         }
 

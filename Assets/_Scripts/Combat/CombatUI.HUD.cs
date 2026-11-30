@@ -153,11 +153,10 @@ public partial class CombatUI
             }
         }
 
-        int buffHash = 0;
-        int buffCount = 0;
+        int buffCount = playerStats.activeBuffs != null ? playerStats.activeBuffs.Count : 0;
+        int buffHash = buffCount;
         if (playerStats.activeBuffs != null)
         {
-            buffCount = playerStats.activeBuffs.Count;
             for (int i = 0; i < playerStats.activeBuffs.Count; i++)
             {
                 ActiveBuff b = playerStats.activeBuffs[i];
@@ -210,9 +209,12 @@ public partial class CombatUI
         }
     }
 
+    private bool _searchedPlayerBuffBar = false;
+
     public void EnsurePlayerBuffBar()
     {
-        if (playerBuffBar != null) return;
+        if (playerBuffBar != null || _searchedPlayerBuffBar) return;
+        _searchedPlayerBuffBar = true;
         Transform parent = buffsText != null ? buffsText.transform.parent : (hpFillImage != null ? hpFillImage.transform.parent : null);
         if (parent == null) return;
 

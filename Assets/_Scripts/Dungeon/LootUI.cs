@@ -116,7 +116,7 @@ public class LootUI : MonoBehaviour
         if (IsOpen && Input.GetKeyDown(KeyCode.Escape))
         {
             UIEscapeManager.ConsumeEscape();
-            Close();
+            OnContinueClicked();
         }
     }
 

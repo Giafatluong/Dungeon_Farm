@@ -73,7 +73,7 @@ public class MerchantEvent : MonoBehaviour
 
     public static int GetCurrentOrSelectedFloor()
     {
-        if (ProgressionManager.Instance != null && ProgressionManager.Instance.currentFloor > 0)
+        if (ProgressionManager.Instance != null && ProgressionManager.Instance.currentFloor >= 0)
             return ProgressionManager.Instance.currentFloor;
         return 1;
     }
@@ -100,7 +100,7 @@ public class MerchantEvent : MonoBehaviour
 
     public static void RecordMerchantEncounter(int floor)
     {
-        if (floor <= 0) floor = 1;
+        if (floor <= 0) return;
         FloorMerchantStatus status = GetFloorMerchantStatus(floor);
         if (!status.hasMet)
         {
@@ -150,7 +150,8 @@ public class MerchantEvent : MonoBehaviour
 
     public static bool IsMerchantActiveForFloor(int floor)
     {
-        if (floor <= 0) floor = 1;
+        if (floor == 0) return true;
+        if (floor < 0) floor = 1;
         FloorMerchantStatus status = GetFloorMerchantStatus(floor);
         // When unmet: always available for player to discover (remaining days do not decrease)
         if (!status.hasMet) return true;
@@ -160,14 +161,16 @@ public class MerchantEvent : MonoBehaviour
 
     public static int GetRemainingDaysForFloor(int floor)
     {
-        if (floor <= 0) floor = 1;
+        if (floor == 0) return DefaultStayDuration;
+        if (floor < 0) floor = 1;
         FloorMerchantStatus status = GetFloorMerchantStatus(floor);
         return status.remainingDays;
     }
 
     public static int GetCooldownForFloor(int floor)
     {
-        if (floor <= 0) floor = 1;
+        if (floor == 0) return 0;
+        if (floor < 0) floor = 1;
         FloorMerchantStatus status = GetFloorMerchantStatus(floor);
         return status.cooldownDays;
     }
@@ -182,7 +185,14 @@ public class MerchantEvent : MonoBehaviour
             return;
         }
 
-        if (newDay <= lastProcessedDay) return;
+        if (newDay < lastProcessedDay)
+        {
+            PlayerPrefs.SetInt("Merchant_LastProcessedDay", newDay);
+            PlayerPrefs.Save();
+            return;
+        }
+
+        if (newDay == lastProcessedDay) return;
 
         int daysAdvanced = newDay - lastProcessedDay;
         PlayerPrefs.SetInt("Merchant_LastProcessedDay", newDay);

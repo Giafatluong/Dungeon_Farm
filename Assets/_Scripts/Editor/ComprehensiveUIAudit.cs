@@ -4,6 +4,7 @@ using UnityEditor.SceneManagement;
 using UnityEngine.UI;
 using TMPro;
 using System.Collections.Generic;
+using System.Text.RegularExpressions;
 
 public static class ComprehensiveUIAudit
 {
@@ -151,7 +152,8 @@ public static class ComprehensiveUIAudit
             if (!string.IsNullOrEmpty(tmp.text))
             {
                 string original = tmp.text;
-                string cleaned = original.Replace("🔥", "").Replace("🎉", "").Replace("🍖", "").Replace("▶▶▶", ">>>").Replace("▶▶", ">>").Replace("▶", ">");
+                string cleaned = original.Replace("\u25B6\u25B6\u25B6", ">>>").Replace("\u25B6\u25B6", ">>").Replace("\u25B6", ">");
+                cleaned = Regex.Replace(cleaned, @"[\uD800-\uDBFF][\uDC00-\uDFFF]|[\u2190-\u2BFF\uFE0F\u200D]", "").Trim();
                 if (cleaned != original)
                 {
                     issueCount++;

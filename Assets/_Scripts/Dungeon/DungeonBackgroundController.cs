@@ -185,6 +185,18 @@ public class DungeonBackgroundController : MonoBehaviour
     private void OnDestroy()
     {
         PlayerCombatVisual.OnMoveTransitionStateChanged -= HandlePlayerMoveTransitionChanged;
+        foreach (var kv in runtimeGeneratedGroundSprites)
+        {
+            Sprite s = kv.Value;
+            if (s != null)
+            {
+                if (s.texture != null)
+                {
+                    Destroy(s.texture);
+                }
+                Destroy(s);
+            }
+        }
         runtimeGeneratedGroundSprites.Clear();
         if (Instance == this) Instance = null;
     }

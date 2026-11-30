@@ -357,20 +357,20 @@ public partial class CombatUI
 
         string stat = buff.buffType switch
         {
-            StatEffectData.BuffType.Attack => "ATK",
-            StatEffectData.BuffType.Defense => "DEF",
-            StatEffectData.BuffType.Speed => "SPD",
-            StatEffectData.BuffType.Health => "Max HP",
+            StatEffectData.BuffType.Attack => "Công",
+            StatEffectData.BuffType.Defense => "Thủ",
+            StatEffectData.BuffType.Speed => "Tốc",
+            StatEffectData.BuffType.Health => "Máu Tối Đa",
             _ => buff.buffType.ToString()
         };
 
         if (!string.IsNullOrEmpty(buff.buffName))
         {
             string raw = buff.buffName.Trim();
-            if (raw.IndexOf("ATK", System.StringComparison.OrdinalIgnoreCase) >= 0) return "ATK";
-            if (raw.IndexOf("DEF", System.StringComparison.OrdinalIgnoreCase) >= 0) return "DEF";
-            if (raw.IndexOf("Speed", System.StringComparison.OrdinalIgnoreCase) >= 0 || raw.IndexOf("SPD", System.StringComparison.OrdinalIgnoreCase) >= 0) return "SPD";
-            if (raw.IndexOf("Health", System.StringComparison.OrdinalIgnoreCase) >= 0 || raw.IndexOf("HP", System.StringComparison.OrdinalIgnoreCase) >= 0 || raw.IndexOf("M\u00e1u", System.StringComparison.OrdinalIgnoreCase) >= 0) return "HP";
+            if (raw.IndexOf("ATK", System.StringComparison.OrdinalIgnoreCase) >= 0 || raw.IndexOf("C\u00f4ng", System.StringComparison.OrdinalIgnoreCase) >= 0) return "Công";
+            if (raw.IndexOf("DEF", System.StringComparison.OrdinalIgnoreCase) >= 0 || raw.IndexOf("Th\u1ee7", System.StringComparison.OrdinalIgnoreCase) >= 0) return "Thủ";
+            if (raw.IndexOf("Speed", System.StringComparison.OrdinalIgnoreCase) >= 0 || raw.IndexOf("SPD", System.StringComparison.OrdinalIgnoreCase) >= 0 || raw.IndexOf("T\u1ed1c", System.StringComparison.OrdinalIgnoreCase) >= 0) return "Tốc";
+            if (raw.IndexOf("Health", System.StringComparison.OrdinalIgnoreCase) >= 0 || raw.IndexOf("HP", System.StringComparison.OrdinalIgnoreCase) >= 0 || raw.IndexOf("M\u00e1u", System.StringComparison.OrdinalIgnoreCase) >= 0) return "Máu";
 
             if (raw.StartsWith("T\u0103ng ", System.StringComparison.OrdinalIgnoreCase) || raw.StartsWith("Tang ", System.StringComparison.OrdinalIgnoreCase))
                 raw = raw.Substring(5).Trim();

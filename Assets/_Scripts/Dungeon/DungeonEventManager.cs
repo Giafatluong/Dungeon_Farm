@@ -87,8 +87,10 @@ public class DungeonEventManager : MonoBehaviour
             else if (n == "cabbage") cabbage = it;
             else if (it is FoodData fd)
             {
-                if (n.Contains("soup")) tomatoSoup = fd;
-                else if (n.Contains("salad")) freshSalad = fd;
+                if (n.Contains("tomato") && n.Contains("soup")) tomatoSoup = fd;
+                else if (tomatoSoup == null && n.Contains("soup") && !n.Contains("bone") && !n.Contains("monster")) tomatoSoup = fd;
+                else if ((n.Contains("cabbage") || n.Contains("cucumber")) && n.Contains("salad")) freshSalad = fd;
+                else if (freshSalad == null && n.Contains("salad")) freshSalad = fd;
             }
         }
 
@@ -103,13 +105,17 @@ public class DungeonEventManager : MonoBehaviour
                 eventCategory = "THƯƠNG NHÂN",
                 narrativeStory = "Một nhà thực vật học lập dị trong chiếc áo choàng phủ rêu đang chăm chú quan sát những mầm cây phát quang trong khe đá hầm ngục.\n\"Chào người nông dân! Hạt giống mặt đất thích nghi rất tốt với tinh hoa hầm ngục. Hãy trao đổi hạt giống thường với ta nào!\""
             };
+            ItemData reqSeed = wheatSeed != null ? wheatSeed : carrotSeed;
+            ItemData rewSeed = tomatoSeed != null ? tomatoSeed : (cornSeed != null ? cornSeed : wheatSeed);
+            string reqSeedName = reqSeed != null ? reqSeed.itemName : "Hạt Giống";
+            string rewSeedName = rewSeed != null ? rewSeed.itemName : "Hạt Giống Hiếm";
             botanistEvt.choices.Add(new DungeonEventChoice
             {
                 choiceLabel = "[Đổi Hạt Giống Hiếm]",
-                choiceDetails = "Giao 2x Hạt Lúa Mì -> Nhận 2x Hạt Cà Chua / Bắp Cải Hiếm",
-                requiredItem = wheatSeed != null ? wheatSeed : carrotSeed,
+                choiceDetails = $"Giao 2x {reqSeedName} -> Nhận 2x {rewSeedName}",
+                requiredItem = reqSeed,
                 requiredItemAmount = 2,
-                rewardItem = tomatoSeed != null ? tomatoSeed : (cornSeed != null ? cornSeed : wheatSeed),
+                rewardItem = rewSeed,
                 rewardItemAmount = 2,
                 outcomeNarrative = "\"Chất lượng tuyệt hảo! Hãy gieo trồng chúng cẩn thận trên mặt đất để thu hoạch bội thu.\""
             });
@@ -119,6 +125,7 @@ public class DungeonEventManager : MonoBehaviour
                 choiceDetails = "Giao 1x Nông Sản -> Uống thảo dược tăng cường (+3 Thủ trong 6 lượt, +15 Độ No)",
                 requiredItem = wheat != null ? wheat : (carrot != null ? carrot : cabbage),
                 requiredItemAmount = 1,
+                acceptAnyProduce = true,
                 defBuff = 3,
                 buffDuration = 6,
                 hungerRecovery = 15,
@@ -148,13 +155,16 @@ public class DungeonEventManager : MonoBehaviour
                 eventCategory = "THƯƠNG NHÂN",
                 narrativeStory = "Hương thơm ngào ngạt của thảo mộc nướng và canh hầm sưởi ấm hành lang ẩm ướt.\nMột đầu bếp vui tính đang khuấy chiếc nồi gang lớn trên bếp lửa rực hồng.\n\"Đừng bao giờ thám hiểm với cái bụng đói, bạn ơi! Hãy đổi chút nông sản để thưởng thức bữa tiệc nóng hổi nào!\""
             };
+            ItemData chefFeastReward = freshSalad != null ? freshSalad : (tomatoSoup != null ? tomatoSoup : cabbage);
+            string chefFeastBonus = chefFeastReward != null ? $" + 1x {chefFeastReward.itemName}" : "";
             chefEvt.choices.Add(new DungeonEventChoice
             {
                 choiceLabel = "[Thưởng Thức Đại Tiệc Nóng]",
-                choiceDetails = "Giao 2x Nông Sản -> Ăn bữa ăn nóng sốt (Hồi 40 Máu & 30 Độ No)",
+                choiceDetails = $"Giao 2x Nông Sản -> Hồi 40 Máu, 30 Độ No{chefFeastBonus}",
                 requiredItem = carrot != null ? carrot : (wheat != null ? wheat : cabbage),
                 requiredItemAmount = 2,
-                rewardItem = freshSalad != null ? freshSalad : (tomatoSoup != null ? tomatoSoup : cabbage),
+                acceptAnyProduce = true,
+                rewardItem = chefFeastReward,
                 rewardItemAmount = 1,
                 hpRecovery = 40,
                 hungerRecovery = 30,
@@ -166,6 +176,7 @@ public class DungeonEventManager : MonoBehaviour
                 choiceDetails = "Giao 1x Nông Sản -> Uống nước hầm ớt cay nồng (+4 Sức Đánh trong 6 lượt, hồi 15 Máu)",
                 requiredItem = carrot != null ? carrot : (wheat != null ? wheat : cabbage),
                 requiredItemAmount = 1,
+                acceptAnyProduce = true,
                 atkBuff = 4,
                 buffDuration = 6,
                 hpRecovery = 15,
@@ -195,13 +206,16 @@ public class DungeonEventManager : MonoBehaviour
                 eventCategory = "THƯƠNG NHÂN",
                 narrativeStory = "Một viên sĩ quan hậu cần kỳ cựu mặc giáp sắt đứng gác cạnh những kiện hàng tiếp tế.\n\"Đội tiền tiêu của hội đang cần nông sản làm lương khô. Hãy bán nông sản cho chúng tôi, chúng tôi sẽ cấp quân nhu chiến thuật cho bạn.\""
             };
+            ItemData qmRationReward = tomatoSoup != null ? tomatoSoup : freshSalad;
+            string qmRationName = qmRationReward != null ? qmRationReward.itemName : "Lương Khô";
             quartermasterEvt.choices.Add(new DungeonEventChoice
             {
                 choiceLabel = "[Đổi Quân Nhu Chiến Thuật]",
-                choiceDetails = "Giao 2x Nông Sản -> Nhận 2x Phần Lương Khô & +2 Tốc Độ (5 lượt)",
+                choiceDetails = $"Giao 2x Nông Sản -> Nhận 2x {qmRationName}, Hồi 20 Máu & +2 Tốc Độ (5 lượt)",
                 requiredItem = wheat != null ? wheat : (carrot != null ? carrot : cabbage),
                 requiredItemAmount = 2,
-                rewardItem = tomatoSoup != null ? tomatoSoup : freshSalad,
+                acceptAnyProduce = true,
+                rewardItem = qmRationReward,
                 rewardItemAmount = 2,
                 speedBuff = 2,
                 buffDuration = 5,
@@ -214,6 +228,7 @@ public class DungeonEventManager : MonoBehaviour
                 choiceDetails = "Giao 1x Nông Sản -> Làm sạch và băng bó vết thương (Hồi 30 Máu)",
                 requiredItem = carrot != null ? carrot : (wheat != null ? wheat : cabbage),
                 requiredItemAmount = 1,
+                acceptAnyProduce = true,
                 hpRecovery = 30,
                 outcomeNarrative = "Dùng băng gạc vô trùng chiến trường, bạn cầm máu các vết cắt và làm dịu các cơ bắp đau nhức."
             });
@@ -353,6 +368,7 @@ public class DungeonEventManager : MonoBehaviour
             choiceDetails = "Tặng 1x Nông Sản cho kẻ hái lượm -> Đáp lại, anh ấy tặng túi hạt giống bí mật",
             requiredItem = carrot != null ? carrot : (wheat != null ? wheat : cabbage),
             requiredItemAmount = 1,
+            acceptAnyProduce = true,
             rewardItem = cornSeed != null ? cornSeed : wheatSeed,
             rewardItemAmount = 3,
             outcomeNarrative = "Nước mắt lăn dài trên má nhà thám hiểm. \"Cảm ơn bạn hiền! Hãy nhận túi hạt giống tôi cất giấu này - nó sẽ hữu ích với bạn hơn!\""
@@ -388,6 +404,7 @@ public class DungeonEventManager : MonoBehaviour
             choiceDetails = "Hiến tế 1x Nông Sản -> Nhận 1 Phước Lành Chiến Đấu ngẫu nhiên cho chuyến đi (kể cả Bảo Hộ Không Rơi Đồ)",
             requiredItem = wheat != null ? wheat : (carrot != null ? carrot : cabbage),
             requiredItemAmount = 1,
+            acceptAnyProduce = true,
             grantRandomBlessing = true,
             outcomeNarrative = "Ánh hào quang thần thánh bao bọc cơ thể bạn! Nguồn năng lượng cổ xưa cuộn trào trong huyết quản!"
         });
@@ -458,6 +475,52 @@ public class DungeonEventManager : MonoBehaviour
         return candidateEvents[pick];
     }
 
+    private static bool HasSpaceForChoiceReward(ItemContainer backpack, DungeonEventChoice choice)
+    {
+        if (backpack == null || choice == null || choice.rewardItem == null || choice.rewardItemAmount <= 0)
+            return false;
+
+        if (backpack.CanAddItem(choice.rewardItem, choice.rewardItemAmount))
+            return true;
+
+        if (choice.requiredItemAmount > 0 && backpack.itemSlots != null && (choice.acceptAnyProduce || choice.requiredItem != null))
+        {
+            int freedSlots = 0;
+            if (!choice.acceptAnyProduce && !choice.requiredItem.isStackable)
+            {
+                freedSlots = Mathf.Min(choice.requiredItemAmount, backpack.GetItemCount(choice.requiredItem));
+            }
+            else
+            {
+                int remainingToRemove = choice.requiredItemAmount;
+                for (int i = 0; i < backpack.itemSlots.Length && remainingToRemove > 0; i++)
+                {
+                    ItemSlot slot = backpack.itemSlots[i];
+                    if (slot == null || slot.itemData == null || slot.amount <= 0) continue;
+                    bool matches = choice.acceptAnyProduce
+                        ? slot.itemData.itemType == ItemData.ItemType.Produce
+                        : ItemContainer.IsItemMatch(slot.itemData, choice.requiredItem);
+                    if (!matches) continue;
+
+                    if (slot.amount <= remainingToRemove)
+                    {
+                        remainingToRemove -= slot.amount;
+                        freedSlots++;
+                    }
+                    else
+                    {
+                        remainingToRemove = 0;
+                    }
+                }
+            }
+
+            if (freedSlots > 0 && (choice.rewardItem.isStackable || choice.rewardItemAmount <= freedSlots))
+                return true;
+        }
+
+        return false;
+    }
+
     public bool ExecuteChoice(
         DungeonEventChoice choice,
         PlayerStats player,
@@ -475,25 +538,25 @@ public class DungeonEventManager : MonoBehaviour
 
         if (!choice.CanPlayerSelect(player, backpack, out string failReason))
         {
-            resultNarrative = $"Cannot perform: {failReason}";
+            resultNarrative = $"Không thể thực hiện: {failReason}";
             isSuccess = false;
             return false;
         }
 
-        // Verify backpack capacity BEFORE deducting costs or applying effects if a reward item is guaranteed
-        if (choice.rewardItem != null && choice.rewardItemAmount > 0 && choice.gambleSuccessChance <= 0f)
+        // Verify backpack capacity BEFORE deducting costs or applying effects whenever a reward item can drop
+        if (choice.rewardItem != null && choice.rewardItemAmount > 0)
         {
             if (backpack == null)
             {
                 resultNarrative = "<color=#FF9900>Không tìm thấy ba lô để nhận vật phẩm!</color>";
                 isSuccess = false;
-                return true;
+                return false;
             }
-            if (!backpack.CanAddItem(choice.rewardItem, choice.rewardItemAmount))
+            if (!HasSpaceForChoiceReward(backpack, choice))
             {
                 resultNarrative = $"<color=#FF9900>Ba lô đã đầy! Không đủ chỗ cho {choice.rewardItem.itemName} x{choice.rewardItemAmount}. Hãy dọn chỗ trước.</color>";
                 isSuccess = false;
-                return true;
+                return false;
             }
         }
 
@@ -508,10 +571,18 @@ public class DungeonEventManager : MonoBehaviour
             player.ReduceHunger(choice.hungerCost);
         }
 
-        if (choice.requiredItem != null && choice.requiredItemAmount > 0 && backpack != null)
+        if (choice.requiredItemAmount > 0 && backpack != null)
         {
-            backpack.RemoveItem(choice.requiredItem, choice.requiredItemAmount);
-            PlayerStats.Instance?.SaveBackpack(false);
+            if (choice.acceptAnyProduce)
+            {
+                RemoveAnyProduce(backpack, choice.requiredItemAmount);
+                PlayerStats.Instance?.SaveBackpack(false);
+            }
+            else if (choice.requiredItem != null)
+            {
+                backpack.RemoveItem(choice.requiredItem, choice.requiredItemAmount);
+                PlayerStats.Instance?.SaveBackpack(false);
+            }
         }
 
         // Handle Gamble / Risk
@@ -595,7 +666,7 @@ public class DungeonEventManager : MonoBehaviour
                 var granted = randomList[0];
                 ProgressionManager.Instance.SetBlessing(granted.type);
                 ProgressionManager.Instance.UnlockBlessing(granted.type);
-                resultNarrative += $"\n<color=#55FF88>[OK] The gods granted you Blessing: [{granted.iconSymbol} {granted.title}] (Permanently unlocked at Divine Statue)!</color>";
+                resultNarrative += $"\n<color=#55FF88>[OK] Thần linh ban tặng Phước Lành: [{granted.iconSymbol} {granted.title}] (Đã mở khóa vĩnh viễn tại Tượng Thần)!</color>";
             }
         }
         else if (choice.grantedBlessing != BlessingType.None && ProgressionManager.Instance != null)
@@ -604,10 +675,37 @@ public class DungeonEventManager : MonoBehaviour
             ProgressionManager.Instance.UnlockBlessing(choice.grantedBlessing);
             var info = BlessingDatabase.GetBlessingInfo(choice.grantedBlessing);
             string title = info != null ? $"{info.iconSymbol} {info.title}" : choice.grantedBlessing.ToString();
-            resultNarrative += $"\n<color=#55FF88>[OK] The gods granted you Blessing: [{title}] (Permanently unlocked at Divine Statue)!</color>";
+            resultNarrative += $"\n<color=#55FF88>[OK] Thần linh ban tặng Phước Lành: [{title}] (Đã mở khóa vĩnh viễn tại Tượng Thần)!</color>";
         }
 
         return true;
+    }
+
+    private static void RemoveAnyProduce(ItemContainer backpack, int totalAmount)
+    {
+        if (backpack == null || backpack.itemSlots == null || totalAmount <= 0) return;
+
+        int remaining = totalAmount;
+        while (remaining > 0)
+        {
+            ItemData target = null;
+            int targetCount = 0;
+            for (int i = 0; i < backpack.itemSlots.Length; i++)
+            {
+                ItemSlot slot = backpack.itemSlots[i];
+                if (slot != null && slot.itemData != null && slot.amount > 0 && slot.itemData.itemType == ItemData.ItemType.Produce)
+                {
+                    target = slot.itemData;
+                    targetCount = slot.amount;
+                    break;
+                }
+            }
+
+            if (target == null || targetCount <= 0) break;
+            int toRemove = Mathf.Min(remaining, targetCount);
+            backpack.RemoveItem(target, toRemove);
+            remaining -= toRemove;
+        }
     }
     #endregion
 }

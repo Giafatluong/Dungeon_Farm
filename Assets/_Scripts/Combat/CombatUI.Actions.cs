@@ -18,7 +18,7 @@ public partial class CombatUI
         }
 
         int targetDef = target.GetCurrentDEF();
-        int baseDmg = Mathf.Max(0, atk - targetDef);
+        int baseDmg = Mathf.Max(1, atk - targetDef);
 
         // Blessing: Bitter Decay (bonus 4 direct poison damage)
         if (ProgressionManager.Instance != null && ProgressionManager.Instance.HasBlessing(BlessingType.BitterDecay))
@@ -151,7 +151,7 @@ public partial class CombatUI
             {
                 eatButton.interactable = isAlive && !isActing;
                 var txt = GetButtonLabel(eatButton, ref _cachedEatOwner, ref _cachedEatLabel);
-                if (txt != null) txt.text = "ĂN [3]\n<size=11><color=#50FA7B>Ăn trước trận (1 AP)</color></size>";
+                if (txt != null) txt.text = "ĂN [3]\n<size=11><color=#50FA7B>Ăn trước trận (Miễn phí)</color></size>";
             }
             if (endTurnButton != null)
             {
@@ -350,7 +350,7 @@ public partial class CombatUI
             }
         }
 
-        int maxHp = enemy.enemyData != null ? enemy.enemyData.maxHealth : 1;
+        int maxHp = enemy.MaxHealth;
         if (targetHpFill != null)
         {
             float targetHpRatio = maxHp > 0 ? (float)enemy.currentHealth / maxHp : 0f;
@@ -424,7 +424,7 @@ public partial class CombatUI
                     {
                         string sign = eb.buffValue > 0 ? "+" : "";
                         string ebColor = eb.buffValue >= 0 ? "#66CCFF" : "#FF7777";
-                        ebSb.Append($"<color={ebColor}>[{sign}{eb.buffValue} {eb.buff.buffType} ({eb.remainingDuration}T)]</color> ");
+                        ebSb.Append($"<color={ebColor}>[{sign}{eb.buffValue} {CombatUI.GetBuffStatLabel(eb.buff)} ({eb.remainingDuration} lượt)]</color> ");
                     }
                 }
                 ebSb.Append("</color></size>");

@@ -483,7 +483,7 @@ public class CombatManager : MonoBehaviour
             if (speedDiff > 0)
             {
                 atk += speedDiff;
-                DamagePopupManager.ShowText(target.transform.position + Vector3.up * 1.5f, $"+{speedDiff} Speed Surge!", new Color(0.2f, 1f, 0.5f), 4.5f);
+                DamagePopupManager.ShowText(target.transform.position + Vector3.up * 1.5f, $"+{speedDiff} Xung Kích!", new Color(0.2f, 1f, 0.5f), 4.5f);
             }
         }
 
@@ -496,7 +496,7 @@ public class CombatManager : MonoBehaviour
             {
                 atk = Mathf.RoundToInt(atk * 1.5f);
                 isHungerCrit = true;
-                DamagePopupManager.ShowText(target.transform.position + Vector3.up * 1.6f, "HUNGER CRIT!", Color.red, 5f);
+                DamagePopupManager.ShowText(target.transform.position + Vector3.up * 1.6f, "CHÍ MẠNG ĐÓI KHÁT!", Color.red, 5f);
             }
         }
 
@@ -512,8 +512,8 @@ public class CombatManager : MonoBehaviour
         {
             target.ReduceDEF(2);
             int poisonDmg = target.TakeDamage(4, showFeedback: true, ignoreDefense: true); // Extra 4 direct poison damage
-            DamagePopupManager.ShowText(target.transform.position + Vector3.up * 1.2f, $"Decay Poison! -{poisonDmg} HP", new Color(0.6f, 0.3f, 0.9f), 4.5f);
-            LogMessage($"[Phước Lành: Rữa Mục] Giảm 2 DEF và gây {poisonDmg} sát thương độc lên {target.enemyData?.enemyName ?? "quái vật"}!");
+            DamagePopupManager.ShowText(target.transform.position + Vector3.up * 1.2f, $"Độc Ăn Mòn! -{poisonDmg} Máu", new Color(0.6f, 0.3f, 0.9f), 4.5f);
+            LogMessage($"[Phước Lành: Rữa Mục] Giảm 2 Thủ và gây {poisonDmg} sát thương độc lên {target.enemyData?.enemyName ?? "quái vật"}!");
             if (VFXManager.Instance != null)
             {
                 VFXManager.Instance.PlayAttackAnimationByDamage(target.transform.position, poisonDmg, false, isPoison: true);
@@ -575,10 +575,14 @@ public class CombatManager : MonoBehaviour
         // Attempt to eat the food item
         if (!playerStats.Eat(food))
         {
-            if (playerStats.currentHunger >= playerStats.maxHunger && playerStats.currentHealth >= playerStats.maxHealth)
+            if (playerStats.itemContainer != null && !playerStats.itemContainer.HasItem(food))
+            {
+                LogMessage("Không tìm thấy vật phẩm trong túi!");
+            }
+            else if (playerStats.currentHunger >= playerStats.maxHunger && playerStats.currentHealth >= playerStats.maxHealth)
             {
                 LogMessage("Máu và độ no đều đã đầy, không cần ăn!");
-                DamagePopupManager.ShowText(playerStats.transform.position + Vector3.up * 1.3f, "FULL HP & FULLNESS!", Color.yellow, 4.5f);
+                DamagePopupManager.ShowText(playerStats.transform.position + Vector3.up * 1.3f, "ĐẦY MÁU & ĐỘ NO!", Color.yellow, 4.5f);
             }
             return;
         }
@@ -590,7 +594,7 @@ public class CombatManager : MonoBehaviour
 
         if (isFreeEat)
         {
-            DamagePopupManager.ShowText(playerStats.transform.position + Vector3.up * 1.4f, "Feast: 0 AP!", new Color(1f, 0.5f, 0.8f), 4.5f);
+            DamagePopupManager.ShowText(playerStats.transform.position + Vector3.up * 1.4f, "Đại Tiệc: 0 AP!", new Color(1f, 0.5f, 0.8f), 4.5f);
             LogMessage($"[Phước Lành: Tiệc Vô Tận] Ăn {food.itemName} mà không tốn AP!");
         }
         else if (!isAtEntrance)
@@ -659,7 +663,7 @@ public class CombatManager : MonoBehaviour
         if (target != null)
         {
             int reflectDmg = target.TakeDamage(reflectedDamage);
-            DamagePopupManager.ShowText(target.transform.position + Vector3.up * 1.3f, $"Reflected {reflectDmg} DMG!", new Color(0.9f, 0.8f, 0.2f), 4.5f);
+            DamagePopupManager.ShowText(target.transform.position + Vector3.up * 1.3f, $"Phản Đòn {reflectDmg} ST!", new Color(0.9f, 0.8f, 0.2f), 4.5f);
             LogMessage($"[Phước Lành: Khiên Phàm Ăn] Phản lại {reflectDmg} sát thương lên {target.enemyData?.enemyName ?? "kẻ địch"}!");
             CheckAllEnemiesDead();
         }
@@ -777,8 +781,16 @@ public class CombatManager : MonoBehaviour
         isCombatActive = false;
         isPreparingCombat = false;
 
-        if (preparationCoroutine != null) StopCoroutine(preparationCoroutine);
-        if (enemyTurnCoroutine != null) StopCoroutine(enemyTurnCoroutine);
+        if (preparationCoroutine != null)
+        {
+            StopCoroutine(preparationCoroutine);
+            preparationCoroutine = null;
+        }
+        if (enemyTurnCoroutine != null)
+        {
+            StopCoroutine(enemyTurnCoroutine);
+            enemyTurnCoroutine = null;
+        }
         if (victoryCoroutine != null)
         {
             StopCoroutine(victoryCoroutine);

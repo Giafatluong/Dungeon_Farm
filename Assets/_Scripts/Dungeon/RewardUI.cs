@@ -252,6 +252,12 @@ public class RewardUI : MonoBehaviour
         {
             Transform child = chestItemsContainer.GetChild(i);
             if (child == null) continue;
+            if (child.name == "EmptyNotice")
+            {
+                emptyNoticeGO = child.gameObject;
+                emptyNoticeGO.SetActive(false);
+                continue;
+            }
             if (emptyNoticeGO != null && child.gameObject == emptyNoticeGO) continue;
             if (child.name == "RewardRowTemplate")
             {

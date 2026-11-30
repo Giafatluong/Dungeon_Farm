@@ -46,6 +46,7 @@ public class RuntimeAssetRegistryBuilder : IPreprocessBuildWithReport
         registry.floors = LoadAllByType<FloorData>(soFolder);
         registry.statEffects = LoadAllByType<StatEffectData>(soFolder);
         registry.containers = LoadAllByType<ItemContainer>(soFolder);
+        registry.offerings = LoadAllByType<Offering>(soFolder);
 
         registry.healthBarPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Assets/_Prefabs/HealthBar.prefab");
         registry.slotPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Assets/_Prefabs/inventorySlot.prefab");

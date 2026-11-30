@@ -109,7 +109,7 @@ public class Boss : EnemyStats
 
         if (CombatUI.Instance != null)
         {
-            CombatUI.Instance.LogMessage($"{bossName} enters Phase {phase}! It's enraged!");
+            CombatUI.Instance.LogMessage($"{bossName} bước vào Giai đoạn {phase}! Nó đang nổi giận!");
         }
     }
 

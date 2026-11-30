@@ -31,6 +31,25 @@ public static class BuffSpriteFactory
             return custom;
         }
 
+#if UNITY_EDITOR
+        string pngPath = System.IO.Path.Combine(Application.dataPath, $"Resources/BuffIcons/{key}.png");
+        if (System.IO.File.Exists(pngPath))
+        {
+            byte[] bytes = System.IO.File.ReadAllBytes(pngPath);
+            Texture2D tex = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+            tex.filterMode = FilterMode.Point;
+            if (ImageConversion.LoadImage(tex, bytes))
+            {
+                tex.name = key;
+                Sprite fallback = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f), 64f);
+                fallback.name = key;
+                _cache[key] = fallback;
+                return fallback;
+            }
+            Object.DestroyImmediate(tex);
+        }
+#endif
+
         return null;
     }
 }

@@ -415,19 +415,19 @@ public class FloorVictoryUI : MonoBehaviour
         switch (currentFloorNum)
         {
             case 0:
-                blessingLine = "- <color=#55CCFF><b>[PROTECTION] Hộ Mệnh Khởi Đầu:</b></color>\n   Bảo vệ toàn bộ vật phẩm trong túi khi thất bại ở Tầng 1-2.\n\n- <color=#FFD700><b>[MỞ KHÓA] Tầng 1 Chính Thức:</b></color>\n   Tầng 1 Hầm Ngục đã sẵn sàng để bạn chinh phục!";
+                blessingLine = "- <color=#55CCFF><b>[BẢO HỘ] Hộ Mệnh Khởi Đầu:</b></color>\n   Bảo vệ toàn bộ vật phẩm trong túi khi thất bại ở Tầng 1-2.\n\n- <color=#FFD700><b>[MỞ KHÓA] Tầng 1 Chính Thức:</b></color>\n   Tầng 1 Hầm Ngục đã sẵn sàng để bạn chinh phục!";
                 break;
             case 1:
-                blessingLine = "- <color=#FFD700><b>[BASTION] Pháo Đài Vững Chắc:</b></color>\n   Cộng DEF vào ATK; Phòng thủ hồi +1 AP.\n\n- <color=#55FF88><b>[SWIFT] Động Lực Nhanh Nhẹn:</b></color>\n   +4 SPD, tăng sát thương khi di chuyển nhanh.";
+                blessingLine = "- <color=#FFD700><b>[PHÁO ĐÀI] Pháo Đài Vững Chắc:</b></color>\n   Cộng Thủ vào Công; Phòng thủ hồi +1 Thể Lực.\n\n- <color=#55FF88><b>[THẦN TỐC] Xung Kích Thần Tốc:</b></color>\n   +4 Tốc Độ, tăng sát thương khi nhanh hơn kẻ địch.";
                 break;
             case 2:
-                blessingLine = "- <color=#FFD700><b>[REFLECT] Khiên Hộ Mệnh No Nê:</b></color>\n   +8 DEF khi no bụng & phản đòn cận chiến.\n\n- <color=#D070FF><b>[DECAY] Suy Tàn Ăn Mòn:</b></color>\n   Gây độc sâu và giảm 2 DEF của kẻ thù.";
+                blessingLine = "- <color=#FFD700><b>[PHẢN ĐÒN] Khiên No Nê:</b></color>\n   +8 Thủ khi no bụng & phản đòn cận chiến.\n\n- <color=#D070FF><b>[ĂN MÒN] Hủ Bại Ăn Mòn:</b></color>\n   Gây độc sâu và giảm 2 Thủ của kẻ thù.";
                 break;
             case 3:
-                blessingLine = "- <color=#FFD700><b>[FEAST] Đại Tiệc Bất Tận:</b></color>\n   Hiệu ứng thức ăn kéo dài gấp đôi; món ăn đầu tiên mỗi lượt tốn 0 AP.";
+                blessingLine = "- <color=#FFD700><b>[ĐẠI TIỆC] Đại Tiệc Bất Tận:</b></color>\n   Hiệu ứng thức ăn kéo dài gấp đôi; món ăn đầu tiên mỗi lượt tốn 0 Thể Lực.";
                 break;
             default:
-                blessingLine = "- <color=#FFD700><b>[DIVINE] Sức Mạnh Cổ Đại:</b></color>\n   Toàn bộ phước lành cổ đại đã sẵn sàng sử dụng.";
+                blessingLine = "- <color=#FFD700><b>[CỔ ĐẠI] Sức Mạnh Cổ Đại:</b></color>\n   Toàn bộ phước lành cổ đại đã sẵn sàng sử dụng.";
                 break;
         }
 
@@ -816,6 +816,7 @@ public class FloorVictoryUI : MonoBehaviour
         {
             currentRewardLoot.RemoveAt(index);
             RefreshRewardItems();
+            SetupButtonsState();
 
             if (storedToHomeChest)
             {

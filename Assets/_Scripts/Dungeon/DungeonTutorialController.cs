@@ -40,6 +40,7 @@ public class DungeonTutorialController : MonoBehaviour
     private bool hasShownEntranceGuide = false;
     private Coroutine activeStageGuideRoutine;
     private Coroutine trackProgressRoutine;
+    private readonly Vector3[] _pointerWorldCorners = new Vector3[4];
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetStatics()
@@ -486,9 +487,8 @@ public class DungeonTutorialController : MonoBehaviour
 
         if (currentTargetRT != null && currentTargetRT.gameObject.activeInHierarchy)
         {
-            Vector3[] corners = new Vector3[4];
-            currentTargetRT.GetWorldCorners(corners);
-            Vector3 center = (corners[0] + corners[2]) * 0.5f;
+            currentTargetRT.GetWorldCorners(_pointerWorldCorners);
+            Vector3 center = (_pointerWorldCorners[0] + _pointerWorldCorners[2]) * 0.5f;
 
             float bounce = Mathf.Sin(Time.unscaledTime * 5f) * 6f;
             center.y += (currentTargetRT.rect.height * 0.5f) + 38f + bounce;

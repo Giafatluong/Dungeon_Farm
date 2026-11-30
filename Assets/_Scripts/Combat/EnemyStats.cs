@@ -138,7 +138,7 @@ public class EnemyStats : MonoBehaviour
     {
         if (amount <= 0) return;
         defenseReduction += amount;
-        DamagePopupManager.ShowText(transform.position + Vector3.up * 1.5f, $"-{amount} DEF", new Color(0.8f, 0.4f, 0.9f), 4.2f);
+        DamagePopupManager.ShowText(transform.position + Vector3.up * 1.5f, $"-{amount} Thủ", new Color(0.8f, 0.4f, 0.9f), 4.2f);
     }
 
     public int GetCurrentSpeed()
@@ -365,7 +365,7 @@ public class EnemyStats : MonoBehaviour
 
                 if (absorbed > 0)
                 {
-                    DamagePopupManager.ShowText(playerStats.transform.position + Vector3.up * 1.5f, $"Blocked {absorbed}!", new Color(0.4f, 0.85f, 1f), 4.2f);
+                    DamagePopupManager.ShowText(playerStats.transform.position + Vector3.up * 1.5f, $"Chặn {absorbed}!", new Color(0.4f, 0.85f, 1f), 4.2f);
                 }
 
                 Debug.Log($"[EnemyStats] {enemyData?.enemyName} attacks for {dmg} damage (Absorbed: {absorbed}, Shield Left: {playerStats.currentShield})!");
@@ -384,7 +384,7 @@ public class EnemyStats : MonoBehaviour
                 int defVal = enemyData != null ? Mathf.Max(5, enemyData.DEF) : 5;
                 defendBonus = defVal;
                 isDefending = true;
-                DamagePopupManager.ShowText(transform.position + Vector3.up * 1.2f, $"+{defVal} DEF", new Color(0.4f, 0.75f, 1f), 4.6f);
+                DamagePopupManager.ShowText(transform.position + Vector3.up * 1.2f, $"+{defVal} Thủ", new Color(0.4f, 0.75f, 1f), 4.6f);
                 Debug.Log($"[EnemyStats] {enemyData?.enemyName} defends (+{defVal} DEF this turn).");
 
                 if (visual != null) visual.PlayDefendAnimation();

@@ -29,6 +29,7 @@ public class DungeonEventInteractable : MonoBehaviour, IPointerClickHandler, IPo
 
     private bool isAwaitingInteraction = false;
     private bool isHovered = false;
+    private int setupFrame = -1;
 
     [Header("Visual Components")]
     [SerializeField] private SpriteRenderer altarRenderer;
@@ -196,6 +197,7 @@ public class DungeonEventInteractable : MonoBehaviour, IPointerClickHandler, IPo
         onCompleteCallback = onComplete;
         isAwaitingInteraction = true;
         isHovered = false;
+        setupFrame = Time.frameCount;
 
         EnsureVisualComponents();
 
@@ -267,9 +269,10 @@ public class DungeonEventInteractable : MonoBehaviour, IPointerClickHandler, IPo
                 return;
         }
 
-        // Player presses [E], [Space], [Enter] to interact
-        if (Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.Space) ||
-            Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter))
+        // Player presses [E], [Space], [Enter] to interact (skip setup frame to avoid accidental instant activation)
+        if (Time.frameCount > setupFrame + 1 &&
+            (Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.Space) ||
+            Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter)))
         {
             TriggerInteraction();
         }
@@ -356,7 +359,11 @@ public class DungeonEventInteractable : MonoBehaviour, IPointerClickHandler, IPo
                 {
                     float scale = promptCanvas.scaleFactor > 0f ? promptCanvas.scaleFactor : 1f;
                     float promptBob = Mathf.Sin(Time.time * 4f) * 4f;
-                    promptPanelRect.anchoredPosition = new Vector2(screenPos.x / scale, (screenPos.y + promptBob) / scale);
+                    float maxW = Screen.width / scale;
+                    float maxH = Screen.height / scale;
+                    float clampedX = Mathf.Clamp(screenPos.x / scale, 180f, Mathf.Max(180f, maxW - 180f));
+                    float clampedY = Mathf.Clamp((screenPos.y + promptBob) / scale, 20f, Mathf.Max(20f, maxH - 90f));
+                    promptPanelRect.anchoredPosition = new Vector2(clampedX, clampedY);
                 }
             }
         }

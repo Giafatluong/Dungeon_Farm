@@ -6,13 +6,14 @@ public class DungeonEventChoice
 {
     [Header("Choice Presentation")]
     [Tooltip("Label displayed on button, e.g. '[Trade] Barter Crops'")]
-    public string choiceLabel = "[Choice]";
+    public string choiceLabel = "[Lựa chọn]";
     [Tooltip("Details of cost and gain, e.g. 'Give 2x Carrot -> Receive 1x Spicy Corn & 10 HP'")]
     public string choiceDetails = "";
 
     [Header("Requirements / Costs")]
     public ItemData requiredItem;
     public int requiredItemAmount = 0;
+    public bool acceptAnyProduce = false;
     public int hpCost = 0;
     public int hungerCost = 0;
 
@@ -39,7 +40,7 @@ public class DungeonEventChoice
 
     [Header("Outcome Feedback")]
     [TextArea(2, 4)]
-    public string outcomeNarrative = "You completed the encounter.";
+    public string outcomeNarrative = "Bạn đã hoàn thành sự kiện.";
     public bool isLeaveChoice = false;
     public bool opensMerchantShop = false;
 
@@ -52,29 +53,56 @@ public class DungeonEventChoice
         // Check HP cost
         if (hpCost > 0 && player.currentHealth <= hpCost)
         {
-            reason = $"Requires > {hpCost} HP (Too dangerous)";
+            reason = $"Cần > {hpCost} Máu (Quá nguy hiểm)";
             return false;
         }
 
         // Check Hunger cost
         if (hungerCost > 0 && player.currentHunger < hungerCost)
         {
-            reason = $"Requires {hungerCost} Fullness (You are too hungry)";
+            reason = $"Cần {hungerCost} Độ No (Quá đói)";
             return false;
         }
 
-        // Check Item requirement
-        if (requiredItem != null && requiredItemAmount > 0)
+        // Check Item requirement (accept any Produce or a specific item)
+        if (requiredItemAmount > 0)
         {
-            int currentCount = GetItemCount(backpack, requiredItem);
-            if (currentCount < requiredItemAmount)
+            if (acceptAnyProduce)
             {
-                reason = $"Missing {requiredItem.itemName} ({currentCount}/{requiredItemAmount})";
-                return false;
+                int currentCount = GetTotalProduceCount(backpack);
+                if (currentCount < requiredItemAmount)
+                {
+                    reason = $"Nông Sản ({currentCount}/{requiredItemAmount})";
+                    return false;
+                }
+            }
+            else if (requiredItem != null)
+            {
+                int currentCount = GetItemCount(backpack, requiredItem);
+                if (currentCount < requiredItemAmount)
+                {
+                    reason = $"{requiredItem.itemName} ({currentCount}/{requiredItemAmount})";
+                    return false;
+                }
             }
         }
 
         return true;
+    }
+
+    public static int GetTotalProduceCount(ItemContainer container)
+    {
+        if (container == null || container.itemSlots == null) return 0;
+        int total = 0;
+        for (int i = 0; i < container.itemSlots.Length; i++)
+        {
+            ItemSlot slot = container.itemSlots[i];
+            if (slot != null && slot.itemData != null && slot.amount > 0 && slot.itemData.itemType == ItemData.ItemType.Produce)
+            {
+                total += slot.amount;
+            }
+        }
+        return total;
     }
 
     private int GetItemCount(ItemContainer container, ItemData item)
@@ -88,8 +116,8 @@ public class DungeonEventChoice
 public class DungeonEvent
 {
     public string eventID = "Event";
-    public string eventTitle = "Unknown Encounter";
-    public string eventCategory = "EVENT"; // MERCHANT, SHRINE, FOUNTAIN, MYSTERY, NPC
+    public string eventTitle = "Sự Kiện Bí Ẩn";
+    public string eventCategory = "SỰ KIỆN"; // MERCHANT, SHRINE, FOUNTAIN, MYSTERY, NPC
     [TextArea(3, 6)]
     public string narrativeStory = "";
     public List<DungeonEventChoice> choices = new();

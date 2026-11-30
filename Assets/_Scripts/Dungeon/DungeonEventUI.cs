@@ -145,7 +145,12 @@ public class DungeonEventUI : MonoBehaviour
 
     public void Close()
     {
-        if (!IsOpen && onCompleteCallback == null) return;
+        Close(invokeCallback: true);
+    }
+
+    public void Close(bool invokeCallback)
+    {
+        if (!IsOpen && (!invokeCallback || onCompleteCallback == null)) return;
         PlayerStats.Instance?.SaveBackpack(false);
         if (eventPanel != null)
         {
@@ -158,7 +163,10 @@ public class DungeonEventUI : MonoBehaviour
 
         System.Action cb = onCompleteCallback;
         onCompleteCallback = null;
-        cb?.Invoke();
+        if (invokeCallback)
+        {
+            cb?.Invoke();
+        }
     }
     #endregion
 
@@ -228,9 +236,13 @@ public class DungeonEventUI : MonoBehaviour
             vlg.enabled = false;
         }
 
-        float paddingTop = 8f;
-        float buttonHeight = 44f;
-        float spacing = 10f;
+        float availH = choicesContainer.rect.height > 100f ? choicesContainer.rect.height : 201f;
+        int choiceCount = currentEvent.choices.Count;
+        float spacing = choiceCount >= 4 ? 6f : 10f;
+        float paddingTop = choiceCount >= 4 ? 4f : 8f;
+        float buttonHeight = choiceCount > 0
+            ? Mathf.Clamp((availH - paddingTop * 2f - spacing * Mathf.Max(0, choiceCount - 1)) / choiceCount, 36f, 48f)
+            : 44f;
 
         for (int i = 0; i < currentEvent.choices.Count; i++)
         {
@@ -278,7 +290,17 @@ public class DungeonEventUI : MonoBehaviour
             TMPro.TextMeshProUGUI label = btnGO.GetComponentInChildren<TMPro.TextMeshProUGUI>(true);
             if (label != null)
             {
-                
+                RectTransform labelRT = label.rectTransform;
+                if (labelRT != null)
+                {
+                    labelRT.offsetMin = new Vector2(14f, 2f);
+                    labelRT.offsetMax = new Vector2(-14f, -2f);
+                }
+                label.enableAutoSizing = true;
+                label.fontSizeMin = 10f;
+                label.fontSizeMax = 13.5f;
+                label.overflowMode = TextOverflowModes.Ellipsis;
+
                 if (canSelect)
                 {
                     label.text = string.IsNullOrEmpty(choice.choiceDetails)
@@ -310,13 +332,23 @@ public class DungeonEventUI : MonoBehaviour
         if (choice.opensMerchantShop)
         {
             MerchantEvent mEvent = Object.FindFirstObjectByType<MerchantEvent>(FindObjectsInactive.Include);
+            if (mEvent == null)
+            {
+                GameObject mGO = new GameObject("MerchantEvent");
+                mEvent = mGO.AddComponent<MerchantEvent>();
+            }
             MerchantUI mUI = MerchantUI.EnsureInstance();
             if (mUI != null)
             {
                 if (eventPanel != null) eventPanel.SetActive(false);
                 mUI.Open(mEvent, currentBackpack, onContinue: () =>
                 {
-                    if (eventPanel != null) eventPanel.SetActive(true);
+                    if (eventPanel != null)
+                    {
+                        eventPanel.SetActive(true);
+                        eventPanel.transform.SetAsLastSibling();
+                    }
+                    UIEscapeManager.NotifyModalOpened("DungeonEvent");
                     ResolveOutcome(choice.outcomeNarrative, isSuccess: true, choice.choiceLabel);
                 });
                 return;
@@ -340,14 +372,20 @@ public class DungeonEventUI : MonoBehaviour
         if (!executed)
         {
             Debug.LogWarning("[DungeonEventUI] ExecuteChoice returned false.");
+            if (statusFeedbackText != null && !string.IsNullOrEmpty(outcomeText))
+            {
+                statusFeedbackText.text = outcomeText;
+                return;
+            }
             Close();
             return;
         }
 
-        // Check if player died from cost/trap damage
+        // Check if player died from cost/trap damage — do NOT advance to next stage over the defeat screen
         if (currentPlayer != null && currentPlayer.currentHealth <= 0)
         {
-            Close();
+            Close(invokeCallback: false);
+            DungeonEventInteractable.Instance?.Dismiss();
             return;
         }
 

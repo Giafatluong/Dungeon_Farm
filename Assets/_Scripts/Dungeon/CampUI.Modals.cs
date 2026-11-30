@@ -295,7 +295,7 @@ public partial class CampUI
             Image btnImg = btnTrans.GetComponent<Image>();
             Button btn = btnTrans.GetComponent<Button>();
             Color btnTint = interactable ? Color.white : new Color(0.55f, 0.55f, 0.58f, 0.8f);
-            string compBtnName = enabledColor.r > enabledColor.g ? "Comp_Statue_RewardBadge" : "Comp_Merchant_TradeBtn";
+            string compBtnName = "Comp_Merchant_TradeBtn";
             if (btn != null && !DungeonUIAssetHelper.ApplyCompButton(btn, btnImg, compBtnName, btnTint))
             {
                 Color fallbackBtnColor = interactable ? enabledColor : new Color(0.32f, 0.28f, 0.26f, 0.92f);
@@ -352,10 +352,10 @@ public partial class CampUI
         {
             string fname = (food.itemName ?? food.name ?? "").ToLower();
             if (fname.Contains("chilli") || fname.Contains("cay") || fname.Contains("spicy") || fname.Contains("meat"))
-                return "<color=#FF5252><b>+3 ATK (3 Lượt)</b></color>";
-            if (fname.Contains("corn") || fname.Contains("bap") || fname.Contains("speed") || fname.Contains("carrot"))
-                return "<color=#FBBF24><b>+2 SPD (3 Lượt)</b></color>";
-            return "<color=#50D8FF><b>+2 DEF (3 Lượt)</b></color>";
+                return "<color=#FF5252><b>+3 Công (3 Lượt)</b></color>";
+            if (fname.Contains("corn") || fname.Contains("bap") || fname.Contains("bắp") || fname.Contains("speed") || fname.Contains("carrot"))
+                return "<color=#FBBF24><b>+2 Tốc (3 Lượt)</b></color>";
+            return "<color=#50D8FF><b>+2 Thủ (3 Lượt)</b></color>";
         }
     }
 
