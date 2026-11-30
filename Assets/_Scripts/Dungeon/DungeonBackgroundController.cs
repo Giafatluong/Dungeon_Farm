@@ -162,7 +162,7 @@ public class DungeonBackgroundController : MonoBehaviour
         targetCamera = Camera.main;
         if (targetCamera == null) targetCamera = FindFirstObjectByType<Camera>();
 
-        InitializeDefaultThemesIfEmpty();
+        EnsureDefaultThemes();
         SetupLayersList();
 
         int initialFloor = 1;
@@ -248,14 +248,32 @@ public class DungeonBackgroundController : MonoBehaviour
         return found;
     }
 
-    private void InitializeDefaultThemesIfEmpty()
+    private void EnsureDefaultThemes()
     {
-        if (themes != null && themes.Count > 0) return;
+        if (themes == null)
+        {
+            themes = new List<BackgroundTheme>();
+        }
 
-        themes = new List<BackgroundTheme>();
+        HashSet<int> existingFloors = new HashSet<int>();
+        for (int i = 0; i < themes.Count; i++)
+        {
+            if (themes[i] != null)
+            {
+                existingFloors.Add(themes[i].floorNumber);
+            }
+        }
+
+        void AddThemeIfMissing(BackgroundTheme theme)
+        {
+            if (theme != null && existingFloors.Add(theme.floorNumber))
+            {
+                themes.Add(theme);
+            }
+        }
 
         // Floor 0 Theme: Dedicated Tutorial Catacombs
-        themes.Add(new BackgroundTheme
+        AddThemeIfMissing(new BackgroundTheme
         {
             floorNumber = 0,
             themeName = "Tutorial Catacombs",
@@ -272,7 +290,7 @@ public class DungeonBackgroundController : MonoBehaviour
         });
 
         // Floor 1 Theme: Ancient Dungeon (E1 - Catacombs & Ancient Stone)
-        themes.Add(new BackgroundTheme
+        AddThemeIfMissing(new BackgroundTheme
         {
             floorNumber = 1,
             themeName = "Ancient Dungeon",
@@ -289,7 +307,7 @@ public class DungeonBackgroundController : MonoBehaviour
         });
 
         // Floor 2 Theme: Monster Swamp (E2 - Murky Peat & Overgrown Stone)
-        themes.Add(new BackgroundTheme
+        AddThemeIfMissing(new BackgroundTheme
         {
             floorNumber = 2,
             themeName = "Monster Swamp",
@@ -306,7 +324,7 @@ public class DungeonBackgroundController : MonoBehaviour
         });
 
         // Floor 3 Theme: Demon Citadel (E3 - Basalt Pavement & Volcanic Strata)
-        themes.Add(new BackgroundTheme
+        AddThemeIfMissing(new BackgroundTheme
         {
             floorNumber = 3,
             themeName = "Demon Citadel",
@@ -322,24 +340,25 @@ public class DungeonBackgroundController : MonoBehaviour
             groundShadowColor = new Color(0.11f, 0.06f, 0.08f, 1f)
         });
 
-        // Floor 4 Theme: Magma Caverns (E3 - Fiery Molten Glow)
-        themes.Add(new BackgroundTheme
+        // Floor 4 Theme: Magma Caverns (E4 - Native Magma Cavern Art)
+        AddThemeIfMissing(new BackgroundTheme
         {
             floorNumber = 4,
             themeName = "Magma Caverns",
-            backgroundSprite = LoadEnvironmentSprite("E3_BackgroundLayer"),
-            midgroundSprite = LoadEnvironmentSprite("E3_MidLayer"),
-            foregroundSprite = LoadEnvironmentSprite("E3_FrontLayer"),
-            backgroundColor = new Color(1.0f, 0.65f, 0.45f, 1f),
-            midgroundColor = new Color(1.0f, 0.80f, 0.60f, 1f),
-            foregroundColor = new Color(1.0f, 0.70f, 0.50f, 1f),
+            backgroundSprite = LoadEnvironmentSprite("E4_BackgroundLayer"),
+            midgroundSprite = LoadEnvironmentSprite("E4_MidLayer"),
+            foregroundSprite = LoadEnvironmentSprite("E4_FrontLayer"),
+            customGroundSprite = LoadEnvironmentSprite("DungeonGround_Floor4"),
+            backgroundColor = Color.white,
+            midgroundColor = Color.white,
+            foregroundColor = Color.white,
             groundHighlightColor = new Color(0.92f, 0.52f, 0.22f, 1f),
             groundBaseColor = new Color(0.32f, 0.16f, 0.12f, 1f),
             groundShadowColor = new Color(0.14f, 0.06f, 0.05f, 1f)
         });
 
         // Floor 5 Theme: Frost Catacombs (E1 - Frozen Glacial Stone)
-        themes.Add(new BackgroundTheme
+        AddThemeIfMissing(new BackgroundTheme
         {
             floorNumber = 5,
             themeName = "Frost Catacombs",
@@ -355,7 +374,7 @@ public class DungeonBackgroundController : MonoBehaviour
         });
 
         // Floor 6 Theme: Toxic Spore Hollow (E2 - Toxic Emerald Gloom)
-        themes.Add(new BackgroundTheme
+        AddThemeIfMissing(new BackgroundTheme
         {
             floorNumber = 6,
             themeName = "Toxic Spore Hollow",
@@ -371,7 +390,7 @@ public class DungeonBackgroundController : MonoBehaviour
         });
 
         // Floor 7 Theme: Bloodfang Lair (E3 - Crimson Bloodstone)
-        themes.Add(new BackgroundTheme
+        AddThemeIfMissing(new BackgroundTheme
         {
             floorNumber = 7,
             themeName = "Bloodfang Lair",
@@ -387,7 +406,7 @@ public class DungeonBackgroundController : MonoBehaviour
         });
 
         // Floor 8 Theme: Ruins of the Void (E1 - Twilight Violet Marble)
-        themes.Add(new BackgroundTheme
+        AddThemeIfMissing(new BackgroundTheme
         {
             floorNumber = 8,
             themeName = "Ruins of the Void",
@@ -403,7 +422,7 @@ public class DungeonBackgroundController : MonoBehaviour
         });
 
         // Floor 9 Theme: Abyssal Depths (E2 - Deep Subterranean Trench)
-        themes.Add(new BackgroundTheme
+        AddThemeIfMissing(new BackgroundTheme
         {
             floorNumber = 9,
             themeName = "Abyssal Depths",
@@ -419,7 +438,7 @@ public class DungeonBackgroundController : MonoBehaviour
         });
 
         // Floor 10 Theme: The Eternal Throne (E3 - Royal Obsidian & Radiant Gold)
-        themes.Add(new BackgroundTheme
+        AddThemeIfMissing(new BackgroundTheme
         {
             floorNumber = 10,
             themeName = "The Eternal Throne",

@@ -97,7 +97,13 @@ public class RuntimeAssetRegistryBuilder : IPreprocessBuildWithReport
         string[] multiSpriteSheets = new[]
         {
             "Assets/Kenmi/Cute Fantasy RPG - 16x16 top down pixel art asset pack/Sprites/House/Objects/Golden_Chest_Anim.png",
-            "Assets/Cainos/Pixel Art Top Down - Basic/Texture/TX Props.png"
+            "Assets/Cainos/Pixel Art Top Down - Basic/Texture/TX Props.png",
+            "Assets/Fantasy Adventure Pack/Sprites/Boss Sprites/Boss_Idle.png",
+            "Assets/Fantasy Adventure Pack/Sprites/Boss Sprites/Boss_Roar.png",
+            "Assets/Fantasy Adventure Pack/Sprites/Enemy Sprites/Flying Enemy/FE_Idle.png",
+            "Assets/Kenmi/Cute Fantasy RPG - 16x16 top down pixel art asset pack/Sprites/House/Buildings/Tent/Tent_Big.png",
+            "Assets/Kenmi/Cute Fantasy RPG - 16x16 top down pixel art asset pack/Sprites/House/Buildings/Tent/Tent_Small.png",
+            "Assets/Kenmi/Cute Fantasy RPG - 16x16 top down pixel art asset pack/Sprites/Outdoor decoration/Campfire_Anim.png"
         };
         for (int i = 0; i < multiSpriteSheets.Length; i++)
         {
