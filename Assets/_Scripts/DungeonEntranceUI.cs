@@ -149,8 +149,8 @@ public class DungeonEntranceUI : MonoBehaviour
             floorNumber = 2,
             floorName = "TẦNG 2: ĐẦM LẦY QUÁI VẬT",
             bossName = "Slime Chúa Khổng Lồ",
-            subTitle = "16 Phòng Bền Bỉ - Nông Sản Phòng Thủ (Ngô, Bắp Cải, Cà Chua, Dưa Chuột)",
-            description = "Mục đích: Thử thách sức bền với 16 phòng. Quái vật bọc giáp (2 DEF) và tấn công mạnh (10-14 ATK). Bắt buộc phải chuẩn bị món ăn tăng Giáp (Ngô Nướng Bơ, Salad Bắp Cải) hoặc món tăng Công (Súp Cà Chua) mới có thể sống sót!"
+            subTitle = "16 Phòng Bền Bỉ - Nông Sản Phòng Thủ (Bắp, Bắp Cải, Cà Chua, Dưa Chuột)",
+            description = "Mục đích: Thử thách sức bền với 16 phòng. Quái vật bọc giáp (2 Thủ) và tấn công mạnh (10-14 Công). Bắt buộc phải chuẩn bị món ăn tăng Giáp (Bắp Nướng Bơ, Salad Bắp Cải) hoặc món tăng Công (Súp Cà Chua) mới có thể sống sót!"
         });
 
         floorList.Add(new FloorDisplayData
@@ -159,7 +159,7 @@ public class DungeonEntranceUI : MonoBehaviour
             floorName = "TẦNG 3: THÀNH CỔ QUỶ DỮ",
             bossName = "Kỵ Sĩ Bầu Trời Hắc Ám",
             subTitle = "18 Phòng Tối Thượng - Sát Thương Bùng Nổ & Ớt Hiểm",
-            description = "Mục đích: Tử địa khắc nghiệt trước đây. Quái vật thiết giáp hạng nặng cực trâu (4 DEF, 14-17 ATK). Chỉ có thể vượt qua khi chuẩn bị các món ăn đại tiệc cao cấp (Ngô Cay, Canh Thập Cẩm Cay) và kết hợp phước lành thần thánh!"
+            description = "Mục đích: Tử địa khắc nghiệt trước đây. Quái vật thiết giáp hạng nặng cực trâu (4 Thủ, 14-17 Công). Chỉ có thể vượt qua khi chuẩn bị các món ăn đại tiệc cao cấp (Bắp Nướng Cay, Canh Thập Cẩm Cay) và kết hợp phước lành thần thánh!"
         });
 
         floorList.Add(new FloorDisplayData
@@ -195,7 +195,7 @@ public class DungeonEntranceUI : MonoBehaviour
             floorName = "TẦNG 7: CẤM ĐỊA HUYẾT QUÁI",
             bossName = "Huyết Thử Vương",
             subTitle = "16 Phòng Đẫm Máu - Bầy Đàn Cắn Xé & Cấu Rỉa Liên Hoàn",
-            description = "Mục đích: Ổ chuột quỷ biến dị khổng lồ với nanh vuốt tẩm độc. Chúng tấn công theo bầy đàn đông đảo và liên tục. Hãy chuẩn bị các món gia cố Giáp (Ngô Nướng Bơ, Salad Bắp Cải) để phòng thủ vững vàng!"
+            description = "Mục đích: Ổ chuột quỷ biến dị khổng lồ với nanh vuốt tẩm độc. Chúng tấn công theo bầy đàn đông đảo và liên tục. Hãy chuẩn bị các món gia cố Giáp (Bắp Nướng Bơ, Salad Bắp Cải) để phòng thủ vững vàng!"
         });
 
         floorList.Add(new FloorDisplayData

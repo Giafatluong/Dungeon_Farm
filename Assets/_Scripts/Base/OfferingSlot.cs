@@ -56,9 +56,11 @@ public class OfferingSlot : MonoBehaviour, IDropHandler, IPointerClickHandler, I
         requiredItem = requirement.item;
         requiredAmount = requirement.amount;
 
-        // Check if overall offering is completed
-        bool offeringDone = parentOffering.completed ||
-            (ProgressionManager.Instance != null && ProgressionManager.Instance.IsOfferingCompleted(parentOffering.offeringKey));
+        // Check if overall offering is completed (ProgressionManager is authoritative)
+        bool offeringDone = ProgressionManager.Instance != null
+            ? ProgressionManager.Instance.IsOfferingCompleted(parentOffering.offeringKey)
+            : parentOffering.completed;
+        parentOffering.completed = offeringDone;
 
         // Read current contribution progress
         if (offeringDone)
@@ -223,7 +225,7 @@ public class OfferingSlot : MonoBehaviour, IDropHandler, IPointerClickHandler, I
 
         if (isCompleted)
         {
-            StatueUI.Instance?.SetFeedback("<color=#88FF88>This requirement has already been satisfied!</color>");
+            StatueUI.Instance?.SetFeedback("<color=#88FF88>Yêu cầu lễ vật này đã hoàn thành!</color>");
             return;
         }
 
@@ -231,7 +233,7 @@ public class OfferingSlot : MonoBehaviour, IDropHandler, IPointerClickHandler, I
 
         if (!ItemContainer.IsItemMatch(dragged.currentItem, requiredItem))
         {
-            StatueUI.Instance?.SetFeedback($"<color=#FF6666>The Gods reject this item! Requires {requiredItem.itemName}.</color>");
+            StatueUI.Instance?.SetFeedback($"<color=#FF6666>Thần Linh từ chối vật phẩm này! Cần {requiredItem.itemName}.</color>");
             return;
         }
 
@@ -304,7 +306,6 @@ public class OfferingSlot : MonoBehaviour, IDropHandler, IPointerClickHandler, I
         {
             deposit = Mathf.Min(available, needed);
             backpack.RemoveItem(requiredItem, deposit);
-            backpack.NotifyChange();
             CurrentItemPanel.RefreshHotbar();
             PlayerStats.Instance?.SaveBackpack(false);
         }
@@ -316,7 +317,6 @@ public class OfferingSlot : MonoBehaviour, IDropHandler, IPointerClickHandler, I
             {
                 int fromChest = Mathf.Min(chestAvail, needed - deposit);
                 HomeChest.Instance.chestContainer.RemoveItem(requiredItem, fromChest);
-                HomeChest.Instance.chestContainer.NotifyChange();
                 HomeChest.Instance.SaveChestData();
                 deposit += fromChest;
             }
@@ -345,7 +345,7 @@ public class OfferingSlot : MonoBehaviour, IDropHandler, IPointerClickHandler, I
 
         if (StatueUI.Instance != null)
         {
-            StatueUI.Instance.SetFeedback($"<color=#FFD700>Offered {amount}x {requiredItem.itemName}! ({currentContributed}/{requiredAmount})</color>");
+            StatueUI.Instance.SetFeedback($"<color=#FFD700>Đã dâng {amount}x {requiredItem.itemName}! ({currentContributed}/{requiredAmount})</color>");
             StatueUI.Instance.CheckOfferingCompletion(parentOffering);
         }
     }

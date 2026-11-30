@@ -118,10 +118,14 @@ public class DayTransitionUI : MonoBehaviour
         // Support pressing Space, Enter, E, ESC, or clicking the button to confirm morning report and start day
         if (isWaitingForPlayerConfirm)
         {
-            if (Input.GetKeyDown(KeyCode.Space) || 
-                Input.GetKeyDown(KeyCode.Return) || 
-                Input.GetKeyDown(KeyCode.KeypadEnter) || 
-                Input.GetKeyDown(KeyCode.E) || 
+            if (Input.GetKeyDown(KeyCode.Space) ||
+
+                Input.GetKeyDown(KeyCode.Return) ||
+
+                Input.GetKeyDown(KeyCode.KeypadEnter) ||
+
+                Input.GetKeyDown(KeyCode.E) ||
+
                 Input.GetKeyDown(KeyCode.Escape))
             {
                 UIEscapeManager.ConsumeEscape();
@@ -278,6 +282,7 @@ public class DayTransitionUI : MonoBehaviour
         }
 
         isWaitingForPlayerConfirm = true;
+        activeTransitionRoutine = null;
     }
 
     private void PopulateReportData(int newDay)
@@ -458,7 +463,7 @@ public class DayTransitionUI : MonoBehaviour
     public void OnStartNewDayClicked()
     {
         if (!isWaitingForPlayerConfirm) return;
-        StartCoroutine(DismissReportAndFadeInRoutine());
+        activeTransitionRoutine = StartCoroutine(DismissReportAndFadeInRoutine());
     }
 
     private IEnumerator DismissReportAndFadeInRoutine()
@@ -501,6 +506,7 @@ public class DayTransitionUI : MonoBehaviour
         }
 
         isTransitionActive = false;
+        activeTransitionRoutine = null;
         UIEscapeManager.NotifyModalClosed("DayTransition");
         Debug.Log("[DayTransitionUI] New day started successfully!");
     }

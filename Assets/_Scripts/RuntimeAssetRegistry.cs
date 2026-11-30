@@ -38,6 +38,7 @@ public class RuntimeAssetRegistry : ScriptableObject
     public FloorData[] floors = Array.Empty<FloorData>();
     public StatEffectData[] statEffects = Array.Empty<StatEffectData>();
     public ItemContainer[] containers = Array.Empty<ItemContainer>();
+    public Offering[] offerings = Array.Empty<Offering>();
 
     [Header("Prefabs & Special References")]
     public GameObject healthBarPrefab;
@@ -73,6 +74,7 @@ public class RuntimeAssetRegistry : ScriptableObject
         AddArrayOfType(floors, target);
         AddArrayOfType(statEffects, target);
         AddArrayOfType(containers, target);
+        AddArrayOfType(offerings, target);
 
         if (tutorialFloorData is T tf && tf != null) target.Add(tf);
         if (tutorialCarrotSoup is T tcs && tcs != null) target.Add(tcs);

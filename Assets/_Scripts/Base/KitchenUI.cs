@@ -273,7 +273,7 @@ public partial class KitchenUI : MonoBehaviour
 
     private void OnDestroy()
     {
-        CleanupOnTeardown(allowItemReturn: false);
+        CleanupOnTeardown(allowItemReturn: true);
         if (_instance == this)
         {
             _instance = null;
@@ -284,7 +284,7 @@ public partial class KitchenUI : MonoBehaviour
     {
         if (allowItemReturn)
         {
-            ReturnAllPotItemsToBackpack();
+            ReturnAllPotItemsToBackpack(refreshUI: false);
         }
         UnsubscribeContainerEvents();
         if (isExplicitlyOpened)
@@ -335,7 +335,7 @@ public partial class KitchenUI : MonoBehaviour
     public void Close()
     {
         isExplicitlyOpened = false;
-        ReturnAllPotItemsToBackpack();
+        ReturnAllPotItemsToBackpack(refreshUI: false);
         UnsubscribeContainerEvents();
 
         if (kitchenPanel != null)

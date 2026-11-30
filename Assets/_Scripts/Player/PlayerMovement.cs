@@ -68,7 +68,10 @@ public class PlayerMovement : MonoBehaviour
 
     private void OnDisable()
     {
-        GameSaveManager.SavePlayerPosition();
+        if (!GameSaveManager.IsResettingGameData && !SceneTransitionManager.SpawnAtDungeonEntranceOnBaseLoad)
+        {
+            GameSaveManager.SavePlayerPosition();
+        }
     }
 
     public void EnsurePlayerVisibility()

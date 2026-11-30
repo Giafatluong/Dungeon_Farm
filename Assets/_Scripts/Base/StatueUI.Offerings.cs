@@ -126,7 +126,6 @@ public partial class StatueUI
                 {
                     int fromChest = Mathf.Min(chestAvail, needed - deposit);
                     HomeChest.Instance.chestContainer.RemoveItem(req.item, fromChest);
-                    HomeChest.Instance.chestContainer.NotifyChange();
                     HomeChest.Instance.SaveChestData();
                     deposit += fromChest;
                 }
@@ -144,7 +143,6 @@ public partial class StatueUI
 
         if (totalDeposited > 0)
         {
-            backpackContainer.NotifyChange();
             CurrentItemPanel.RefreshHotbar();
             PlayerStats.Instance?.SaveBackpack(false);
             SetFeedback($"<color=#FFD700>Đã dâng nhanh {totalDeposited} vật phẩm cho {GetOfferingDisplayName(offering)}!</color>");

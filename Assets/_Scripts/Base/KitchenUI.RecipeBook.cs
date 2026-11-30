@@ -24,22 +24,28 @@ public partial class KitchenUI
             return;
         }
 
-        if (!CookingManager.Instance.CanCook(recipe, backpackContainer, chestContainer))
-        {
-            ShowToast($"Không đủ nguyên liệu để nấu <color=#FFAA00>{recipe.DisplayName}</color>!");
-            return;
-        }
-
-        if (recipe != null && ProgressionManager.Instance != null && !ProgressionManager.Instance.IsRecipeUnlocked(recipe))
+        if (ProgressionManager.Instance != null && !ProgressionManager.Instance.IsRecipeUnlocked(recipe))
         {
             ShowToast($"<color=#FF6666>Công thức {recipe.DisplayName} đang bị khóa! Hãy tự thử nghiệm nấu đủ 4 ô nguyên liệu trên bếp để khám phá.</color>");
             return;
         }
 
-        // Support Don't Starve-style Category Recipes (e.g. 3 Veggies + 1 Meat)
-        if (recipe != null && recipe.isCategoryRecipe)
+        bool hadPotItems = potSlots.Count > 0;
+        if (hadPotItems)
         {
-            ReturnAllPotItemsToBackpack();
+            ReturnAllPotItemsToBackpack(refreshUI: false);
+        }
+
+        if (!CookingManager.Instance.CanCook(recipe, backpackContainer, chestContainer))
+        {
+            ShowToast($"Không đủ nguyên liệu để nấu <color=#FFAA00>{recipe.DisplayName}</color>!");
+            if (hadPotItems) RefreshUI();
+            return;
+        }
+
+        // Support Don't Starve-style Category Recipes (e.g. 3 Veggies + 1 Meat)
+        if (recipe.isCategoryRecipe)
+        {
             bool usedChestForCategory = false;
             isInternalUpdating = true;
             try
@@ -139,10 +145,7 @@ public partial class KitchenUI
             return;
         }
 
-        // 1. Return current pot items to backpack
-        ReturnAllPotItemsToBackpack();
-
-        // 2. Transfer required ingredients from backpack (and chest if needed) to pot (each slot holds 1 ingredient)
+        // 1. Transfer required ingredients from backpack (and chest if needed) to pot (each slot holds 1 ingredient)
         bool usedChest = false;
         isInternalUpdating = true;
         try

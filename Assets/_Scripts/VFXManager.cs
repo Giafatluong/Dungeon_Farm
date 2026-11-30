@@ -16,10 +16,12 @@ using UnityEngine.SceneManagement;
 public class VFXManager : MonoBehaviour
 {
     private static VFXManager _instance;
+    private static bool _isQuitting = false;
     public static VFXManager Instance
     {
         get
         {
+            if (_isQuitting) return null;
             if (_instance == null)
             {
                 _instance = FindFirstObjectByType<VFXManager>();
@@ -37,6 +39,7 @@ public class VFXManager : MonoBehaviour
     private static void ResetStatics()
     {
         _instance = null;
+        _isQuitting = false;
     }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -64,6 +67,7 @@ public class VFXManager : MonoBehaviour
     private ParticleSystem _pickupSparklesSystem;
     private ParticleSystem _cookingSparklesSystem;
     private ParticleSystem _ambientLeavesSystem;
+    private Material _leafMaterial;
 
     private bool _initialized = false;
     private Camera _cachedMainCam;
@@ -111,8 +115,18 @@ public class VFXManager : MonoBehaviour
         SceneManager.sceneLoaded -= HandleSceneLoaded;
     }
 
+    private void OnApplicationQuit()
+    {
+        _isQuitting = true;
+    }
+
     private void OnDestroy()
     {
+        if (_leafMaterial != null)
+        {
+            Destroy(_leafMaterial);
+            _leafMaterial = null;
+        }
         if (_instance == this) _instance = null;
     }
 
@@ -645,7 +659,9 @@ public class VFXManager : MonoBehaviour
                         ?? Shader.Find("Sprites/Default");
                 if (s != null)
                 {
+                    if (_leafMaterial != null) Destroy(_leafMaterial);
                     Material mat = new Material(s);
+                    _leafMaterial = mat;
 
                     // Configure transparent render mode for URP
                     mat.SetFloat("_Surface", 1f); // 1 = Transparent

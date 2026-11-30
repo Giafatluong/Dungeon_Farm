@@ -677,7 +677,16 @@ public class ItemTooltipUI : MonoBehaviour
         Color textColor = isReady ? EpicText : CropText;
         Color badgeColor = isReady ? EpicBadge : CropBadge;
 
-        if (outerFrameImg != null) { outerFrameImg.color = borderColor; if (innerBgImg != null) { innerBgImg.gameObject.SetActive(true); innerBgImg.color = bgColor; } }
+        bool useGotyFrame = outerFrameImg != null && outerFrameImg.sprite != null && outerFrameImg.sprite.name.StartsWith("Comp_");
+        if (outerFrameImg != null)
+        {
+            outerFrameImg.color = useGotyFrame ? Color.white : borderColor;
+            if (innerBgImg != null)
+            {
+                innerBgImg.gameObject.SetActive(!useGotyFrame);
+                if (!useGotyFrame) innerBgImg.color = bgColor;
+            }
+        }
         if (itemNameText != null) itemNameText.color = textColor;
         if (itemRarityBadge != null) itemRarityBadge.color = badgeColor;
         if (divider1 != null) divider1.color = new Color(borderColor.r, borderColor.g, borderColor.b, 0.45f);
@@ -686,7 +695,11 @@ public class ItemTooltipUI : MonoBehaviour
         {
             for (int i = 0; i < cornerAccents.Length; i++)
             {
-                if (cornerAccents[i] != null) cornerAccents[i].color = badgeColor;
+                if (cornerAccents[i] != null)
+                {
+                    cornerAccents[i].gameObject.SetActive(!useGotyFrame);
+                    if (!useGotyFrame) cornerAccents[i].color = badgeColor;
+                }
             }
         }
     }
@@ -854,16 +867,14 @@ public class ItemTooltipUI : MonoBehaviour
             _ => CommonBadge
         };
 
+        bool useGotyFrame = outerFrameImg != null && outerFrameImg.sprite != null && outerFrameImg.sprite.name.StartsWith("Comp_");
         if (outerFrameImg != null)
         {
-            if (outerFrameImg != null)
+            outerFrameImg.color = useGotyFrame ? Color.white : borderColor;
+            if (innerBgImg != null)
             {
-                outerFrameImg.color = borderColor;
-                if (innerBgImg != null)
-                {
-                    innerBgImg.gameObject.SetActive(true);
-                    innerBgImg.color = bgColor;
-                }
+                innerBgImg.gameObject.SetActive(!useGotyFrame);
+                if (!useGotyFrame) innerBgImg.color = bgColor;
             }
         }
 
@@ -883,13 +894,12 @@ public class ItemTooltipUI : MonoBehaviour
 
         if (cornerAccents != null)
         {
-            bool useGotyFrame = outerFrameImg != null && outerFrameImg.sprite != null && outerFrameImg.sprite.name.StartsWith("Comp_");
             for (int i = 0; i < cornerAccents.Length; i++)
             {
                 if (cornerAccents[i] != null)
                 {
                     cornerAccents[i].gameObject.SetActive(!useGotyFrame);
-                    cornerAccents[i].color = badgeColor;
+                    if (!useGotyFrame) cornerAccents[i].color = badgeColor;
                 }
             }
         }

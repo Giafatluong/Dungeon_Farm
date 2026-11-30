@@ -271,10 +271,14 @@ public class Statue : MonoBehaviour, IInteractable
     {
         if (offering == null || container == null) return false;
 
-        if (offering.completed) return false;
-        if (ProgressionManager.Instance != null && ProgressionManager.Instance.IsOfferingCompleted(offering.offeringKey))
+        if (ProgressionManager.Instance != null)
         {
-            offering.completed = true;
+            bool isCompleted = ProgressionManager.Instance.IsOfferingCompleted(offering.offeringKey);
+            offering.completed = isCompleted;
+            if (isCompleted) return false;
+        }
+        else if (offering.completed)
+        {
             return false;
         }
 
@@ -308,7 +312,7 @@ public class Statue : MonoBehaviour, IInteractable
 
         if (!CanOffer(offering, container))
         {
-            OnOfferingFailed?.Invoke("Not enough items or offering already completed.");
+            OnOfferingFailed?.Invoke("Không đủ vật phẩm hoặc lễ vật đã hoàn thành.");
             return false;
         }
 
@@ -337,7 +341,15 @@ public class Statue : MonoBehaviour, IInteractable
         if (playerStats != null)
         {
             playerStats.RefreshStatsFromProgression();
-            DamagePopupManager.ShowText(playerStats.transform.position + Vector3.up * 1.5f, $"+{offering.rewardAmount} {offering.rewardStat} PERMANENT!", new Color(1f, 0.85f, 0.2f), 4.5f);
+            string statLabel = offering.rewardStat switch
+            {
+                Offering.RewardStat.ATK => "Công",
+                Offering.RewardStat.DEF => "Thủ",
+                Offering.RewardStat.Speed => "Tốc Độ",
+                Offering.RewardStat.MaxHP => "Máu Tối Đa",
+                _ => offering.rewardStat.ToString()
+            };
+            DamagePopupManager.ShowText(playerStats.transform.position + Vector3.up * 1.5f, $"+{offering.rewardAmount} {statLabel} VĨNH VIỄN!", new Color(1f, 0.85f, 0.2f), 4.5f);
         }
         return true;
     }
@@ -366,7 +378,7 @@ public class Statue : MonoBehaviour, IInteractable
             bool isDone = off.completed || (ProgressionManager.Instance != null && ProgressionManager.Instance.IsOfferingCompleted(off.offeringKey));
             if (isDone)
             {
-                sb.AppendLine($"- {off.offeringName}: [COMPLETED]");
+                sb.AppendLine($"- {off.offeringName}: [ĐÃ HOÀN THÀNH]");
                 continue;
             }
 

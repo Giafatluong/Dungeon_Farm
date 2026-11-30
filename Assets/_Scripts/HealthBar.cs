@@ -28,6 +28,16 @@ public class HealthBar : MonoBehaviour, UnityEngine.EventSystems.IPointerClickHa
         EnsureGhostHealthBar();
     }
 
+    private void OnEnable()
+    {
+        if (enemyTarget != null)
+        {
+            enemyTarget.OnIntentChanged -= HandleIntentChanged;
+            enemyTarget.OnIntentChanged += HandleIntentChanged;
+            lastIntent = null;
+        }
+    }
+
     private void OnDisable()
     {
         if (enemyTarget != null)
@@ -216,7 +226,7 @@ public class HealthBar : MonoBehaviour, UnityEngine.EventSystems.IPointerClickHa
             intentText = existing.GetComponent<TextMeshProUGUI>();
             if (intentText != null)
             {
-                
+
             }
         }
     }
@@ -286,7 +296,7 @@ public class HealthBar : MonoBehaviour, UnityEngine.EventSystems.IPointerClickHa
             }
 
             int curHp = enemyTarget.currentHealth;
-            int maxHp = enemyTarget != null ? enemyTarget.MaxHealth : 1;
+            int maxHp = enemyTarget.MaxHealth;
 
             if (curHp != lastHealth || maxHp != lastMaxHealth)
             {

@@ -549,7 +549,7 @@ public class CookingManager : MonoBehaviour
 
         if (!CanCook(recipe, ingredientContainers))
         {
-            string failMsg = $"Not enough ingredients to cook: {recipe.DisplayName}";
+            string failMsg = $"Không đủ nguyên liệu để nấu: {recipe.DisplayName}";
             OnCookFailed?.Invoke(failMsg);
             Debug.Log(failMsg);
             return false;

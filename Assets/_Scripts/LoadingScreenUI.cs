@@ -139,214 +139,216 @@ public class LoadingScreenUI : MonoBehaviour
 
         try
         {
-        EnsureUIConstructed();
+            EnsureUIConstructed();
 
-        // 1. Setup Theme, Titles & Tips based on destination
-        bool isGoingToDungeon = sceneName.Equals("Dungeon", System.StringComparison.OrdinalIgnoreCase);
+            // 1. Setup Theme, Titles & Tips based on destination
+            bool isGoingToDungeon = sceneName.Equals("Dungeon", System.StringComparison.OrdinalIgnoreCase);
 
-        if (isGoingToDungeon)
-        {
-            int floorNum = targetFloor >= 0 ? targetFloor : 1;
-            string floorName = FloorNames.TryGetValue(floorNum, out string name) ? name : $"Tầng {floorNum}";
-
-            if (titleText != null)
+            if (isGoingToDungeon)
             {
-                titleText.text = "TIẾN VÀO HẦM NGỤC";
-                titleText.color = new Color(0.98f, 0.78f, 0.20f, 1f); // Rich Gold
+                int floorNum = targetFloor >= 0 ? targetFloor : 1;
+                string floorName = FloorNames.TryGetValue(floorNum, out string name) ? name : $"Tầng {floorNum}";
+
+                if (titleText != null)
+                {
+                    titleText.text = "TIẾN VÀO HẦM NGỤC";
+                    titleText.color = new Color(0.98f, 0.78f, 0.20f, 1f); // Rich Gold
+                }
+
+                if (subtitleText != null)
+                {
+                    subtitleText.text = $"[ TẦNG {floorNum} - {floorName.ToUpper()} ]";
+                }
+
+                if (emblemText != null)
+                {
+                    emblemText.text = "[ CHIẾN ĐẤU ]";
+                    emblemText.fontSize = 28;
+                    emblemText.color = new Color(0.98f, 0.78f, 0.20f, 1f);
+                }
+
+                if (progressFillImage != null)
+                {
+                    progressFillImage.color = new Color(0.96f, 0.62f, 0.12f, 1f); // Amber / Gold
+                }
+
+                if (tipBodyText != null)
+                {
+                    tipBodyText.text = DungeonTips[Random.Range(0, DungeonTips.Length)];
+                }
+            }
+            else
+            {
+                if (titleText != null)
+                {
+                    titleText.text = "TRỞ VỀ NÔNG TRẠI";
+                    titleText.color = new Color(0.48f, 0.88f, 0.60f, 1f); // Soft Emerald Green
+                }
+
+                if (subtitleText != null)
+                {
+                    subtitleText.text = "[ NÔNG TRẠI YÊN BÌNH ]";
+                }
+
+                if (emblemText != null)
+                {
+                    emblemText.text = "[ NÔNG TRẠI ]";
+                    emblemText.fontSize = 28;
+                    emblemText.color = new Color(0.48f, 0.88f, 0.60f, 1f);
+                }
+
+                if (progressFillImage != null)
+                {
+                    progressFillImage.color = new Color(0.18f, 0.80f, 0.44f, 1f); // Fresh Emerald
+                }
+
+                if (tipBodyText != null)
+                {
+                    tipBodyText.text = BaseTips[Random.Range(0, BaseTips.Length)];
+                }
             }
 
-            if (subtitleText != null)
+            if (statusText != null) statusText.text = "Đang chuẩn bị dữ liệu...";
+            if (progressFillImage != null) progressFillImage.fillAmount = 0f;
+            if (percentText != null) percentText.text = "0%";
+
+            // Lock and dismiss all modals, HUD and input during transition
+            UIEscapeManager.CloseAllModals(includeInventory: true);
+            UIEscapeManager.SetHUDVisible(false);
+            ItemTooltipUI.Instance?.Hide(immediate: true);
+            DayTransitionUI.Instance?.ResetToHiddenState();
+            if (UnityEngine.EventSystems.EventSystem.current != null)
             {
-                subtitleText.text = $"[ TẦNG {floorNum} - {floorName.ToUpper()} ]";
+                UnityEngine.EventSystems.EventSystem.current.SetSelectedGameObject(null);
             }
 
-            if (emblemText != null)
+            if (targetCanvas == null || canvasGroup == null)
             {
-                emblemText.text = "[ CHIẾN ĐẤU ]";
-                emblemText.fontSize = 28;
-                emblemText.color = new Color(0.98f, 0.78f, 0.20f, 1f);
+                Debug.LogError("[LoadingScreenUI] Missing targetCanvas or canvasGroup; falling back to synchronous load.");
+                onBeforeLoad?.Invoke();
+                SceneManager.LoadScene(sceneName);
+                yield break;
             }
 
-            if (progressFillImage != null)
+            targetCanvas.gameObject.SetActive(true);
+            canvasGroup.blocksRaycasts = true;
+            canvasGroup.interactable = true;
+
+            // 2. Fade in screen (0.22s)
+            float elapsed = 0f;
+            float fadeInTime = 0.22f;
+            while (elapsed < fadeInTime)
             {
-                progressFillImage.color = new Color(0.96f, 0.62f, 0.12f, 1f); // Amber / Gold
+                elapsed += Time.unscaledDeltaTime;
+                canvasGroup.alpha = Mathf.Clamp01(elapsed / fadeInTime);
+                yield return null;
             }
+            canvasGroup.alpha = 1f;
 
-            if (tipBodyText != null)
-            {
-                tipBodyText.text = DungeonTips[Random.Range(0, DungeonTips.Length)];
-            }
-        }
-        else
-        {
-            if (titleText != null)
-            {
-                titleText.text = "TRỞ VỀ NÔNG TRẠI";
-                titleText.color = new Color(0.48f, 0.88f, 0.60f, 1f); // Soft Emerald Green
-            }
-
-            if (subtitleText != null)
-            {
-                subtitleText.text = "[ NÔNG TRẠI YÊN BÌNH ]";
-            }
-
-            if (emblemText != null)
-            {
-                emblemText.text = "[ NÔNG TRẠI ]";
-                emblemText.fontSize = 28;
-                emblemText.color = new Color(0.48f, 0.88f, 0.60f, 1f);
-            }
-
-            if (progressFillImage != null)
-            {
-                progressFillImage.color = new Color(0.18f, 0.80f, 0.44f, 1f); // Fresh Emerald
-            }
-
-            if (tipBodyText != null)
-            {
-                tipBodyText.text = BaseTips[Random.Range(0, BaseTips.Length)];
-            }
-        }
-
-        if (statusText != null) statusText.text = "Đang chuẩn bị dữ liệu...";
-        if (progressFillImage != null) progressFillImage.fillAmount = 0f;
-        if (percentText != null) percentText.text = "0%";
-
-        // Lock and dismiss all modals, HUD and input during transition
-        UIEscapeManager.CloseAllModals(includeInventory: true);
-        UIEscapeManager.SetHUDVisible(false);
-        ItemTooltipUI.Instance?.Hide(immediate: true);
-        DayTransitionUI.Instance?.ResetToHiddenState();
-        if (UnityEngine.EventSystems.EventSystem.current != null)
-        {
-            UnityEngine.EventSystems.EventSystem.current.SetSelectedGameObject(null);
-        }
-
-        if (targetCanvas == null || canvasGroup == null)
-        {
-            Debug.LogError("[LoadingScreenUI] Missing targetCanvas or canvasGroup; aborting transition cleanly.");
-            yield break;
-        }
-
-        targetCanvas.gameObject.SetActive(true);
-        canvasGroup.blocksRaycasts = true;
-        canvasGroup.interactable = true;
-
-        // 2. Fade in screen (0.22s)
-        float elapsed = 0f;
-        float fadeInTime = 0.22f;
-        while (elapsed < fadeInTime)
-        {
-            elapsed += Time.unscaledDeltaTime;
-            canvasGroup.alpha = Mathf.Clamp01(elapsed / fadeInTime);
+            // 3. Invoke pre-load actions (save data, clear temp buffs, etc.)
+            onBeforeLoad?.Invoke();
             yield return null;
-        }
-        canvasGroup.alpha = 1f;
 
-        // 3. Invoke pre-load actions (save data, clear temp buffs, etc.)
-        onBeforeLoad?.Invoke();
-        yield return null;
-
-        // 4. Begin Async Load with fake & real progress smoothing
-        AsyncOperation asyncOp = SceneManager.LoadSceneAsync(sceneName);
-        if (asyncOp == null)
-        {
-            Debug.LogError($"[LoadingScreenUI] Failed to load scene '{sceneName}'!");
-            HideImmediate();
-            isTransitioning = false;
-            yield break;
-        }
-
-        asyncOp.allowSceneActivation = false;
-
-        float displayProgress = 0f;
-        float minDisplayTime = 0.75f; // Ensures visual stability and tip readability
-        float timer = 0f;
-
-        while (displayProgress < 1f || timer < minDisplayTime)
-        {
-            timer += Time.unscaledDeltaTime;
-
-            // asyncOp.progress goes from 0 to 0.9 while loading
-            float realNormalized = Mathf.Clamp01(asyncOp.progress / 0.9f);
-            float targetProgress = Mathf.Min(realNormalized, timer / minDisplayTime);
-
-            displayProgress = Mathf.MoveTowards(displayProgress, targetProgress, 2.0f * Time.unscaledDeltaTime);
-
-            if (progressFillImage != null)
+            // 4. Begin Async Load with fake & real progress smoothing
+            AsyncOperation asyncOp = SceneManager.LoadSceneAsync(sceneName);
+            if (asyncOp == null)
             {
-                progressFillImage.fillAmount = displayProgress;
+                Debug.LogError($"[LoadingScreenUI] Failed to load scene '{sceneName}'!");
+                HideImmediate();
+                isTransitioning = false;
+                yield break;
             }
 
-            if (percentText != null)
+            asyncOp.allowSceneActivation = false;
+
+            float displayProgress = 0f;
+            float minDisplayTime = 0.75f; // Ensures visual stability and tip readability
+            float timer = 0f;
+
+            while (displayProgress < 1f || timer < minDisplayTime)
             {
-                percentText.text = $"{Mathf.RoundToInt(displayProgress * 100f)}%";
+                timer += Time.unscaledDeltaTime;
+
+                // asyncOp.progress goes from 0 to 0.9 while loading
+                float realNormalized = Mathf.Clamp01(asyncOp.progress / 0.9f);
+                float targetProgress = Mathf.Min(realNormalized, timer / minDisplayTime);
+
+                displayProgress = Mathf.MoveTowards(displayProgress, targetProgress, 2.0f * Time.unscaledDeltaTime);
+
+                if (progressFillImage != null)
+                {
+                    progressFillImage.fillAmount = displayProgress;
+                }
+
+                if (percentText != null)
+                {
+                    percentText.text = $"{Mathf.RoundToInt(displayProgress * 100f)}%";
+                }
+
+                // Pulse emblem slightly
+                if (emblemText != null)
+                {
+                    float pulse = 1f + 0.08f * Mathf.Sin(timer * 6f);
+                    emblemText.transform.localScale = Vector3.one * pulse;
+                }
+
+                // Update status text
+                if (statusText != null)
+                {
+                    if (displayProgress < 0.35f)
+                        statusText.text = "Đang nạp tài nguyên & hình ảnh...";
+                    else if (displayProgress < 0.75f)
+                        statusText.text = "Đang khởi tạo môi trường & thực thể...";
+                    else if (displayProgress < 0.98f)
+                        statusText.text = "Đang đồng bộ trạng thái nhân vật...";
+                    else
+                        statusText.text = "Sẵn sàng!";
+                }
+
+                if (asyncOp.progress >= 0.9f && timer >= minDisplayTime && displayProgress >= 0.99f)
+                {
+                    break;
+                }
+
+                yield return null;
             }
 
-            // Pulse emblem slightly
-            if (emblemText != null)
+            if (progressFillImage != null) progressFillImage.fillAmount = 1f;
+            if (percentText != null) percentText.text = "100%";
+            if (statusText != null) statusText.text = "Hoàn tất!";
+
+            yield return new WaitForSecondsRealtime(0.08f);
+
+            // 5. Activate Scene
+            asyncOp.allowSceneActivation = true;
+            while (!asyncOp.isDone)
             {
-                float pulse = 1f + 0.08f * Mathf.Sin(timer * 6f);
-                emblemText.transform.localScale = Vector3.one * pulse;
+                yield return null;
             }
 
-            // Update status text
-            if (statusText != null)
-            {
-                if (displayProgress < 0.35f)
-                    statusText.text = "Đang nạp tài nguyên & hình ảnh...";
-                else if (displayProgress < 0.75f)
-                    statusText.text = "Đang khởi tạo môi trường & thực thể...";
-                else if (displayProgress < 0.98f)
-                    statusText.text = "Đang đồng bộ trạng thái nhân vật...";
-                else
-                    statusText.text = "Sẵn sàng!";
-            }
+            // Re-ensure UI references after scene load
+            EnsureUIConstructed();
 
-            if (asyncOp.progress >= 0.9f && timer >= minDisplayTime && displayProgress >= 0.99f)
-            {
-                break;
-            }
-
+            // 6. Wait 2 frames for scene objects to run Awake & Start
             yield return null;
-        }
+            yield return new WaitForEndOfFrame();
 
-        if (progressFillImage != null) progressFillImage.fillAmount = 1f;
-        if (percentText != null) percentText.text = "100%";
-        if (statusText != null) statusText.text = "Hoàn tất!";
-
-        yield return new WaitForSecondsRealtime(0.08f);
-
-        // 5. Activate Scene
-        asyncOp.allowSceneActivation = true;
-        while (!asyncOp.isDone)
-        {
+            // 7. Invoke post-load actions (e.g. positioning player at portal, theme setup)
+            onAfterLoad?.Invoke();
             yield return null;
-        }
 
-        // Re-ensure UI references after scene load
-        EnsureUIConstructed();
-
-        // 6. Wait 2 frames for scene objects to run Awake & Start
-        yield return null;
-        yield return new WaitForEndOfFrame();
-
-        // 7. Invoke post-load actions (e.g. positioning player at portal, theme setup)
-        onAfterLoad?.Invoke();
-        yield return null;
-
-        // 8. Fade out loading screen (0.28s)
-        elapsed = 0f;
-        float fadeOutTime = 0.28f;
-        while (elapsed < fadeOutTime)
-        {
-            elapsed += Time.unscaledDeltaTime;
-            if (canvasGroup != null)
+            // 8. Fade out loading screen (0.28s)
+            elapsed = 0f;
+            float fadeOutTime = 0.28f;
+            while (elapsed < fadeOutTime)
             {
-                canvasGroup.alpha = 1f - Mathf.Clamp01(elapsed / fadeOutTime);
+                elapsed += Time.unscaledDeltaTime;
+                if (canvasGroup != null)
+                {
+                    canvasGroup.alpha = 1f - Mathf.Clamp01(elapsed / fadeOutTime);
+                }
+                yield return null;
             }
-            yield return null;
-        }
         }
         finally
         {

@@ -61,12 +61,118 @@ public class KitchenStation : MonoBehaviour, IInteractable
         }
     }
 
+    private const string KitchenIsCookingKey = "Kitchen_IsCooking";
+    private const string KitchenRecipeNameKey = "Kitchen_RecipeName";
+    private const string KitchenRemainingTimeKey = "Kitchen_RemainingTime";
+    private const string KitchenCompletedRecipeKey = "Kitchen_CompletedRecipeName";
+    private const string KitchenCompletedAmountKey = "Kitchen_CompletedAmount";
+
     private void Start()
     {
         SetupVisuals();
         SetupCollider();
         FindPlayer();
         FindContainers();
+        LoadCookingState();
+    }
+
+    public static void ClearSavedCookingState()
+    {
+        PlayerPrefs.DeleteKey(KitchenIsCookingKey);
+        PlayerPrefs.DeleteKey(KitchenRecipeNameKey);
+        PlayerPrefs.DeleteKey(KitchenRemainingTimeKey);
+        PlayerPrefs.DeleteKey(KitchenCompletedRecipeKey);
+        PlayerPrefs.DeleteKey(KitchenCompletedAmountKey);
+    }
+
+    public void SaveCookingState()
+    {
+        if (isCooking && cookingRecipe != null)
+        {
+            float dur = Mathf.Max(0.1f, cookDuration);
+            float remaining = Mathf.Max(0f, (cookStartTime + dur) - Time.time);
+            PlayerPrefs.SetInt(KitchenIsCookingKey, 1);
+            PlayerPrefs.SetString(KitchenRecipeNameKey, cookingRecipe.name);
+            PlayerPrefs.SetFloat(KitchenRemainingTimeKey, remaining);
+        }
+        else
+        {
+            PlayerPrefs.DeleteKey(KitchenIsCookingKey);
+            PlayerPrefs.DeleteKey(KitchenRecipeNameKey);
+            PlayerPrefs.DeleteKey(KitchenRemainingTimeKey);
+        }
+
+        if (completedRecipe != null)
+        {
+            PlayerPrefs.SetString(KitchenCompletedRecipeKey, completedRecipe.name);
+            PlayerPrefs.SetInt(KitchenCompletedAmountKey, Mathf.Max(1, completedAmount));
+        }
+        else
+        {
+            PlayerPrefs.DeleteKey(KitchenCompletedRecipeKey);
+            PlayerPrefs.DeleteKey(KitchenCompletedAmountKey);
+        }
+    }
+
+    private void LoadCookingState()
+    {
+        bool wasCooking = PlayerPrefs.GetInt(KitchenIsCookingKey, 0) == 1;
+        string cookingName = PlayerPrefs.GetString(KitchenRecipeNameKey, "");
+        float remaining = PlayerPrefs.GetFloat(KitchenRemainingTimeKey, 0f);
+        string completedName = PlayerPrefs.GetString(KitchenCompletedRecipeKey, "");
+        int savedCompletedAmt = PlayerPrefs.GetInt(KitchenCompletedAmountKey, 0);
+
+        if (!wasCooking && string.IsNullOrEmpty(completedName)) return;
+
+        RecipeData[] allRecipes = GameAssetHelper.LoadAll<RecipeData>();
+        RecipeData FindRecipe(string key)
+        {
+            if (string.IsNullOrEmpty(key) || allRecipes == null) return null;
+            for (int i = 0; i < allRecipes.Length; i++)
+            {
+                if (allRecipes[i] == null) continue;
+                if (string.Equals(allRecipes[i].name, key, System.StringComparison.OrdinalIgnoreCase) ||
+                    string.Equals(allRecipes[i].DisplayName, key, System.StringComparison.OrdinalIgnoreCase))
+                {
+                    return allRecipes[i];
+                }
+            }
+            return null;
+        }
+
+        if (wasCooking && !string.IsNullOrEmpty(cookingName))
+        {
+            RecipeData foundCooking = FindRecipe(cookingName);
+            if (foundCooking != null)
+            {
+                if (cookDuration <= 0f) cookDuration = 4.0f;
+                float clampedRemaining = Mathf.Clamp(remaining, 0f, cookDuration);
+                if (clampedRemaining <= 0.05f)
+                {
+                    isCooking = false;
+                    cookingRecipe = null;
+                    completedRecipe = foundCooking;
+                    completedAmount = foundCooking.resultAmount > 0 ? foundCooking.resultAmount : 1;
+                    SaveCookingState();
+                }
+                else
+                {
+                    isCooking = true;
+                    cookingRecipe = foundCooking;
+                    cookStartTime = Time.time - (cookDuration - clampedRemaining);
+                }
+            }
+        }
+
+        if (!string.IsNullOrEmpty(completedName))
+        {
+            RecipeData foundCompleted = FindRecipe(completedName);
+            if (foundCompleted != null)
+            {
+                completedRecipe = foundCompleted;
+                completedAmount = savedCompletedAmt > 0 ? savedCompletedAmt : (foundCompleted.resultAmount > 0 ? foundCompleted.resultAmount : 1);
+            }
+        }
     }
 
     private void SetupVisuals()
@@ -205,6 +311,7 @@ public class KitchenStation : MonoBehaviour, IInteractable
                     }
                 }
                 cookingRecipe = null;
+                SaveCookingState();
 
                 if (VFXManager.Instance != null)
                 {
@@ -339,6 +446,7 @@ public class KitchenStation : MonoBehaviour, IInteractable
         cookingRecipe = recipe;
         completedRecipe = null;
         completedAmount = 0;
+        SaveCookingState();
         AudioManager.Instance?.PlayCookStartSFX();
     }
 
@@ -348,14 +456,23 @@ public class KitchenStation : MonoBehaviour, IInteractable
         cookingRecipe = null;
         completedRecipe = null;
         completedAmount = 0;
+        SaveCookingState();
     }
 
     public bool ClaimFood(ItemContainer destinationContainer, out string failReason)
     {
         failReason = "";
-        if (completedRecipe == null || completedRecipe.resultFood == null)
+        if (completedRecipe == null)
         {
             failReason = "Không có món ăn nào đang chờ nhận!";
+            return false;
+        }
+        if (completedRecipe.resultFood == null)
+        {
+            completedRecipe = null;
+            completedAmount = 0;
+            SaveCookingState();
+            failReason = "Dữ liệu món ăn bị lỗi, đã dọn bếp!";
             return false;
         }
 
@@ -390,6 +507,7 @@ public class KitchenStation : MonoBehaviour, IInteractable
 
         completedRecipe = null;
         completedAmount = 0;
+        SaveCookingState();
         return true;
     }
 

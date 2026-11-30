@@ -20,10 +20,13 @@ public class GameSaveManager : MonoBehaviour
     public const string PlayerHasSavedPosKey = "Player_HasSavedPos";
 
     private static GameSaveManager _instance;
+    private static bool _isQuitting = false;
+    public static bool IsResettingGameData { get; private set; } = false;
     public static GameSaveManager Instance
     {
         get
         {
+            if (_isQuitting) return null;
             if (_instance == null)
             {
                 _instance = FindFirstObjectByType<GameSaveManager>();
@@ -48,6 +51,8 @@ public class GameSaveManager : MonoBehaviour
     private static void ResetStatics()
     {
         _instance = null;
+        _isQuitting = false;
+        IsResettingGameData = false;
         OnGameSaved = null;
         _cachedBackpackContainer = null;
         _cachedChestContainer = null;
@@ -95,6 +100,7 @@ public class GameSaveManager : MonoBehaviour
     {
         Debug.Log("[GameSaveManager] Application quitting -> Auto-saving game state...");
         SaveAll("ApplicationQuit");
+        _isQuitting = true;
     }
 
     private void OnApplicationPause(bool pauseStatus)
@@ -135,10 +141,20 @@ public class GameSaveManager : MonoBehaviour
                 PlayerPrefs.SetInt("Farm_CurrentDay", DayManager.Instance.currentDay);
             }
 
-            // 3. Save Farm Plots & Player Position (only active in Base scene)
+            // 3. Save Farm Plots, Kitchen State & Player Position (only active in Base scene)
             string activeSceneName = SceneManager.GetActiveScene().name;
             if (activeSceneName == "Base" || activeSceneName.Contains("Base"))
             {
+                if (reason == "ApplicationQuit" ||
+                    reason == "ApplicationPause" ||
+                    reason == "LoadDungeon" ||
+                    reason == "LoadBase" ||
+                    (reason != null && reason.StartsWith("LoadScene_")))
+                {
+                    KitchenUI.Instance?.ReturnAllPotItemsToBackpack(refreshUI: false);
+                }
+
+                KitchenStation.Instance?.SaveCookingState();
                 FarmPlot.SaveAllPlots();
                 SavePlayerPosition();
             }
@@ -288,6 +304,9 @@ public class GameSaveManager : MonoBehaviour
     public static void ResetAllGameData()
     {
         Debug.Log("[GameSaveManager] Resetting ALL game data for a completely fresh New Game...");
+        IsResettingGameData = true;
+        try
+        {
 
         // 1. Delete all PlayerPrefs save keys (preserving audio settings)
         bool hasMaster = PlayerPrefs.HasKey("Audio_MasterVolume");
@@ -333,6 +352,7 @@ public class GameSaveManager : MonoBehaviour
         DungeonSummaryUI.HasConfirmedReturn = false;
         ProgressionManager.LastLostItems.Clear();
         KitchenStation.Instance?.CancelCooking();
+        KitchenStation.ClearSavedCookingState();
 
         // 3. Reset all ProgressionManager progression
         if (ProgressionManager.Instance != null)
@@ -409,6 +429,11 @@ public class GameSaveManager : MonoBehaviour
         }
 
         PlayerPrefs.Save();
+        }
+        finally
+        {
+            IsResettingGameData = false;
+        }
     }
 
     /// <summary>

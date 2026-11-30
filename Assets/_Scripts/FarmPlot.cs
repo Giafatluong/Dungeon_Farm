@@ -231,7 +231,6 @@ public class FarmPlot : MonoBehaviour
         }
 
         SavePlotData();
-        PlayerStats.Instance?.SaveBackpack(false);
     }
 
     private int _lastAdvancedDay = -1;

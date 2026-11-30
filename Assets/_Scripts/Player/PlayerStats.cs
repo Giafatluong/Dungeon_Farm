@@ -214,7 +214,7 @@ public class PlayerStats : MonoBehaviour
                     itemContainer.RemoveItem(item, 1);
                     SaveBackpack(false);
                 }
-                string bonusMsg = hasRawVitality ? "Raw Food! +12 HP, +20 Hunger" : $"+{healGain} HP, +{hungerGain} Hunger";
+                string bonusMsg = hasRawVitality ? "Nông Sản Tươi! +12 Máu, +20 Độ No" : $"+{healGain} Máu, +{hungerGain} Độ No";
                 DamagePopupManager.ShowText(transform.position + Vector3.up * 1.1f, bonusMsg, new Color(0.4f, 0.9f, 0.3f), 4.5f);
                 Debug.Log($"Ate produce/item {item.itemName} (+{healGain} HP, +{hungerGain} Hunger)!");
                 return true;
@@ -314,9 +314,9 @@ public class PlayerStats : MonoBehaviour
             {
                 string msg = currentTier switch
                 {
-                    FullnessTier.Hungry => "Đói Bụng! (-2 ATK, -3 SPD)",
-                    FullnessTier.Satiated => "No Nê! (+2 ATK, +1 DEF, +2 SPD)",
-                    FullnessTier.Overstuffed => "Bội Thực! (+3 DEF, -2 SPD, -1 ATK)",
+                    FullnessTier.Hungry => "Đói Bụng! (-2 Công, -3 Tốc)",
+                    FullnessTier.Satiated => "No Nê! (+2 Công, +1 Thủ, +2 Tốc)",
+                    FullnessTier.Overstuffed => "Bội Thực! (+3 Thủ, -2 Tốc, -1 Công)",
                     _ => ""
                 };
 
@@ -529,9 +529,9 @@ public class PlayerStats : MonoBehaviour
         string sign = finalValue > 0 ? "+" : "";
         string durUnit = durationType switch
         {
-            FoodData.BuffDurationType.Turn => "turns",
-            FoodData.BuffDurationType.Combat => "battles",
-            FoodData.BuffDurationType.Floor => "floors",
+            FoodData.BuffDurationType.Turn => "lượt",
+            FoodData.BuffDurationType.Combat => "trận",
+            FoodData.BuffDurationType.Floor => "tầng",
             _ => durationType.ToString()
         };
         Color popupColor = finalValue >= 0 ? new Color(0.3f, 0.95f, 1f) : new Color(1f, 0.4f, 0.4f);
@@ -546,7 +546,7 @@ public class PlayerStats : MonoBehaviour
         {
             if (showFeedback)
             {
-                DamagePopupManager.ShowText(transform.position + Vector3.up * 1.1f, "BLOCKED!", new Color(0.4f, 0.85f, 1f), 4.2f);
+                DamagePopupManager.ShowText(transform.position + Vector3.up * 1.1f, "CHẶN ĐÒN!", new Color(0.4f, 0.85f, 1f), 4.2f);
             }
             AudioManager.Instance?.PlayDefendSFX();
             return;
@@ -621,7 +621,7 @@ public class PlayerStats : MonoBehaviour
         {
             int starveDamage = Mathf.Min(8, currentHealth - 1);
             currentHealth -= starveDamage;
-            DamagePopupManager.ShowText(transform.position + Vector3.up * 1.2f, $"-{starveDamage} Starving!", new Color(1f, 0.25f, 0.2f), 4.5f);
+            DamagePopupManager.ShowText(transform.position + Vector3.up * 1.2f, $"-{starveDamage} Máu (Đói)!", new Color(1f, 0.25f, 0.2f), 4.5f);
             if (healthBar != null)
             {
                 healthBar.SetHealthBar(currentHealth, maxHealth);
@@ -734,7 +734,7 @@ public class PlayerStats : MonoBehaviour
                 ActiveBuff b = activeBuffs[i];
                 if (b != null && b.buff != null)
                 {
-                    DamagePopupManager.ShowText(transform.position + Vector3.up * 1.3f, $"{b.buff.buffName} Expired", new Color(0.75f, 0.75f, 0.75f), 3.2f);
+                    DamagePopupManager.ShowText(transform.position + Vector3.up * 1.3f, $"Hết {b.buff.buffName}", new Color(0.75f, 0.75f, 0.75f), 3.2f);
                 }
                 activeBuffs.RemoveAt(i);
             }
@@ -761,7 +761,7 @@ public class PlayerStats : MonoBehaviour
                 ActiveBuff b = activeBuffs[i];
                 if (b != null && b.buff != null)
                 {
-                    DamagePopupManager.ShowText(transform.position + Vector3.up * 1.3f, $"{b.buff.buffName} Expired", new Color(0.75f, 0.75f, 0.75f), 3.2f);
+                    DamagePopupManager.ShowText(transform.position + Vector3.up * 1.3f, $"Hết {b.buff.buffName}", new Color(0.75f, 0.75f, 0.75f), 3.2f);
                 }
                 activeBuffs.RemoveAt(i);
             }
@@ -788,7 +788,7 @@ public class PlayerStats : MonoBehaviour
                 ActiveBuff b = activeBuffs[i];
                 if (b != null && b.buff != null)
                 {
-                    DamagePopupManager.ShowText(transform.position + Vector3.up * 1.3f, $"{b.buff.buffName} Expired", new Color(0.75f, 0.75f, 0.75f), 3.2f);
+                    DamagePopupManager.ShowText(transform.position + Vector3.up * 1.3f, $"Hết {b.buff.buffName}", new Color(0.75f, 0.75f, 0.75f), 3.2f);
                 }
                 activeBuffs.RemoveAt(i);
             }

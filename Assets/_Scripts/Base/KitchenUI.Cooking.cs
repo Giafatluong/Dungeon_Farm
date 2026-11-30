@@ -79,7 +79,7 @@ public partial class KitchenUI
 
     private void OnCancelButtonClicked()
     {
-        if (currentStation != null && currentStation.isCooking)
+        if (currentStation != null && (currentStation.isCooking || (currentStation.hasCompletedFood && currentStation.completedRecipe.resultFood == null)))
         {
             currentStation.CancelCooking();
             ShowToast("<color=#FF8888>Đã tắt bếp và hủy mẻ nấu ăn hiện tại.</color>");
@@ -129,7 +129,11 @@ public partial class KitchenUI
                 Image img = cookButton.GetComponent<Image>();
                 if (img != null) img.color = new Color(0.22f, 0.68f, 0.28f, 1f);
             }
-            if (cancelPotButton != null) cancelPotButton.gameObject.SetActive(false);
+            if (cancelPotButton != null)
+            {
+                bool hasValidFood = currentStation.completedRecipe != null && currentStation.completedRecipe.resultFood != null;
+                cancelPotButton.gameObject.SetActive(!hasValidFood);
+            }
         }
         else if (currentStation != null && currentStation.isCooking)
         {

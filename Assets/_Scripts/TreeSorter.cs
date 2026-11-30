@@ -51,10 +51,12 @@ public class TreeSorter : MonoBehaviour
     }
 
     private static TreeSorter _instance;
+    private static bool _isQuitting = false;
     public static TreeSorter Instance
     {
         get
         {
+            if (_isQuitting) return null;
             if (_instance == null)
             {
                 EnsureInstance();
@@ -77,6 +79,7 @@ public class TreeSorter : MonoBehaviour
     private static void ResetStatics()
     {
         _instance = null;
+        _isQuitting = false;
         sceneObstacles = null;
         playerTransform = null;
         nextPlayerSearchTime = 0f;
@@ -96,7 +99,7 @@ public class TreeSorter : MonoBehaviour
 
     public static void EnsureInstance()
     {
-        if (_instance != null) return;
+        if (_isQuitting || _instance != null) return;
 
         _instance = FindFirstObjectByType<TreeSorter>();
         if (_instance == null)
@@ -131,6 +134,11 @@ public class TreeSorter : MonoBehaviour
         SceneManager.sceneLoaded += OnSceneLoaded;
 
         FindAndCacheWorldObjects();
+    }
+
+    private void OnApplicationQuit()
+    {
+        _isQuitting = true;
     }
 
     private void OnDestroy()

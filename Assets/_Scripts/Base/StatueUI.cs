@@ -322,7 +322,7 @@ public partial class StatueUI : MonoBehaviour
         BuildBackpackSlots(backpackContainer);
         UpdatePermanentStatsDisplay();
         UpdateBlessingDisplay();
-        SetFeedback("Drag items from backpack or click a requirement slot to make an offering.");
+        SetFeedback("Kéo thả vật phẩm từ ba lô hoặc nhấp vào ô lễ vật để dâng cúng.");
     }
 
     public void Close()
@@ -368,7 +368,7 @@ public partial class StatueUI : MonoBehaviour
         int totalDef = ps != null ? ps.GetCurrentDEF() : (1 + def);
         int totalSpd = ps != null ? ps.GetCurrentSpeed() : (14 + spd);
 
-        permanentStatsText.text = $"<b>Chỉ Số Vĩnh Viễn:</b>   <color=#55FF88>HP: {totalHp} (+{hp})</color>   |   <color=#FF7777>ATK: {totalAtk} (+{atk})</color>   |   <color=#77AAFF>DEF: {totalDef} (+{def})</color>   |   <color=#FFFF77>Tốc độ: {totalSpd} (+{spd})</color>";
+        permanentStatsText.text = $"<b>Chỉ Số Vĩnh Viễn:</b>   <color=#55FF88>Máu: {totalHp} (+{hp})</color>   |   <color=#FF7777>Công: {totalAtk} (+{atk})</color>   |   <color=#77AAFF>Thủ: {totalDef} (+{def})</color>   |   <color=#FFFF77>Tốc Độ: {totalSpd} (+{spd})</color>";
     }
 
 }

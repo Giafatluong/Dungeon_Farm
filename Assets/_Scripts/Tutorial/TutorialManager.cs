@@ -118,6 +118,7 @@ public class TutorialManager : MonoBehaviour
     private int cropsHarvestedInTutorial = 0;
     private const int RequiredHarvestCount = 3;
     private bool isAdvancingStep = false;
+    private bool _hasStartedFlowThisScene = false;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetStatics()
@@ -201,6 +202,7 @@ public class TutorialManager : MonoBehaviour
 
     private void HandleSceneLoaded(UnityEngine.SceneManagement.Scene scene, UnityEngine.SceneManagement.LoadSceneMode mode)
     {
+        _hasStartedFlowThisScene = false;
         if (scene.name == "Base" || scene.name.Contains("Base"))
         {
             EnsureTutorialCropsReady(force: true);
@@ -237,7 +239,10 @@ public class TutorialManager : MonoBehaviour
             return;
         }
 
-        StartTutorialFlow();
+        if (!_hasStartedFlowThisScene)
+        {
+            StartTutorialFlow();
+        }
     }
 
     /// <summary>
@@ -251,16 +256,22 @@ public class TutorialManager : MonoBehaviour
             return;
         }
 
+        _hasStartedFlowThisScene = false;
         StartTutorialFlow();
     }
 
     public void StartTutorialFlow()
     {
+        if (_hasStartedFlowThisScene)
+            return;
+
         if (IsTutorialCompleted || currentStep == TutorialStep.Completed)
         {
             TutorialDialogueUI.Instance?.HideDialogue();
             return;
         }
+
+        _hasStartedFlowThisScene = true;
 
         EnsureTutorialCropsReady(force: true);
 
@@ -1000,6 +1011,7 @@ public class TutorialManager : MonoBehaviour
         PlayerPrefs.Save();
 
         isAdvancingStep = false;
+        _hasStartedFlowThisScene = false;
         cropsHarvestedInTutorial = 0;
         distanceTraveled = 0f;
         lastReportedProgress = -1f;

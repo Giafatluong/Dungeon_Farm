@@ -4,14 +4,16 @@ using UnityEngine.SceneManagement;
 public class SceneTransitionManager : MonoBehaviour
 {
     private static SceneTransitionManager _instance;
+    private static bool _isQuitting = false;
     public static SceneTransitionManager Instance
     {
         get
         {
+            if (_isQuitting) return null;
             if (_instance == null)
             {
                 _instance = FindFirstObjectByType<SceneTransitionManager>();
-                if (_instance == null)
+                if (_instance == null && Application.isPlaying)
                 {
                     GameObject go = new GameObject("SceneTransitionManager");
                     _instance = go.AddComponent<SceneTransitionManager>();
@@ -30,6 +32,7 @@ public class SceneTransitionManager : MonoBehaviour
     private static void ResetStatics()
     {
         _instance = null;
+        _isQuitting = false;
         SpawnAtDungeonEntranceOnBaseLoad = false;
     }
 
@@ -85,7 +88,7 @@ public class SceneTransitionManager : MonoBehaviour
 
             if (cameFromDungeon)
             {
-                SpawnAtDungeonEntranceOnBaseLoad = false;
+                SpawnAtDungeonEntranceOnBaseLoad = true;
                 PositionPlayerAtDungeonEntrance();
                 StartCoroutine(EnsurePlayerAtDungeonEntranceRoutine());
             }
@@ -142,7 +145,14 @@ public class SceneTransitionManager : MonoBehaviour
     private System.Collections.IEnumerator EnsurePlayerAtDungeonEntranceRoutine()
     {
         yield return null;
-        PositionPlayerAtDungeonEntrance();
+        try
+        {
+            PositionPlayerAtDungeonEntrance();
+        }
+        finally
+        {
+            SpawnAtDungeonEntranceOnBaseLoad = false;
+        }
     }
 
     private System.Collections.IEnumerator EnsureSavedPlayerPositionRoutine()
@@ -152,6 +162,11 @@ public class SceneTransitionManager : MonoBehaviour
         {
             GameSaveManager.RestorePlayerPosition();
         }
+    }
+
+    private void OnApplicationQuit()
+    {
+        _isQuitting = true;
     }
 
     private void OnDestroy()

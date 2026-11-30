@@ -173,6 +173,7 @@ public class ProgressionManager : MonoBehaviour
         for (int f = 0; f <= 10; f++)
         {
             PlayerPrefs.DeleteKey($"Floor_{f}_FirstClearStatsClaimed");
+            PlayerPrefs.DeleteKey($"Floor_{f}_LegitimateDefeat");
             PlayerPrefs.DeleteKey($"Boss_Floor_{f}_DefeatedDay");
             PlayerPrefs.DeleteKey($"Boss_Floor_{f}_NextAvailableDay");
         }

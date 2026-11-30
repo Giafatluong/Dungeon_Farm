@@ -99,6 +99,11 @@ public partial class KitchenUI
 
     public void ReturnAllPotItemsToBackpack()
     {
+        ReturnAllPotItemsToBackpack(refreshUI: true);
+    }
+
+    public void ReturnAllPotItemsToBackpack(bool refreshUI)
+    {
         if (potSlots.Count == 0) return;
 
         isInternalUpdating = true;
@@ -120,7 +125,7 @@ public partial class KitchenUI
         }
 
         PlayerStats.Instance?.SaveBackpack(false);
-        RefreshUI();
+        if (refreshUI) RefreshUI();
     }
 
     private void ReturnItemSafely(ItemData item, int amount)
@@ -146,7 +151,7 @@ public partial class KitchenUI
         Vector3 dropPos = currentStation != null ? currentStation.transform.position : transform.position;
         if (PlayerStats.Instance != null) dropPos = PlayerStats.Instance.transform.position;
 
-        if (item.dropPrefab != null)
+        if (item.dropPrefab != null && gameObject.scene.isLoaded)
         {
             for (int i = 0; i < amount; i++)
             {
