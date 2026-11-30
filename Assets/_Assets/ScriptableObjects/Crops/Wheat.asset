@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 70c5716e6cd4e5e418dea1cca9cbeea7, type: 3}
   m_Name: Wheat
   m_EditorClassIdentifier: Assembly-CSharp::CropData
-  cropName: Wheat
+  cropName: "L\xFAa M\xEC"
   seedItem: {fileID: 11400000, guid: 42b4889df87d85948a0ccdcad13f6420, type: 2}
   producedItem: {fileID: 11400000, guid: f19d79014c20725448aa9f587e9a9650, type: 2}
   growthStages:

@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 70c5716e6cd4e5e418dea1cca9cbeea7, type: 3}
   m_Name: Chilli
   m_EditorClassIdentifier: Assembly-CSharp::CropData
-  cropName: Chilli
+  cropName: "\u1EDAt"
   seedItem: {fileID: 11400000, guid: 41793996d132dee4f8836e96838a9ecc, type: 2}
   producedItem: {fileID: 11400000, guid: 3df971529d87e11458e9cca160be2dad, type: 2}
   growthStages:

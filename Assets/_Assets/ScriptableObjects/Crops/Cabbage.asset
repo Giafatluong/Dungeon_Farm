@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 70c5716e6cd4e5e418dea1cca9cbeea7, type: 3}
   m_Name: Cabbage
   m_EditorClassIdentifier: Assembly-CSharp::CropData
-  cropName: Cabbage
+  cropName: "B\u1EAFp C\u1EA3i"
   seedItem: {fileID: 11400000, guid: 7fbf6b6fc33a6a24aa6ccfb21298e0fd, type: 2}
   producedItem: {fileID: 11400000, guid: 5aac5a38adcb69d4d8122b9760c16186, type: 2}
   growthStages:

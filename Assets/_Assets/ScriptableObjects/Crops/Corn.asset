@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 70c5716e6cd4e5e418dea1cca9cbeea7, type: 3}
   m_Name: Corn
   m_EditorClassIdentifier: Assembly-CSharp::CropData
-  cropName: Corn
+  cropName: "B\u1EAFp"
   seedItem: {fileID: 11400000, guid: b07ecb6fb3c79964e84b9f894a2372d9, type: 2}
   producedItem: {fileID: 11400000, guid: 6f0551175f3de074a948a8c67a7e7dce, type: 2}
   growthStages:

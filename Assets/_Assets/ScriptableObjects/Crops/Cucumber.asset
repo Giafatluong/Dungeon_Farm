@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 70c5716e6cd4e5e418dea1cca9cbeea7, type: 3}
   m_Name: Cucumber
   m_EditorClassIdentifier: Assembly-CSharp::CropData
-  cropName: Cucumber
+  cropName: "D\u01B0a Chu\u1ED9t"
   seedItem: {fileID: 11400000, guid: ea2db54ad97c8e94e968dd42f17c610f, type: 2}
   producedItem: {fileID: 11400000, guid: aaf3001eed98e2443b500d28635dfb36, type: 2}
   growthStages:

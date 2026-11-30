@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 70c5716e6cd4e5e418dea1cca9cbeea7, type: 3}
   m_Name: Tomato
   m_EditorClassIdentifier: Assembly-CSharp::CropData
-  cropName: Tomato
+  cropName: "C\xE0 Chua"
   seedItem: {fileID: 11400000, guid: 226d6c665818df0448ab7c09266b0818, type: 2}
   producedItem: {fileID: 11400000, guid: 87d1b2164c734434682f1fc6e72fba3a, type: 2}
   growthStages:
