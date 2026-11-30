@@ -22,6 +22,7 @@ public class GameSaveManager : MonoBehaviour
     private static GameSaveManager _instance;
     private static bool _isQuitting = false;
     public static bool IsResettingGameData { get; private set; } = false;
+    public static bool SuppressPositionSaveUntilSceneLoad { get; private set; } = false;
     public static GameSaveManager Instance
     {
         get
@@ -53,6 +54,7 @@ public class GameSaveManager : MonoBehaviour
         _instance = null;
         _isQuitting = false;
         IsResettingGameData = false;
+        SuppressPositionSaveUntilSceneLoad = false;
         OnGameSaved = null;
         _cachedBackpackContainer = null;
         _cachedChestContainer = null;
@@ -91,6 +93,7 @@ public class GameSaveManager : MonoBehaviour
 
     private void HandleSceneLoaded(Scene scene, LoadSceneMode mode)
     {
+        SuppressPositionSaveUntilSceneLoad = false;
         _cachedPlayerTransform = null;
         _cachedBackpackContainer = null;
         _cachedChestContainer = null;
@@ -305,6 +308,7 @@ public class GameSaveManager : MonoBehaviour
     {
         Debug.Log("[GameSaveManager] Resetting ALL game data for a completely fresh New Game...");
         IsResettingGameData = true;
+        SuppressPositionSaveUntilSceneLoad = true;
         try
         {
 

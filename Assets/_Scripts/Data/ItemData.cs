@@ -35,7 +35,7 @@ public class ItemData : ScriptableObject
     {
         if (rarity != ItemRarity.Common) return rarity;
         if (isRare) return ItemRarity.Epic;
-        string n = !string.IsNullOrEmpty(itemName) ? itemName : name;
+        string n = $"{name} {itemName}";
         if (n.Contains("Boss") || n.Contains("Vương Miện") || n.Contains("Hoa Hồng") || n.Contains("Lõi Slime") || n.Contains("Hắc Huyết") || n.Contains("Tinh Thể") ||
             n.Contains("Crown") || n.Contains("Rose") || n.Contains("Core") || n.Contains("Essence") || n.Contains("Royal") || n.Contains("Spicy tomato") || n.Contains("Canh Thập Cẩm"))
             return ItemRarity.Epic;

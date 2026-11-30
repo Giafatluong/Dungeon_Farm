@@ -120,11 +120,14 @@ public class TutorialManager : MonoBehaviour
     private bool isAdvancingStep = false;
     private bool _hasStartedFlowThisScene = false;
 
+    private static System.Collections.Generic.HashSet<ItemData> _cookedDishCache;
+
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetStatics()
     {
         Instance = null;
         _lastEnsureTutorialCropsTime = -1f;
+        _cookedDishCache = null;
     }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -339,16 +342,7 @@ public class TutorialManager : MonoBehaviour
         // Prepare 6 plots closest to the house/bed with ripe Carrots if fewer than 4 ready crops exist
         if (readyCount < 4)
         {
-            CropData carrot = null;
-            CropData[] allCrops = GameAssetHelper.LoadAll<CropData>();
-            for (int i = 0; i < allCrops.Length; i++)
-            {
-                if (allCrops[i] != null && !string.IsNullOrEmpty(allCrops[i].cropName) && allCrops[i].cropName.ToLower().Contains("carrot"))
-                {
-                    carrot = allCrops[i];
-                    break;
-                }
-            }
+            CropData carrot = GetCarrotCropData();
 
             // Fallback: search available crops directly on scene plots
             if (carrot == null)
@@ -360,7 +354,7 @@ public class TutorialManager : MonoBehaviour
                         for (int j = 0; j < allPlots[i].availableCrops.Count; j++)
                         {
                             var avail = allPlots[i].availableCrops[j];
-                            if (avail != null && !string.IsNullOrEmpty(avail.cropName) && avail.cropName.ToLower().Contains("carrot"))
+                            if (IsCarrotCrop(avail))
                             {
                                 carrot = avail;
                                 break;
@@ -368,6 +362,23 @@ public class TutorialManager : MonoBehaviour
                         }
                     }
                     if (carrot != null) break;
+                }
+            }
+
+            // Final fallback: first non-null CropData
+            if (carrot == null)
+            {
+                CropData[] allCrops = GameAssetHelper.LoadAll<CropData>();
+                if (allCrops != null)
+                {
+                    for (int i = 0; i < allCrops.Length; i++)
+                    {
+                        if (allCrops[i] != null)
+                        {
+                            carrot = allCrops[i];
+                            break;
+                        }
+                    }
                 }
             }
 
@@ -405,6 +416,7 @@ public class TutorialManager : MonoBehaviour
                     if (!ps.itemContainer.HasItem(carrot.seedItem))
                     {
                         ps.itemContainer.AddItem(carrot.seedItem, 3);
+                        ps.SaveBackpack(false);
                     }
                 }
             }
@@ -430,14 +442,83 @@ public class TutorialManager : MonoBehaviour
         return plots[0];
     }
 
+    private static bool IsCarrotCrop(CropData crop)
+    {
+        if (crop == null) return false;
+        if (!string.IsNullOrEmpty(crop.name) && crop.name.IndexOf("carrot", System.StringComparison.OrdinalIgnoreCase) >= 0)
+            return true;
+        if (!string.IsNullOrEmpty(crop.cropName) &&
+            (crop.cropName.IndexOf("carrot", System.StringComparison.OrdinalIgnoreCase) >= 0 ||
+             crop.cropName.IndexOf("cà rốt", System.StringComparison.OrdinalIgnoreCase) >= 0))
+            return true;
+        if (crop.producedItem != null && !string.IsNullOrEmpty(crop.producedItem.name) &&
+            crop.producedItem.name.IndexOf("carrot", System.StringComparison.OrdinalIgnoreCase) >= 0)
+            return true;
+        return false;
+    }
+
+    private static bool IsCookedDish(ItemData item)
+    {
+        if (item == null) return false;
+
+        if (_cookedDishCache == null)
+        {
+            _cookedDishCache = new System.Collections.Generic.HashSet<ItemData>();
+            RecipeData[] recipes = GameAssetHelper.LoadAll<RecipeData>();
+            if (recipes != null)
+            {
+                for (int i = 0; i < recipes.Length; i++)
+                {
+                    if (recipes[i] != null && recipes[i].resultFood != null)
+                    {
+                        _cookedDishCache.Add(recipes[i].resultFood);
+                    }
+                }
+            }
+        }
+
+        if (_cookedDishCache.Contains(item)) return true;
+
+        string n = item.name ?? "";
+        string iname = item.itemName ?? "";
+        return n.IndexOf("soup", System.StringComparison.OrdinalIgnoreCase) >= 0
+            || iname.IndexOf("súp", System.StringComparison.OrdinalIgnoreCase) >= 0
+            || n.IndexOf("salad", System.StringComparison.OrdinalIgnoreCase) >= 0
+            || iname.IndexOf("salad", System.StringComparison.OrdinalIgnoreCase) >= 0
+            || n.IndexOf("stew", System.StringComparison.OrdinalIgnoreCase) >= 0
+            || n.IndexOf("butter", System.StringComparison.OrdinalIgnoreCase) >= 0
+            || n.IndexOf("spicy", System.StringComparison.OrdinalIgnoreCase) >= 0;
+    }
+
     public CropData GetCarrotCropData()
     {
         CropData[] allCrops = GameAssetHelper.LoadAll<CropData>();
-        for (int i = 0; i < allCrops.Length; i++)
+        if (allCrops != null)
         {
-            if (allCrops[i] != null && !string.IsNullOrEmpty(allCrops[i].cropName) && allCrops[i].cropName.ToLower().Contains("carrot"))
+            for (int i = 0; i < allCrops.Length; i++)
             {
-                return allCrops[i];
+                if (IsCarrotCrop(allCrops[i]))
+                {
+                    return allCrops[i];
+                }
+            }
+        }
+
+        FarmPlot[] allPlots = Object.FindObjectsByType<FarmPlot>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
+        if (allPlots != null)
+        {
+            for (int i = 0; i < allPlots.Length; i++)
+            {
+                if (allPlots[i] != null && allPlots[i].availableCrops != null)
+                {
+                    for (int j = 0; j < allPlots[i].availableCrops.Count; j++)
+                    {
+                        if (IsCarrotCrop(allPlots[i].availableCrops[j]))
+                        {
+                            return allPlots[i].availableCrops[j];
+                        }
+                    }
+                }
             }
         }
         return null;
@@ -545,7 +626,7 @@ public class TutorialManager : MonoBehaviour
                 for (int i = 0; i < ps.itemContainer.itemSlots.Length; i++)
                 {
                     var slot = ps.itemContainer.itemSlots[i];
-                    if (slot != null && slot.itemData != null && (slot.itemData is FoodData || slot.itemData.name.IndexOf("soup", System.StringComparison.OrdinalIgnoreCase) >= 0) && slot.amount > 0)
+                    if (slot != null && slot.itemData != null && IsCookedDish(slot.itemData) && slot.amount > 0)
                     {
                         AdvanceToNextStep();
                         break;

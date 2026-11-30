@@ -64,7 +64,11 @@ public class RewardChest : MonoBehaviour
             string n = item.name;
             string iname = item.itemName;
             if (ContainsIgnoreCase(n, "salad") || ContainsIgnoreCase(n, "soup") || ContainsIgnoreCase(n, "butter") || ContainsIgnoreCase(n, "spicy") ||
-                ContainsIgnoreCase(iname, "salad") || ContainsIgnoreCase(iname, "soup") || ContainsIgnoreCase(iname, "bơ") || ContainsIgnoreCase(iname, "cay"))
+                ContainsIgnoreCase(n, "stew") || ContainsIgnoreCase(n, "steak") || ContainsIgnoreCase(n, "broth") || ContainsIgnoreCase(n, "elixir") ||
+                ContainsIgnoreCase(n, "jelly") || ContainsIgnoreCase(n, "ratatouille") || ContainsIgnoreCase(n, "meatball") || ContainsIgnoreCase(n, "stirfry") ||
+                ContainsIgnoreCase(iname, "salad") || ContainsIgnoreCase(iname, "soup") || ContainsIgnoreCase(iname, "súp") || ContainsIgnoreCase(iname, "bơ") ||
+                ContainsIgnoreCase(iname, "cay") || ContainsIgnoreCase(iname, "hầm") || ContainsIgnoreCase(iname, "xào") || ContainsIgnoreCase(iname, "thạch") ||
+                ContainsIgnoreCase(iname, "dược"))
             {
                 return true;
             }

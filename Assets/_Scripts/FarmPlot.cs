@@ -332,7 +332,7 @@ public class FarmPlot : MonoBehaviour
     private void OnDisable()
     {
         UnsubscribeFromDayManager();
-        if (currentState != State.Empty && currentCrop != null)
+        if (!GameSaveManager.IsResettingGameData && !GameSaveManager.SuppressPositionSaveUntilSceneLoad && currentState != State.Empty && currentCrop != null)
         {
             SavePlotData(false);
         }

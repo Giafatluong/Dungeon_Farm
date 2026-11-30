@@ -350,10 +350,10 @@ public partial class CampUI
         }
         else
         {
-            string fname = (food.itemName ?? food.name ?? "").ToLower();
-            if (fname.Contains("chilli") || fname.Contains("cay") || fname.Contains("spicy") || fname.Contains("meat"))
+            string fname = $"{food.name} {food.itemName}".ToLower();
+            if (fname.Contains("chilli") || fname.Contains("chili") || fname.Contains("ớt") || fname.Contains("cay") || fname.Contains("spicy") || fname.Contains("meat") || fname.Contains("thịt"))
                 return "<color=#FF5252><b>+3 Công (3 Lượt)</b></color>";
-            if (fname.Contains("corn") || fname.Contains("bap") || fname.Contains("bắp") || fname.Contains("speed") || fname.Contains("carrot"))
+            if (fname.Contains("corn") || fname.Contains("bap") || fname.Contains("bắp") || fname.Contains("speed") || fname.Contains("carrot") || fname.Contains("cà rốt"))
                 return "<color=#FBBF24><b>+2 Tốc (3 Lượt)</b></color>";
             return "<color=#50D8FF><b>+2 Thủ (3 Lượt)</b></color>";
         }

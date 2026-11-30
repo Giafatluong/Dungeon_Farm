@@ -412,10 +412,25 @@ public class CombatTutorialGuide : MonoBehaviour
             FoodData[] allFoods = GameAssetHelper.LoadAll<FoodData>();
             for (int i = 0; i < allFoods.Length; i++)
             {
-                if (allFoods[i] != null && allFoods[i].name.ToLower().Contains("carrot"))
+                if (allFoods[i] == null) continue;
+                string n = allFoods[i].name.ToLower();
+                if (n.Contains("carrot") && n.Contains("soup"))
                 {
                     soup = allFoods[i];
                     break;
+                }
+            }
+            if (soup == null)
+            {
+                for (int i = 0; i < allFoods.Length; i++)
+                {
+                    if (allFoods[i] == null) continue;
+                    string n = allFoods[i].name.ToLower();
+                    if (n.Contains("soup") && !n.Contains("bone") && !n.Contains("monster"))
+                    {
+                        soup = allFoods[i];
+                        break;
+                    }
                 }
             }
             if (soup == null && allFoods.Length > 0) soup = allFoods[0];

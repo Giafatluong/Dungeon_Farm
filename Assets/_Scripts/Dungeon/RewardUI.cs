@@ -401,11 +401,11 @@ public class RewardUI : MonoBehaviour
         if (item == null) return "";
         string nameLower = item.name.ToLower();
         string itemNameLower = !string.IsNullOrEmpty(item.itemName) ? item.itemName.ToLower() : "";
-        if (nameLower.Contains("seed") || itemNameLower.Contains("seed"))
+        if (item.itemType == ItemData.ItemType.Seed || nameLower.Contains("seed") || itemNameLower.Contains("seed") || itemNameLower.Contains("hạt giống"))
         {
             return "<color=#88FF88>[HẠT GIỐNG]</color>";
         }
-        if (item is FoodData)
+        if (RewardChest.IsAdvancedComboFood(item))
         {
             return "<color=#FFAA44>[MÓN ĂN]</color>";
         }
@@ -420,7 +420,7 @@ public class RewardUI : MonoBehaviour
             return $"<color=#FF6B6B><b>+{food.healthValue} HP</b></color> <color=#94A3B8>|</color> <color=#FFD043><b>+{food.hungerValue} Độ No</b></color>";
         }
         string itemNameLower = !string.IsNullOrEmpty(item.itemName) ? item.itemName.ToLower() : "";
-        if (item.name.ToLower().Contains("seed") || itemNameLower.Contains("seed"))
+        if (item.itemType == ItemData.ItemType.Seed || item.name.ToLower().Contains("seed") || itemNameLower.Contains("seed") || itemNameLower.Contains("hạt giống"))
         {
             return "<color=#86EFAC>Trồng tại nông trại để thu hoạch</color>";
         }

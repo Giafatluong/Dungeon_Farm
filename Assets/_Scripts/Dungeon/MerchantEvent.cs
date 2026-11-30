@@ -322,7 +322,7 @@ public class MerchantEvent : MonoBehaviour
             string n = it.name.ToLower();
             string iname = it.itemName != null ? it.itemName.ToLower() : "";
 
-            if (it.itemType == ItemData.ItemType.Seed || n.Contains("seed") || iname.Contains("seed"))
+            if (it.itemType == ItemData.ItemType.Seed || n.Contains("seed") || iname.Contains("seed") || iname.Contains("hạt giống"))
             {
                 if (n.Contains("wheat") || iname.Contains("wheat")) wheatSeed = it;
                 else if (n.Contains("carrot") || iname.Contains("carrot")) carrotSeed = it;
@@ -332,24 +332,21 @@ public class MerchantEvent : MonoBehaviour
                 else if (n.Contains("cabbage") || iname.Contains("cabbage")) cabbageSeed = it;
                 else if (n.Contains("chilli") || iname.Contains("chilli") || n.Contains("chili")) chilliSeed = it;
             }
+            else if (n == "wheat") wheat = it;
+            else if (n == "carrot") carrot = it;
+            else if (n == "cabbage") cabbage = it;
+            else if (n == "cucumber") cucumber = it;
+            else if (n == "tomato") tomato = it;
+            else if (n == "corn") corn = it;
+            else if (n == "chilli" || n == "chili") chilli = it;
             else if (it is FoodData fd)
             {
                 if (n.Contains("tomato") && n.Contains("soup")) tomatoSoup = fd;
-                else if (n.Contains("carrot")) carrotSoup = fd;
+                else if (n.Contains("carrot") && n.Contains("soup")) carrotSoup = fd;
                 else if (n.Contains("cabbage") && n.Contains("salad")) cabbageSalad = fd;
                 else if (n.Contains("cucumber") && n.Contains("salad")) cucumberSalad = fd;
-                else if (n.Contains("corn")) cornButter = fd;
-                else if (tomatoSoup == null && n.Contains("soup")) tomatoSoup = fd;
-            }
-            else
-            {
-                if (n.Contains("wheat") || iname.Contains("wheat")) wheat = it;
-                else if (n.Contains("carrot") || iname.Contains("carrot")) carrot = it;
-                else if (n.Contains("cabbage") || iname.Contains("cabbage")) cabbage = it;
-                else if (n.Contains("cucumber") || iname.Contains("cucumber")) cucumber = it;
-                else if (n.Contains("tomato") || iname.Contains("tomato")) tomato = it;
-                else if (n.Contains("corn") || iname.Contains("corn")) corn = it;
-                else if (n.Contains("chilli") || iname.Contains("chilli") || n.Contains("chili")) chilli = it;
+                else if (n.Contains("corn") && n.Contains("butter")) cornButter = fd;
+                else if (tomatoSoup == null && n.Contains("soup") && !n.Contains("bone") && !n.Contains("monster")) tomatoSoup = fd;
             }
         }
 
