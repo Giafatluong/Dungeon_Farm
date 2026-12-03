@@ -58,15 +58,15 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0, g: 0, b: 0, a: 0.35}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 0}
-  m_Type: 0
+  m_Sprite: {fileID: 21300000, guid: e072dcd7c46051040acb6c783602ba8b, type: 3}
+  m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 4
@@ -107,13 +107,13 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 3371139688375225341}
-  m_Father: {fileID: 7220004805315824909}
+  m_Father: {fileID: 3092888283736027670}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 1, y: 0.5}
-  m_AnchorMax: {x: 1, y: 0.5}
-  m_AnchoredPosition: {x: -12, y: 0}
+  m_AnchorMin: {x: 1, y: 1}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: -10, y: -10}
   m_SizeDelta: {x: 40, y: 40}
-  m_Pivot: {x: 1, y: 0.5}
+  m_Pivot: {x: 1, y: 1}
 --- !u!222 &3681809795532709639
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -142,9 +142,9 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: adf0c86705a955ab45d0ef01e1f6ada7, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 2dd5b994b755a254f9a885f340057ebc, type: 3}
   m_Type: 0
-  m_PreserveAspect: 0
+  m_PreserveAspect: 1
   m_FillCenter: 1
   m_FillMethod: 4
   m_FillAmount: 1
@@ -174,10 +174,10 @@ MonoBehaviour:
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 1.15, g: 1.15, b: 1.15, a: 1}
-    m_PressedColor: {r: 0.85, g: 0.85, b: 0.85, a: 1}
-    m_SelectedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
-    m_DisabledColor: {r: 0.5, g: 0.5, b: 0.5, a: 0.6}
+    m_HighlightedColor: {r: 1.06, g: 0.99, b: 0.9, a: 1}
+    m_PressedColor: {r: 0.86, g: 0.78, b: 0.68, a: 1}
+    m_SelectedColor: {r: 1.06, g: 0.99, b: 0.9, a: 1}
+    m_DisabledColor: {r: 0.65, g: 0.6, b: 0.56, a: 0.75}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
@@ -283,7 +283,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontColor: {r: 0.85, g: 0.9, b: 0.95, a: 1}
+  m_fontColor: {r: 0.29, g: 0.15, b: 0.06, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -420,7 +420,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontColor: {r: 0.85, g: 0.9, b: 0.95, a: 1}
+  m_fontColor: {r: 0.29, g: 0.15, b: 0.06, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -549,7 +549,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 94a248faa77aa5c44ab19f673b062bcc, type: 3}
+  m_Sprite: {fileID: 21300000, guid: e072dcd7c46051040acb6c783602ba8b, type: 3}
   m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -581,10 +581,10 @@ MonoBehaviour:
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 1.15, g: 1.15, b: 1.15, a: 1}
-    m_PressedColor: {r: 0.85, g: 0.85, b: 0.85, a: 1}
-    m_SelectedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
-    m_DisabledColor: {r: 0.5, g: 0.5, b: 0.5, a: 0.6}
+    m_HighlightedColor: {r: 1.06, g: 0.99, b: 0.9, a: 1}
+    m_PressedColor: {r: 0.86, g: 0.78, b: 0.68, a: 1}
+    m_SelectedColor: {r: 1.06, g: 0.99, b: 0.9, a: 1}
+    m_DisabledColor: {r: 0.65, g: 0.6, b: 0.56, a: 0.75}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
@@ -744,6 +744,7 @@ RectTransform:
   - {fileID: 2784074016679467024}
   - {fileID: 5527405316517216305}
   - {fileID: 2143042057314399107}
+  - {fileID: 999198711541984362}
   m_Father: {fileID: 1946928475367034729}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
@@ -779,7 +780,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: a749190aed55aa84e8f3e1129273ec6d, type: 3}
+  m_Sprite: {fileID: 21300000, guid: e072dcd7c46051040acb6c783602ba8b, type: 3}
   m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -1000,7 +1001,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontColor: {r: 0.95, g: 0.95, b: 0.9, a: 1}
+  m_fontColor: {r: 0.29, g: 0.15, b: 0.06, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -1079,7 +1080,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &7220004805315824909
 RectTransform:
   m_ObjectHideFlags: 0
@@ -1095,7 +1096,6 @@ RectTransform:
   - {fileID: 530265724941233466}
   - {fileID: 1885192724813045579}
   - {fileID: 2464698817425791106}
-  - {fileID: 999198711541984362}
   m_Father: {fileID: 3092888283736027670}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 1}
@@ -1131,7 +1131,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 2280c73a10747714eb460e43aa61c014, type: 3}
+  m_Sprite: {fileID: 21300000, guid: e072dcd7c46051040acb6c783602ba8b, type: 3}
   m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -1158,7 +1158,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1885192724813045579
 RectTransform:
   m_ObjectHideFlags: 0
@@ -1353,7 +1353,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontColor: {r: 0.95, g: 0.95, b: 0.9, a: 1}
+  m_fontColor: {r: 0.29, g: 0.15, b: 0.06, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -1490,7 +1490,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontColor: {r: 1, g: 1, b: 1, a: 1}
+  m_fontColor: {r: 0.29, g: 0.15, b: 0.06, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -1627,7 +1627,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontColor: {r: 0.95, g: 0.95, b: 0.9, a: 1}
+  m_fontColor: {r: 0.29, g: 0.15, b: 0.06, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -1755,7 +1755,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 6c45b3b4b89cef34ea29cb53f97313f9, type: 3}
+  m_Sprite: {fileID: 21300000, guid: e072dcd7c46051040acb6c783602ba8b, type: 3}
   m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -1832,7 +1832,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: bc81610cd2d22174bb24c18821704555, type: 3}
+  m_Sprite: {fileID: 21300000, guid: e072dcd7c46051040acb6c783602ba8b, type: 3}
   m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -1864,10 +1864,10 @@ MonoBehaviour:
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 1.15, g: 1.15, b: 1.15, a: 1}
-    m_PressedColor: {r: 0.85, g: 0.85, b: 0.85, a: 1}
-    m_SelectedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
-    m_DisabledColor: {r: 0.5, g: 0.5, b: 0.5, a: 0.6}
+    m_HighlightedColor: {r: 1.06, g: 0.99, b: 0.9, a: 1}
+    m_PressedColor: {r: 0.86, g: 0.78, b: 0.68, a: 1}
+    m_SelectedColor: {r: 1.06, g: 0.99, b: 0.9, a: 1}
+    m_DisabledColor: {r: 0.65, g: 0.6, b: 0.56, a: 0.75}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
@@ -1965,7 +1965,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: cc3717d810073434fa26bf73227f2bb6, type: 3}
+  m_Sprite: {fileID: 21300000, guid: e072dcd7c46051040acb6c783602ba8b, type: 3}
   m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -1997,10 +1997,10 @@ MonoBehaviour:
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 1.15, g: 1.15, b: 1.15, a: 1}
-    m_PressedColor: {r: 0.85, g: 0.85, b: 0.85, a: 1}
-    m_SelectedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
-    m_DisabledColor: {r: 0.5, g: 0.5, b: 0.5, a: 0.6}
+    m_HighlightedColor: {r: 1.06, g: 0.99, b: 0.9, a: 1}
+    m_PressedColor: {r: 0.86, g: 0.78, b: 0.68, a: 1}
+    m_SelectedColor: {r: 1.06, g: 0.99, b: 0.9, a: 1}
+    m_DisabledColor: {r: 0.65, g: 0.6, b: 0.56, a: 0.75}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
@@ -2107,7 +2107,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontColor: {r: 0.72, g: 0.78, b: 0.86, a: 1}
+  m_fontColor: {r: 0.29, g: 0.15, b: 0.06, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -2410,7 +2410,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: f7c03dbdc2458584aa81086b44783e96, type: 3}
+  m_Sprite: {fileID: 21300000, guid: e072dcd7c46051040acb6c783602ba8b, type: 3}
   m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -2442,10 +2442,10 @@ MonoBehaviour:
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 1.15, g: 1.15, b: 1.15, a: 1}
-    m_PressedColor: {r: 0.85, g: 0.85, b: 0.85, a: 1}
-    m_SelectedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
-    m_DisabledColor: {r: 0.5, g: 0.5, b: 0.5, a: 0.6}
+    m_HighlightedColor: {r: 1.06, g: 0.99, b: 0.9, a: 1}
+    m_PressedColor: {r: 0.86, g: 0.78, b: 0.68, a: 1}
+    m_SelectedColor: {r: 1.06, g: 0.99, b: 0.9, a: 1}
+    m_DisabledColor: {r: 0.65, g: 0.6, b: 0.56, a: 0.75}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
@@ -2551,7 +2551,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontColor: {r: 0.95, g: 0.95, b: 0.9, a: 1}
+  m_fontColor: {r: 0.29, g: 0.15, b: 0.06, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -2679,7 +2679,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 6c45b3b4b89cef34ea29cb53f97313f9, type: 3}
+  m_Sprite: {fileID: 21300000, guid: e072dcd7c46051040acb6c783602ba8b, type: 3}
   m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -2840,7 +2840,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontColor: {r: 1, g: 1, b: 1, a: 1}
+  m_fontColor: {r: 0.29, g: 0.15, b: 0.06, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -2969,7 +2969,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: cc3717d810073434fa26bf73227f2bb6, type: 3}
+  m_Sprite: {fileID: 21300000, guid: e072dcd7c46051040acb6c783602ba8b, type: 3}
   m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -3001,10 +3001,10 @@ MonoBehaviour:
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 1.15, g: 1.15, b: 1.15, a: 1}
-    m_PressedColor: {r: 0.85, g: 0.85, b: 0.85, a: 1}
-    m_SelectedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
-    m_DisabledColor: {r: 0.5, g: 0.5, b: 0.5, a: 0.6}
+    m_HighlightedColor: {r: 1.06, g: 0.99, b: 0.9, a: 1}
+    m_PressedColor: {r: 0.86, g: 0.78, b: 0.68, a: 1}
+    m_SelectedColor: {r: 1.06, g: 0.99, b: 0.9, a: 1}
+    m_DisabledColor: {r: 0.65, g: 0.6, b: 0.56, a: 0.75}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
@@ -3110,7 +3110,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontColor: {r: 0.95, g: 0.95, b: 0.9, a: 1}
+  m_fontColor: {r: 0.29, g: 0.15, b: 0.06, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -3237,7 +3237,9 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "<b>Chu\u1ED9t ph\u1EA3i:</b> Chuy\u1EC3n nhanh 2 b\xEAn  \u2022  <b>K\xE9o th\u1EA3:</b> Ho\xE1n \u0111\u1ED5i v\u1ECB tr\xED / g\u1ED9p ch\u1ED3ng  \u2022  <b>Ph\xEDm E / ESC:</b> \u0110\xF3ng"
+  m_text: "<b>Chu\u1ED9t ph\u1EA3i:</b> Chuy\u1EC3n nhanh 2 b\xEAn  \u2022  <b>K\xE9o
+    th\u1EA3:</b> Ho\xE1n \u0111\u1ED5i v\u1ECB tr\xED / g\u1ED9p ch\u1ED3ng  \u2022 
+    <b>Ph\xEDm E / ESC:</b> \u0110\xF3ng"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -3247,7 +3249,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontColor: {r: 0.82, g: 0.88, b: 0.95, a: 1}
+  m_fontColor: {r: 0.29, g: 0.15, b: 0.06, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -3591,7 +3593,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontColor: {r: 0.95, g: 0.95, b: 0.9, a: 1}
+  m_fontColor: {r: 0.29, g: 0.15, b: 0.06, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -3720,7 +3722,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: f7c03dbdc2458584aa81086b44783e96, type: 3}
+  m_Sprite: {fileID: 21300000, guid: e072dcd7c46051040acb6c783602ba8b, type: 3}
   m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -3752,10 +3754,10 @@ MonoBehaviour:
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 1.15, g: 1.15, b: 1.15, a: 1}
-    m_PressedColor: {r: 0.85, g: 0.85, b: 0.85, a: 1}
-    m_SelectedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
-    m_DisabledColor: {r: 0.5, g: 0.5, b: 0.5, a: 0.6}
+    m_HighlightedColor: {r: 1.06, g: 0.99, b: 0.9, a: 1}
+    m_PressedColor: {r: 0.86, g: 0.78, b: 0.68, a: 1}
+    m_SelectedColor: {r: 1.06, g: 0.99, b: 0.9, a: 1}
+    m_DisabledColor: {r: 0.65, g: 0.6, b: 0.56, a: 0.75}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
@@ -3853,7 +3855,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: acc29a2adf861a0409ad4b619212643a, type: 3}
+  m_Sprite: {fileID: 21300000, guid: e072dcd7c46051040acb6c783602ba8b, type: 3}
   m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -3885,10 +3887,10 @@ MonoBehaviour:
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 1.15, g: 1.15, b: 1.15, a: 1}
-    m_PressedColor: {r: 0.85, g: 0.85, b: 0.85, a: 1}
-    m_SelectedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
-    m_DisabledColor: {r: 0.5, g: 0.5, b: 0.5, a: 0.6}
+    m_HighlightedColor: {r: 1.06, g: 0.99, b: 0.9, a: 1}
+    m_PressedColor: {r: 0.86, g: 0.78, b: 0.68, a: 1}
+    m_SelectedColor: {r: 1.06, g: 0.99, b: 0.9, a: 1}
+    m_DisabledColor: {r: 0.65, g: 0.6, b: 0.56, a: 0.75}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
@@ -3981,14 +3983,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.08, g: 0.08, b: 0.1, a: 0.85}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 719e2e4a28cd1184ab3762dbc4850a4d, type: 3}
+  m_Sprite: {fileID: 21300000, guid: e072dcd7c46051040acb6c783602ba8b, type: 3}
   m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -4065,7 +4067,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: bc81610cd2d22174bb24c18821704555, type: 3}
+  m_Sprite: {fileID: 21300000, guid: e072dcd7c46051040acb6c783602ba8b, type: 3}
   m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -4097,10 +4099,10 @@ MonoBehaviour:
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 1.15, g: 1.15, b: 1.15, a: 1}
-    m_PressedColor: {r: 0.85, g: 0.85, b: 0.85, a: 1}
-    m_SelectedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
-    m_DisabledColor: {r: 0.5, g: 0.5, b: 0.5, a: 0.6}
+    m_HighlightedColor: {r: 1.06, g: 0.99, b: 0.9, a: 1}
+    m_PressedColor: {r: 0.86, g: 0.78, b: 0.68, a: 1}
+    m_SelectedColor: {r: 1.06, g: 0.99, b: 0.9, a: 1}
+    m_DisabledColor: {r: 0.65, g: 0.6, b: 0.56, a: 0.75}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
@@ -4148,7 +4150,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &8691833432877894561
 RectTransform:
   m_ObjectHideFlags: 0
@@ -4206,7 +4208,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontColor: {r: 1, g: 1, b: 1, a: 1}
+  m_fontColor: {r: 0.29, g: 0.149, b: 0.063, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -4343,7 +4345,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontColor: {r: 0.95, g: 0.95, b: 0.9, a: 1}
+  m_fontColor: {r: 0.29, g: 0.15, b: 0.06, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -4465,14 +4467,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.06, g: 0.07, b: 0.1, a: 0.85}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 719e2e4a28cd1184ab3762dbc4850a4d, type: 3}
+  m_Sprite: {fileID: 21300000, guid: e072dcd7c46051040acb6c783602ba8b, type: 3}
   m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -4703,6 +4705,22 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 7579874448659586689}
     m_Modifications:
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: emptySlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: hoverSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: lockedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: selectedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
     - target: {fileID: 3631650896398165525, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
       propertyPath: m_Name
       value: inventorySlot (4)
@@ -4785,6 +4803,26 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5101669928235248104, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e072dcd7c46051040acb6c783602ba8b, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_PreserveAspect
       value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
@@ -4805,6 +4843,22 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1323546821481705482}
     m_Modifications:
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: emptySlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: hoverSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: lockedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: selectedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
     - target: {fileID: 3631650896398165525, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
       propertyPath: m_Name
       value: inventorySlot (16)
@@ -4889,6 +4943,26 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e072dcd7c46051040acb6c783602ba8b, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_PreserveAspect
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -4907,6 +4981,22 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 7579874448659586689}
     m_Modifications:
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: emptySlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: hoverSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: lockedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: selectedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
     - target: {fileID: 3631650896398165525, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
       propertyPath: m_Name
       value: inventorySlot (29)
@@ -4991,6 +5081,26 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e072dcd7c46051040acb6c783602ba8b, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_PreserveAspect
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -5009,6 +5119,22 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 7579874448659586689}
     m_Modifications:
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: emptySlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: hoverSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: lockedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: selectedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
     - target: {fileID: 3631650896398165525, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
       propertyPath: m_Name
       value: inventorySlot (21)
@@ -5093,6 +5219,26 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e072dcd7c46051040acb6c783602ba8b, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_PreserveAspect
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -5111,6 +5257,22 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1323546821481705482}
     m_Modifications:
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: emptySlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: hoverSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: lockedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: selectedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
     - target: {fileID: 3631650896398165525, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
       propertyPath: m_Name
       value: inventorySlot (8)
@@ -5195,6 +5357,26 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e072dcd7c46051040acb6c783602ba8b, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_PreserveAspect
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -5213,6 +5395,22 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 7579874448659586689}
     m_Modifications:
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: emptySlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: hoverSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: lockedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: selectedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
     - target: {fileID: 3631650896398165525, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
       propertyPath: m_Name
       value: inventorySlot (28)
@@ -5297,6 +5495,26 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e072dcd7c46051040acb6c783602ba8b, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_PreserveAspect
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -5315,6 +5533,22 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1323546821481705482}
     m_Modifications:
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: emptySlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: hoverSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: lockedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: selectedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
     - target: {fileID: 3631650896398165525, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
       propertyPath: m_Name
       value: inventorySlot (20)
@@ -5399,6 +5633,26 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e072dcd7c46051040acb6c783602ba8b, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_PreserveAspect
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -5417,6 +5671,22 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 7579874448659586689}
     m_Modifications:
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: emptySlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: hoverSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: lockedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: selectedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
     - target: {fileID: 3631650896398165525, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
       propertyPath: m_Name
       value: inventorySlot (7)
@@ -5501,6 +5771,26 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e072dcd7c46051040acb6c783602ba8b, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_PreserveAspect
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -5519,6 +5809,22 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 7579874448659586689}
     m_Modifications:
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: emptySlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: hoverSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: lockedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: selectedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
     - target: {fileID: 3631650896398165525, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
       propertyPath: m_Name
       value: inventorySlot (17)
@@ -5603,6 +5909,26 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e072dcd7c46051040acb6c783602ba8b, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_PreserveAspect
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -5621,6 +5947,22 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1323546821481705482}
     m_Modifications:
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: emptySlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: hoverSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: lockedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: selectedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
     - target: {fileID: 3631650896398165525, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
       propertyPath: m_Name
       value: inventorySlot (24)
@@ -5705,6 +6047,26 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e072dcd7c46051040acb6c783602ba8b, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_PreserveAspect
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -5723,6 +6085,22 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1323546821481705482}
     m_Modifications:
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: emptySlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: hoverSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: lockedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: selectedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
     - target: {fileID: 3631650896398165525, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
       propertyPath: m_Name
       value: inventorySlot (14)
@@ -5807,6 +6185,26 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e072dcd7c46051040acb6c783602ba8b, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_PreserveAspect
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -5825,6 +6223,22 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1323546821481705482}
     m_Modifications:
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: emptySlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: hoverSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: lockedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: selectedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
     - target: {fileID: 3631650896398165525, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
       propertyPath: m_Name
       value: inventorySlot (19)
@@ -5909,6 +6323,26 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e072dcd7c46051040acb6c783602ba8b, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_PreserveAspect
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -5927,6 +6361,22 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1323546821481705482}
     m_Modifications:
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: emptySlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: hoverSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: lockedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: selectedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
     - target: {fileID: 3631650896398165525, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
       propertyPath: m_Name
       value: inventorySlot (26)
@@ -6011,6 +6461,26 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e072dcd7c46051040acb6c783602ba8b, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_PreserveAspect
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -6029,6 +6499,22 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1323546821481705482}
     m_Modifications:
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: emptySlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: hoverSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: lockedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: selectedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
     - target: {fileID: 3631650896398165525, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
       propertyPath: m_Name
       value: inventorySlot (25)
@@ -6113,6 +6599,26 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e072dcd7c46051040acb6c783602ba8b, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_PreserveAspect
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -6131,6 +6637,22 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1323546821481705482}
     m_Modifications:
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: emptySlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: hoverSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: lockedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: selectedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
     - target: {fileID: 3631650896398165525, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
       propertyPath: m_Name
       value: inventorySlot (1)
@@ -6215,6 +6737,26 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e072dcd7c46051040acb6c783602ba8b, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_PreserveAspect
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -6233,6 +6775,22 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 7579874448659586689}
     m_Modifications:
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: emptySlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: hoverSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: lockedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: selectedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
     - target: {fileID: 3631650896398165525, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
       propertyPath: m_Name
       value: inventorySlot (3)
@@ -6317,6 +6875,26 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e072dcd7c46051040acb6c783602ba8b, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_PreserveAspect
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -6335,6 +6913,22 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1323546821481705482}
     m_Modifications:
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: emptySlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: hoverSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: lockedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: selectedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
     - target: {fileID: 3631650896398165525, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
       propertyPath: m_Name
       value: inventorySlot (18)
@@ -6419,6 +7013,26 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e072dcd7c46051040acb6c783602ba8b, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_PreserveAspect
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -6437,6 +7051,22 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 7579874448659586689}
     m_Modifications:
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: emptySlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: hoverSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: lockedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: selectedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
     - target: {fileID: 3631650896398165525, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
       propertyPath: m_Name
       value: inventorySlot (13)
@@ -6521,6 +7151,26 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e072dcd7c46051040acb6c783602ba8b, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_PreserveAspect
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -6539,6 +7189,22 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 7579874448659586689}
     m_Modifications:
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: emptySlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: hoverSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: lockedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: selectedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
     - target: {fileID: 3631650896398165525, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
       propertyPath: m_Name
       value: inventorySlot (0)
@@ -6623,6 +7289,26 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e072dcd7c46051040acb6c783602ba8b, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_PreserveAspect
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -6641,6 +7327,22 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 7579874448659586689}
     m_Modifications:
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: emptySlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: hoverSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: lockedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: selectedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
     - target: {fileID: 3631650896398165525, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
       propertyPath: m_Name
       value: inventorySlot (10)
@@ -6725,6 +7427,26 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e072dcd7c46051040acb6c783602ba8b, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_PreserveAspect
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -6743,6 +7465,22 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 7579874448659586689}
     m_Modifications:
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: emptySlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: hoverSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: lockedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: selectedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
     - target: {fileID: 3631650896398165525, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
       propertyPath: m_Name
       value: inventorySlot (31)
@@ -6827,6 +7565,26 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e072dcd7c46051040acb6c783602ba8b, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_PreserveAspect
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -6845,6 +7603,22 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 7579874448659586689}
     m_Modifications:
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: emptySlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: hoverSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: lockedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: selectedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
     - target: {fileID: 3631650896398165525, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
       propertyPath: m_Name
       value: inventorySlot (16)
@@ -6929,6 +7703,26 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e072dcd7c46051040acb6c783602ba8b, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_PreserveAspect
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -6947,6 +7741,22 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 7579874448659586689}
     m_Modifications:
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: emptySlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: hoverSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: lockedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: selectedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
     - target: {fileID: 3631650896398165525, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
       propertyPath: m_Name
       value: inventorySlot (26)
@@ -7031,6 +7841,26 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e072dcd7c46051040acb6c783602ba8b, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_PreserveAspect
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -7049,6 +7879,22 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1323546821481705482}
     m_Modifications:
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: emptySlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: hoverSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: lockedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: selectedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
     - target: {fileID: 3631650896398165525, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
       propertyPath: m_Name
       value: inventorySlot (29)
@@ -7133,6 +7979,26 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e072dcd7c46051040acb6c783602ba8b, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_PreserveAspect
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -7151,6 +8017,22 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 7579874448659586689}
     m_Modifications:
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: emptySlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: hoverSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: lockedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: selectedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
     - target: {fileID: 3631650896398165525, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
       propertyPath: m_Name
       value: inventorySlot (25)
@@ -7235,6 +8117,26 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e072dcd7c46051040acb6c783602ba8b, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_PreserveAspect
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -7253,6 +8155,22 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1323546821481705482}
     m_Modifications:
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: emptySlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: hoverSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: lockedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: selectedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
     - target: {fileID: 3631650896398165525, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
       propertyPath: m_Name
       value: inventorySlot (17)
@@ -7337,6 +8255,26 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e072dcd7c46051040acb6c783602ba8b, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_PreserveAspect
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -7355,6 +8293,22 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 7579874448659586689}
     m_Modifications:
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: emptySlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: hoverSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: lockedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: selectedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
     - target: {fileID: 3631650896398165525, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
       propertyPath: m_Name
       value: inventorySlot (14)
@@ -7439,6 +8393,26 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e072dcd7c46051040acb6c783602ba8b, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_PreserveAspect
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -7457,6 +8431,22 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1323546821481705482}
     m_Modifications:
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: emptySlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: hoverSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: lockedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: selectedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
     - target: {fileID: 3631650896398165525, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
       propertyPath: m_Name
       value: inventorySlot (10)
@@ -7541,6 +8531,26 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e072dcd7c46051040acb6c783602ba8b, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_PreserveAspect
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -7559,6 +8569,22 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 7579874448659586689}
     m_Modifications:
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: emptySlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: hoverSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: lockedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: selectedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
     - target: {fileID: 3631650896398165525, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
       propertyPath: m_Name
       value: inventorySlot (24)
@@ -7643,6 +8669,26 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e072dcd7c46051040acb6c783602ba8b, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_PreserveAspect
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -7661,6 +8707,22 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1323546821481705482}
     m_Modifications:
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: emptySlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: hoverSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: lockedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: selectedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
     - target: {fileID: 3631650896398165525, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
       propertyPath: m_Name
       value: inventorySlot (11)
@@ -7745,6 +8807,26 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e072dcd7c46051040acb6c783602ba8b, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_PreserveAspect
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -7763,6 +8845,22 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1323546821481705482}
     m_Modifications:
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: emptySlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: hoverSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: lockedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: selectedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
     - target: {fileID: 3631650896398165525, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
       propertyPath: m_Name
       value: inventorySlot (0)
@@ -7847,6 +8945,26 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e072dcd7c46051040acb6c783602ba8b, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_PreserveAspect
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -7865,6 +8983,22 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1323546821481705482}
     m_Modifications:
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: emptySlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: hoverSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: lockedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: selectedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
     - target: {fileID: 3631650896398165525, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
       propertyPath: m_Name
       value: inventorySlot (13)
@@ -7949,6 +9083,26 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e072dcd7c46051040acb6c783602ba8b, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_PreserveAspect
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -7967,6 +9121,22 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1323546821481705482}
     m_Modifications:
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: emptySlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: hoverSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: lockedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: selectedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
     - target: {fileID: 3631650896398165525, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
       propertyPath: m_Name
       value: inventorySlot (3)
@@ -8051,6 +9221,26 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e072dcd7c46051040acb6c783602ba8b, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_PreserveAspect
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -8069,6 +9259,22 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 7579874448659586689}
     m_Modifications:
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: emptySlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: hoverSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: lockedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: selectedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
     - target: {fileID: 3631650896398165525, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
       propertyPath: m_Name
       value: inventorySlot (19)
@@ -8153,6 +9359,26 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e072dcd7c46051040acb6c783602ba8b, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_PreserveAspect
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -8171,6 +9397,22 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1323546821481705482}
     m_Modifications:
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: emptySlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: hoverSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: lockedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: selectedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
     - target: {fileID: 3631650896398165525, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
       propertyPath: m_Name
       value: inventorySlot (15)
@@ -8255,6 +9497,26 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e072dcd7c46051040acb6c783602ba8b, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_PreserveAspect
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -8273,6 +9535,22 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1323546821481705482}
     m_Modifications:
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: emptySlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: hoverSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: lockedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: selectedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
     - target: {fileID: 3631650896398165525, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
       propertyPath: m_Name
       value: inventorySlot (21)
@@ -8357,6 +9635,26 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e072dcd7c46051040acb6c783602ba8b, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_PreserveAspect
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -8375,6 +9673,22 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 7579874448659586689}
     m_Modifications:
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: emptySlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: hoverSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: lockedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: selectedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
     - target: {fileID: 3631650896398165525, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
       propertyPath: m_Name
       value: inventorySlot (20)
@@ -8459,6 +9773,26 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e072dcd7c46051040acb6c783602ba8b, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_PreserveAspect
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -8477,6 +9811,22 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1323546821481705482}
     m_Modifications:
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: emptySlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: hoverSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: lockedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: selectedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
     - target: {fileID: 3631650896398165525, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
       propertyPath: m_Name
       value: inventorySlot (28)
@@ -8561,6 +9911,26 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e072dcd7c46051040acb6c783602ba8b, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_PreserveAspect
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -8579,6 +9949,22 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 7579874448659586689}
     m_Modifications:
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: emptySlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: hoverSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: lockedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: selectedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
     - target: {fileID: 3631650896398165525, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
       propertyPath: m_Name
       value: inventorySlot (5)
@@ -8663,6 +10049,26 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e072dcd7c46051040acb6c783602ba8b, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_PreserveAspect
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -8681,6 +10087,22 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 7579874448659586689}
     m_Modifications:
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: emptySlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: hoverSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: lockedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: selectedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
     - target: {fileID: 3631650896398165525, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
       propertyPath: m_Name
       value: inventorySlot (22)
@@ -8765,6 +10187,26 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e072dcd7c46051040acb6c783602ba8b, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_PreserveAspect
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -8783,6 +10225,22 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 7579874448659586689}
     m_Modifications:
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: emptySlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: hoverSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: lockedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: selectedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
     - target: {fileID: 3631650896398165525, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
       propertyPath: m_Name
       value: inventorySlot (18)
@@ -8867,6 +10325,26 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e072dcd7c46051040acb6c783602ba8b, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_PreserveAspect
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -8885,6 +10363,22 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1323546821481705482}
     m_Modifications:
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: emptySlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: hoverSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: lockedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: selectedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
     - target: {fileID: 3631650896398165525, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
       propertyPath: m_Name
       value: inventorySlot (31)
@@ -8969,6 +10463,26 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e072dcd7c46051040acb6c783602ba8b, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_PreserveAspect
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -8987,6 +10501,22 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 7579874448659586689}
     m_Modifications:
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: emptySlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: hoverSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: lockedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: selectedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
     - target: {fileID: 3631650896398165525, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
       propertyPath: m_Name
       value: inventorySlot (2)
@@ -9071,6 +10601,26 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e072dcd7c46051040acb6c783602ba8b, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_PreserveAspect
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -9089,6 +10639,22 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 7579874448659586689}
     m_Modifications:
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: emptySlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: hoverSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: lockedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: selectedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
     - target: {fileID: 3631650896398165525, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
       propertyPath: m_Name
       value: inventorySlot (27)
@@ -9173,6 +10739,26 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e072dcd7c46051040acb6c783602ba8b, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_PreserveAspect
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -9191,6 +10777,22 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 7579874448659586689}
     m_Modifications:
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: emptySlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: hoverSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: lockedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: selectedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
     - target: {fileID: 3631650896398165525, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
       propertyPath: m_Name
       value: inventorySlot (23)
@@ -9275,6 +10877,26 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e072dcd7c46051040acb6c783602ba8b, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_PreserveAspect
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -9293,6 +10915,22 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 7579874448659586689}
     m_Modifications:
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: emptySlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: hoverSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: lockedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: selectedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
     - target: {fileID: 3631650896398165525, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
       propertyPath: m_Name
       value: inventorySlot (6)
@@ -9377,6 +11015,26 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e072dcd7c46051040acb6c783602ba8b, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_PreserveAspect
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -9395,6 +11053,22 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1323546821481705482}
     m_Modifications:
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: emptySlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: hoverSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: lockedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: selectedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
     - target: {fileID: 3631650896398165525, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
       propertyPath: m_Name
       value: inventorySlot (32)
@@ -9479,6 +11153,26 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e072dcd7c46051040acb6c783602ba8b, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_PreserveAspect
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -9497,6 +11191,22 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1323546821481705482}
     m_Modifications:
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: emptySlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: hoverSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: lockedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: selectedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
     - target: {fileID: 3631650896398165525, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
       propertyPath: m_Name
       value: inventorySlot (12)
@@ -9581,6 +11291,26 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e072dcd7c46051040acb6c783602ba8b, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_PreserveAspect
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -9599,6 +11329,22 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 7579874448659586689}
     m_Modifications:
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: emptySlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: hoverSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: lockedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: selectedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
     - target: {fileID: 3631650896398165525, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
       propertyPath: m_Name
       value: inventorySlot (15)
@@ -9683,6 +11429,26 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e072dcd7c46051040acb6c783602ba8b, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_PreserveAspect
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -9701,6 +11467,22 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1323546821481705482}
     m_Modifications:
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: emptySlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: hoverSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: lockedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: selectedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
     - target: {fileID: 3631650896398165525, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
       propertyPath: m_Name
       value: inventorySlot (23)
@@ -9785,6 +11567,26 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e072dcd7c46051040acb6c783602ba8b, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_PreserveAspect
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -9803,6 +11605,22 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1323546821481705482}
     m_Modifications:
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: emptySlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: hoverSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: lockedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: selectedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
     - target: {fileID: 3631650896398165525, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
       propertyPath: m_Name
       value: inventorySlot (2)
@@ -9887,6 +11705,26 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e072dcd7c46051040acb6c783602ba8b, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_PreserveAspect
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -9905,6 +11743,22 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1323546821481705482}
     m_Modifications:
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: emptySlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: hoverSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: lockedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: selectedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
     - target: {fileID: 3631650896398165525, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
       propertyPath: m_Name
       value: inventorySlot (5)
@@ -9989,6 +11843,26 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e072dcd7c46051040acb6c783602ba8b, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_PreserveAspect
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -10007,6 +11881,22 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1323546821481705482}
     m_Modifications:
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: emptySlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: hoverSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: lockedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: selectedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
     - target: {fileID: 3631650896398165525, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
       propertyPath: m_Name
       value: inventorySlot (30)
@@ -10091,6 +11981,26 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e072dcd7c46051040acb6c783602ba8b, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_PreserveAspect
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -10109,6 +12019,22 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1323546821481705482}
     m_Modifications:
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: emptySlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: hoverSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: lockedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: selectedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
     - target: {fileID: 3631650896398165525, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
       propertyPath: m_Name
       value: inventorySlot (4)
@@ -10193,6 +12119,26 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e072dcd7c46051040acb6c783602ba8b, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_PreserveAspect
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -10211,6 +12157,22 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1323546821481705482}
     m_Modifications:
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: emptySlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: hoverSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: lockedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: selectedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
     - target: {fileID: 3631650896398165525, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
       propertyPath: m_Name
       value: inventorySlot (9)
@@ -10293,6 +12255,26 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5101669928235248104, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e072dcd7c46051040acb6c783602ba8b, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_PreserveAspect
       value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
@@ -10313,6 +12295,22 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 7579874448659586689}
     m_Modifications:
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: emptySlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: hoverSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: lockedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: selectedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
     - target: {fileID: 3631650896398165525, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
       propertyPath: m_Name
       value: inventorySlot (9)
@@ -10397,6 +12395,26 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e072dcd7c46051040acb6c783602ba8b, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_PreserveAspect
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -10415,6 +12433,22 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 7579874448659586689}
     m_Modifications:
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: emptySlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: hoverSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: lockedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: selectedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
     - target: {fileID: 3631650896398165525, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
       propertyPath: m_Name
       value: inventorySlot (1)
@@ -10499,6 +12533,26 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e072dcd7c46051040acb6c783602ba8b, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_PreserveAspect
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -10517,6 +12571,22 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 7579874448659586689}
     m_Modifications:
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: emptySlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: hoverSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: lockedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: selectedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
     - target: {fileID: 3631650896398165525, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
       propertyPath: m_Name
       value: inventorySlot (30)
@@ -10601,6 +12671,26 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e072dcd7c46051040acb6c783602ba8b, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_PreserveAspect
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -10619,6 +12709,22 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1323546821481705482}
     m_Modifications:
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: emptySlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: hoverSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: lockedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: selectedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
     - target: {fileID: 3631650896398165525, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
       propertyPath: m_Name
       value: inventorySlot (7)
@@ -10703,6 +12809,26 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e072dcd7c46051040acb6c783602ba8b, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_PreserveAspect
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -10721,6 +12847,22 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1323546821481705482}
     m_Modifications:
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: emptySlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: hoverSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: lockedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: selectedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
     - target: {fileID: 3631650896398165525, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
       propertyPath: m_Name
       value: inventorySlot (22)
@@ -10805,6 +12947,26 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e072dcd7c46051040acb6c783602ba8b, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_PreserveAspect
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -10823,6 +12985,22 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 7579874448659586689}
     m_Modifications:
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: emptySlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: hoverSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: lockedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: selectedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
     - target: {fileID: 3631650896398165525, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
       propertyPath: m_Name
       value: inventorySlot (8)
@@ -10907,6 +13085,26 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e072dcd7c46051040acb6c783602ba8b, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_PreserveAspect
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -10925,6 +13123,22 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 7579874448659586689}
     m_Modifications:
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: emptySlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: hoverSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: lockedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: selectedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
     - target: {fileID: 3631650896398165525, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
       propertyPath: m_Name
       value: inventorySlot (32)
@@ -11009,6 +13223,26 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e072dcd7c46051040acb6c783602ba8b, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_PreserveAspect
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -11027,6 +13261,22 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1323546821481705482}
     m_Modifications:
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: emptySlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: hoverSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: lockedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: selectedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
     - target: {fileID: 3631650896398165525, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
       propertyPath: m_Name
       value: inventorySlot (27)
@@ -11111,6 +13361,26 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e072dcd7c46051040acb6c783602ba8b, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_PreserveAspect
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -11129,6 +13399,22 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1323546821481705482}
     m_Modifications:
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: emptySlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: hoverSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: lockedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: selectedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
     - target: {fileID: 3631650896398165525, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
       propertyPath: m_Name
       value: inventorySlot (6)
@@ -11213,6 +13499,26 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e072dcd7c46051040acb6c783602ba8b, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_PreserveAspect
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -11231,6 +13537,22 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 7579874448659586689}
     m_Modifications:
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: emptySlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: hoverSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: lockedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: selectedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
     - target: {fileID: 3631650896398165525, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
       propertyPath: m_Name
       value: inventorySlot (12)
@@ -11315,6 +13637,26 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e072dcd7c46051040acb6c783602ba8b, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_PreserveAspect
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -11333,6 +13675,22 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 7579874448659586689}
     m_Modifications:
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: emptySlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: hoverSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: lockedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: -2828914713109938796, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: selectedSlotSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
     - target: {fileID: 3631650896398165525, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
       propertyPath: m_Name
       value: inventorySlot (11)
@@ -11415,6 +13773,26 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5101669928235248104, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6020217765432062425, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Type
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: e072dcd7c46051040acb6c783602ba8b, type: 3}
+    - target: {fileID: 7016660126353881362, guid: 02cead57d3ffaca44b4e995473eaea19, type: 3}
+      propertyPath: m_PreserveAspect
       value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
