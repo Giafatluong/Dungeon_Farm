@@ -621,12 +621,5 @@ public class DungeonTutorialController : MonoBehaviour
             overlayCanvasGO.SetActive(true);
         }
     }
-
-    private void LegacyConstructUI()
-    {
-        Debug.LogWarning("[DungeonTutorialController] [DungeonTutorialCanvas] not found in scene!");
-        return;
-    }
-
     #endregion
 }

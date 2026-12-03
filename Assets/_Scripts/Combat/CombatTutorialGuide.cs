@@ -291,24 +291,6 @@ public class CombatTutorialGuide : MonoBehaviour
         }
     }
 
-    private EnemyStats GetActiveEnemy()
-    {
-        if (currentTutorialEnemy != null && currentTutorialEnemy.currentHealth > 0)
-            return currentTutorialEnemy;
-
-        if (combatUI != null && combatUI.targetSelector != null && combatUI.targetSelector.selectedEnemy != null)
-            return combatUI.targetSelector.selectedEnemy;
-
-        if (combatManager != null && combatManager.enemies != null)
-        {
-            foreach (var e in combatManager.enemies)
-            {
-                if (e != null && e.currentHealth > 0) return e;
-            }
-        }
-        return null;
-    }
-
     private void EnsureEnemyAttackIntent(bool lockIntent = true)
     {
         if (combatManager == null || combatManager.enemies == null) return;

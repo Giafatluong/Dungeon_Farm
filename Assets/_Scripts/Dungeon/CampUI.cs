@@ -153,18 +153,10 @@ public partial class CampUI : MonoBehaviour
         if (!isInitialized)
         {
             BindButtons();
-            ApplyCampGOTYStyling();
             isInitialized = true;
         }
         SubscribeEvents();
     }
-
-    private void ApplyCampGOTYStyling()
-    {
-        // Visual styling, layout, and fonts are authored directly in scenes/prefabs.
-    }
-
-    
 
     public void FindReferences()
     {

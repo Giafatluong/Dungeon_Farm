@@ -75,9 +75,6 @@ public class RewardUI : MonoBehaviour
         }
         _instance = this;
 
-        EnsureUIBuilt();
-        EnforceBalancedLayout();
-
         if (rewardPanel != null)
         {
             rewardPanel.SetActive(false);
@@ -120,9 +117,6 @@ public class RewardUI : MonoBehaviour
     #region Open & Close
     public void Open(RewardChest chest, List<ItemSlot> loot, ItemContainer backpack, System.Action onComplete, string customTitle = null, string customSubtitle = null)
     {
-        EnsureUIBuilt();
-        EnforceBalancedLayout();
-
         if (titleText != null)
         {
             titleText.text = !string.IsNullOrEmpty(customTitle) ? customTitle : "PHÒNG KHO BÁU - PHẦN THƯỞNG CHẶNG";
@@ -326,11 +320,6 @@ public class RewardUI : MonoBehaviour
             emptyNoticeGO.SetActive(true);
             emptyNoticeGO.transform.SetAsLastSibling();
         }
-    }
-
-    private void EnforceBalancedLayout()
-    {
-        // UI layout and hierarchy are authored directly in the scene.
     }
 
     private void CreateRewardRow(ItemSlot slot, int slotIndex)
@@ -636,13 +625,6 @@ public class RewardUI : MonoBehaviour
             }
         }
         return canvas;
-    }
-    #endregion
-
-    #region Procedural UI Building
-    public void EnsureUIBuilt()
-    {
-        // UI is authored and bound directly in the scene.
     }
     #endregion
 }

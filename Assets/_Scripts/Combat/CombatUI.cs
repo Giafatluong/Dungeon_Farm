@@ -136,11 +136,6 @@ public partial class CombatUI : MonoBehaviour
         CombatTutorialGuide.EnsureInitialized(this);
     }
 
-    private void ApplyFigmaGOTYStyling()
-    {
-        // Visual styling and layout are authored directly in scenes/prefabs.
-    }
-
     private void OnDestroy()
     {
         CombatTutorialGuide.Cleanup();

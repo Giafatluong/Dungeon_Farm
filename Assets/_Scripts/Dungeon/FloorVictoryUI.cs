@@ -87,8 +87,6 @@ public class FloorVictoryUI : MonoBehaviour
         }
         _instance = this;
 
-        EnsureUIBuilt();
-
         if (victoryPanel != null)
         {
             victoryPanel.SetActive(false);
@@ -139,8 +137,6 @@ public class FloorVictoryUI : MonoBehaviour
     public void Open(FloorData floorData, int floorNumber, ItemContainer backpack, bool isFirstClear, System.Action onReturnToBase, System.Action onNextFloor)
     {
         CloseConflictingPanels();
-        EnsureUIBuilt();
-        EnforceBalancedLayout();
 
         currentFloor = floorData;
         currentFloorNum = floorNumber >= 0 ? floorNumber : (floorData != null ? floorData.floorNumber : 1);
@@ -159,8 +155,6 @@ public class FloorVictoryUI : MonoBehaviour
         UIEscapeManager.NotifyModalOpened("FloorVictory");
 
         AudioManager.Instance?.PlayVictoryJingle(resumeDungeonAfter: false);
-
-        EnforceBalancedLayout();
 
         string floorName = !string.IsNullOrEmpty(currentFloor?.floorName) ? currentFloor.floorName : (currentFloorNum == 0 ? "TẦNG HƯỚNG DẪN" : $"Tầng {currentFloorNum}");
         string bossName = !string.IsNullOrEmpty(currentFloor?.bossName) ? currentFloor.bossName : "Trùm Hầm Ngục";
@@ -211,7 +205,6 @@ public class FloorVictoryUI : MonoBehaviour
     public void OpenEmptyBossRoom(FloorData floorData, int floorNumber, int daysUntilReset, System.Action onReturnToBase, System.Action onNextFloor)
     {
         CloseConflictingPanels();
-        EnsureUIBuilt();
 
         currentFloor = floorData;
         currentFloorNum = floorNumber > 0 ? floorNumber : (floorData != null ? floorData.floorNumber : 1);
@@ -229,8 +222,6 @@ public class FloorVictoryUI : MonoBehaviour
         UIEscapeManager.NotifyModalOpened("FloorVictory");
 
         AudioManager.Instance?.PlayVictoryJingle(resumeDungeonAfter: false);
-
-        EnforceBalancedLayout();
 
         string floorName = !string.IsNullOrEmpty(currentFloor?.floorName) ? currentFloor.floorName : $"Tầng {currentFloorNum}";
         string bossName = !string.IsNullOrEmpty(currentFloor?.bossName) ? currentFloor.bossName : "Trùm Hầm Ngục";
@@ -330,13 +321,6 @@ public class FloorVictoryUI : MonoBehaviour
                 break;
             }
         }
-    }
-    #endregion
-
-    #region Layout Enforcement
-    private void EnforceBalancedLayout()
-    {
-        // UI layout and hierarchy are authored directly in the scene.
     }
     #endregion
 
@@ -940,12 +924,7 @@ public class FloorVictoryUI : MonoBehaviour
     }
     #endregion
 
-    #region Procedural UI Builder With Visible Vertical Scrollbar Sliders
-    public void EnsureUIBuilt()
-    {
-        // UI is authored and bound directly in the scene.
-    }
-
+    #region Reward Row Helpers
     private GameObject CreateRewardRow()
     {
         if (rewardItemsContainer == null) return null;

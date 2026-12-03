@@ -37,7 +37,6 @@ public class DungeonSummaryUI : MonoBehaviour
     {
         if (_instance != null)
         {
-            _instance.EnsureUIBuilt();
             return _instance;
         }
 
@@ -100,8 +99,6 @@ public class DungeonSummaryUI : MonoBehaviour
         }
         _instance = this;
 
-        EnsureUIBuilt();
-
         if (summaryPanel != null)
         {
             summaryPanel.SetActive(false);
@@ -149,7 +146,6 @@ public class DungeonSummaryUI : MonoBehaviour
     /// </summary>
     public void Show(ExpeditionResult result, Action onConfirmReturn = null)
     {
-        EnsureUIBuilt();
         if (summaryPanel == null)
         {
             onConfirmReturn?.Invoke();
@@ -680,13 +676,6 @@ public class DungeonSummaryUI : MonoBehaviour
             GameSaveManager.SaveAll("DungeonReturnStatic");
         }
         Debug.Log($"[DungeonSummaryUI] Expedition finished: Automatically advanced +{days} day(s) (Farm crops grew +{days} day(s) older)!");
-    }
-    #endregion
-
-    #region Procedural UI Building
-    public void EnsureUIBuilt()
-    {
-        // UI is authored and bound directly in the scene.
     }
     #endregion
 }

@@ -179,9 +179,6 @@ public class MerchantUI : MonoBehaviour
         backpackContainer = backpack;
         onContinueCallback = onContinue;
 
-        EnsureUIBuilt();
-        EnforceBalancedLayout();
-
         if (merchantPanel != null)
         {
             merchantPanel.SetActive(true);
@@ -443,25 +440,6 @@ public class MerchantUI : MonoBehaviour
             tmp.color = color;
             tmp.text = $"[ {title} ]";
         }
-    }
-
-
-    private void EnforceBalancedLayout()
-    {
-        // Visual layout, sizes, and fonts are authored directly in scenes/prefabs.
-    }
-
-    
-
-    private static void ConfigureAutoSizeTMP(TextMeshProUGUI tmp, float minSize, float maxSize)
-    {
-        if (tmp == null) return;
-        
-        tmp.enableAutoSizing = true;
-        tmp.fontSizeMin = minSize;
-        tmp.fontSizeMax = maxSize;
-        tmp.textWrappingMode = TextWrappingModes.NoWrap;
-        tmp.overflowMode = TextOverflowModes.Ellipsis;
     }
 
     private void CreateWaresHeaderBar(ref float currentY)
@@ -791,11 +769,6 @@ public class MerchantUI : MonoBehaviour
             }
         }
         return canvas;
-    }
-
-    public void EnsureUIBuilt()
-    {
-        // UI is authored and bound directly in the scene.
     }
 
     private int GetItemCount(ItemContainer container, ItemData item)

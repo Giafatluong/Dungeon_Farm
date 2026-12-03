@@ -105,18 +105,9 @@ public class DungeonEventUI : MonoBehaviour
     }
     #endregion
 
-    #region UI Construction
-    public void EnsureUIBuilt()
-    {
-        // UI is authored and bound directly in the scene.
-    }
-    #endregion
-
     #region Open & Close
     public void OpenEvent(DungeonEvent evt, PlayerStats player, ItemContainer backpack, System.Action onComplete)
     {
-        EnsureUIBuilt();
-
         currentEvent = evt;
         currentPlayer = player;
         currentBackpack = backpack;

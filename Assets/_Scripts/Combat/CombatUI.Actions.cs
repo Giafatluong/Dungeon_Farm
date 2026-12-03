@@ -89,12 +89,6 @@ public partial class CombatUI
             UpdateSpeedButtonText();
         }
     }
-
-    private void EnforceRectangularActionButtons()
-    {
-        // Layout authored directly in scene/prefabs
-    }
-    
     #endregion
 
     public void UpdateActionButtons()
