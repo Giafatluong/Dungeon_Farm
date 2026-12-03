@@ -228,13 +228,4 @@ public partial class StatueUI
         }
         return count;
     }
-
-    private static void SetPrivateField(object target, string fieldName, object value)
-    {
-        var field = target.GetType().GetField(fieldName, System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
-        if (field != null)
-        {
-            field.SetValue(target, value);
-        }
-    }
 }

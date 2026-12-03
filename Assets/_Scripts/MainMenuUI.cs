@@ -35,8 +35,8 @@ public class MainMenuUI : MonoBehaviour
             EnsureInstance();
             if (Instance != null)
             {
-                Instance.Open();
                 _hasShownInitialMenu = true;
+                Instance.Open(showFullBackground: true);
             }
         }
     }
@@ -60,7 +60,9 @@ public class MainMenuUI : MonoBehaviour
     [Header("Menu State")]
     private bool isMenuOpen = false;
     private bool isBaseScene = false;
+    private bool isInitialStartupMenu = false;
     public bool IsOpen => isMenuOpen;
+    public bool IsInitialStartupMenu => isMenuOpen && isInitialStartupMenu;
 
     [Header("UI Hierarchy References")]
     [SerializeField] private Canvas targetCanvas;
@@ -90,6 +92,11 @@ public class MainMenuUI : MonoBehaviour
     private bool volumePrefsDirty = false;
     private static Sprite _sliderTrackSprite;
     private static Sprite _sliderHandleSprite;
+
+    // Cached full-screen background Image on MainMenu_Root
+    private Image menuBackgroundImage;
+    private Sprite originalMenuBgSprite;
+    private Color originalMenuBgColor = Color.white;
     #endregion
 
     private void Awake()
@@ -216,17 +223,31 @@ public class MainMenuUI : MonoBehaviour
     #region Open & Close Controls
     public void Open()
     {
+        Open(showFullBackground: false);
+    }
+
+    public void Open(bool showFullBackground)
+    {
         if (isMenuOpen) return;
 
-        // Auto-save current game progress when opening the menu
-        GameSaveManager.SaveAll("MainMenuOpened");
+        isInitialStartupMenu = showFullBackground;
+
+        // Only auto-save when pausing in-game, never on initial boot before scene Start() loads saved data
+        if (!showFullBackground)
+        {
+            GameSaveManager.SaveAll("MainMenuOpened");
+        }
 
         AutoBindReferences();
         RefreshSaveSummary();
         ShowSubPanel(mainButtonsPanel);
+        ApplyMenuBackgroundVisibility(showFullBackground);
 
-        // 1. Hide Player and ingame HUD, leaving the background game environment visible
-        SetGameplayEntitiesVisible(false);
+        // Only hide player & HUD on the startup Main Menu; keep live world visible when pausing in-game
+        if (showFullBackground)
+        {
+            SetGameplayEntitiesVisible(false);
+        }
 
         if (menuRootGO != null)
         {
@@ -243,6 +264,36 @@ public class MainMenuUI : MonoBehaviour
         isMenuOpen = true;
         Time.timeScale = 0f; // Pause game action when in Main Menu
         AudioManager.Instance?.PlayMainMenuMusic();
+    }
+
+    private void ApplyMenuBackgroundVisibility(bool showFullBackground)
+    {
+        if (menuBackgroundImage == null && menuRootGO != null)
+        {
+            Image bgImg = menuRootGO.GetComponent<Image>();
+            if (bgImg != null)
+            {
+                menuBackgroundImage = bgImg;
+                originalMenuBgSprite = bgImg.sprite;
+                originalMenuBgColor = bgImg.color;
+            }
+        }
+
+        if (menuBackgroundImage == null) return;
+
+        if (showFullBackground)
+        {
+            menuBackgroundImage.sprite = originalMenuBgSprite;
+            menuBackgroundImage.color = originalMenuBgColor;
+            menuBackgroundImage.enabled = true;
+        }
+        else
+        {
+            // Hide the opaque Main Menu backdrop while keeping raycast blocking over the gameplay scene
+            menuBackgroundImage.sprite = null;
+            menuBackgroundImage.color = new Color(0f, 0f, 0f, 0f);
+            menuBackgroundImage.enabled = true;
+        }
     }
 
     public void Close()
@@ -263,6 +314,7 @@ public class MainMenuUI : MonoBehaviour
         SetGameplayEntitiesVisible(true);
 
         isMenuOpen = false;
+        isInitialStartupMenu = false;
         Time.timeScale = (CombatManager.Instance != null && CombatManager.Instance.isCombatActive && !CombatManager.Instance.isPreparingCombat)
             ? CombatManager.BattleSpeed
             : 1f; // Restore game time (preserving active combat BattleSpeed if any)
@@ -475,6 +527,7 @@ public class MainMenuUI : MonoBehaviour
         }
         SetGameplayEntitiesVisible(true);
         isMenuOpen = false;
+        isInitialStartupMenu = false;
         ShowSubPanel(mainButtonsPanel);
         Time.timeScale = 1f;
         _hasShownInitialMenu = true;
@@ -632,8 +685,11 @@ public class MainMenuUI : MonoBehaviour
 
     public void OnQuitClicked()
     {
-        Debug.Log("[MainMenuUI] Quitting Game... Auto-saving all progress first.");
-        GameSaveManager.SaveAll("QuitButtonClicked");
+        if (!isInitialStartupMenu)
+        {
+            Debug.Log("[MainMenuUI] Quitting Game... Auto-saving all progress first.");
+            GameSaveManager.SaveAll("QuitButtonClicked");
+        }
 #if UNITY_EDITOR
         UnityEditor.EditorApplication.isPlaying = false;
 #else
@@ -672,6 +728,14 @@ public class MainMenuUI : MonoBehaviour
         {
             if (menuCanvasGroup == null)
                 menuCanvasGroup = menuRootGO.GetComponent<CanvasGroup>();
+
+            Image bgImg = menuRootGO.GetComponent<Image>();
+            if (bgImg != null && bgImg != menuBackgroundImage)
+            {
+                menuBackgroundImage = bgImg;
+                originalMenuBgSprite = bgImg.sprite;
+                originalMenuBgColor = bgImg.color;
+            }
 
             Transform cm = menuRootGO.transform.Find("CenterModal");
             if (cm != null)

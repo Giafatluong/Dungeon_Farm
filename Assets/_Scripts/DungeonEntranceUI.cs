@@ -479,24 +479,6 @@ public class DungeonEntranceUI : MonoBehaviour
         return false;
     }
 
-    private FloorDisplayData GetFloorData(int floor)
-    {
-        for (int i = 0; i < floorList.Count; i++)
-        {
-            if (floorList[i].floorNumber == floor)
-                return floorList[i];
-        }
-
-        return new FloorDisplayData
-        {
-            floorNumber = floor,
-            floorName = $"TẦNG {floor}",
-            bossName = $"Thủ Lĩnh Tầng {floor}",
-            subTitle = $"Tầng {floor} của hầm ngục",
-            description = $"Khám phá tầng {floor} và đánh bại thủ lĩnh để tiếp tục tiến sâu hơn."
-        };
-    }
-
     private void RefreshUI()
     {
         if (dialogPanel == null) return;

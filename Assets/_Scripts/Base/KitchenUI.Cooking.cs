@@ -92,18 +92,26 @@ public partial class KitchenUI
         }
     }
 
-    private void SetupProgressBarVisual()
+    private void ApplyCookButtonVisual(bool interactable, Color tint)
     {
-        // Visual styling authored directly in scenes/prefabs.
+        if (cookButton == null) return;
+        cookButton.interactable = interactable;
+        Image img = cookButton.GetComponent<Image>();
+        if (img != null)
+        {
+            Sprite frameSpr = DungeonUIAssetHelper.GetFrameSprite();
+            if (frameSpr != null)
+            {
+                img.sprite = frameSpr;
+                img.type = Image.Type.Sliced;
+            }
+            img.color = tint;
+        }
     }
-
-    
 
     private void UpdateStoveControlsVisual()
     {
         if (currentStation == null) currentStation = KitchenStation.Instance;
-
-        SetupProgressBarVisual();
 
         if (currentStation != null && currentStation.hasCompletedFood)
         {
@@ -121,14 +129,9 @@ public partial class KitchenUI
             if (cookButtonText != null)
             {
                 cookButtonText.text = "NHẬN MÓN ĂN";
-                cookButtonText.color = Color.white;
+                cookButtonText.color = new Color(0.10f, 0.24f, 0.10f, 1f);
             }
-            if (cookButton != null)
-            {
-                cookButton.interactable = true;
-                Image img = cookButton.GetComponent<Image>();
-                if (img != null) img.color = new Color(0.22f, 0.68f, 0.28f, 1f);
-            }
+            ApplyCookButtonVisual(true, new Color(0.52f, 0.86f, 0.48f, 1f));
             if (cancelPotButton != null)
             {
                 bool hasValidFood = currentStation.completedRecipe != null && currentStation.completedRecipe.resultFood != null;
@@ -157,14 +160,9 @@ public partial class KitchenUI
             if (cookButtonText != null)
             {
                 cookButtonText.text = "ĐANG NẤU...";
-                cookButtonText.color = new Color(1f, 0.96f, 0.88f, 1f);
+                cookButtonText.color = new Color(0.35f, 0.22f, 0.12f, 1f);
             }
-            if (cookButton != null)
-            {
-                cookButton.interactable = false;
-                Image img = cookButton.GetComponent<Image>();
-                if (img != null) img.color = new Color(0.76f, 0.50f, 0.16f, 1f);
-            }
+            ApplyCookButtonVisual(false, new Color(0.82f, 0.74f, 0.64f, 1f));
             if (cancelPotButton != null)
             {
                 cancelPotButton.gameObject.SetActive(true);
@@ -185,14 +183,9 @@ public partial class KitchenUI
             if (cookButtonText != null)
             {
                 cookButtonText.text = "BẮT ĐẦU NẤU MÓN";
-                cookButtonText.color = new Color(0.22f, 0.13f, 0.06f, 1f);
+                cookButtonText.color = new Color(0.22f, 0.11f, 0.04f, 1f);
             }
-            if (cookButton != null)
-            {
-                cookButton.interactable = true;
-                Image img = cookButton.GetComponent<Image>();
-                if (img != null) img.color = new Color(0.98f, 0.68f, 0.14f, 1f);
-            }
+            ApplyCookButtonVisual(true, new Color(1.0f, 0.82f, 0.45f, 1f));
             if (cancelPotButton != null)
             {
                 cancelPotButton.gameObject.SetActive(true);

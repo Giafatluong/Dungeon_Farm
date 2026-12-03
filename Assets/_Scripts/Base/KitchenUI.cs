@@ -159,6 +159,8 @@ public partial class KitchenUI : MonoBehaviour
     private float toastTimer = 0f;
     private bool isExplicitlyOpened = false;
     private bool isInternalUpdating = false;
+    private TextMeshProUGUI finishedDishQuestionText;
+    private TextMeshProUGUI previewQuestionText;
 
     public bool IsOpen => isExplicitlyOpened && kitchenPanel != null && kitchenPanel.activeSelf;
     #endregion

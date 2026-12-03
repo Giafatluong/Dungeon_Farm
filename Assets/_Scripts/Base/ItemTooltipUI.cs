@@ -677,31 +677,7 @@ public class ItemTooltipUI : MonoBehaviour
         Color textColor = isReady ? EpicText : CropText;
         Color badgeColor = isReady ? EpicBadge : CropBadge;
 
-        bool useGotyFrame = outerFrameImg != null && outerFrameImg.sprite != null && outerFrameImg.sprite.name.StartsWith("Comp_");
-        if (outerFrameImg != null)
-        {
-            outerFrameImg.color = useGotyFrame ? Color.white : borderColor;
-            if (innerBgImg != null)
-            {
-                innerBgImg.gameObject.SetActive(!useGotyFrame);
-                if (!useGotyFrame) innerBgImg.color = bgColor;
-            }
-        }
-        if (itemNameText != null) itemNameText.color = textColor;
-        if (itemRarityBadge != null) itemRarityBadge.color = badgeColor;
-        if (divider1 != null) divider1.color = new Color(borderColor.r, borderColor.g, borderColor.b, 0.45f);
-        if (divider2 != null) divider2.color = new Color(borderColor.r, borderColor.g, borderColor.b, 0.25f);
-        if (cornerAccents != null)
-        {
-            for (int i = 0; i < cornerAccents.Length; i++)
-            {
-                if (cornerAccents[i] != null)
-                {
-                    cornerAccents[i].gameObject.SetActive(!useGotyFrame);
-                    if (!useGotyFrame) cornerAccents[i].color = badgeColor;
-                }
-            }
-        }
+        ApplyTooltipVisualStyle(borderColor, bgColor, textColor, badgeColor);
     }
 
     private void PopulateData(ItemData item)
@@ -867,10 +843,19 @@ public class ItemTooltipUI : MonoBehaviour
             _ => CommonBadge
         };
 
-        bool useGotyFrame = outerFrameImg != null && outerFrameImg.sprite != null && outerFrameImg.sprite.name.StartsWith("Comp_");
+        ApplyTooltipVisualStyle(borderColor, bgColor, textColor, badgeColor);
+    }
+
+    private void ApplyTooltipVisualStyle(Color borderColor, Color bgColor, Color textColor, Color badgeColor)
+    {
+        string spriteName = (outerFrameImg != null && outerFrameImg.sprite != null) ? outerFrameImg.sprite.name : string.Empty;
+        bool isUiFrame = spriteName.Equals("UI_Frame", System.StringComparison.OrdinalIgnoreCase);
+        bool isDarkWoodFrame = spriteName.Equals("Panel_WoodDark_9Slice", System.StringComparison.OrdinalIgnoreCase);
+        bool useGotyFrame = !string.IsNullOrEmpty(spriteName) && (spriteName.StartsWith("Comp_") || isUiFrame || isDarkWoodFrame);
+
         if (outerFrameImg != null)
         {
-            outerFrameImg.color = useGotyFrame ? Color.white : borderColor;
+            outerFrameImg.color = isUiFrame ? new Color(0.26f, 0.17f, 0.12f, 0.97f) : (useGotyFrame ? Color.white : borderColor);
             if (innerBgImg != null)
             {
                 innerBgImg.gameObject.SetActive(!useGotyFrame);
@@ -878,18 +863,9 @@ public class ItemTooltipUI : MonoBehaviour
             }
         }
 
-        if (itemNameText != null)
-        {
-            itemNameText.color = textColor;
-        }
-
-        if (itemRarityBadge != null)
-        {
-            itemRarityBadge.color = badgeColor;
-        }
-
+        if (itemNameText != null) itemNameText.color = textColor;
+        if (itemRarityBadge != null) itemRarityBadge.color = badgeColor;
         if (divider1 != null) divider1.color = new Color(borderColor.r, borderColor.g, borderColor.b, 0.45f);
-
         if (divider2 != null) divider2.color = new Color(borderColor.r, borderColor.g, borderColor.b, 0.25f);
 
         if (cornerAccents != null)
@@ -911,12 +887,6 @@ public class ItemTooltipUI : MonoBehaviour
         {
             BindSceneReferences();
         }
-    }
-
-    [System.Obsolete("UI hierarchy is now authored directly in the scene/prefab. Use BindSceneReferences instead.")]
-    public void BuildUIHierarchy(Transform parent = null)
-    {
-        BindSceneReferences();
     }
 }
 

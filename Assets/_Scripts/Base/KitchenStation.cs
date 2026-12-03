@@ -511,11 +511,6 @@ public class KitchenStation : MonoBehaviour, IInteractable
         return true;
     }
 
-    private Sprite FindSprite(string spriteName)
-    {
-        return FindFirstSprite(spriteName);
-    }
-
     private Sprite FindFirstSprite(params string[] spriteNames)
     {
         Sprite[] sprites = Resources.FindObjectsOfTypeAll<Sprite>();

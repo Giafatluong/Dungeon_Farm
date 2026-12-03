@@ -150,17 +150,6 @@ public partial class StatueUI : MonoBehaviour
         }
     }
 
-    private static void ConfigureStatueTextAutoSize(TextMeshProUGUI tmp, float minSize, float maxSize, bool wrap)
-    {
-        if (tmp == null) return;
-        
-        tmp.enableAutoSizing = true;
-        tmp.fontSizeMin = minSize;
-        tmp.fontSizeMax = maxSize;
-        tmp.textWrappingMode = wrap ? TextWrappingModes.Normal : TextWrappingModes.NoWrap;
-        tmp.overflowMode = TextOverflowModes.Ellipsis;
-    }
-
     private void RegisterButtonEvents()
     {
         if (closeButton != null)
