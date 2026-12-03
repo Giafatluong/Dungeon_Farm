@@ -95,7 +95,8 @@ public class DungeonEntrance : MonoBehaviour, IPointerClickHandler, IPointerEnte
             {
                 CameraController cam = Camera.main.GetComponent<CameraController>();
                 Vector3 camOffset = cam != null ? cam.offset : new Vector3(0, 1.5f, -10f);
-                Camera.main.transform.position = spawnPos + camOffset;
+                Vector3 targetCamPos = spawnPos + camOffset;
+                Camera.main.transform.position = cam != null ? cam.ClampToBounds(targetCamPos) : targetCamPos;
             }
         }
     }

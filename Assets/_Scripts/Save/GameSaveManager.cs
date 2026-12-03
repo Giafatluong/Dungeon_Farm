@@ -133,6 +133,17 @@ public class GameSaveManager : MonoBehaviour
     /// </summary>
     public static void SaveAll(string reason = "AutoSave")
     {
+        if (IsResettingGameData)
+        {
+            return;
+        }
+
+        if (MainMenuUI.Instance != null && MainMenuUI.Instance.IsInitialStartupMenu &&
+            (reason == "MainMenuOpened" || reason == "QuitButtonClicked" || reason == "ApplicationQuit" || reason == "ApplicationPause"))
+        {
+            return;
+        }
+
         try
         {
             // 1. Mark that a save file exists
@@ -263,7 +274,7 @@ public class GameSaveManager : MonoBehaviour
                 if (cam != null)
                 {
                     float targetZ = !Mathf.Approximately(cam.offset.z, 0f) ? cam.offset.z : -10f;
-                    cam.transform.position = new Vector3(savedPos.x + cam.offset.x, savedPos.y + cam.offset.y, targetZ);
+                    cam.transform.position = cam.ClampToBounds(new Vector3(savedPos.x + cam.offset.x, savedPos.y + cam.offset.y, targetZ));
                 }
 
                 Debug.Log($"[GameSaveManager] Restored player position to ({posX:F2}, {posY:F2})");

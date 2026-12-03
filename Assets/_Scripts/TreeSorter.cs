@@ -277,7 +277,7 @@ public class TreeSorter : MonoBehaviour
         GameObject treeParent = GameObject.Find("Tree");
         if (treeParent != null)
         {
-            Renderer[] renderers = treeParent.GetComponentsInChildren<Renderer>(true);
+            Renderer[] renderers = treeParent.GetComponentsInChildren<Renderer>(false);
             foreach (var r in renderers)
             {
                 if (r.gameObject == treeParent) continue;
@@ -312,7 +312,7 @@ public class TreeSorter : MonoBehaviour
         GameObject decorParent = GameObject.Find("Decor");
         if (decorParent != null)
         {
-            Renderer[] renderers = decorParent.GetComponentsInChildren<Renderer>(true);
+            Renderer[] renderers = decorParent.GetComponentsInChildren<Renderer>(false);
             foreach (var r in renderers)
             {
                 if (r.gameObject == decorParent) continue;
