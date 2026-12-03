@@ -1,0 +1,1235 @@
+fileFormatVersion: 2
+guid: 121216724f9a9bd4c94e0d328f7b3c66
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -6959977009243802407
+    second: Sheet_05_Controls_Camp_0
+  - first:
+      213: -7284683833133920234
+    second: Sheet_05_Controls_Camp_1
+  - first:
+      213: 8918970257222608812
+    second: Sheet_05_Controls_Camp_2
+  - first:
+      213: -6494960673861199327
+    second: Sheet_05_Controls_Camp_3
+  - first:
+      213: 2058658306037005992
+    second: Sheet_05_Controls_Camp_4
+  - first:
+      213: 8383985121687051722
+    second: Sheet_05_Controls_Camp_5
+  - first:
+      213: -1796366117535494977
+    second: Sheet_05_Controls_Camp_6
+  - first:
+      213: 2994955558671455364
+    second: Sheet_05_Controls_Camp_7
+  - first:
+      213: 45937453135628424
+    second: Sheet_05_Controls_Camp_8
+  - first:
+      213: -7666560419043609012
+    second: Sheet_05_Controls_Camp_9
+  - first:
+      213: -1024014465815477686
+    second: Sheet_05_Controls_Camp_10
+  - first:
+      213: -3587321846056134099
+    second: Sheet_05_Controls_Camp_11
+  - first:
+      213: 4780928672082706240
+    second: Sheet_05_Controls_Camp_12
+  - first:
+      213: -2658663230172995388
+    second: Sheet_05_Controls_Camp_13
+  - first:
+      213: -8106369451085869094
+    second: Sheet_05_Controls_Camp_14
+  - first:
+      213: -3923681907293480029
+    second: Sheet_05_Controls_Camp_15
+  - first:
+      213: 1185985961508305162
+    second: Sheet_05_Controls_Camp_16
+  - first:
+      213: 6623571687240519875
+    second: Sheet_05_Controls_Camp_17
+  - first:
+      213: 3104716545659934284
+    second: Sheet_05_Controls_Camp_18
+  - first:
+      213: -307235435011851255
+    second: Sheet_05_Controls_Camp_19
+  - first:
+      213: 2239351256255511571
+    second: Sheet_05_Controls_Camp_20
+  - first:
+      213: 3476985176826308581
+    second: Sheet_05_Controls_Camp_21
+  - first:
+      213: 5594618449833663158
+    second: Sheet_05_Controls_Camp_22
+  - first:
+      213: -4393949601719660479
+    second: Sheet_05_Controls_Camp_23
+  - first:
+      213: 3803011362132891280
+    second: Sheet_05_Controls_Camp_24
+  - first:
+      213: -373628386642884941
+    second: Sheet_05_Controls_Camp_25
+  - first:
+      213: -2880261743987345110
+    second: Sheet_05_Controls_Camp_26
+  - first:
+      213: 3378388544501833998
+    second: Sheet_05_Controls_Camp_27
+  - first:
+      213: 6471310871936049575
+    second: Sheet_05_Controls_Camp_28
+  - first:
+      213: 7248078726347135471
+    second: Sheet_05_Controls_Camp_29
+  - first:
+      213: -5550112294272685486
+    second: Sheet_05_Controls_Camp_30
+  - first:
+      213: -4455659077486921844
+    second: Sheet_05_Controls_Camp_31
+  - first:
+      213: 3355264753739812465
+    second: Sheet_05_Controls_Camp_32
+  - first:
+      213: -1253582488569203102
+    second: Sheet_05_Controls_Camp_33
+  - first:
+      213: -4638583512792698740
+    second: Sheet_05_Controls_Camp_34
+  - first:
+      213: 8021200820607493951
+    second: Sheet_05_Controls_Camp_35
+  - first:
+      213: -2732679933211184142
+    second: Sheet_05_Controls_Camp_36
+  - first:
+      213: -5729637739122873885
+    second: Sheet_05_Controls_Camp_37
+  - first:
+      213: 7554429489425243960
+    second: Sheet_05_Controls_Camp_38
+  - first:
+      213: -3384880716418631166
+    second: Sheet_05_Controls_Camp_39
+  - first:
+      213: 365338313982867845
+    second: Sheet_05_Controls_Camp_40
+  - first:
+      213: -1366523200535420878
+    second: Sheet_05_Controls_Camp_41
+  - first:
+      213: -492005058511247102
+    second: Sheet_05_Controls_Camp_42
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Sheet_05_Controls_Camp_0
+      rect:
+        serializedVersion: 2
+        x: 29
+        y: 534
+        width: 376
+        height: 429
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9d4332f19c1396f90800000000000000
+      internalID: -6959977009243802407
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sheet_05_Controls_Camp_1
+      rect:
+        serializedVersion: 2
+        x: 78
+        y: 961
+        width: 19
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 610950156aa97ea90800000000000000
+      internalID: -7284683833133920234
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sheet_05_Controls_Camp_2
+      rect:
+        serializedVersion: 2
+        x: 374
+        y: 919
+        width: 131
+        height: 69
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ca72708b13c86cb70800000000000000
+      internalID: 8918970257222608812
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sheet_05_Controls_Camp_3
+      rect:
+        serializedVersion: 2
+        x: 648
+        y: 559
+        width: 391
+        height: 457
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 12a1f5ccda34dd5a0800000000000000
+      internalID: -6494960673861199327
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sheet_05_Controls_Camp_4
+      rect:
+        serializedVersion: 2
+        x: 1068
+        y: 929
+        width: 65
+        height: 63
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8ae3e3572d2d19c10800000000000000
+      internalID: 2058658306037005992
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sheet_05_Controls_Camp_5
+      rect:
+        serializedVersion: 2
+        x: 1174
+        y: 957
+        width: 261
+        height: 49
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: acd11544c06e95470800000000000000
+      internalID: 8383985121687051722
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sheet_05_Controls_Camp_6
+      rect:
+        serializedVersion: 2
+        x: 108
+        y: 913
+        width: 19
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fbccfbd98860217e0800000000000000
+      internalID: -1796366117535494977
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sheet_05_Controls_Camp_7
+      rect:
+        serializedVersion: 2
+        x: 30
+        y: 305
+        width: 147
+        height: 145
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 48491b07638309920800000000000000
+      internalID: 2994955558671455364
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sheet_05_Controls_Camp_8
+      rect:
+        serializedVersion: 2
+        x: 94
+        y: 557
+        width: 17
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8880908ced333a000800000000000000
+      internalID: 45937453135628424
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sheet_05_Controls_Camp_9
+      rect:
+        serializedVersion: 2
+        x: 110
+        y: 598
+        width: 9
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c46f5d50be7ea9590800000000000000
+      internalID: -7666560419043609012
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sheet_05_Controls_Camp_10
+      rect:
+        serializedVersion: 2
+        x: 215
+        y: 319
+        width: 156
+        height: 370
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a420530d448f9c1f0800000000000000
+      internalID: -1024014465815477686
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sheet_05_Controls_Camp_11
+      rect:
+        serializedVersion: 2
+        x: 381
+        y: 681
+        width: 292
+        height: 217
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d2a53d699c5473ec0800000000000000
+      internalID: -3587321846056134099
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sheet_05_Controls_Camp_12
+      rect:
+        serializedVersion: 2
+        x: 418
+        y: 413
+        width: 194
+        height: 274
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 04f38fbfb45495240800000000000000
+      internalID: 4780928672082706240
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sheet_05_Controls_Camp_13
+      rect:
+        serializedVersion: 2
+        x: 622
+        y: 695
+        width: 17
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4c0652cd0e78a1bd0800000000000000
+      internalID: -2658663230172995388
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sheet_05_Controls_Camp_14
+      rect:
+        serializedVersion: 2
+        x: 720
+        y: 400
+        width: 251
+        height: 224
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: adfc2f10fe3608f80800000000000000
+      internalID: -8106369451085869094
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sheet_05_Controls_Camp_15
+      rect:
+        serializedVersion: 2
+        x: 984
+        y: 719
+        width: 17
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3ab152808184c89c0800000000000000
+      internalID: -3923681907293480029
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sheet_05_Controls_Camp_16
+      rect:
+        serializedVersion: 2
+        x: 992
+        y: 679
+        width: 7
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a097d48c2f7757010800000000000000
+      internalID: 1185985961508305162
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sheet_05_Controls_Camp_17
+      rect:
+        serializedVersion: 2
+        x: 1000
+        y: 361
+        width: 281
+        height: 261
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3c05e4a3b57abeb50800000000000000
+      internalID: 6623571687240519875
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sheet_05_Controls_Camp_18
+      rect:
+        serializedVersion: 2
+        x: 1008
+        y: 615
+        width: 17
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c469650bf3b261b20800000000000000
+      internalID: 3104716545659934284
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sheet_05_Controls_Camp_19
+      rect:
+        serializedVersion: 2
+        x: 1064
+        y: 639
+        width: 137
+        height: 259
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 90cb4b9effa7cbbf0800000000000000
+      internalID: -307235435011851255
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sheet_05_Controls_Camp_20
+      rect:
+        serializedVersion: 2
+        x: 1152
+        y: 703
+        width: 17
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 31c3f6c5a16c31f10800000000000000
+      internalID: 2239351256255511571
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sheet_05_Controls_Camp_21
+      rect:
+        serializedVersion: 2
+        x: 1166
+        y: 703
+        width: 13
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5e7e702b89bb04030800000000000000
+      internalID: 3476985176826308581
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sheet_05_Controls_Camp_22
+      rect:
+        serializedVersion: 2
+        x: 1224
+        y: 389
+        width: 293
+        height: 515
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6ba9e2ca6d314ad40800000000000000
+      internalID: 5594618449833663158
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sheet_05_Controls_Camp_23
+      rect:
+        serializedVersion: 2
+        x: 1234
+        y: 643
+        width: 18
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 140d78c0e1e8503c0800000000000000
+      internalID: -4393949601719660479
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sheet_05_Controls_Camp_24
+      rect:
+        serializedVersion: 2
+        x: 1350
+        y: 569
+        width: 19
+        height: 26
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 09694b44fa207c430800000000000000
+      internalID: 3803011362132891280
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sheet_05_Controls_Camp_25
+      rect:
+        serializedVersion: 2
+        x: 1380
+        y: 693
+        width: 11
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3b6062046fa90daf0800000000000000
+      internalID: -373628386642884941
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sheet_05_Controls_Camp_26
+      rect:
+        serializedVersion: 2
+        x: 1384
+        y: 687
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a29bc7144314708d0800000000000000
+      internalID: -2880261743987345110
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sheet_05_Controls_Camp_27
+      rect:
+        serializedVersion: 2
+        x: 1390
+        y: 751
+        width: 19
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e01e7445b7272ee20800000000000000
+      internalID: 3378388544501833998
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sheet_05_Controls_Camp_28
+      rect:
+        serializedVersion: 2
+        x: 1400
+        y: 671
+        width: 7
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7a12fd893f6bec950800000000000000
+      internalID: 6471310871936049575
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sheet_05_Controls_Camp_29
+      rect:
+        serializedVersion: 2
+        x: 16
+        y: 0
+        width: 361
+        height: 296
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fe99cfb1339569460800000000000000
+      internalID: 7248078726347135471
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sheet_05_Controls_Camp_30
+      rect:
+        serializedVersion: 2
+        x: 72
+        y: 293
+        width: 11
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 25a295c264a0af2b0800000000000000
+      internalID: -5550112294272685486
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sheet_05_Controls_Camp_31
+      rect:
+        serializedVersion: 2
+        x: 102
+        y: 309
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c87b5261da15a22c0800000000000000
+      internalID: -4455659077486921844
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sheet_05_Controls_Camp_32
+      rect:
+        serializedVersion: 2
+        x: 106
+        y: 307
+        width: 11
+        height: 43
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 17ecc0e348b409e20800000000000000
+      internalID: 3355264753739812465
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sheet_05_Controls_Camp_33
+      rect:
+        serializedVersion: 2
+        x: 406
+        y: 15
+        width: 301
+        height: 314
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 266be205e516a9ee0800000000000000
+      internalID: -1253582488569203102
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sheet_05_Controls_Camp_34
+      rect:
+        serializedVersion: 2
+        x: 688
+        y: 289
+        width: 59
+        height: 73
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c80f1031fd070afb0800000000000000
+      internalID: -4638583512792698740
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sheet_05_Controls_Camp_35
+      rect:
+        serializedVersion: 2
+        x: 720
+        y: 23
+        width: 425
+        height: 327
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f37a160f5a7015f60800000000000000
+      internalID: 8021200820607493951
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sheet_05_Controls_Camp_36
+      rect:
+        serializedVersion: 2
+        x: 1104
+        y: 266
+        width: 7
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2f3fb104412931ad0800000000000000
+      internalID: -2732679933211184142
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sheet_05_Controls_Camp_37
+      rect:
+        serializedVersion: 2
+        x: 1164
+        y: 259
+        width: 23
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3e9a8eb45dc3c70b0800000000000000
+      internalID: -5729637739122873885
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sheet_05_Controls_Camp_38
+      rect:
+        serializedVersion: 2
+        x: 1168
+        y: 31
+        width: 269
+        height: 283
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 83f5de57899b6d860800000000000000
+      internalID: 7554429489425243960
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sheet_05_Controls_Camp_39
+      rect:
+        serializedVersion: 2
+        x: 1354
+        y: 337
+        width: 71
+        height: 33
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 20a3cca1cec7601d0800000000000000
+      internalID: -3384880716418631166
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sheet_05_Controls_Camp_40
+      rect:
+        serializedVersion: 2
+        x: 1370
+        y: 337
+        width: 8
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 589f9cbc241f11500800000000000000
+      internalID: 365338313982867845
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sheet_05_Controls_Camp_41
+      rect:
+        serializedVersion: 2
+        x: 1404
+        y: 303
+        width: 33
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 230a1c6a362290de0800000000000000
+      internalID: -1366523200535420878
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sheet_05_Controls_Camp_42
+      rect:
+        serializedVersion: 2
+        x: 1432
+        y: 119
+        width: 89
+        height: 253
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 209edbb810c0c29f0800000000000000
+      internalID: -492005058511247102
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Sheet_05_Controls_Camp_0: -6959977009243802407
+      Sheet_05_Controls_Camp_1: -7284683833133920234
+      Sheet_05_Controls_Camp_10: -1024014465815477686
+      Sheet_05_Controls_Camp_11: -3587321846056134099
+      Sheet_05_Controls_Camp_12: 4780928672082706240
+      Sheet_05_Controls_Camp_13: -2658663230172995388
+      Sheet_05_Controls_Camp_14: -8106369451085869094
+      Sheet_05_Controls_Camp_15: -3923681907293480029
+      Sheet_05_Controls_Camp_16: 1185985961508305162
+      Sheet_05_Controls_Camp_17: 6623571687240519875
+      Sheet_05_Controls_Camp_18: 3104716545659934284
+      Sheet_05_Controls_Camp_19: -307235435011851255
+      Sheet_05_Controls_Camp_2: 8918970257222608812
+      Sheet_05_Controls_Camp_20: 2239351256255511571
+      Sheet_05_Controls_Camp_21: 3476985176826308581
+      Sheet_05_Controls_Camp_22: 5594618449833663158
+      Sheet_05_Controls_Camp_23: -4393949601719660479
+      Sheet_05_Controls_Camp_24: 3803011362132891280
+      Sheet_05_Controls_Camp_25: -373628386642884941
+      Sheet_05_Controls_Camp_26: -2880261743987345110
+      Sheet_05_Controls_Camp_27: 3378388544501833998
+      Sheet_05_Controls_Camp_28: 6471310871936049575
+      Sheet_05_Controls_Camp_29: 7248078726347135471
+      Sheet_05_Controls_Camp_3: -6494960673861199327
+      Sheet_05_Controls_Camp_30: -5550112294272685486
+      Sheet_05_Controls_Camp_31: -4455659077486921844
+      Sheet_05_Controls_Camp_32: 3355264753739812465
+      Sheet_05_Controls_Camp_33: -1253582488569203102
+      Sheet_05_Controls_Camp_34: -4638583512792698740
+      Sheet_05_Controls_Camp_35: 8021200820607493951
+      Sheet_05_Controls_Camp_36: -2732679933211184142
+      Sheet_05_Controls_Camp_37: -5729637739122873885
+      Sheet_05_Controls_Camp_38: 7554429489425243960
+      Sheet_05_Controls_Camp_39: -3384880716418631166
+      Sheet_05_Controls_Camp_4: 2058658306037005992
+      Sheet_05_Controls_Camp_40: 365338313982867845
+      Sheet_05_Controls_Camp_41: -1366523200535420878
+      Sheet_05_Controls_Camp_42: -492005058511247102
+      Sheet_05_Controls_Camp_5: 8383985121687051722
+      Sheet_05_Controls_Camp_6: -1796366117535494977
+      Sheet_05_Controls_Camp_7: 2994955558671455364
+      Sheet_05_Controls_Camp_8: 45937453135628424
+      Sheet_05_Controls_Camp_9: -7666560419043609012
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
