@@ -116,6 +116,7 @@ public class FarmPlot : MonoBehaviour
 
         int curDay = (DayManager.Instance != null) ? DayManager.Instance.GetCurrentDay() : PlayerPrefs.GetInt("Farm_CurrentDay", 1);
         _lastAdvancedDay = curDay;
+        _hasLoadedPlotData = true;
 
         SavePlotData();
         PlayerStats.Instance?.SaveBackpack(false);
@@ -230,10 +231,12 @@ public class FarmPlot : MonoBehaviour
             soilRenderer.sprite = defaultSoilSprite;
         }
 
+        _hasLoadedPlotData = true;
         SavePlotData();
     }
 
     private int _lastAdvancedDay = -1;
+    private bool _hasLoadedPlotData = false;
 
     public void NextDay()
     {
@@ -252,6 +255,7 @@ public class FarmPlot : MonoBehaviour
             NextDayInternal();
         }
         UpdateCropVisual();
+        _hasLoadedPlotData = true;
         SavePlotData(false);
     }
 
@@ -404,6 +408,11 @@ public class FarmPlot : MonoBehaviour
 
     public void SavePlotData(bool flush = true)
     {
+        if (!_hasLoadedPlotData && (currentState == State.Empty || currentCrop == null))
+        {
+            return;
+        }
+
         string key = GetPlotSaveKey();
         if (currentState == State.Empty || currentCrop == null)
         {
@@ -429,6 +438,7 @@ public class FarmPlot : MonoBehaviour
 
     public void LoadPlotData()
     {
+        _hasLoadedPlotData = true;
         string key = GetPlotSaveKey();
         if (!PlayerPrefs.HasKey(key + "_State"))
         {

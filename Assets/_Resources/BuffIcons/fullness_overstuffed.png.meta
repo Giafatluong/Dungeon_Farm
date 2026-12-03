@@ -1,10 +1,10 @@
-﻿fileFormatVersion: 2
-guid: f315c74a015b446aa45a3abbd478efc5
+fileFormatVersion: 2
+guid: 92083bdf978f4d94995ea4380741244e
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 3036274796
-    second: speed_buff_0
+      213: 2198171412
+    second: fullness_overstuffed_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -69,11 +69,38 @@ TextureImporter:
   applyGammaDecoding: 0
   swizzle: 50462976
   cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
   spriteSheet:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: speed_buff_0
+      name: fullness_overstuffed_0
       rect:
         serializedVersion: 2
         x: 0
@@ -88,8 +115,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 795329f88b5d4ed5920faad300000000
-      internalID: 3036274796
+      spriteID: bf7a0b68778647dd831b7b4400000000
+      internalID: 2198171412
       vertices: []
       indices: 
       edges: []
@@ -98,8 +125,8 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 795329f88b5d4ed5920faad300000000
-    internalID: 3036274796
+    spriteID: bf7a0b68778647dd831b7b4400000000
+    internalID: 2198171412
     vertices: []
     indices: 
     edges: []
@@ -108,7 +135,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      speed_buff_0: 3036274796
+      fullness_overstuffed_0: 2198171412
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

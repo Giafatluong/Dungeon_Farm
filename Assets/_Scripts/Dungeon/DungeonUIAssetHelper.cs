@@ -1,72 +1,65 @@
 using UnityEngine;
 using UnityEngine.UI;
-using TMPro;
 using System.Collections.Generic;
 
 /// <summary>
-/// Central helper providing original project pixel-art visual assets (UI_Frame, UI_Slot, UI_Toolbar)
+/// Central helper providing original project pixel-art visual assets and hybrid UI sprites
 /// across Base & Dungeon UIs (KitchenUI, StatueUI, MerchantUI, LootUI, CombatUI, etc.).
 /// </summary>
 public static class DungeonUIAssetHelper
 {
-    public enum ButtonStyle
-    {
-        PrimaryCook,
-        Attack,
-        Defend,
-        Eat,
-        EndTurn,
-        Victory,
-        WoodRustic
-    }
-
-    public enum PlaqueStyle
-    {
-        Gold,
-        Victory,
-        Defeat,
-        Wood
-    }
-
-    public enum PanelStyle
-    {
-        Wood,
-        Slate,
-        Parchment
-    }
-
     #region Cached Sprites
     private static Sprite _frameSprite;
-    private static Sprite _slotSprite;
-    private static Sprite _toolbarSprite;
     private static Sprite _chestSprite;
     private static Sprite _bossSprite;
     private static Sprite _tentSprite;
     private static GameObject _slotPrefab;
-    private static TMP_FontAsset _fontAsset;
-    private static Material _outlineMaterial;
     private static readonly Dictionary<string, Sprite> _spriteCache = new(System.StringComparer.OrdinalIgnoreCase);
     private static readonly HashSet<string> _missingSpriteCache = new(System.StringComparer.OrdinalIgnoreCase);
+
+    private static readonly Dictionary<string, string> s_LegacySpriteAliases = new(System.StringComparer.OrdinalIgnoreCase)
+    {
+        { "Frame", "UI_Frame" },
+        { "Frame_01", "Panel_WoodDark_9Slice" },
+        { "CloseBtn", "Btn_CloseX" },
+        { "UI_Frame", "UI_Frame" },
+        { "UI_Slot", "UI_Slot" },
+        { "Ô trống", "UI_Slot" },
+        { "Ô chọn", "UI_Slot" },
+        { "Ô khi rê chuột", "UI_Slot" },
+        { "UI_Toolbar", "UI_Toolbar" },
+        { "Food_Card", "UI_Frame" },
+        { "Atom_Card_Missing", "UI_Frame" },
+        { "Atom_Card_Ready", "UI_Frame" },
+        { "Atom_Card_Locked", "UI_Frame" },
+        { "Btn_Auto_Fill", "UI_Frame" },
+        { "Món ăn  (không chọn)", "UI_Frame" },
+        { "Btn_Missing_Ingredients", "UI_Frame" },
+        { "Comp_Combat_HPRealFill", "Bar_Fill_Ghost" },
+        { "Fill_100", "Bar_Fill_Ghost" },
+        { "Comp_Combat_HPGhostFill", "Bar_Fill_Ghost" },
+        { "Comp_Combat_HPTrack", "Bar_Track" },
+        { "Comp_Camp_RiskGaugeTrack", "Bar_Track" },
+        { "RiskGauge_Bg", "Bar_Track" },
+        { "Comp_Camp_RiskGaugeFill", "Bar_Fill_Ghost" }
+    };
+
+    private static readonly string[] s_NewUiSubfolders = new[]
+    {
+        "Assets/_Assets/UI_New/02_Production_Ready/01_Frames",
+        "Assets/_Assets/UI_New/02_Production_Ready/02_Buttons_Bars",
+        "Assets/_Assets/UI_New/02_Production_Ready/03_Icons",
+        "Assets/_Assets/UI_New/02_Production_Ready/04_Specials"
+    };
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     public static void ResetStatics()
     {
         _frameSprite = null;
-        _slotSprite = null;
-        _toolbarSprite = null;
         _chestSprite = null;
         _bossSprite = null;
         _tentSprite = null;
         _slotPrefab = null;
-        _fontAsset = null;
-        _outlineMaterial = null;
-        s_CachedCozySlotSprite = null;
-        s_CachedSelectedSlotSprite = null;
-        s_CachedHoverSlotSprite = null;
-        s_CachedLockedSlotSprite = null;
-        s_CachedCloseBtnSprite = null;
-        s_CachedFoodCardSprite = null;
-        s_CachedWoodFrameSprite = null;
         s_CachedRiskFillSprite = null;
         _spriteCache.Clear();
         _missingSpriteCache.Clear();
@@ -79,71 +72,6 @@ public static class DungeonUIAssetHelper
         if (_frameSprite != null) return _frameSprite;
         _frameSprite = FindSprite("UI_Frame");
         return _frameSprite;
-    }
-
-    public static Sprite GetSlotSprite()
-    {
-        if (_slotSprite != null) return _slotSprite;
-        _slotSprite = FindSprite("UI_Slot");
-        return _slotSprite;
-    }
-
-    public static Sprite GetToolbarSprite()
-    {
-        if (_toolbarSprite != null) return _toolbarSprite;
-        _toolbarSprite = FindSprite("UI_Toolbar");
-        return _toolbarSprite;
-    }
-
-    public static Sprite GetPanelSprite(PanelStyle style = PanelStyle.Wood)
-    {
-        return GetFrameSprite();
-    }
-
-    public static Sprite GetPlaqueSprite(PlaqueStyle style = PlaqueStyle.Gold)
-    {
-        return GetToolbarSprite();
-    }
-
-    public static Sprite GetButtonSprite(ButtonStyle style = ButtonStyle.WoodRustic)
-    {
-        return GetFrameSprite();
-    }
-
-    public static Sprite GetCozySlotSprite()
-    {
-        if (s_CachedCozySlotSprite != null) return s_CachedCozySlotSprite;
-        s_CachedCozySlotSprite = FindSprite("Ô trống") ?? GetSlotSprite();
-        return s_CachedCozySlotSprite;
-    }
-    private static Sprite s_CachedCozySlotSprite;
-
-    public static Sprite GetSelectedSlotSprite()
-    {
-        if (s_CachedSelectedSlotSprite != null) return s_CachedSelectedSlotSprite;
-        s_CachedSelectedSlotSprite = FindSprite("Ô chọn") ?? GetSlotSprite();
-        return s_CachedSelectedSlotSprite;
-    }
-    private static Sprite s_CachedSelectedSlotSprite;
-
-    public static Sprite GetHpFillSprite()
-    {
-        return FindSprite("Comp_Combat_HPRealFill") ?? FindSprite("Fill_100");
-    }
-
-    public static Sprite GetHungerFillSprite()
-    {
-        return FindSprite("Comp_Combat_HPRealFill") ?? FindSprite("Fill_100");
-    }
-
-    public static Sprite GetProgressBarTrackSprite()
-    {
-        return FindSprite("Comp_Combat_HPTrack") ?? FindSprite("RiskGauge_Bg");
-    }
-
-    public static Sprite GetApFillSprite()
-    {
-        return null;
     }
 
     public static Sprite GetChestSprite()
@@ -325,151 +253,10 @@ public static class DungeonUIAssetHelper
         // 5. Fallback null if not found
         return _slotPrefab;
     }
-
-    public static Material GetOutlineMaterial()
-    {
-        if (_outlineMaterial != null) return _outlineMaterial;
-        _outlineMaterial = Resources.Load<Material>("Fonts & Materials/LiberationSans SDF - Outline");
-        if (_outlineMaterial == null)
-        {
-            Material[] mats = Resources.FindObjectsOfTypeAll<Material>();
-            for (int i = 0; i < mats.Length; i++)
-            {
-                if (mats[i] != null && mats[i].name == "LiberationSans SDF - Outline")
-                {
-                    _outlineMaterial = mats[i];
-                    break;
-                }
-            }
-        }
-        return _outlineMaterial;
-    }
-
-    public static TMP_FontAsset GetFontAsset()
-    {
-        if (_fontAsset != null) return _fontAsset;
-
-        // 1. Try TMP default font asset from project settings
-        if (TMP_Settings.defaultFontAsset != null)
-        {
-            _fontAsset = TMP_Settings.defaultFontAsset;
-            return _fontAsset;
-        }
-
-        // 2. Try loading main LiberationSans SDF directly
-        _fontAsset = Resources.Load<TMP_FontAsset>("Fonts & Materials/LiberationSans SDF");
-        if (_fontAsset != null) return _fontAsset;
-
-        // 3. Search loaded font assets: prioritize exact match "LiberationSans SDF" (NEVER the fallback asset)
-        TMP_FontAsset[] allFonts = Resources.FindObjectsOfTypeAll<TMP_FontAsset>();
-        for (int i = 0; i < allFonts.Length; i++)
-        {
-            if (allFonts[i] != null && allFonts[i].name == "LiberationSans SDF")
-            {
-                _fontAsset = allFonts[i];
-                return _fontAsset;
-            }
-        }
-
-        // 4. Any other non-fallback font
-        for (int i = 0; i < allFonts.Length; i++)
-        {
-            if (allFonts[i] != null && !allFonts[i].name.Contains("Fallback"))
-            {
-                _fontAsset = allFonts[i];
-                return _fontAsset;
-            }
-        }
-
-        if (allFonts.Length > 0) _fontAsset = allFonts[0];
-        return _fontAsset;
-    }
-
-    public static void ApplyFont(TextMeshProUGUI tmp, bool withOutline = false)
-    {
-        if (tmp == null) return;
-        TMP_FontAsset font = GetFontAsset();
-        if (font != null && tmp.font == null)
-        {
-            tmp.font = font;
-        }
-        if (withOutline)
-        {
-            Material outlineMat = GetOutlineMaterial();
-            if (outlineMat != null)
-            {
-                tmp.fontSharedMaterial = outlineMat;
-            }
-        }
-    }
     #endregion
 
     #region Styling Methods (Original Pixel-Art Styling)
-    public static void StyleSlicedPanel(Image img, PanelStyle style = PanelStyle.Wood)
-    {
-        if (img == null) return;
-        Sprite frame = GetFrameSprite();
-        if (frame != null)
-        {
-            img.sprite = frame;
-            img.type = Image.Type.Sliced;
-            img.color = Color.white;
-        }
-        else
-        {
-            img.color = new Color(0.12f, 0.12f, 0.14f, 0.95f);
-        }
-    }
-
-    public static void StylePlaque(Image img, PlaqueStyle style = PlaqueStyle.Gold)
-    {
-        if (img == null) return;
-        Sprite toolbar = GetToolbarSprite();
-        if (toolbar != null)
-        {
-            img.sprite = toolbar;
-            img.type = Image.Type.Sliced;
-            img.color = Color.white;
-        }
-        else
-        {
-            img.color = new Color(0.18f, 0.14f, 0.12f, 0.95f);
-        }
-    }
-
-    public static void StyleSlotImage(Image img, bool isSelected = false)
-    {
-        if (img == null) return;
-        Sprite slot = GetSlotSprite();
-        if (slot != null)
-        {
-            img.sprite = slot;
-            img.type = Image.Type.Sliced;
-            img.color = isSelected ? new Color(1f, 0.9f, 0.5f, 1f) : Color.white;
-        }
-        else
-        {
-            img.color = isSelected ? new Color(1f, 0.85f, 0.35f, 1f) : new Color(0.18f, 0.2f, 0.26f, 0.95f);
-        }
-    }
-
-    public static void StyleSlotImage(Image img, Color? color = null)
-    {
-        if (img == null) return;
-        Sprite slot = GetSlotSprite();
-        if (slot != null)
-        {
-            img.sprite = slot;
-            img.type = Image.Type.Sliced;
-            img.color = color ?? Color.white;
-        }
-        else
-        {
-            img.color = color ?? new Color(0.18f, 0.2f, 0.26f, 0.95f);
-        }
-    }
-
-    public static void StyleSlicedFrame(Image img, Color color)
+    private static void StyleSlicedFrame(Image img, Color color)
     {
         if (img == null) return;
         Sprite frame = GetFrameSprite();
@@ -484,46 +271,6 @@ public static class DungeonUIAssetHelper
             img.color = color;
         }
     }
-
-    public static Sprite GetHoverSlotSprite()
-    {
-        if (s_CachedHoverSlotSprite != null) return s_CachedHoverSlotSprite;
-        s_CachedHoverSlotSprite = FindSprite("Ô khi rê chuột");
-        return s_CachedHoverSlotSprite != null ? s_CachedHoverSlotSprite : GetCozySlotSprite();
-    }
-    private static Sprite s_CachedHoverSlotSprite;
-
-    public static Sprite GetLockedSlotSprite()
-    {
-        if (s_CachedLockedSlotSprite != null) return s_CachedLockedSlotSprite;
-        s_CachedLockedSlotSprite = FindSprite("Ô khóa");
-        return s_CachedLockedSlotSprite != null ? s_CachedLockedSlotSprite : GetCozySlotSprite();
-    }
-    private static Sprite s_CachedLockedSlotSprite;
-
-    public static Sprite GetCloseButtonSprite()
-    {
-        if (s_CachedCloseBtnSprite != null) return s_CachedCloseBtnSprite;
-        s_CachedCloseBtnSprite = FindSprite("CloseBtn");
-        return s_CachedCloseBtnSprite;
-    }
-    private static Sprite s_CachedCloseBtnSprite;
-
-    public static Sprite GetFoodCardSprite()
-    {
-        if (s_CachedFoodCardSprite != null) return s_CachedFoodCardSprite;
-        s_CachedFoodCardSprite = FindSprite("Food_Card");
-        return s_CachedFoodCardSprite;
-    }
-    private static Sprite s_CachedFoodCardSprite;
-
-    public static Sprite GetWoodFrameSprite()
-    {
-        if (s_CachedWoodFrameSprite != null) return s_CachedWoodFrameSprite;
-        s_CachedWoodFrameSprite = FindSprite("Frame_01");
-        return s_CachedWoodFrameSprite;
-    }
-    private static Sprite s_CachedWoodFrameSprite;
 
     public static Sprite GetRiskGaugeBgSprite(int tier = 0)
     {
@@ -537,60 +284,6 @@ public static class DungeonUIAssetHelper
         return s_CachedRiskFillSprite;
     }
     private static Sprite s_CachedRiskFillSprite;
-
-    public static void StyleTactileButton(Button btn, Image img, ButtonStyle style)
-    {
-        if (btn == null) return;
-
-        // Strictly eliminate separate hover/pressed sprite assets and prevent aspect-ratio squashing
-        btn.transition = Selectable.Transition.None;
-        btn.spriteState = default;
-
-        Color btnColor = style switch
-        {
-            ButtonStyle.Victory => new Color(0.28f, 0.65f, 0.35f, 1f),
-            ButtonStyle.Attack => new Color(0.78f, 0.28f, 0.28f, 1f),
-            ButtonStyle.Defend => new Color(0.28f, 0.48f, 0.78f, 1f),
-            ButtonStyle.Eat => new Color(0.85f, 0.58f, 0.22f, 1f),
-            ButtonStyle.PrimaryCook => new Color(0.88f, 0.48f, 0.16f, 1f),
-            ButtonStyle.EndTurn => new Color(0.38f, 0.38f, 0.48f, 1f),
-            _ => new Color(0.28f, 0.20f, 0.15f, 1f)
-        };
-
-        if (img != null)
-        {
-            // Do not preserve aspect to prevent shrinking inside fixed-height action slots
-            img.preserveAspect = false;
-
-            if (img.sprite == null)
-            {
-                StyleSlicedFrame(img, btnColor);
-                img.color = btnColor;
-            }
-            else
-            {
-                img.color = Color.white;
-            }
-            btn.targetGraphic = img;
-        }
-
-        btn.transform.localScale = Vector3.one;
-
-        // Attach universal outline hover glow (3px golden glow + surface illumination, no size change)
-        UIButtonHoverGlow glow = UIButtonHoverGlow.Ensure(btn);
-        if (glow != null)
-        {
-            if (img != null) glow.SetOriginalColor(img.color);
-            glow.RefreshOutline();
-        }
-
-        TextMeshProUGUI tmp = btn.GetComponentInChildren<TextMeshProUGUI>(true);
-        if (tmp != null)
-        {
-            ApplyFont(tmp, withOutline: true);
-            tmp.fontStyle = FontStyles.Bold;
-        }
-    }
 
     public static void StyleButton(Button btn, Image img, Color normalColor, Color? hoverColor = null, Color? pressedColor = null)
     {
@@ -672,9 +365,45 @@ public static class DungeonUIAssetHelper
             return null;
         }
 
+        if (s_LegacySpriteAliases.TryGetValue(spriteName, out string mappedName))
+        {
+            Sprite mapped = FindSpriteDirect(mappedName);
+            if (mapped != null)
+            {
+                _spriteCache[spriteName] = mapped;
+                return mapped;
+            }
+        }
+
+        return FindSpriteDirect(spriteName);
+    }
+
+    private static Sprite FindSpriteDirect(string spriteName)
+    {
+        if (string.IsNullOrEmpty(spriteName)) return null;
+        if (_spriteCache.TryGetValue(spriteName, out Sprite cached) && cached != null)
+        {
+            return cached;
+        }
+        if (_missingSpriteCache.Contains(spriteName))
+        {
+            return null;
+        }
+
         Sprite found = null;
 
 #if UNITY_EDITOR
+        // 0. Check new Harvest Hollow UI Pack folders first
+        for (int i = 0; i < s_NewUiSubfolders.Length; i++)
+        {
+            Sprite newUiSprite = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>($"{s_NewUiSubfolders[i]}/{spriteName}.png");
+            if (newUiSprite != null)
+            {
+                _spriteCache[spriteName] = newUiSprite;
+                return newUiSprite;
+            }
+        }
+
         // 1. Direct path lookup for primary UI and environment assets (instant 0ms resolution)
         string directPath = $"Assets/_Assets/Assets/{spriteName}.png";
         found = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>(directPath);
@@ -849,21 +578,6 @@ public static class DungeonUIAssetHelper
                 return allCanvases[i];
         }
         return allCanvases.Length > 0 ? allCanvases[0] : null;
-    }
-
-    /// <summary>
-    /// Binds an existing vertical scrollbar slider for a ScrollRect if present in the scene.
-    /// </summary>
-    public static Scrollbar CreateVerticalScrollbar(Transform parent, ScrollRect scrollRect, Color handleColor, float width = 12f)
-    {
-        if (parent == null) return null;
-        Scrollbar existing = parent.GetComponentInChildren<Scrollbar>(true);
-        if (existing != null && scrollRect != null)
-        {
-            scrollRect.verticalScrollbar = existing;
-            scrollRect.verticalScrollbarVisibility = ScrollRect.ScrollbarVisibility.Permanent;
-        }
-        return existing;
     }
     #endregion
 }

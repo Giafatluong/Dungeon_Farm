@@ -55,6 +55,9 @@ public class InventoryButton : MonoBehaviour,
     private bool isLocked = false;
 
     private GameObject dragIcon;
+    private RectTransform dragIconRect;
+    private Canvas dragIconCanvas;
+    private static readonly Vector3[] _dragCornerBuffer = new Vector3[4];
     private Canvas canvas;
     private Color defaultBgColor = Color.white;
     private bool defaultColorSaved = false;
@@ -127,6 +130,9 @@ public class InventoryButton : MonoBehaviour,
         if (dragIcon != null)
         {
             Destroy(dragIcon);
+            dragIcon = null;
+            dragIconRect = null;
+            dragIconCanvas = null;
         }
     }
 
@@ -488,6 +494,14 @@ public class InventoryButton : MonoBehaviour,
             return;
         }
 
+        if (dragIcon != null)
+        {
+            Destroy(dragIcon);
+            dragIcon = null;
+            dragIconRect = null;
+            dragIconCanvas = null;
+        }
+
         if (canvas == null)
             canvas = GetComponentInParent<Canvas>();
 
@@ -497,27 +511,73 @@ public class InventoryButton : MonoBehaviour,
         if (canvas == null)
             return;
 
-        dragIcon = Instantiate(itemIcon.gameObject, canvas.transform, false);
-        dragIcon.name = "DragIcon";
+        Canvas targetCanvas = canvas.rootCanvas != null ? canvas.rootCanvas : canvas;
+
+        dragIcon = new GameObject("DragIcon", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+        dragIcon.layer = targetCanvas.gameObject.layer;
+        dragIcon.transform.SetParent(targetCanvas.transform, false);
         dragIcon.transform.SetAsLastSibling();
 
         Image image = dragIcon.GetComponent<Image>();
-        if (image != null)
+        image.sprite = itemIcon.sprite;
+        image.color = new Color(itemIcon.color.r, itemIcon.color.g, itemIcon.color.b, 0.92f);
+        image.preserveAspect = true;
+        image.raycastTarget = false;
+
+        dragIconRect = dragIcon.GetComponent<RectTransform>();
+        dragIconRect.anchorMin = new Vector2(0.5f, 0.5f);
+        dragIconRect.anchorMax = new Vector2(0.5f, 0.5f);
+        dragIconRect.pivot = new Vector2(0.5f, 0.5f);
+        dragIconRect.localScale = Vector3.one;
+        dragIconRect.localRotation = Quaternion.identity;
+
+        Vector2 targetSize = new Vector2(48f, 48f);
+        RectTransform iconRect = itemIcon.rectTransform;
+        RectTransform canvasRect = targetCanvas.transform as RectTransform;
+        if (iconRect != null && canvasRect != null)
         {
-            image.sprite = itemIcon.sprite;
-            image.preserveAspect = true;
-            image.raycastTarget = false;
+            iconRect.GetWorldCorners(_dragCornerBuffer);
+            Vector3 bottomLeft = canvasRect.InverseTransformPoint(_dragCornerBuffer[0]);
+            Vector3 topRight = canvasRect.InverseTransformPoint(_dragCornerBuffer[2]);
+            float w = Mathf.Abs(topRight.x - bottomLeft.x);
+            float h = Mathf.Abs(topRight.y - bottomLeft.y);
+            if (w > 1f && h > 1f)
+            {
+                targetSize = new Vector2(Mathf.Clamp(w, 24f, 96f), Mathf.Clamp(h, 24f, 96f));
+            }
+            else if (iconRect.rect.width > 1f && iconRect.rect.height > 1f)
+            {
+                targetSize = new Vector2(Mathf.Clamp(iconRect.rect.width, 24f, 96f), Mathf.Clamp(iconRect.rect.height, 24f, 96f));
+            }
+        }
+        else if (iconRect != null && iconRect.rect.width > 1f && iconRect.rect.height > 1f)
+        {
+            targetSize = new Vector2(Mathf.Clamp(iconRect.rect.width, 24f, 96f), Mathf.Clamp(iconRect.rect.height, 24f, 96f));
         }
 
-        RectTransform dragRect = dragIcon.GetComponent<RectTransform>();
-        RectTransform iconRect = itemIcon.GetComponent<RectTransform>();
+        dragIconRect.sizeDelta = targetSize;
+        dragIconCanvas = targetCanvas;
+        UpdateDragIconPosition(eventData);
+    }
 
-        if (dragRect != null && iconRect != null)
+    private void UpdateDragIconPosition(PointerEventData eventData)
+    {
+        if (dragIcon == null) return;
+
+        RectTransform canvasRect = dragIconCanvas != null ? dragIconCanvas.transform as RectTransform : null;
+        Camera cam = (dragIconCanvas != null && dragIconCanvas.renderMode != RenderMode.ScreenSpaceOverlay)
+            ? dragIconCanvas.worldCamera
+            : null;
+
+        if (dragIconRect != null && canvasRect != null &&
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(canvasRect, eventData.position, cam, out Vector2 localPoint))
         {
-            dragRect.sizeDelta = iconRect.rect.size;
+            dragIconRect.anchoredPosition = localPoint;
         }
-
-        dragIcon.transform.position = eventData.position;
+        else
+        {
+            dragIcon.transform.position = eventData.position;
+        }
     }
 
     public void OnDrag(PointerEventData eventData)
@@ -528,7 +588,7 @@ public class InventoryButton : MonoBehaviour,
             return;
         }
 
-        dragIcon.transform.position = eventData.position;
+        UpdateDragIconPosition(eventData);
     }
 
     public void OnEndDrag(PointerEventData eventData)
@@ -536,6 +596,9 @@ public class InventoryButton : MonoBehaviour,
         if (dragIcon != null)
         {
             Destroy(dragIcon);
+            dragIcon = null;
+            dragIconRect = null;
+            dragIconCanvas = null;
         }
         else if (parentScrollRect != null)
         {

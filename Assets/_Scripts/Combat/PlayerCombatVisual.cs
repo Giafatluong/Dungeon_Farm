@@ -126,11 +126,49 @@ public class PlayerCombatVisual : MonoBehaviour
             onComplete?.Invoke();
             return;
         }
+        StopActiveVisualRoutine();
+        currentVisualRoutine = StartCoroutine(MoveTransitionRoutine(duration, onComplete));
+    }
+
+    public void StopMoveTransition()
+    {
+        if (!isMovingTransition) return;
+        StopActiveVisualRoutine(restoreIdleState: true);
+    }
+
+    private void StopActiveVisualRoutine(bool restoreIdleState = false)
+    {
         if (currentVisualRoutine != null)
         {
             StopCoroutine(currentVisualRoutine);
+            currentVisualRoutine = null;
         }
-        currentVisualRoutine = StartCoroutine(MoveTransitionRoutine(duration, onComplete));
+
+        if (isMovingTransition)
+        {
+            isMovingTransition = false;
+            OnMoveTransitionStateChanged?.Invoke(false);
+        }
+
+        isAttacking = false;
+        transform.position = originalPosition;
+        transform.localScale = originalScale;
+        if (spriteRenderer != null)
+        {
+            spriteRenderer.color = originalColor;
+        }
+        if (weaponOverlayRenderer != null)
+        {
+            weaponOverlayRenderer.sprite = null;
+        }
+        if (animator != null && !animator.enabled)
+        {
+            animator.enabled = true;
+        }
+        if (restoreIdleState)
+        {
+            SetIdle();
+        }
     }
 
     private IEnumerator MoveTransitionRoutine(float duration, System.Action onComplete)
@@ -235,13 +273,7 @@ public class PlayerCombatVisual : MonoBehaviour
 
     private void OnDisable()
     {
-        if (isMovingTransition)
-        {
-            isMovingTransition = false;
-            OnMoveTransitionStateChanged?.Invoke(false);
-        }
-        isAttacking = false;
-        currentVisualRoutine = null;
+        StopActiveVisualRoutine();
     }
 
     private void OnDestroy()
@@ -447,7 +479,7 @@ public class PlayerCombatVisual : MonoBehaviour
     private void OnAttack(EnemyStats target, int damage)
     {
         if (!isActiveAndEnabled) return;
-        if (currentVisualRoutine != null) StopCoroutine(currentVisualRoutine);
+        StopActiveVisualRoutine();
         bool isCrit = damage >= 30;
         currentVisualRoutine = StartCoroutine(AttackLungeRoutine(target, damage, isCrit));
     }
@@ -455,28 +487,28 @@ public class PlayerCombatVisual : MonoBehaviour
     private void OnDamaged(int damage)
     {
         if (!isActiveAndEnabled) return;
-        if (currentVisualRoutine != null) StopCoroutine(currentVisualRoutine);
+        StopActiveVisualRoutine();
         currentVisualRoutine = StartCoroutine(HurtFlashRoutine());
     }
 
     private void OnDefended()
     {
         if (!isActiveAndEnabled) return;
-        if (currentVisualRoutine != null) StopCoroutine(currentVisualRoutine);
+        StopActiveVisualRoutine();
         currentVisualRoutine = StartCoroutine(DefendPulseRoutine());
     }
 
     private void OnHealed(int amount)
     {
         if (!isActiveAndEnabled) return;
-        if (currentVisualRoutine != null) StopCoroutine(currentVisualRoutine);
+        StopActiveVisualRoutine();
         currentVisualRoutine = StartCoroutine(HealPulseRoutine());
     }
 
     private void OnDeath()
     {
         if (!isActiveAndEnabled) return;
-        if (currentVisualRoutine != null) StopCoroutine(currentVisualRoutine);
+        StopActiveVisualRoutine();
         currentVisualRoutine = StartCoroutine(DeathRoutine());
     }
 
@@ -721,6 +753,7 @@ public class PlayerCombatVisual : MonoBehaviour
             spriteRenderer.color = originalColor;
         }
         SetIdle();
+        currentVisualRoutine = null;
     }
 
     private IEnumerator DefendPulseRoutine()
@@ -732,6 +765,7 @@ public class PlayerCombatVisual : MonoBehaviour
             spriteRenderer.color = originalColor;
         }
         SetIdle();
+        currentVisualRoutine = null;
     }
 
     private IEnumerator HealPulseRoutine()
@@ -743,6 +777,7 @@ public class PlayerCombatVisual : MonoBehaviour
             spriteRenderer.color = originalColor;
         }
         SetIdle();
+        currentVisualRoutine = null;
     }
 
     private IEnumerator DeathRoutine()
@@ -761,5 +796,6 @@ public class PlayerCombatVisual : MonoBehaviour
             }
             yield return null;
         }
+        currentVisualRoutine = null;
     }
 }

@@ -255,15 +255,6 @@ public class VFXManager : MonoBehaviour
         int.TryParse(numPart, out int idx);
         return idx;
     }
-
-    private static Sprite[] SliceSubArray(Sprite[] source, int start, int count)
-    {
-        if (source == null || start >= source.Length) return new Sprite[0];
-        int actualCount = Mathf.Min(count, source.Length - start);
-        Sprite[] sub = new Sprite[actualCount];
-        System.Array.Copy(source, start, sub, 0, actualCount);
-        return sub;
-    }
     #endregion
 
     #region Slash VFX Pool & Execution

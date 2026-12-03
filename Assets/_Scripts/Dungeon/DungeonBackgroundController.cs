@@ -124,6 +124,7 @@ public class DungeonBackgroundController : MonoBehaviour
     private float currentScrollSpeed = 0f;
     private bool isPlayerMoving = false;
     private bool isForcedMoving = false;
+    private Coroutine forcedMoveRoutine;
     private Camera targetCamera;
     private PlayerCombatVisual cachedPlayerVisual;
     private float nextVisualSearchTime = 0f;
@@ -180,6 +181,18 @@ public class DungeonBackgroundController : MonoBehaviour
     {
         // Ensure seamless coverage after Camera aspect ratio and resolution are established
         RebuildAllLayers();
+    }
+
+    private void OnDisable()
+    {
+        if (forcedMoveRoutine != null)
+        {
+            StopCoroutine(forcedMoveRoutine);
+            forcedMoveRoutine = null;
+        }
+        isForcedMoving = false;
+        isPlayerMoving = false;
+        currentScrollSpeed = 0f;
     }
 
     private void OnDestroy()
@@ -737,25 +750,23 @@ public class DungeonBackgroundController : MonoBehaviour
             }
         }
 
-        // Check moving condition
-        bool movingNow = isForcedMoving || isPlayerMoving;
-
-        // Fallback polling if event wasn't captured
-        if (!movingNow)
+        // Resolve active PlayerCombatVisual so stale event state cannot leave parallax scrolling stuck
+        if (cachedPlayerVisual == null && Time.time >= nextVisualSearchTime)
         {
-            if (cachedPlayerVisual == null && Time.time >= nextVisualSearchTime)
-            {
-                nextVisualSearchTime = Time.time + 0.5f;
-                cachedPlayerVisual = FindFirstObjectByType<PlayerCombatVisual>();
-            }
-            if (cachedPlayerVisual != null && cachedPlayerVisual.IsMovingTransition)
-            {
-                movingNow = true;
-            }
-            else if (WaveManager.Instance != null && WaveManager.Instance.IsTransitioning)
-            {
-                movingNow = true;
-            }
+            nextVisualSearchTime = Time.time + 0.5f;
+            cachedPlayerVisual = FindFirstObjectByType<PlayerCombatVisual>();
+        }
+
+        bool movingNow;
+        if (cachedPlayerVisual != null)
+        {
+            bool playerActuallyMoving = cachedPlayerVisual.isActiveAndEnabled && cachedPlayerVisual.IsMovingTransition;
+            isPlayerMoving = playerActuallyMoving;
+            movingNow = isForcedMoving || playerActuallyMoving;
+        }
+        else
+        {
+            movingNow = isForcedMoving || isPlayerMoving || (WaveManager.Instance != null && WaveManager.Instance.IsTransitioning);
         }
 
         // Smooth acceleration & deceleration
@@ -830,13 +841,25 @@ public class DungeonBackgroundController : MonoBehaviour
     public void TriggerMove(float duration)
     {
         if (!isActiveAndEnabled) return;
-        StartCoroutine(ForcedMoveRoutine(duration));
+        if (forcedMoveRoutine != null)
+        {
+            StopCoroutine(forcedMoveRoutine);
+            forcedMoveRoutine = null;
+        }
+        forcedMoveRoutine = StartCoroutine(ForcedMoveRoutine(duration));
     }
 
     private System.Collections.IEnumerator ForcedMoveRoutine(float duration)
     {
         isForcedMoving = true;
-        yield return new WaitForSeconds(duration);
-        isForcedMoving = false;
+        try
+        {
+            yield return new WaitForSeconds(duration);
+        }
+        finally
+        {
+            isForcedMoving = false;
+            forcedMoveRoutine = null;
+        }
     }
 }

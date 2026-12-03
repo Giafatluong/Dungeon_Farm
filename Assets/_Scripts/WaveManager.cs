@@ -286,6 +286,8 @@ public partial class WaveManager : MonoBehaviour
 
     public void EnterEntranceRoom()
     {
+        isTransitioning = false;
+        GetPlayerVisual()?.StopMoveTransition();
         _isAtEntrance = true;
         currentWaveIndex = -1;
 
@@ -332,24 +334,31 @@ public partial class WaveManager : MonoBehaviour
         isTransitioning = true;
 
         float moveDuration = 1.4f;
-
-        // Player walking forward animation between entrance and stage 1
         PlayerCombatVisual playerVisual = GetPlayerVisual();
-        if (playerVisual != null)
-        {
-            playerVisual.PlayMoveTransition(moveDuration);
-        }
 
-        if (CombatUI.Instance != null)
+        try
         {
-            CombatUI.Instance.LogMessage("Đang tiến vào chặng đầu tiên...");
-        }
+            // Player walking forward animation between entrance and stage 1
+            if (playerVisual != null)
+            {
+                playerVisual.PlayMoveTransition(moveDuration);
+            }
 
-        yield return WaitEntranceMove;
+            if (CombatUI.Instance != null)
+            {
+                CombatUI.Instance.LogMessage("Đang tiến vào chặng đầu tiên...");
+            }
+
+            yield return WaitEntranceMove;
+        }
+        finally
+        {
+            (playerVisual ?? GetPlayerVisual())?.StopMoveTransition();
+            isTransitioning = false;
+        }
 
         currentWaveIndex = 0;
         UpdateProgressBar();
-        isTransitioning = false;
         StartWave();
     }
 
@@ -496,43 +505,51 @@ public partial class WaveManager : MonoBehaviour
     private IEnumerator TransitionToFloorExit(bool isEmptyBoss = false, int emptyDaysLeft = 0)
     {
         isTransitioning = true;
+        PlayerCombatVisual playerVisual = GetPlayerVisual();
 
-        // 1. Clean up lingering combat bars and targets
-        if (healthBarManager != null) healthBarManager.ClearEnemyHealthBars();
-        if (targetSelector != null) targetSelector.ClearTarget();
-        if (combatManager != null) combatManager.SetEnemies(new EnemyStats[0]);
-
-        // 2. Hide active combat targeting UI
-        if (CombatUI.Instance != null)
+        try
         {
-            if (CombatUI.Instance.targetInfoPanel != null)
-                CombatUI.Instance.targetInfoPanel.SetActive(false);
-            if (CombatUI.Instance.targetReticle != null)
-                CombatUI.Instance.targetReticle.gameObject.SetActive(false);
+            // 1. Clean up lingering combat bars and targets
+            if (healthBarManager != null) healthBarManager.ClearEnemyHealthBars();
+            if (targetSelector != null) targetSelector.ClearTarget();
+            if (combatManager != null) combatManager.SetEnemies(new EnemyStats[0]);
 
-            if (!isEmptyBoss)
+            // 2. Hide active combat targeting UI
+            if (CombatUI.Instance != null)
             {
-                if (CombatUI.Instance.turnBannerText != null)
+                if (CombatUI.Instance.targetInfoPanel != null)
+                    CombatUI.Instance.targetInfoPanel.SetActive(false);
+                if (CombatUI.Instance.targetReticle != null)
+                    CombatUI.Instance.targetReticle.gameObject.SetActive(false);
+
+                if (!isEmptyBoss)
                 {
-                    CombatUI.Instance.turnBannerText.text = "HOÀN THÀNH ẢI CUỐI - TIẾN ĐẾN CỔNG RA";
-                    CombatUI.Instance.turnBannerText.color = new Color(0.4f, 1f, 0.85f);
-                }
-                if (CombatUI.Instance.turnBannerBg != null)
-                {
-                    CombatUI.Instance.turnBannerBg.color = new Color(0.08f, 0.22f, 0.18f, 0.9f);
+                    if (CombatUI.Instance.turnBannerText != null)
+                    {
+                        CombatUI.Instance.turnBannerText.text = "HOÀN THÀNH ẢI CUỐI - TIẾN ĐẾN CỔNG RA";
+                        CombatUI.Instance.turnBannerText.color = new Color(0.4f, 1f, 0.85f);
+                    }
+                    if (CombatUI.Instance.turnBannerBg != null)
+                    {
+                        CombatUI.Instance.turnBannerBg.color = new Color(0.08f, 0.22f, 0.18f, 0.9f);
+                    }
                 }
             }
-        }
 
-        // 3. Player walking forward animation across the chamber
-        float moveDuration = 1.8f;
-        PlayerCombatVisual playerVisual = GetPlayerVisual();
-        if (playerVisual != null)
+            // 3. Player walking forward animation across the chamber
+            float moveDuration = 1.8f;
+            if (playerVisual != null)
+            {
+                playerVisual.PlayMoveTransition(moveDuration);
+            }
+
+            yield return WaitStandardMove;
+        }
+        finally
         {
-            playerVisual.PlayMoveTransition(moveDuration);
+            (playerVisual ?? GetPlayerVisual())?.StopMoveTransition();
+            isTransitioning = false;
         }
-
-        yield return WaitStandardMove;
 
         // 4. Update banner at destination
         if (CombatUI.Instance != null && CombatUI.Instance.turnBannerText != null)
@@ -611,7 +628,6 @@ public partial class WaveManager : MonoBehaviour
         }
         else
         {
-            isTransitioning = false;
             if (isEmptyBoss)
             {
                 ProceedToNextFloor(floorNum + 1);
@@ -621,8 +637,6 @@ public partial class WaveManager : MonoBehaviour
                 HandleFloorVictory();
             }
         }
-
-        isTransitioning = false;
     }
 
     public void HandleFloorVictory()
@@ -687,6 +701,8 @@ public partial class WaveManager : MonoBehaviour
 
     public void ProceedToNextFloor(int nextFloorNum)
     {
+        isTransitioning = false;
+        GetPlayerVisual()?.StopMoveTransition();
         Debug.Log($"[WaveManager] Transitioning directly to next floor: Floor {nextFloorNum}");
         PlayerStats.Instance?.SaveBackpack(false);
         if (exitInteractable != null)
@@ -743,15 +759,23 @@ public partial class WaveManager : MonoBehaviour
 
         float configuredDelay = CurrentWave != null ? CurrentWave.transitionDelay : 0f;
         float moveDuration = Mathf.Max(configuredDelay, 1.8f);
-
-        // Player walking forward animation between stages
         PlayerCombatVisual playerVisual = GetPlayerVisual();
-        if (playerVisual != null)
-        {
-            playerVisual.PlayMoveTransition(moveDuration);
-        }
 
-        yield return Mathf.Approximately(moveDuration, 1.8f) ? WaitStandardMove : new WaitForSeconds(moveDuration);
+        try
+        {
+            // Player walking forward animation between stages
+            if (playerVisual != null)
+            {
+                playerVisual.PlayMoveTransition(moveDuration);
+            }
+
+            yield return Mathf.Approximately(moveDuration, 1.8f) ? WaitStandardMove : new WaitForSeconds(moveDuration);
+        }
+        finally
+        {
+            (playerVisual ?? GetPlayerVisual())?.StopMoveTransition();
+            isTransitioning = false;
+        }
 
         currentWaveIndex++;
 
@@ -765,7 +789,6 @@ public partial class WaveManager : MonoBehaviour
         }
 
         UpdateProgressBar();
-        isTransitioning = false;
         StartWave();
     }
 

@@ -1,10 +1,10 @@
-﻿fileFormatVersion: 2
-guid: e2f63c1ee2294744bf68293304da2f7d
+fileFormatVersion: 2
+guid: 55ed02ae0fb64755a0d5aa5c2e06f17d
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 2861886227
-    second: fullness_hungry_0
+      213: 2030765925
+    second: atk_debuff_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -69,11 +69,38 @@ TextureImporter:
   applyGammaDecoding: 0
   swizzle: 50462976
   cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
   spriteSheet:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: fullness_hungry_0
+      name: atk_debuff_0
       rect:
         serializedVersion: 2
         x: 0
@@ -88,8 +115,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 080663cb525149babd7c7fa800000000
-      internalID: 2861886227
+      spriteID: dfe5dc5355ee40e4ad964da900000000
+      internalID: 2030765925
       vertices: []
       indices: 
       edges: []
@@ -98,8 +125,8 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 080663cb525149babd7c7fa800000000
-    internalID: 2861886227
+    spriteID: dfe5dc5355ee40e4ad964da900000000
+    internalID: 2030765925
     vertices: []
     indices: 
     edges: []
@@ -108,7 +135,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      fullness_hungry_0: 2861886227
+      atk_debuff_0: 2030765925
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

@@ -1,10 +1,10 @@
-﻿fileFormatVersion: 2
-guid: b4f2567def614afdb00de9334c0dd747
+fileFormatVersion: 2
+guid: 94e452e6ffd34c07ba99d926a06f5e11
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 2335069812
-    second: poison_0
+      213: 2378724506
+    second: def_buff_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -69,11 +69,38 @@ TextureImporter:
   applyGammaDecoding: 0
   swizzle: 50462976
   cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
   spriteSheet:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: poison_0
+      name: def_buff_0
       rect:
         serializedVersion: 2
         x: 0
@@ -88,8 +115,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 702a82d064bc4974a7936e3e00000000
-      internalID: 2335069812
+      spriteID: deeb29b65fea48d7b4f93d0400000000
+      internalID: 2378724506
       vertices: []
       indices: 
       edges: []
@@ -98,8 +125,8 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 702a82d064bc4974a7936e3e00000000
-    internalID: 2335069812
+    spriteID: deeb29b65fea48d7b4f93d0400000000
+    internalID: 2378724506
     vertices: []
     indices: 
     edges: []
@@ -108,7 +135,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      poison_0: 2335069812
+      def_buff_0: 2378724506
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

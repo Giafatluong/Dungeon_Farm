@@ -202,9 +202,9 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 0}
-  m_Type: 0
-  m_PreserveAspect: 1
+  m_Sprite: {fileID: 21300000, guid: e072dcd7c46051040acb6c783602ba8b, type: 3}
+  m_Type: 1
+  m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 4
   m_FillAmount: 1
@@ -281,8 +281,8 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: d2cd26f4e1f203948b4b0111d72b2108, type: 3}
-  m_Type: 1
+  m_Sprite: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+  m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 4
@@ -362,8 +362,8 @@ MonoBehaviour:
   itemIcon: {fileID: 7016660126353881362}
   itemAmount: {fileID: 8119657128161699095}
   slotBackground: {fileID: 0}
-  emptySlotSprite: {fileID: 21300000, guid: d2cd26f4e1f203948b4b0111d72b2108, type: 3}
-  selectedSlotSprite: {fileID: 21300000, guid: b8dc0df231a59ac4e93816b86965893f, type: 3}
-  hoverSlotSprite: {fileID: 21300000, guid: 2b8ce193ed6e97e4f8806a8ca415b3c9, type: 3}
-  lockedSlotSprite: {fileID: 21300000, guid: 613ebcdc752d1d64bb9a913eb002ff83, type: 3}
+  emptySlotSprite: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+  selectedSlotSprite: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+  hoverSlotSprite: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
+  lockedSlotSprite: {fileID: 21300000, guid: e9725353e3629f046916cf6fcc7048ee, type: 3}
   currentItem: {fileID: 0}

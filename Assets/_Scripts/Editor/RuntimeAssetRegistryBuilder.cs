@@ -89,6 +89,7 @@ public class RuntimeAssetRegistryBuilder : IPreprocessBuildWithReport
 
         AddSpritesInFolders(new[]
         {
+            "Assets/_Assets/UI_New/02_Production_Ready",
             "Assets/_Assets/Assets",
             "Assets/_Assets/Ui_Inventory",
             "Assets/Fantasy Adventure Pack/Sprites/Environment Sprites"
