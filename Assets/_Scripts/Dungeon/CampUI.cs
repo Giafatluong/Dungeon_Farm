@@ -259,6 +259,12 @@ public partial class CampUI : MonoBehaviour
 
     public void ShowCampScreen()
     {
+        if (camp != null && (camp.mustContinue || camp.ambushState))
+        {
+            ShowPostAmbushCampScreen();
+            return;
+        }
+
         InitializeCampUI();
 
         if (mainCampPanel != null)
@@ -271,12 +277,6 @@ public partial class CampUI : MonoBehaviour
         if (cookModal != null) cookModal.SetActive(false);
         if (ambushAlertBanner != null) ambushAlertBanner.SetActive(false);
 
-        if (camp != null && (camp.mustContinue || camp.ambushState))
-        {
-            ShowPostAmbushCampScreen();
-            return;
-        }
-
         if (campTitleText != null)
         {
             campTitleText.text = "TRẠM NGHỈ LỬA TRẠI";
@@ -285,7 +285,7 @@ public partial class CampUI : MonoBehaviour
 
         if (campDescText != null)
         {
-            campDescText.text = "Ngọn lửa trại ấm áp đang cháy sáng trong hầm ngục. Hãy nghỉ ngơi, ăn uống hoặc nấu nướng để hồi phục.\n<color=#FFAA55>Cảnh báo: Các hoạt động sẽ tạo ra tiếng ồn và mùi hương thu hút quái vật xung quanh!</color>";
+            campDescText.text = "Nghỉ ngơi, ăn uống hoặc nấu ăn để hồi phục.\n<color=#FFAA55>Cảnh báo: Mỗi hành động sẽ tăng nguy cơ bị quái phục kích!</color>";
             campDescText.color = new Color(0.85f, 0.88f, 0.95f);
         }
 

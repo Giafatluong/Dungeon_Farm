@@ -22,9 +22,12 @@ public partial class CombatUI
     private int cachedPreviewAtk = -1;
     private int cachedTargetDef = -1;
     private int cachedTutPhase = -999;
+    private bool _playerNameAssigned = false;
+    private readonly System.Text.StringBuilder _hudSb = new(160);
 
     public void InvalidateHUDCache()
     {
+        _playerNameAssigned = false;
         cachedHp = -1; cachedMaxHp = -1; cachedHunger = -1; cachedMaxHunger = -1;
         cachedAP = -1; cachedMaxAP = -1;
         cachedAtk = -1; cachedDef = -1; cachedSpd = -1; cachedDefendCount = -1;
@@ -61,9 +64,10 @@ public partial class CombatUI
     {
         if (playerStats == null) return;
 
-        if (playerNameText != null && playerNameText.text != "NGƯỜI CHƠI")
+        if (!_playerNameAssigned && playerNameText != null)
         {
             playerNameText.text = "NGƯỜI CHƠI";
+            _playerNameAssigned = true;
         }
 
         int curHp = playerStats.currentHealth;
@@ -126,13 +130,13 @@ public partial class CombatUI
             cachedMaxAP = maxAP;
             if (apText != null)
             {
-                string orbs = "";
+                _hudSb.Clear();
                 for (int i = 0; i < maxAP; i++)
                 {
-                    if (i < curAP) orbs += "<color=#00FFAA><b>[AP]</b></color> ";
-                    else orbs += "<color=#556677><b>[--]</b></color> ";
+                    _hudSb.Append(i < curAP ? "<color=#00FFAA><b>[AP]</b></color> " : "<color=#556677><b>[--]</b></color> ");
                 }
-                apText.text = $"{orbs} <size=12><color=#A0EEDD>Thể Lực: {curAP}/{maxAP}</color></size>";
+                _hudSb.Append(" <size=12><color=#A0EEDD>Thể Lực: ").Append(curAP).Append('/').Append(maxAP).Append("</color></size>");
+                apText.text = _hudSb.ToString();
             }
         }
 
@@ -178,7 +182,8 @@ public partial class CombatUI
                 }
                 else
                 {
-                    System.Text.StringBuilder sb = new("Hiệu ứng: ");
+                    _hudSb.Clear();
+                    _hudSb.Append("Hiệu ứng:");
                     for (int i = 0; i < playerStats.activeBuffs.Count; i++)
                     {
                         ActiveBuff b = playerStats.activeBuffs[i];
@@ -194,10 +199,12 @@ public partial class CombatUI
                             };
                             string bColor = b.buffValue >= 0 ? "#66CCFF" : "#FF7777";
                             string statLabel = GetBuffStatLabel(b.buff);
-                            sb.Append($"<color={bColor}>[{sign}{b.buffValue} {statLabel} ({b.remainingDuration} {durType})]</color> ");
+                            _hudSb.Append(" <color=").Append(bColor).Append(">[").Append(sign).Append(b.buffValue)
+                                  .Append(' ').Append(statLabel).Append(" (").Append(b.remainingDuration).Append(' ')
+                                  .Append(durType).Append(")]</color>");
                         }
                     }
-                    buffsText.text = sb.ToString().TrimEnd();
+                    buffsText.text = _hudSb.ToString();
                 }
             }
         }

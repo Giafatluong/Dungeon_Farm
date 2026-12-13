@@ -141,7 +141,7 @@ public class DungeonEntranceUI : MonoBehaviour
             floorName = "TẦNG 1: HẦM NGỤC CỔ XƯA",
             bossName = "Vua Xương",
             subTitle = "8 Phòng Thử Thách - Nông Sản Khởi Đầu (Cà Rốt & Lúa Mì)",
-            description = "Mục đích: Khởi đầu làm quen chiến đấu theo lượt và thu thập giống cây cơ bản (Cà Rốt, Lúa Mì). Quái vật đánh nhanh, ít giáp. Hãy nấu Súp Cà Rốt để tăng Tốc độ và hồi phục sinh lực!"
+            description = "Làm quen chiến đấu theo lượt và thu thập hạt giống cơ bản (Cà Rốt, Lúa Mì). Nấu Súp Cà Rốt để tăng Tốc độ và hồi máu."
         });
 
         floorList.Add(new FloorDisplayData
@@ -150,7 +150,7 @@ public class DungeonEntranceUI : MonoBehaviour
             floorName = "TẦNG 2: ĐẦM LẦY QUÁI VẬT",
             bossName = "Slime Chúa Khổng Lồ",
             subTitle = "16 Phòng Bền Bỉ - Nông Sản Phòng Thủ (Bắp, Bắp Cải, Cà Chua, Dưa Chuột)",
-            description = "Mục đích: Thử thách sức bền với 16 phòng. Quái vật bọc giáp (2 Thủ) và tấn công mạnh (10-14 Công). Bắt buộc phải chuẩn bị món ăn tăng Giáp (Bắp Nướng Bơ, Salad Bắp Cải) hoặc món tăng Công (Súp Cà Chua) mới có thể sống sót!"
+            description = "16 phòng thử sức bền với quái bọc giáp (2 Thủ, 10–14 Công). Nên mang món tăng Giáp (Bắp Nướng Bơ, Salad Bắp Cải) hoặc tăng Công (Súp Cà Chua)."
         });
 
         floorList.Add(new FloorDisplayData
@@ -159,7 +159,7 @@ public class DungeonEntranceUI : MonoBehaviour
             floorName = "TẦNG 3: THÀNH CỔ QUỶ DỮ",
             bossName = "Kỵ Sĩ Bầu Trời Hắc Ám",
             subTitle = "18 Phòng Tối Thượng - Sát Thương Bùng Nổ & Ớt Hiểm",
-            description = "Mục đích: Tử địa khắc nghiệt trước đây. Quái vật thiết giáp hạng nặng cực trâu (4 Thủ, 14-17 Công). Chỉ có thể vượt qua khi chuẩn bị các món ăn đại tiệc cao cấp (Bắp Nướng Cay, Canh Thập Cẩm Cay) và kết hợp phước lành thần thánh!"
+            description = "Quái thiết giáp hạng nặng (4 Thủ, 14–17 Công). Cần món ăn cao cấp (Bắp Nướng Cay, Canh Thập Cẩm Cay) kết hợp Phước Lành."
         });
 
         floorList.Add(new FloorDisplayData
@@ -168,7 +168,7 @@ public class DungeonEntranceUI : MonoBehaviour
             floorName = "TẦNG 4: HANG ĐỘNG NHAM THẠCH",
             bossName = "Hỏa Dơi Ma Vương",
             subTitle = "12 Phòng Rực Lửa - Sát Thương Tốc Độ & Nham Thạch",
-            description = "Mục đích: Hang động dung nham ngầm rực lửa. Đàn dơi lửa sở hữu Tốc độ vượt trội, luôn chiếm thế thượng phong ra đòn trước. Hãy ăn Súp Cà Rốt hoặc kích hoạt Chúc Phúc Tốc Độ để không bị dồn sát thương!"
+            description = "Đàn dơi lửa Tốc độ rất cao, thường giành quyền đánh trước. Ưu tiên Súp Cà Rốt hoặc Phước Lành Tốc Độ để áp đảo lượt."
         });
 
         floorList.Add(new FloorDisplayData
@@ -177,7 +177,7 @@ public class DungeonEntranceUI : MonoBehaviour
             floorName = "TẦNG 5: HẦM MỘ BĂNG GIÁ",
             bossName = "Tướng Băng Xương",
             subTitle = "14 Phòng Hàn Băng - Giáp Băng Kiên Cố & Cung Thủ Bắn Tỉa",
-            description = "Mục đích: Khí lạnh thấu xương làm giảm nhuệ khí. Quân đoàn hộ vệ mang khiên băng cực dày kết hợp cùng Cung thủ bóng đêm rỉa máu từ xa. Cần chuẩn bị Canh Thập Cẩm Cay hoặc Súp Cà Chua để phá tan lớp giáp băng!"
+            description = "Hộ vệ khiên băng dày kết hợp cung thủ rỉa máu từ xa. Mang theo Canh Thập Cẩm Cay hoặc Súp Cà Chua để xuyên giáp nhanh."
         });
 
         floorList.Add(new FloorDisplayData
@@ -186,7 +186,7 @@ public class DungeonEntranceUI : MonoBehaviour
             floorName = "TẦNG 6: RỪNG NẤM ĐỘC",
             bossName = "Nấm Ma Độc Cổ Thụ",
             subTitle = "14 Phòng U Ám - Bào Tử Độc Tố & Nổ Cảm Tử",
-            description = "Mục đích: Khu rừng nấm ngầm ngập tràn khí độc. Quái vật nấm có khả năng phát nổ cảm tử gây sát thương diện rộng. Hãy phân bổ 3 AP khéo léo để tiêu diệt chúng chớp nhoáng trước khi chúng phát nổ!"
+            description = "Quái nấm có khả năng tự nổ gây sát thương lớn. Hãy dồn 3 AP dứt điểm nhanh trước khi chúng kịp phát nổ."
         });
 
         floorList.Add(new FloorDisplayData
@@ -195,7 +195,7 @@ public class DungeonEntranceUI : MonoBehaviour
             floorName = "TẦNG 7: CẤM ĐỊA HUYẾT QUÁI",
             bossName = "Huyết Thử Vương",
             subTitle = "16 Phòng Đẫm Máu - Bầy Đàn Cắn Xé & Cấu Rỉa Liên Hoàn",
-            description = "Mục đích: Ổ chuột quỷ biến dị khổng lồ với nanh vuốt tẩm độc. Chúng tấn công theo bầy đàn đông đảo và liên tục. Hãy chuẩn bị các món gia cố Giáp (Bắp Nướng Bơ, Salad Bắp Cải) để phòng thủ vững vàng!"
+            description = "Bầy chuột quỷ tẩm độc tấn công liên hoàn. Cần món tăng Giáp (Bắp Nướng Bơ, Salad Bắp Cải) để giảm sát thương dồn."
         });
 
         floorList.Add(new FloorDisplayData
@@ -204,7 +204,7 @@ public class DungeonEntranceUI : MonoBehaviour
             floorName = "TẦNG 8: TÀN TÍCH HƯ VÔ",
             bossName = "Thiện Xạ Hư Vô Cổ Đại",
             subTitle = "16 Phòng Cổ Đại - Bắn Tỉa Chí Mạng & Sát Thủ Bóng Đêm",
-            description = "Mục đích: Đền thờ hư vô nơi các xạ thủ cổ đại canh gác. Những mũi tên bóng tối có tỉ lệ chí mạng cực cao. Người chơi cần kết hợp Giáp phòng ngự và Chúc phúc Thần Thánh để chống chịu những đòn đánh tử thần!"
+            description = "Xạ thủ cổ đại có tỉ lệ chí mạng rất cao. Kết hợp Giáp Ảo, đồ tăng Thủ và Phước Lành để chống sốc sát thương."
         });
 
         floorList.Add(new FloorDisplayData
@@ -213,7 +213,7 @@ public class DungeonEntranceUI : MonoBehaviour
             floorName = "TẦNG 9: VỰC SÂU HẮC ÁM",
             bossName = "Tà Ma Hắc Thần",
             subTitle = "18 Phòng Vực Thẳm - Thiết Giáp Hủy Diệt & Tiêu Hao Cơn Đói",
-            description = "Mục đích: Vực thẳm sâu nhất trước thềm Ngai Vàng. Quái vật mang sức mạnh hắc ám hung hãn, lượng máu khổng lồ. Hành trình dài 18 phòng tiêu tốn rất nhiều Độ No, bắt buộc phải mang theo nhiều lương thực dự trữ!"
+            description = "Quái hắc ám máu dày và hành trình 18 phòng tốn nhiều Độ No. Nhớ mang dư thức ăn hồi phục và giữ mốc No Nê."
         });
 
         floorList.Add(new FloorDisplayData
@@ -222,7 +222,7 @@ public class DungeonEntranceUI : MonoBehaviour
             floorName = "TẦNG 10: NGAI VÀNG VĨNH CỬU",
             bossName = "Chúa Tể Bóng Tối",
             subTitle = "20 Phòng Quyết Đấu - Đỉnh Cao Hầm Ngục & Hắc Huyết Tinh Thể",
-            description = "Mục đích: Đại thử thách tối thượng của Hầm Ngục. Quân đoàn tinh nhuệ thiện chiến nhất bảo vệ Ngai Vàng. Đánh bại Chúa Tể Bóng Tối để đoạt lấy Hắc Huyết Tinh Thể, hoàn thành đại nghiệp và nhận vinh quang vĩnh cửu!"
+            description = "Thử thách cuối cùng với quân đoàn tinh nhuệ bảo vệ Ngai Vàng. Đánh bại Chúa Tể Bóng Tối để đoạt Hắc Huyết Tinh Thể!"
         });
     }
 
@@ -491,7 +491,8 @@ public class DungeonEntranceUI : MonoBehaviour
             bool isUnlocked = IsFloorUnlocked(floorNum);
             bool isDefeated = IsBossDefeated(floorNum);
             bool isSelected = (floorNum == selectedFloor);
-            bool usesGotyCard = card.backgroundImage != null && card.backgroundImage.sprite != null && card.backgroundImage.sprite.name.StartsWith("Comp_");
+            bool usesGotyCard = card.backgroundImage != null && card.backgroundImage.sprite != null &&
+                (card.backgroundImage.sprite.name.StartsWith("Comp_") || card.backgroundImage.sprite.name.StartsWith("Panel_WoodDark"));
 
             // Card background tint (preserve warm dark-wood gradient when using GOTY sprite)
             if (usesGotyCard)

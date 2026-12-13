@@ -223,7 +223,7 @@ public class RewardUI : MonoBehaviour
                 occupied++;
             }
         }
-        backpackHeaderTitle.text = $"BA LÔ CỦA BẠN <size=11><color=#A0D8EF>({occupied}/{maxSlots} Ô)</color></size>";
+        backpackHeaderTitle.text = $"BA LÔ CỦA BẠN <size=11><color=#155E75>({occupied}/{maxSlots} Ô)</color></size>";
     }
 
     private void RefreshChestItems()
@@ -362,7 +362,7 @@ public class RewardUI : MonoBehaviour
                 infoTMP.fontSize = 11.5f;
                 infoTMP.alignment = TextAlignmentOptions.MidlineLeft;
                 string tag = GetItemTag(item);
-                infoTMP.text = $"<b>{item.itemName}</b> <color=#FFD700>x{slot.amount}</color> {tag}\n<size=10.5>{GetItemDescription(item)}</size>";
+                infoTMP.text = $"<b>{item.itemName}</b> <color=#9A3D00>x{slot.amount}</color> {tag}\n<size=10.5>{GetItemDescription(item)}</size>";
             }
         }
 
@@ -392,13 +392,13 @@ public class RewardUI : MonoBehaviour
         string itemNameLower = !string.IsNullOrEmpty(item.itemName) ? item.itemName.ToLower() : "";
         if (item.itemType == ItemData.ItemType.Seed || nameLower.Contains("seed") || itemNameLower.Contains("seed") || itemNameLower.Contains("hạt giống"))
         {
-            return "<color=#88FF88>[HẠT GIỐNG]</color>";
+            return "<color=#166534>[HẠT GIỐNG]</color>";
         }
         if (RewardChest.IsAdvancedComboFood(item))
         {
-            return "<color=#FFAA44>[MÓN ĂN]</color>";
+            return "<color=#B45309>[MÓN ĂN]</color>";
         }
-        return "<color=#88CCFF>[NÔNG SẢN]</color>";
+        return "<color=#1D4ED8>[NÔNG SẢN]</color>";
     }
 
     private string GetItemDescription(ItemData item)
@@ -406,14 +406,14 @@ public class RewardUI : MonoBehaviour
         if (item == null) return "";
         if (item is FoodData food)
         {
-            return $"<color=#FF6B6B><b>+{food.healthValue} HP</b></color> <color=#94A3B8>|</color> <color=#FFD043><b>+{food.hungerValue} Độ No</b></color>";
+            return $"<color=#991B1B><b>+{food.healthValue} HP</b></color> <color=#64748B>|</color> <color=#9A3D00><b>+{food.hungerValue} Độ No</b></color>";
         }
         string itemNameLower = !string.IsNullOrEmpty(item.itemName) ? item.itemName.ToLower() : "";
         if (item.itemType == ItemData.ItemType.Seed || item.name.ToLower().Contains("seed") || itemNameLower.Contains("seed") || itemNameLower.Contains("hạt giống"))
         {
-            return "<color=#86EFAC>Trồng tại nông trại để thu hoạch</color>";
+            return "<color=#166534>Trồng tại nông trại để thu hoạch</color>";
         }
-        return "<color=#E2E8F0>Tài nguyên quý giá</color>";
+        return "<color=#4A2511>Tài nguyên quý giá</color>";
     }
 
     private void UpdateControlsState()
@@ -452,11 +452,11 @@ public class RewardUI : MonoBehaviour
         bool success = currentChest.ClaimSingleItem(foundIndex, backpackContainer, out string message);
         if (success)
         {
-            SetHint($"<color=#88FF88>Đã nhận:</color> {message}");
+            SetHint($"<color=#166534>Đã nhận:</color> {message}");
         }
         else
         {
-            SetHint($"<color=#FF7777>{message}</color>");
+            SetHint($"<color=#991B1B>{message}</color>");
         }
         RefreshAll();
     }
@@ -468,17 +468,17 @@ public class RewardUI : MonoBehaviour
         int claimed = currentChest.ClaimAllLoot(backpackContainer, out bool isFull);
         if (claimed > 0)
         {
-            string msg = $"<color=#88FF88>Đã thu thập {claimed} xấp vật phẩm vào ba lô!</color>";
+            string msg = $"<color=#166534>Đã thu thập {claimed} xấp vật phẩm vào ba lô!</color>";
             if (isFull)
             {
-                msg += " <color=#FFCC00>(Ba lô hiện đã đầy!)</color>";
+                msg += " <color=#B45309>(Ba lô hiện đã đầy!)</color>";
             }
             SetHint(msg);
             RefreshAll();
         }
         else if (isFull)
         {
-            SetHint("<color=#FF7777>Ba lô đã đầy! Hãy dọn bớt ô trống trước.</color>");
+            SetHint("<color=#991B1B>Ba lô đã đầy! Hãy dọn bớt ô trống trước.</color>");
         }
     }
 

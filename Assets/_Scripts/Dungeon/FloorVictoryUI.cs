@@ -122,7 +122,7 @@ public class FloorVictoryUI : MonoBehaviour
         if (IsOpen && Input.GetKeyDown(KeyCode.Escape))
         {
             UIEscapeManager.ConsumeEscape();
-            OnReturnToBaseClicked();
+            SetHint("<color=#FFD700>Hãy chọn <b>[VỀ NÔNG TRẠI]</b> hoặc <b>[TẦNG KẾ TIẾP]</b> để tiếp tục.</color>");
         }
     }
     #endregion
@@ -838,6 +838,16 @@ public class FloorVictoryUI : MonoBehaviour
                 claimed = true;
                 itemsClaimed++;
             }
+            else if (backpackContainer != null && !slot.itemData.isStackable && slot.amount > 1)
+            {
+                while (slot.amount > 0 && backpackContainer.CanAddItem(slot.itemData, 1))
+                {
+                    backpackContainer.AddItem(slot.itemData, 1);
+                    slot.amount--;
+                    itemsClaimed++;
+                }
+                if (slot.amount <= 0) claimed = true;
+            }
 
             if (!claimed && homeChestContainer != null && homeChestContainer.CanAddItem(slot.itemData, slot.amount))
             {
@@ -845,6 +855,17 @@ public class FloorVictoryUI : MonoBehaviour
                 claimed = true;
                 homeChestOverflow++;
                 itemsClaimed++;
+            }
+            else if (!claimed && homeChestContainer != null && !slot.itemData.isStackable && slot.amount > 0)
+            {
+                while (slot.amount > 0 && homeChestContainer.CanAddItem(slot.itemData, 1))
+                {
+                    homeChestContainer.AddItem(slot.itemData, 1);
+                    slot.amount--;
+                    homeChestOverflow++;
+                    itemsClaimed++;
+                }
+                if (slot.amount <= 0) claimed = true;
             }
 
             if (claimed)

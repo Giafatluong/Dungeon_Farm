@@ -464,15 +464,12 @@ public class CombatTutorialGuide : MonoBehaviour
                 if (bannerBadgeText != null) bannerBadgeText.text = "HƯỚNG DẪN CHIẾN ĐẤU [1/4]";
                 if (bannerTitleText != null)
                 {
-                    bannerTitleText.text = "<color=#FFD700>TỔNG QUAN CHIẾN ĐẤU & TẤN CÔNG (3 AP)</color>";
+                    bannerTitleText.text = "<color=#8C3B00>BƯỚC 1: TẤN CÔNG (3 AP/LƯỢT)</color>";
                 }
                 if (bannerBodyText != null)
                 {
-                    bannerBodyText.text = "Chào mừng bạn đến trận chiến đầu tiên! Hãy nắm vững cơ chế cốt lõi:\n" +
-                                          "1. <b>Điểm AP (3 AP/lượt):</b> Bạn có 3 AP mỗi hiệp để phối hợp Tấn Công [1], Phòng Thủ [2] và Dùng Thức Ăn [3].\n" +
-                                          "2. <b>Tốc Độ (Speed):</b> Đầu mỗi hiệp, bên có Tốc cao hơn sẽ ĐI TRƯỚC! (Bạn có Tốc độ cao hơn nên được đánh trước).\n" +
-                                          "3. <b>Ý Định Kẻ Địch:</b> Dòng chữ 'TẤN CÔNG' màu đỏ trên đầu Slime cho biết nó sắp tấn công bạn.\n" +
-                                          "Giờ hãy bấm <color=#FF5555><b>[TẤN CÔNG] (Phím 1)</b></color> (tốn 1 AP) để tung đòn đánh mở màn!";
+                    bannerBodyText.text = "Bạn có 3 AP mỗi lượt và Tốc độ cao hơn nên được đánh trước.\n" +
+                                          "Hãy bấm <color=#A61C1C><b>[TẤN CÔNG] (Phím 1)</b></color> (tốn 1 AP) để ra đòn mở màn!";
                 }
                 if (bannerKeyPromptText != null) bannerKeyPromptText.text = "Bấm [TẤN CÔNG] (Phím 1)";
                 PointToButton(combatUI != null && combatUI.attackButton != null ? combatUI.attackButton.GetComponent<RectTransform>() : null, "[TẤN CÔNG] (1 AP)");
@@ -483,12 +480,12 @@ public class CombatTutorialGuide : MonoBehaviour
                 if (bannerBadgeText != null) bannerBadgeText.text = "HƯỚNG DẪN CHIẾN ĐẤU [2/4]";
                 if (bannerTitleText != null)
                 {
-                    bannerTitleText.text = "<color=#5599FF>ĐỌC Ý ĐỊNH ĐỊCH & PHÒNG THỦ</color>";
+                    bannerTitleText.text = "<color=#1D4E89>BƯỚC 2: PHÒNG THỦ CHẶN ĐÒN</color>";
                 }
                 if (bannerBodyText != null)
                 {
-                    bannerBodyText.text = "Đòn đánh chính xác! Nhưng chú ý: Dòng chữ trên đầu quái vật cảnh báo nó sẽ <color=#FF5555><b>Tấn Công (6 Sát Thương)</b></color> khi hết lượt!\n" +
-                                          "Hãy bấm <color=#5599FF><b>[PHÒNG THỦ] (Phím 2)</b></color> (tốn 1 AP) để tạo ra <color=#5599FF><b>+5 Giáp Ảo</b></color> hấp thụ toàn bộ đòn đánh của nó!";
+                    bannerBodyText.text = "Trên đầu quái báo nó sắp <color=#A61C1C><b>Tấn Công (6 ST)</b></color>!\n" +
+                                          "Bấm <color=#1D4E89><b>[PHÒNG THỦ] (Phím 2)</b></color> (1 AP) lấy <color=#1D4E89><b>+5 Giáp Ảo</b></color> chặn đòn.";
                 }
                 if (bannerKeyPromptText != null) bannerKeyPromptText.text = "Bấm [PHÒNG THỦ] (Phím 2) nhận +5 Giáp Ảo";
                 PointToButton(combatUI != null && combatUI.defendButton != null ? combatUI.defendButton.GetComponent<RectTransform>() : null, "[PHÒNG THỦ] (+5 GIÁP ẢO)");
@@ -498,14 +495,12 @@ public class CombatTutorialGuide : MonoBehaviour
                 if (bannerBadgeText != null) bannerBadgeText.text = "HƯỚNG DẪN CHIẾN ĐẤU [3/4]";
                 if (bannerTitleText != null)
                 {
-                    bannerTitleText.text = "<color=#FFA500>THỨC ĂN: HỒI PHỤC & BUFF TỐC ĐỘ</color>";
+                    bannerTitleText.text = "<color=#B34700>BƯỚC 3: ĂN SÚP & BUFF TỐC ĐỘ</color>";
                 }
                 if (bannerBodyText != null)
                 {
-                    bannerBodyText.text = "Giáp Ảo (+5) đã sẵn sàng! Bạn còn 1 AP cuối cùng của lượt:\n" +
-                                          "- Thức ăn giúp hồi HP, tăng Độ No vào mốc <color=#50FA7B><b>'No Nê' (30%-79%)</b></color> và cấp Buff Tốc Độ cho các hiệp sau!\n" +
-                                          "Hãy bấm <color=#FFA500><b>[ĂN] (Phím 3)</b></color> dùng bát Súp Cà Rốt để hồi phục thể lực và giữ vững quyền đi trước cho hiệp sau.\n" +
-                                          "Sau khi ăn xong, bấm <color=#FFA500><b>[KẾT THÚC LƯỢT] (Space)</b></color> để nhường lượt cho quái vật!";
+                    bannerBodyText.text = "Còn 1 AP cuối: bấm <color=#B34700><b>[ĂN] (Phím 3)</b></color> dùng Súp Cà Rốt để hồi máu, giữ mốc <color=#166534><b>No Nê (30-79%)</b></color> và +2 Tốc độ.\n" +
+                                          "Ăn xong bấm <color=#B34700><b>[KẾT THÚC LƯỢT] (Space)</b></color>!";
                 }
                 if (bannerKeyPromptText != null) bannerKeyPromptText.text = "Bấm [ĂN] (Phím 3) -> Chọn Súp Cà Rốt";
                 PointToButton(combatUI != null && combatUI.eatButton != null ? combatUI.eatButton.GetComponent<RectTransform>() : null, "[ĂN] ĂN SÚP (+2 TỐC ĐỘ)");
@@ -515,11 +510,11 @@ public class CombatTutorialGuide : MonoBehaviour
                 if (bannerBadgeText != null) bannerBadgeText.text = "LƯỢT QUÁI VẬT";
                 if (bannerTitleText != null)
                 {
-                    bannerTitleText.text = "<color=#FFA500>QUÁI VẬT ĐANG HÀNH ĐỘNG...</color>";
+                    bannerTitleText.text = "<color=#B34700>LƯỢT QUÁI VẬT...</color>";
                 }
                 if (bannerBodyText != null)
                 {
-                    bannerBodyText.text = "Quan sát quái vật lao đến tấn công: Giáp Ảo kết hợp Phòng Thủ sẽ hấp thụ hoàn toàn đòn đánh mà bạn không mất giọt máu nào!";
+                    bannerBodyText.text = "Quái đang tấn công — Giáp Ảo sẽ hấp thụ sát thương giúp bạn không mất máu!";
                 }
                 if (bannerKeyPromptText != null) bannerKeyPromptText.text = "Quan sát Giáp Ảo hấp thụ sát thương";
                 PointToButton(null, "");
@@ -529,17 +524,17 @@ public class CombatTutorialGuide : MonoBehaviour
                 if (bannerBadgeText != null) bannerBadgeText.text = "HƯỚNG DẪN CHIẾN ĐẤU [4/4]";
                 if (bannerTitleText != null)
                 {
-                    bannerTitleText.text = "<color=#00FF7F>HIỆP MỚI: KẾT LIỄU QUÁI VẬT</color>";
+                    bannerTitleText.text = "<color=#166534>BƯỚC 4: KẾT LIỄU QUÁI VẬT</color>";
                 }
                 if (bannerBodyText != null)
                 {
                     if (hasPlayerDefendedInTutorial)
                     {
-                        bannerBodyText.text = "Hiệp mới bắt đầu! Nhờ Buff Tốc Độ và mốc No Nê, bạn giữ vững quyền ra đòn trước với 3 AP hồi đầy. Hãy bấm <color=#FF5555><b>[TẤN CÔNG] (Phím 1)</b></color> để kết liễu quái vật!";
+                        bannerBodyText.text = "Hiệp mới hồi đầy 3 AP và bạn vẫn đi trước! Bấm <color=#A61C1C><b>[TẤN CÔNG] (Phím 1)</b></color> kết liễu quái vật!";
                     }
                     else
                     {
-                        bannerBodyText.text = "Quái vật vừa tấn công bạn! Lần sau nhớ dùng [PHÒNG THỦ] để nhận Giáp Ảo chặn sát thương nhé. Giờ hãy bấm <color=#FF5555><b>[TẤN CÔNG] (Phím 1)</b></color> để kết liễu nó!";
+                        bannerBodyText.text = "Lần sau nhớ dùng [PHÒNG THỦ] chặn đòn nhé. Giờ bấm <color=#A61C1C><b>[TẤN CÔNG] (Phím 1)</b></color> kết liễu nó!";
                     }
                 }
                 if (bannerKeyPromptText != null) bannerKeyPromptText.text = "Bấm [TẤN CÔNG] (Phím 1) để kết liễu";
@@ -587,12 +582,11 @@ public class CombatTutorialGuide : MonoBehaviour
 
             if (bannerTitleText != null)
             {
-                bannerTitleText.text = "<color=#50FA7B>ĐÃ NHẬN BUFF: HÃY KẾT THÚC LƯỢT</color>";
+                bannerTitleText.text = "<color=#166534>ĐÃ NHẬN BUFF — KẾT THÚC LƯỢT</color>";
             }
             if (bannerBodyText != null)
             {
-                bannerBodyText.text = "Xuất sắc! Bạn đã hồi máu, tăng Độ No và nhận Buff Tốc Độ cho hiệp sau.\n" +
-                                      "Bây giờ hãy bấm <color=#FFA500><b>[KẾT THÚC LƯỢT] (Phím Cách)</b></color> để nhường lượt cho quái vật đánh vào Giáp Ảo của bạn!";
+                bannerBodyText.text = "Tuyệt vời! Bấm <color=#B34700><b>[KẾT THÚC LƯỢT] (Space)</b></color> để xem Giáp Ảo chặn đòn của quái.";
             }
             if (bannerKeyPromptText != null) bannerKeyPromptText.text = "Bấm [KẾT THÚC LƯỢT] (Phím Space)";
             PointToButton(combatUI != null && combatUI.endTurnButton != null ? combatUI.endTurnButton.GetComponent<RectTransform>() : null, "[KẾT THÚC LƯỢT]");
@@ -617,7 +611,7 @@ public class CombatTutorialGuide : MonoBehaviour
             {
                 if (bannerBodyText != null)
                 {
-                    bannerBodyText.text = "Đòn đánh chính xác! Tiếp tục bấm <color=#FF5555><b>[TẤN CÔNG]</b></color> để dứt điểm quái vật!";
+                    bannerBodyText.text = "Đòn đánh chính xác! Tiếp tục bấm <color=#A61C1C><b>[TẤN CÔNG]</b></color> để dứt điểm quái vật!";
                 }
             }
         }
@@ -653,9 +647,13 @@ public class CombatTutorialGuide : MonoBehaviour
 
     private void HandleCombatEnded()
     {
-        PlayerPrefs.SetInt(CombatTutorialDoneKey, 1);
-        PlayerPrefs.Save();
-        TutorialManager.Instance?.NotifyCombatFinished();
+        bool playerSurvived = combatManager == null || combatManager.playerStats == null || combatManager.playerStats.currentHealth > 0;
+        if (playerSurvived)
+        {
+            PlayerPrefs.SetInt(CombatTutorialDoneKey, 1);
+            PlayerPrefs.Save();
+            TutorialManager.Instance?.NotifyCombatFinished();
+        }
         DismissGuide();
     }
 

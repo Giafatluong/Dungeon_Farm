@@ -55,12 +55,15 @@ public class KitchenStation : MonoBehaviour, IInteractable
 
     private void OnDestroy()
     {
+        UnsubscribeDayManager();
         if (Instance == this)
         {
             Instance = null;
         }
     }
 
+    private DayManager _subscribedDayManager;
+    private const string BurntCookingSentinel = "__BURNT__";
     private const string KitchenIsCookingKey = "Kitchen_IsCooking";
     private const string KitchenRecipeNameKey = "Kitchen_RecipeName";
     private const string KitchenRemainingTimeKey = "Kitchen_RemainingTime";
@@ -74,6 +77,34 @@ public class KitchenStation : MonoBehaviour, IInteractable
         FindPlayer();
         FindContainers();
         LoadCookingState();
+        SubscribeDayManager();
+    }
+
+    private void SubscribeDayManager()
+    {
+        UnsubscribeDayManager();
+        _subscribedDayManager = DayManager.Instance;
+        if (_subscribedDayManager != null)
+        {
+            _subscribedDayManager.OnNewDay += HandleNewDayFinishCooking;
+        }
+    }
+
+    private void UnsubscribeDayManager()
+    {
+        if (_subscribedDayManager != null)
+        {
+            _subscribedDayManager.OnNewDay -= HandleNewDayFinishCooking;
+            _subscribedDayManager = null;
+        }
+    }
+
+    private void HandleNewDayFinishCooking()
+    {
+        if (isCooking)
+        {
+            FinishCookingImmediate();
+        }
     }
 
     public static void ClearSavedCookingState()
@@ -87,12 +118,12 @@ public class KitchenStation : MonoBehaviour, IInteractable
 
     public void SaveCookingState()
     {
-        if (isCooking && cookingRecipe != null)
+        if (isCooking)
         {
             float dur = Mathf.Max(0.1f, cookDuration);
             float remaining = Mathf.Max(0f, (cookStartTime + dur) - Time.time);
             PlayerPrefs.SetInt(KitchenIsCookingKey, 1);
-            PlayerPrefs.SetString(KitchenRecipeNameKey, cookingRecipe.name);
+            PlayerPrefs.SetString(KitchenRecipeNameKey, cookingRecipe != null ? cookingRecipe.name : BurntCookingSentinel);
             PlayerPrefs.SetFloat(KitchenRemainingTimeKey, remaining);
         }
         else
@@ -142,8 +173,9 @@ public class KitchenStation : MonoBehaviour, IInteractable
 
         if (wasCooking && !string.IsNullOrEmpty(cookingName))
         {
-            RecipeData foundCooking = FindRecipe(cookingName);
-            if (foundCooking != null)
+            bool isBurnt = cookingName == BurntCookingSentinel;
+            RecipeData foundCooking = isBurnt ? null : FindRecipe(cookingName);
+            if (isBurnt || foundCooking != null)
             {
                 if (cookDuration <= 0f) cookDuration = 4.0f;
                 float clampedRemaining = Mathf.Clamp(remaining, 0f, cookDuration);
@@ -151,8 +183,16 @@ public class KitchenStation : MonoBehaviour, IInteractable
                 {
                     isCooking = false;
                     cookingRecipe = null;
-                    completedRecipe = foundCooking;
-                    completedAmount = foundCooking.resultAmount > 0 ? foundCooking.resultAmount : 1;
+                    if (foundCooking != null)
+                    {
+                        completedRecipe = foundCooking;
+                        completedAmount = foundCooking.resultAmount > 0 ? foundCooking.resultAmount : 1;
+                        if (ProgressionManager.Instance != null)
+                        {
+                            ProgressionManager.Instance.DiscoverRecipe(completedRecipe);
+                            ProgressionManager.Instance.UnlockRecipe(completedRecipe);
+                        }
+                    }
                     SaveCookingState();
                 }
                 else
@@ -297,33 +337,7 @@ public class KitchenStation : MonoBehaviour, IInteractable
         {
             if (Time.time >= cookStartTime + cookDuration)
             {
-                isCooking = false;
-                if (cookingRecipe != null)
-                {
-                    completedRecipe = cookingRecipe;
-                    completedAmount = cookingRecipe.resultAmount > 0 ? cookingRecipe.resultAmount : 1;
-
-                    // Unlock and discover the recipe immediately when cooking completes
-                    if (ProgressionManager.Instance != null)
-                    {
-                        ProgressionManager.Instance.DiscoverRecipe(completedRecipe);
-                        ProgressionManager.Instance.UnlockRecipe(completedRecipe);
-                    }
-                }
-                cookingRecipe = null;
-                SaveCookingState();
-
-                if (VFXManager.Instance != null)
-                {
-                    VFXManager.Instance.PlayCookingSparkles(transform.position);
-                }
-
-                AudioManager.Instance?.PlayCookCompleteSFX();
-
-                if (KitchenUI.Instance != null && KitchenUI.Instance.IsOpen)
-                {
-                    KitchenUI.Instance.OnStationFinishedCooking();
-                }
+                FinishCookingImmediate();
             }
         }
 
@@ -511,8 +525,51 @@ public class KitchenStation : MonoBehaviour, IInteractable
         return true;
     }
 
+    public void FinishCookingImmediate()
+    {
+        if (!isCooking) return;
+
+        isCooking = false;
+        if (cookingRecipe != null)
+        {
+            completedRecipe = cookingRecipe;
+            completedAmount = cookingRecipe.resultAmount > 0 ? cookingRecipe.resultAmount : 1;
+
+            if (ProgressionManager.Instance != null)
+            {
+                ProgressionManager.Instance.DiscoverRecipe(completedRecipe);
+                ProgressionManager.Instance.UnlockRecipe(completedRecipe);
+            }
+        }
+        cookingRecipe = null;
+        SaveCookingState();
+
+        if (VFXManager.Instance != null)
+        {
+            VFXManager.Instance.PlayCookingSparkles(transform.position);
+        }
+
+        AudioManager.Instance?.PlayCookCompleteSFX();
+
+        if (KitchenUI.Instance != null && KitchenUI.Instance.IsOpen)
+        {
+            KitchenUI.Instance.OnStationFinishedCooking();
+        }
+    }
+
     private Sprite FindFirstSprite(params string[] spriteNames)
     {
+        if (spriteNames == null || spriteNames.Length == 0) return null;
+
+        for (int s = 0; s < spriteNames.Length; s++)
+        {
+            string sName = spriteNames[s];
+            if (string.IsNullOrEmpty(sName)) continue;
+
+            Sprite cached = RuntimeAssetRegistry.Instance?.FindSprite(sName) ?? DungeonUIAssetHelper.FindSprite(sName);
+            if (cached != null) return cached;
+        }
+
         Sprite[] sprites = Resources.FindObjectsOfTypeAll<Sprite>();
         for (int s = 0; s < spriteNames.Length; s++)
         {

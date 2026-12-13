@@ -32,19 +32,19 @@ public partial class KitchenUI
         if (currentStation == null) currentStation = KitchenStation.Instance;
         if (currentStation != null && currentStation.hasCompletedFood)
         {
-            ShowToast("<color=#FFAA00>Hãy nhận món ăn đã nấu xong trước khi cho thêm nguyên liệu mới!</color>");
+            ShowToast("<color=#9A3D00>Hãy nhận món ăn đã nấu xong trước khi cho thêm nguyên liệu mới!</color>");
             return;
         }
 
         if (currentStation != null && currentStation.isCooking)
         {
-            ShowToast("<color=#FFAA00>Bếp đang nấu! Vui lòng chờ nấu xong trước khi cho thêm nguyên liệu.</color>");
+            ShowToast("<color=#9A3D00>Bếp đang nấu! Vui lòng chờ nấu xong trước khi cho thêm nguyên liệu.</color>");
             return;
         }
 
         if (backpackContainer.GetItemCount(item) <= 0)
         {
-            ShowToast($"Hết <color=#FFD700>{item.itemName}</color> trong Balo!");
+            ShowToast($"Hết <color=#9A3D00>{item.itemName}</color> trong Balo!");
             return;
         }
 
@@ -143,7 +143,7 @@ public partial class KitchenUI
             chestContainer.AddItem(item, amount);
             chestContainer.NotifyChange();
             HomeChest.SaveContainer(chestContainer);
-            ShowToast($"Balo đầy! Đã chuyển <color=#FFD700>{item.itemName} x{amount}</color> vào Rương.");
+            ShowToast($"Balo đầy! Đã chuyển <color=#9A3D00>{item.itemName} x{amount}</color> vào Rương.");
             return;
         }
 
@@ -166,7 +166,16 @@ public partial class KitchenUI
                     drop.PlayDropEffect();
                 }
             }
-            ShowToast($"Balo đầy! <color=#FF8888>{item.itemName}</color> đã rơi xuống đất.");
+            ShowToast($"Balo đầy! <color=#A61C1C>{item.itemName}</color> đã rơi xuống đất.");
+        }
+        else if (gameObject.scene.isLoaded)
+        {
+            for (int i = 0; i < amount; i++)
+            {
+                Vector3 offset = (Vector3)(Random.insideUnitCircle * 0.4f);
+                ItemDrop.SpawnRuntimeDrop(item, 1, dropPos + offset, backpackContainer);
+            }
+            ShowToast($"Balo đầy! <color=#A61C1C>{item.itemName}</color> đã rơi xuống đất.");
         }
         else if (backpackContainer != null)
         {

@@ -119,11 +119,18 @@ public partial class WaveManager : MonoBehaviour
         }
 
         FloorData[] loadedFloors = GameAssetHelper.LoadAll<FloorData>();
+        FloorData testFallback = null;
         for (int i = 0; i < loadedFloors.Length; i++)
         {
-            if (loadedFloors[i] != null && loadedFloors[i].floorNumber == currentFloorNum)
+            FloorData candidate = loadedFloors[i];
+            if (candidate != null && candidate.floorNumber == currentFloorNum)
             {
-                cachedActiveFloor = loadedFloors[i];
+                if (candidate.name.IndexOf("Test", System.StringComparison.OrdinalIgnoreCase) >= 0)
+                {
+                    if (testFallback == null) testFallback = candidate;
+                    continue;
+                }
+                cachedActiveFloor = candidate;
                 return cachedActiveFloor;
             }
         }
@@ -134,15 +141,10 @@ public partial class WaveManager : MonoBehaviour
             return cachedActiveFloor;
         }
 
-        // Fallback: If not found, clamp to available configured floor
-        if (allFloors != null && allFloors.Length > 0)
+        if (testFallback != null)
         {
-            int floorIndex = Mathf.Clamp(currentFloorNum - 1, 0, allFloors.Length - 1);
-            if (allFloors[floorIndex] != null)
-            {
-                cachedActiveFloor = allFloors[floorIndex];
-                return cachedActiveFloor;
-            }
+            cachedActiveFloor = testFallback;
+            return cachedActiveFloor;
         }
 
         return null;
@@ -575,7 +577,9 @@ public partial class WaveManager : MonoBehaviour
         }
 
         FloorData activeFloor = GetActiveFloor();
-        int floorNum = activeFloor != null ? activeFloor.floorNumber : (ProgressionManager.Instance != null ? ProgressionManager.Instance.currentFloor : 1);
+        int floorNum = (ProgressionManager.Instance != null && ProgressionManager.Instance.currentFloor >= 0)
+            ? ProgressionManager.Instance.currentFloor
+            : (activeFloor != null ? activeFloor.floorNumber : 1);
 
         PlayerStats pStats = (combatManager != null && combatManager.playerStats != null)
             ? combatManager.playerStats
@@ -597,7 +601,7 @@ public partial class WaveManager : MonoBehaviour
                                 exitInteractable?.Dismiss();
                                 if (ProgressionManager.Instance != null)
                                 {
-                                    ProgressionManager.Instance.CompleteRun();
+                                    ProgressionManager.Instance.RetreatRun();
                                 }
                                 else if (SceneTransitionManager.Instance != null)
                                 {
@@ -642,7 +646,9 @@ public partial class WaveManager : MonoBehaviour
     public void HandleFloorVictory()
     {
         FloorData activeFloor = GetActiveFloor();
-        int floorNum = activeFloor != null ? activeFloor.floorNumber : (ProgressionManager.Instance != null ? ProgressionManager.Instance.currentFloor : 1);
+        int floorNum = (ProgressionManager.Instance != null && ProgressionManager.Instance.currentFloor >= 0)
+            ? ProgressionManager.Instance.currentFloor
+            : (activeFloor != null ? activeFloor.floorNumber : 1);
 
         bool isFirstTime = false;
         if (floorNum == 0)

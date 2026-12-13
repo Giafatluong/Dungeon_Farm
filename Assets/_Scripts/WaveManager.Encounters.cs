@@ -11,7 +11,8 @@ public partial class WaveManager
         if (camp == null) camp = FindFirstObjectByType<Camp>(FindObjectsInactive.Include);
         if (camp == null)
         {
-            Debug.LogWarning("[WaveManager] Camp component not found in Scene!");
+            Debug.LogWarning("[WaveManager] Camp component not found in Scene! Advancing to next stage.");
+            Continue();
             return;
         }
 

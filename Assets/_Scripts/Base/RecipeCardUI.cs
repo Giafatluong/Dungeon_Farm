@@ -32,8 +32,8 @@ public class RecipeCardUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
     public Sprite missingButtonSprite;
     public Sprite neutralButtonSprite;
 
-    private static readonly Color InkDark = new Color(1f, 0.89f, 0.60f, 1f);
-    private static readonly Color InkBody = new Color(0.91f, 0.87f, 0.81f, 1f);
+    private static readonly Color InkDark = new Color(0.29f, 0.12f, 0.024f, 1f);
+    private static readonly Color InkBody = new Color(0.17f, 0.086f, 0.031f, 1f);
 
     private RecipeData currentRecipe;
 
@@ -93,8 +93,10 @@ public class RecipeCardUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
 
             if (titleText != null)
             {
+                if (titleText.transform.parent != null) titleText.transform.parent.gameObject.SetActive(true);
+                titleText.gameObject.SetActive(true);
                 titleText.color = InkDark;
-                titleText.text = "<color=#C7B8A6>??? [CHƯA MỞ KHÓA]</color>";
+                titleText.text = "<color=#6B3A18>??? [CHƯA MỞ KHÓA]</color>";
             }
 
             if (starsText != null)
@@ -111,7 +113,7 @@ public class RecipeCardUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
             if (detailText != null)
             {
                 detailText.color = InkBody;
-                detailText.text = "<color=#B8A99A>Chưa rõ công thức - Hãy tự kết hợp 4 nguyên liệu và nấu trên bếp để mở khóa!</color>";
+                detailText.text = "<color=#6B3A18>Thử kết hợp 4 nguyên liệu và nấu để mở khóa công thức!</color>";
             }
 
             if (lockIcon != null)
@@ -125,7 +127,7 @@ public class RecipeCardUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
                 if (actionButtonText != null)
                 {
                     actionButtonText.text = "KHÓA";
-                    actionButtonText.color = Color.white;
+                    actionButtonText.color = new Color(0.42f, 0.23f, 0.09f, 1f);
                 }
                 Sprite missBtn = missingButtonSprite != null ? missingButtonSprite : DungeonUIAssetHelper.FindSprite("Btn_Missing_Ingredients");
                 ApplyActionButtonSprite(missBtn, new Color(0.28f, 0.22f, 0.20f, 0.95f));
@@ -146,6 +148,8 @@ public class RecipeCardUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
 
         if (titleText != null)
         {
+            if (titleText.transform.parent != null) titleText.transform.parent.gameObject.SetActive(true);
+            titleText.gameObject.SetActive(true);
             titleText.color = InkDark;
             titleText.text = recipe.DisplayName;
         }
@@ -258,8 +262,14 @@ public class RecipeCardUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
                     actionButtonText.text = "ĐANG CHỌN";
                     actionButtonText.color = new Color(0.22f, 0.13f, 0.06f, 1f);
                 }
-                Sprite selBtn = neutralButtonSprite != null ? neutralButtonSprite : DungeonUIAssetHelper.FindSprite("Món ăn  (không chọn)");
-                ApplyActionButtonSprite(selBtn, new Color(0.98f, 0.68f, 0.14f, 1f));
+                DungeonUIAssetHelper.ConfigureButtonSpriteStates(
+                    actionButton,
+                    actionButtonBackground,
+                    "Btn_Parchment_Normal",
+                    "Btn_Parchment_Hover",
+                    "Btn_Parchment_Pressed",
+                    "Btn_Parchment_Disabled");
+                if (actionButtonBackground != null) actionButtonBackground.color = new Color(1.0f, 0.88f, 0.56f, 1f);
                 actionButton.interactable = false;
             }
             else if (canCook)
@@ -267,10 +277,16 @@ public class RecipeCardUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
                 if (actionButtonText != null)
                 {
                     actionButtonText.text = "TỰ ĐIỀN";
-                    actionButtonText.color = Color.white;
+                    actionButtonText.color = new Color(0.086f, 0.396f, 0.204f, 1f);
                 }
-                Sprite autoBtn = autoFillButtonSprite != null ? autoFillButtonSprite : DungeonUIAssetHelper.FindSprite("Btn_Auto_Fill");
-                ApplyActionButtonSprite(autoBtn, new Color(0.20f, 0.52f, 0.26f, 1f));
+                DungeonUIAssetHelper.ConfigureButtonSpriteStates(
+                    actionButton,
+                    actionButtonBackground,
+                    "Btn_Parchment_Normal",
+                    "Btn_Parchment_Hover",
+                    "Btn_Parchment_Pressed",
+                    "Btn_Parchment_Disabled");
+                if (actionButtonBackground != null) actionButtonBackground.color = Color.white;
                 actionButton.interactable = true;
                 actionButton.onClick.AddListener(() => onAutoFill?.Invoke());
             }
@@ -279,10 +295,16 @@ public class RecipeCardUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
                 if (actionButtonText != null)
                 {
                     actionButtonText.text = "THIẾU NL";
-                    actionButtonText.color = new Color(0.92f, 0.86f, 0.78f, 1f);
+                    actionButtonText.color = new Color(0.42f, 0.23f, 0.09f, 1f);
                 }
-                Sprite missBtn = missingButtonSprite != null ? missingButtonSprite : DungeonUIAssetHelper.FindSprite("Btn_Missing_Ingredients");
-                ApplyActionButtonSprite(missBtn, new Color(0.28f, 0.22f, 0.20f, 0.95f));
+                DungeonUIAssetHelper.ConfigureButtonSpriteStates(
+                    actionButton,
+                    actionButtonBackground,
+                    "Btn_Parchment_Disabled",
+                    "Btn_Parchment_Hover",
+                    "Btn_Parchment_Pressed",
+                    "Btn_Parchment_Disabled");
+                if (actionButtonBackground != null) actionButtonBackground.color = Color.white;
                 actionButton.interactable = false;
             }
         }

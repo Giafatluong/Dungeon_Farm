@@ -232,15 +232,16 @@ public class HomeChest : MonoBehaviour, IInteractable
 
         try
         {
-            SaveChestData();
+            SaveChestData(flush: false);
             if (PlayerStats.Instance != null)
             {
-                PlayerStats.Instance.SaveBackpack();
+                PlayerStats.Instance.SaveBackpack(false);
             }
             else if (backpackContainer != null)
             {
-                ItemContainerPersistence.SaveContainer(backpackContainer, ItemContainerPersistence.BackpackKeyPrefix);
+                ItemContainerPersistence.SaveContainer(backpackContainer, ItemContainerPersistence.BackpackKeyPrefix, flush: false);
             }
+            GameSaveManager.RequestDeferredPrefsFlush();
 
             _isOpen = false;
             UpdateVisualState(false);
@@ -328,19 +329,19 @@ public class HomeChest : MonoBehaviour, IInteractable
     }
 
     #region Chest Persistence
-    public void SaveChestData()
+    public void SaveChestData(bool flush = false)
     {
         if (chestContainer == null) return;
-        SaveContainer(chestContainer);
+        SaveContainer(chestContainer, flush);
     }
 
-    public static void SaveContainer(ItemContainer container)
+    public static void SaveContainer(ItemContainer container, bool flush = false)
     {
-        if (container != null)
+        ItemContainerPersistence.SaveContainer(container, ItemContainerPersistence.ChestKeyPrefix, flush);
+        if (!flush)
         {
-            container.NotifyChange();
+            GameSaveManager.RequestDeferredPrefsFlush();
         }
-        ItemContainerPersistence.SaveContainer(container, ItemContainerPersistence.ChestKeyPrefix);
     }
 
     public void LoadChestData()

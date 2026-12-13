@@ -394,6 +394,9 @@ public class ChestUI : MonoBehaviour
 
     public void Close()
     {
+        if (!isExplicitlyOpened && (chestPanel == null || !chestPanel.activeSelf))
+            return;
+
         isExplicitlyOpened = false;
         UnsubscribeEvents();
 
@@ -402,12 +405,15 @@ public class ChestUI : MonoBehaviour
 
         UIEscapeManager.NotifyModalClosed("Chest");
 
-        HomeChest.Instance?.SaveChestData();
-        PlayerStats.Instance?.SaveBackpack(false);
-
         if (HomeChest.Instance != null && HomeChest.Instance.isOpen)
         {
             HomeChest.Instance.CloseChest();
+        }
+        else
+        {
+            HomeChest.Instance?.SaveChestData(flush: false);
+            PlayerStats.Instance?.SaveBackpack(false);
+            GameSaveManager.RequestDeferredPrefsFlush();
         }
 
         Debug.Log("[ChestUI] Closed Chest UI.");
@@ -515,7 +521,7 @@ public class ChestUI : MonoBehaviour
                 if (chestContainer.itemSlots[i] != null && chestContainer.itemSlots[i].itemData != null && chestContainer.itemSlots[i].amount > 0)
                     chestOccupied++;
             }
-            chestCapacityText.text = $"Sức chứa: <color=#FFE082><b>{chestOccupied}</b></color> / {total} ô";
+            chestCapacityText.text = $"Sức chứa: <color=#9A3D00><b>{chestOccupied}</b></color> / {total} ô";
         }
 
         if (backpackCapacityText != null && backpackContainer != null)
@@ -528,7 +534,7 @@ public class ChestUI : MonoBehaviour
                 if (backpackContainer.itemSlots[i] != null && backpackContainer.itemSlots[i].itemData != null && backpackContainer.itemSlots[i].amount > 0)
                     bpOccupied++;
             }
-            backpackCapacityText.text = $"Đang chứa: <color=#A5D6A7><b>{bpOccupied}</b></color> / {total} ô";
+            backpackCapacityText.text = $"Đang chứa: <color=#166534><b>{bpOccupied}</b></color> / {total} ô";
         }
     }
 
@@ -538,7 +544,7 @@ public class ChestUI : MonoBehaviour
         if (item != null)
         {
             string name = !string.IsNullOrEmpty(item.itemName) ? item.itemName : item.name;
-            itemHoverInfoText.text = $"<color=#FFE082>Đang chọn:</color> <b>{name}</b> ({GetItemTypeLabel(item.itemType)})";
+            itemHoverInfoText.text = $"<color=#9A3D00>Đang chọn:</color> <b>{name}</b> ({GetItemTypeLabel(item.itemType)})";
         }
         else
         {

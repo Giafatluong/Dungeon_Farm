@@ -271,6 +271,11 @@ public class EnemyCombatVisual : MonoBehaviour
             TryPlayAttack();
             onImpact?.Invoke();
 
+            if (enemyStats != null && enemyStats.currentHealth <= 0)
+            {
+                yield break;
+            }
+
             if (CombatJuice.Instance != null)
             {
                 CombatJuice.Instance.Shake(0.18f, 0.15f);
@@ -314,20 +319,23 @@ public class EnemyCombatVisual : MonoBehaviour
         }
         finally
         {
-            // 5. Reset to baseline
-            transform.position = basePos;
-            transform.localScale = originalScale;
-            FaceDirection(Vector3.left);
-            if (spriteRenderer != null)
-            {
-                spriteRenderer.color = originalColor;
-                spriteRenderer.sortingOrder = originalSortingOrder;
-            }
-
-            // Return animator to idle
-            TryPlayIdle();
-            activeVisualRoutine = null;
             IsVisualActionActive = false;
+            if (enemyStats == null || enemyStats.currentHealth > 0)
+            {
+                // 5. Reset to baseline only when enemy survived the attack
+                transform.position = basePos;
+                transform.localScale = originalScale;
+                FaceDirection(Vector3.left);
+                if (spriteRenderer != null)
+                {
+                    spriteRenderer.color = originalColor;
+                    spriteRenderer.sortingOrder = originalSortingOrder;
+                }
+
+                // Return animator to idle
+                TryPlayIdle();
+                activeVisualRoutine = null;
+            }
         }
     }
 
@@ -410,6 +418,11 @@ public class EnemyCombatVisual : MonoBehaviour
 
             yield return LaunchProjectileRoutine(origin, destination, onImpact);
 
+            if (enemyStats != null && enemyStats.currentHealth <= 0)
+            {
+                yield break;
+            }
+
             // 4. Recovery: Settle smoothly back to baseline position and idle scale
             elapsed = 0f;
             float settleDuration = 0.18f;
@@ -428,14 +441,17 @@ public class EnemyCombatVisual : MonoBehaviour
         }
         finally
         {
-            transform.position = basePos;
-            transform.localScale = originalScale;
-            FaceDirection(Vector3.left);
-            if (spriteRenderer != null) spriteRenderer.color = originalColor;
-
-            TryPlayIdle();
-            activeVisualRoutine = null;
             IsVisualActionActive = false;
+            if (enemyStats == null || enemyStats.currentHealth > 0)
+            {
+                transform.position = basePos;
+                transform.localScale = originalScale;
+                FaceDirection(Vector3.left);
+                if (spriteRenderer != null) spriteRenderer.color = originalColor;
+
+                TryPlayIdle();
+                activeVisualRoutine = null;
+            }
         }
     }
 
@@ -881,18 +897,18 @@ public class EnemyCombatVisual : MonoBehaviour
         return TryPlayAnimatorState(DeadStateHashes);
     }
 
+    private static bool ContainsIgnoreCase(string src, string term)
+    {
+        return !string.IsNullOrEmpty(src) && src.IndexOf(term, System.StringComparison.OrdinalIgnoreCase) >= 0;
+    }
+
     private bool IsSpriteNaturallyFacingRight()
     {
-        string n = gameObject.name.ToLower();
-        // Monsters naturally facing right in their source sprite:
-        // Need flipX = true to face left towards the player
-        if (n.Contains("skeleton") || n.Contains("bowman") || n.Contains("rat") || n.Contains("bat") || n.Contains("slime_boss"))
+        string n = gameObject.name;
+        if (ContainsIgnoreCase(n, "skeleton") || ContainsIgnoreCase(n, "bowman") || ContainsIgnoreCase(n, "rat") || ContainsIgnoreCase(n, "bat") || ContainsIgnoreCase(n, "slime_boss"))
         {
             return true;
         }
-
-        // Monsters naturally facing left (ME1, ME2, Flying, Range, Flying Rider)
-        // or facing forward (Kenmi Slime_0 purple): do not flip (flipX = false)
         return false;
     }
 
@@ -954,16 +970,16 @@ public class EnemyCombatVisual : MonoBehaviour
             if (enemyStats.enemyData != null)
             {
                 if (enemyStats.enemyData.isRanged) return true;
-                string dName = enemyStats.enemyData.enemyName != null ? enemyStats.enemyData.enemyName.ToLower() : "";
-                if (dName.Contains("archer") || dName.Contains("bowman") || dName.Contains("bow") || dName.Contains("range") || dName.Contains("skeleton king") || dName.Contains("skeleton_king") || dName.Contains("ancient skeleton") || dName.Contains("cung") || dName.Contains("x\u01B0\u01A1ng c\u1ED5 \u0111\u1EA1i") || dName.Contains("xuong co dai"))
+                string dName = enemyStats.enemyData.enemyName;
+                if (ContainsIgnoreCase(dName, "archer") || ContainsIgnoreCase(dName, "bowman") || ContainsIgnoreCase(dName, "bow") || ContainsIgnoreCase(dName, "range") || ContainsIgnoreCase(dName, "skeleton king") || ContainsIgnoreCase(dName, "skeleton_king") || ContainsIgnoreCase(dName, "ancient skeleton") || ContainsIgnoreCase(dName, "cung") || ContainsIgnoreCase(dName, "x\u01B0\u01A1ng c\u1ED5 \u0111\u1EA1i") || ContainsIgnoreCase(dName, "xuong co dai"))
                 {
                     return true;
                 }
             }
         }
 
-        string goName = gameObject.name.ToLower();
-        if (goName.Contains("range") || goName.Contains("bowman") || goName.Contains("archer") || goName.Contains("skeleton_king") || goName.Contains("skeleton king") || goName.Contains("skeletonbow"))
+        string goName = gameObject.name;
+        if (ContainsIgnoreCase(goName, "range") || ContainsIgnoreCase(goName, "bowman") || ContainsIgnoreCase(goName, "archer") || ContainsIgnoreCase(goName, "skeleton_king") || ContainsIgnoreCase(goName, "skeleton king") || ContainsIgnoreCase(goName, "skeletonbow"))
         {
             return true;
         }

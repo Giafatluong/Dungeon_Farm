@@ -260,16 +260,9 @@ public class DungeonEventUI : MonoBehaviour
 
             if (btn != null && btnImg != null)
             {
-                if (canSelect)
-                {
-                    DungeonUIAssetHelper.StyleButton(btn, btnImg, new Color(0.16f, 0.20f, 0.30f, 0.95f), new Color(0.26f, 0.32f, 0.45f, 1f));
-                    btn.interactable = true;
-                }
-                else
-                {
-                    DungeonUIAssetHelper.StyleButton(btn, btnImg, new Color(0.10f, 0.11f, 0.15f, 0.6f), new Color(0.10f, 0.11f, 0.15f, 0.6f));
-                    btn.interactable = false;
-                }
+                btnImg.color = Color.white;
+                btn.interactable = canSelect;
+                UIButtonHoverGlow.Ensure(btn);
             }
 
             Outline outline = btnGO.GetComponent<Outline>();

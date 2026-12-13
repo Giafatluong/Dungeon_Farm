@@ -251,12 +251,11 @@ public class DungeonTutorialController : MonoBehaviour
         int totalStages = waveManager != null ? waveManager.GetTotalStages() : 5;
         ShowBanner(
             stageBadge: isTutorialFloor ? $"ẢI 0/{totalStages}: PHÒNG CHỜ AN TOÀN" : "PHÒNG CHỜ AN TOÀN",
-            title: "TỔNG QUAN CƠ CHẾ CHIẾN ĐẤU HẦM NGỤC",
-            instruction: "Chào mừng đến Hầm Ngục! Hãy lưu ý 3 cơ chế chiến đấu cốt lõi:\n" +
-                         "1. <b>Điểm AP:</b> Mỗi lượt bạn có 3 AP để Tấn Công [1], Phòng Thủ [2] hoặc Dùng Thức Ăn [3].\n" +
-                         "2. <b>Tốc Độ:</b> Đầu mỗi hiệp, bên có Tốc độ cao hơn sẽ RA ĐÒN TRƯỚC! Duy trì mốc 'No Nê' (30-79%) giúp bạn luôn áp đảo tốc độ.\n" +
-                         "3. <b>Ý Định Quái:</b> Dòng chữ trên đầu quái cho biết nó sắp làm gì (Tấn công bao nhiêu sát thương, Buff hay Phép).\n" +
-                         "Hãy bấm phím <color=#4EFA8B><b>[Space]</b></color> hoặc click nút Mũi Tên để bước vào trận chiến đầu tiên!",
+            title: "CƠ CHẾ CHIẾN ĐẤU CƠ BẢN",
+            instruction: "1. <b>3 AP/lượt:</b> Dùng để Tấn Công [1], Phòng Thủ [2] hoặc Ăn [3].\n" +
+                         "2. <b>Tốc Độ:</b> Cao hơn sẽ đánh trước (giữ mốc No Nê 30-79%).\n" +
+                         "3. <b>Ý Định Quái:</b> Xem chữ trên đầu quái để biết đòn sắp tới.\n" +
+                         "Bấm <color=#166534><b>[Space]</b></color> hoặc nút Mũi Tên để bắt đầu!",
             keyPrompt: "Bấm [TIẾP TỤC] (Phím D hoặc Space)"
         );
 
@@ -279,8 +278,8 @@ public class DungeonTutorialController : MonoBehaviour
 
         ShowBanner(
             stageBadge: isTutorialFloor ? $"ẢI {stageNum}/{totalStages}: RƯƠNG KHO BÁU" : "ẢI KHO BÁU",
-            title: "THU NHẶT CHIẾN LỢI PHẨM VÀ HẠT GIỐNG MỚI",
-            instruction: "Sau khi diệt quái, bạn sẽ gặp Rương Kho Báu chứa hạt giống quý và chiến lợi phẩm: Bấm nút <color=#FFEA30><b>[LẤY HẾT]</b></color> để gom toàn bộ đồ vào Ba lô, sau đó bấm <color=#4EFA8B><b>[TIẾP TỤC]</b></color> để sang ải tiếp theo.",
+            title: "RƯƠNG CHIẾN LỢI PHẨM",
+            instruction: "Bấm <color=#9A3D00><b>[LẤY HẾT]</b></color> gom chiến lợi phẩm & hạt giống vào Ba lô, rồi bấm <color=#166534><b>[TIẾP TỤC]</b></color>.",
             keyPrompt: "Bấm [LẤY HẾT] -> Bấm [TIẾP TỤC]"
         );
 
@@ -325,8 +324,8 @@ public class DungeonTutorialController : MonoBehaviour
 
         ShowBanner(
             stageBadge: isTutorialFloor ? $"ẢI {stageNum}/{totalStages}: SỰ KIỆN HẦM NGỤC" : "SỰ KIỆN HẦM NGỤC",
-            title: "SỰ KIỆN NGẪU NHIÊN: ĐÁNH ĐỔI RỦI RO & PHẦN THƯỞNG",
-            instruction: "Sự kiện hầm ngục mang đến cơ hội đánh đổi: Dùng máu, độ no hoặc nông sản để đổi lấy buff chỉ số mạnh mẽ, hạt giống quý hoặc hồi phục. Hãy đọc kỹ chi phí / phần thưởng và nhấp chọn một phương án phù hợp!",
+            title: "SỰ KIỆN HẦM NGỤC",
+            instruction: "Đổi máu, độ no hoặc nông sản để lấy buff, hạt giống quý hoặc hồi phục. Đọc kỹ chi phí rồi chọn 1 phương án!",
             keyPrompt: "Đọc chi phí & Nhấp chọn một phương án"
         );
 
@@ -368,8 +367,8 @@ public class DungeonTutorialController : MonoBehaviour
 
         ShowBanner(
             stageBadge: isTutorialFloor ? $"ẢI {stageNum}/{totalStages}: THƯƠNG NHÂN DU MỤC" : "THƯƠNG NHÂN DU MỤC",
-            title: "TRAO ĐỔI HÀNG HÓA VỚI THƯƠNG NHÂN DU MỤC",
-            instruction: "Thương nhân du mục không dùng tiền vàng: Bạn có thể đổi hạt giống cấp thấp lấy hạt giống cấp cao, đổi nông sản lấy thức ăn chế biến sẵn hoặc buff chiến đấu! Hãy bấm nút <color=#FFEA30><b>[ĐỔI]</b></color> món cần hoặc bấm <color=#4EFA8B><b>[TIẾP TỤC]</b></color> khi đã hoàn tất.",
+            title: "THƯƠNG NHÂN DU MỤC",
+            instruction: "Đổi hạt giống, nông sản lấy đồ cấp cao hoặc buff chiến đấu. Bấm <color=#9A3D00><b>[ĐỔI]</b></color> món cần rồi bấm <color=#166534><b>[TIẾP TỤC]</b></color>.",
             keyPrompt: "Bấm [ĐỔI] món đồ cần thiết hoặc [TIẾP TỤC]"
         );
 
@@ -395,9 +394,9 @@ public class DungeonTutorialController : MonoBehaviour
 
         ShowBanner(
             stageBadge: isTutorialFloor ? $"ẢI {stageNum}/{totalStages}: LỬA TRẠI NGHỈ CHÂN" : "TRẠI NGHỈ CHÂN",
-            title: "TRẠI NGHỈ CHÂN: ĂN UỐNG, HỒI MÁU & RÚT LUI",
-            instruction: "Tại Trại: Ăn uống, Nấu ăn dã chiến, Tập luyện và Nghỉ ngơi (+25 HP). Cẩn thận: Mỗi hành động tăng Nguy cơ Phục kích!\n" +
-                         "<color=#FFD700><b>Rút Lui An Toàn:</b></color> Bấm <color=#FFEA30><b>[RÚT LUI AN TOÀN]</b></color> để mang 100% quà về Căn Cứ. Thời gian ở Nông Trại sẽ trôi tương ứng để cây trồng lớn lên và chín rộ!",
+            title: "TRẠI NGHỈ CHÂN",
+            instruction: "Ăn uống, nấu ăn, nghỉ ngơi (+25 HP) — chú ý mỗi hành động tăng nguy cơ bị phục kích.\n" +
+                         "<color=#9A3D00><b>Rút Lui An Toàn:</b></color> Bấm <color=#9A3D00><b>[RÚT LUI AN TOÀN]</b></color> để mang 100% đồ về nhà và giúp cây ở nhà lớn lên!",
             keyPrompt: "Nghỉ ngơi hồi máu / Bấm [RÚT LUI AN TOÀN] mang 100% quà về"
         );
 

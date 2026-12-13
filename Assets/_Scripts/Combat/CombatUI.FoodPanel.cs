@@ -6,6 +6,9 @@ using TMPro;
 public partial class CombatUI
 {
     #region Food Selection Panel
+    private readonly Stack<GameObject> _pooledTemplateFoodRows = new();
+    private readonly List<ItemSlot> _combatFoodSlotsBuffer = new(16);
+
     private void EnsureFoodPanelScrollRect()
     {
         if (foodListContainer == null) return;
@@ -26,9 +29,18 @@ public partial class CombatUI
 
         for (int i = 0; i < activeFoodButtons.Count; i++)
         {
-            if (activeFoodButtons[i] != null)
+            GameObject btnGO = activeFoodButtons[i];
+            if (btnGO != null)
             {
-                Destroy(activeFoodButtons[i]);
+                if (foodItemPrefab == null)
+                {
+                    btnGO.SetActive(false);
+                    _pooledTemplateFoodRows.Push(btnGO);
+                }
+                else
+                {
+                    Destroy(btnGO);
+                }
             }
         }
         activeFoodButtons.Clear();
@@ -52,7 +64,7 @@ public partial class CombatUI
             return;
         }
 
-        List<ItemSlot> foodSlots = new();
+        _combatFoodSlotsBuffer.Clear();
 
         for (int i = 0; i < inventory.itemSlots.Length; i++)
         {
@@ -63,12 +75,12 @@ public partial class CombatUI
                     slot.itemData.itemType == ItemData.ItemType.Food || 
                     slot.itemData.itemType == ItemData.ItemType.Produce)
                 {
-                    foodSlots.Add(slot);
+                    _combatFoodSlotsBuffer.Add(slot);
                 }
             }
         }
 
-        if (foodSlots.Count == 0)
+        if (_combatFoodSlotsBuffer.Count == 0)
         {
             if (noFoodText != null)
             {
@@ -79,7 +91,7 @@ public partial class CombatUI
         }
 
         // Sort cooked food with buffs to the top so combat potions/soups appear first
-        foodSlots.Sort((a, b) =>
+        _combatFoodSlotsBuffer.Sort((a, b) =>
         {
             bool aIsFood = a.itemData is FoodData;
             bool bIsFood = b.itemData is FoodData;
@@ -89,9 +101,9 @@ public partial class CombatUI
 
         if (noFoodText != null) noFoodText.gameObject.SetActive(false);
 
-        for (int i = 0; i < foodSlots.Count; i++)
+        for (int i = 0; i < _combatFoodSlotsBuffer.Count; i++)
         {
-            ItemSlot slot = foodSlots[i];
+            ItemSlot slot = _combatFoodSlotsBuffer[i];
             ItemData food = slot.itemData;
             int count = slot.amount;
 
@@ -182,7 +194,25 @@ public partial class CombatUI
         if (templateTrans == null) return null;
         templateTrans.gameObject.SetActive(false);
 
-        GameObject row = Instantiate(templateTrans.gameObject, foodListContainer, false);
+        GameObject row = null;
+        while (_pooledTemplateFoodRows.Count > 0)
+        {
+            GameObject candidate = _pooledTemplateFoodRows.Pop();
+            if (candidate != null)
+            {
+                row = candidate;
+                break;
+            }
+        }
+        if (row == null)
+        {
+            row = Instantiate(templateTrans.gameObject, foodListContainer, false);
+        }
+        else if (row.transform.parent != foodListContainer)
+        {
+            row.transform.SetParent(foodListContainer, false);
+        }
+        row.transform.SetAsLastSibling();
         row.name = $"Food_{food.itemName}";
         row.SetActive(true);
 
@@ -276,7 +306,7 @@ public partial class CombatUI
         if (rowGO == null || food == null) return;
 
         Image rootImg = rowGO.GetComponent<Image>();
-        if (rootImg != null && (rootImg.sprite == null || (rootImg.color.r > 0.7f && rootImg.color.g > 0.7f && rootImg.color.b > 0.7f && rootImg.sprite.name != "Food_Card")))
+        if (rootImg != null && (rootImg.sprite == null || (rootImg.color.r > 0.7f && rootImg.color.g > 0.7f && rootImg.color.b > 0.7f && rootImg.sprite.name != "Panel_WoodDark_9Slice")))
         {
             if (!DungeonUIAssetHelper.ApplyCompSprite(rootImg, "Food_Card"))
             {

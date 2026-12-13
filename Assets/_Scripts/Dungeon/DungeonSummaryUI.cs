@@ -310,33 +310,33 @@ public class DungeonSummaryUI : MonoBehaviour
             int curDay = DayManager.Instance != null ? DayManager.Instance.currentDay : PlayerPrefs.GetInt("Farm_CurrentDay", 1);
             int nextDay = curDay + calculatedDaysToAdvance;
             string bonusStr = (bossDefeated && floorNum != 0) ? " <color=#FFD700>(+1 Ngày Diệt Boss)</color>" : "";
-            statDayTransitionText.text = $"<b>[Thời Gian Trôi Qua]</b> <color=#FFE066>Ngày {nextDay}</color> <i>(+{calculatedDaysToAdvance} Ngày){bonusStr}</i>\n<color=#88FF88><i>(Cây trồng ở Căn cứ lớn thêm +{calculatedDaysToAdvance} Ngày!)</i></color>";
+            statDayTransitionText.text = $"<b>[Thời Gian]</b> <color=#FFE066>Ngày {nextDay}</color> <i>(+{calculatedDaysToAdvance} Ngày){bonusStr}</i>\n<color=#88FF88><i>(Cây trồng ở nhà lớn thêm +{calculatedDaysToAdvance} Ngày)</i></color>";
         }
 
         // 4. Special Protection Notice
         if (specialNoticeText != null)
         {
-            bool hasKeepLoot = pm != null && pm.HasBlessing(BlessingType.KeepLootOnDefeat);
+            bool hasKeepLoot = (pm != null && pm.HasBlessing(BlessingType.KeepLootOnDefeat)) || ProgressionManager.LastDefeatKeepLootTriggered;
             bool isStarter = pm != null && pm.IsStarterProtectionActive();
 
             if (result == ExpeditionResult.Victory)
             {
-                specialNoticeText.text = "<color=#66FF88>[CHUYẾN ĐI XUẤT SẮC!]</color>\nToàn bộ chiến lợi phẩm, kho báu hoàng kim và nông sản thu hoạch đã được mang về an toàn cho nông trại của bạn.";
+                specialNoticeText.text = "<color=#66FF88>[CHUYẾN ĐI XUẤT SẮC!]</color>\nToàn bộ chiến lợi phẩm đã được mang về nông trại an toàn.";
             }
             else if (result == ExpeditionResult.Retreat)
             {
-                specialNoticeText.text = "<color=#66E0FF>[RÚT LUI CHIẾN THUẬT AN TOÀN!]</color>\nBạn đã nghỉ tại Trại và trở về nhà an toàn. Toàn bộ 100% vật phẩm trong ba lô được bảo toàn nguyên vẹn.";
+                specialNoticeText.text = "<color=#66E0FF>[RÚT LUI AN TOÀN]</color>\nBạn đã trở về nhà từ Trại Nghỉ và giữ nguyên 100% vật phẩm trong ba lô.";
             }
             else // Defeat
             {
                 if (hasKeepLoot || isStarter)
                 {
-                    string reason = isStarter ? "Bảo Hộ Tân Thủ" : "Phước Lành Bảo Hộ Thần Thánh";
-                    specialNoticeText.text = $"<color=#66FF88>[KÍCH HOẠT {reason.ToUpper()}!]</color>\nDù gục ngã, phước lành đã che chở cho bạn: <b>Bảo toàn 100% vật phẩm ba lô</b> mang về nhà!";
+                    string reason = isStarter ? "Bảo Hộ Tân Thủ" : "Phước Lành Bảo Hộ";
+                    specialNoticeText.text = $"<color=#66FF88>[{reason.ToUpper()}]</color>\nDù gục ngã, phước lành đã giúp bạn <b>giữ lại 100% vật phẩm ba lô</b>.";
                 }
                 else
                 {
-                    specialNoticeText.text = "<color=#FF5252>[BẠN ĐÃ GỤC NGÃ TRONG HẦM NGỤC!]</color>\nKhông có Phước Lành bảo hộ, bạn đã <b>MẤT 100% TOÀN BỘ VẬT PHẨM</b> trong ba lô!\nHãy đến Tượng Nữ Thần nhận Phước Lành trước khi bắt đầu chuyến đi tiếp theo.";
+                    specialNoticeText.text = "<color=#FF5252>[ĐÃ GỤC NGÃ TRONG HẦM NGỤC]</color>\nKhông có Phước Lành bảo hộ nên bạn đã <b>mất toàn bộ vật phẩm trong ba lô</b>.\nHãy nhận Phước Lành tại Tượng Nữ Thần trước chuyến đi sau.";
                 }
             }
         }
@@ -358,7 +358,7 @@ public class DungeonSummaryUI : MonoBehaviour
             case ExpeditionResult.Victory:
                 bannerColor = new Color(0.24f, 0.18f, 0.10f, 1f); // Dark rich mahogany/gold
                 t = $"TỔNG KẾT: CHIẾN THẮNG TẦNG {floor}!";
-                sub = "Bạn đã tiêu diệt toàn bộ quái vật và đánh bại Boss Hầm Ngục!";
+                sub = "Bạn đã đánh bại toàn bộ quái vật và Boss Hầm Ngục!";
                 iconSp = DungeonUIAssetHelper.GetChestSprite();
                 titleColor = new Color(1f, 0.88f, 0.35f, 1f); // Radiant Gold
                 break;
@@ -366,7 +366,7 @@ public class DungeonSummaryUI : MonoBehaviour
             case ExpeditionResult.Retreat:
                 bannerColor = new Color(0.10f, 0.20f, 0.26f, 1f); // Deep Twilight Slate
                 t = $"TỔNG KẾT: RÚT LUI AN TOÀN - TẦNG {floor}";
-                sub = "Bạn đã rút lui an toàn từ Trạm Nghỉ, bảo toàn toàn bộ chiến lợi phẩm thu thập.";
+                sub = "Bạn đã rút lui an toàn và bảo toàn toàn bộ chiến lợi phẩm.";
                 iconSp = DungeonUIAssetHelper.GetTentSprite();
                 titleColor = new Color(0.55f, 0.90f, 1f, 1f); // Radiant Cyan
                 break;
@@ -420,7 +420,8 @@ public class DungeonSummaryUI : MonoBehaviour
         if (itemsGridContainer == null) return;
 
         ProgressionManager pm = ProgressionManager.Instance;
-        bool hasProtection = pm != null && (pm.HasBlessing(BlessingType.KeepLootOnDefeat) || pm.IsStarterProtectionActive());
+        bool hasProtection = ProgressionManager.LastDefeatKeepLootTriggered ||
+                             (pm != null && (pm.HasBlessing(BlessingType.KeepLootOnDefeat) || pm.IsStarterProtectionActive()));
         bool isUnprotectedDefeat = currentResult == ExpeditionResult.Defeat && !hasProtection;
 
         if (isUnprotectedDefeat)

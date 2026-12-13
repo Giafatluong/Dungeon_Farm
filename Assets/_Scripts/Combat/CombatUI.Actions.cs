@@ -213,7 +213,12 @@ public partial class CombatUI
                 txt.text = $"ĂN [3]\n<size=11><color=#FFD700>Ăn ({eatCost})</color></size>";
             }
         }
-        if (endTurnButton != null) endTurnButton.interactable = allowEndTurn;
+        if (endTurnButton != null)
+        {
+            endTurnButton.interactable = allowEndTurn;
+            var txt = GetButtonLabel(endTurnButton, ref _cachedEndTurnOwner, ref _cachedEndTurnLabel);
+            if (txt != null) txt.text = "KẾT THÚC LƯỢT [Space]";
+        }
     }
 
     private Button _cachedAttackOwner, _cachedDefendOwner, _cachedEatOwner, _cachedEndTurnOwner;

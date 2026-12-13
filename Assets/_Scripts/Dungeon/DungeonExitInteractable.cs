@@ -40,7 +40,7 @@ public class DungeonExitInteractable : MonoBehaviour, IPointerClickHandler, IPoi
     [SerializeField] private TextMeshProUGUI promptHintText;
     [SerializeField] private Button promptClickButton;
 
-    private Vector3 baseWorldPosition = new Vector3(2.0f, -0.06f, 0f);
+    private Vector3 baseWorldPosition = new Vector3(2.0f, -0.5625f, 0f);
     private Camera mainCam;
 
     public static DungeonExitInteractable EnsureInstance()
@@ -241,21 +241,6 @@ public class DungeonExitInteractable : MonoBehaviour, IPointerClickHandler, IPoi
 
         EnsureVisualComponents();
 
-        // Position Portal at Position_1 or center of stage
-        Transform pos1 = GameObject.Find("Position_1")?.transform;
-        if (pos1 != null)
-        {
-            baseWorldPosition = pos1.position;
-        }
-        else
-        {
-            baseWorldPosition = new Vector3(2.0f, -0.06f, 0f);
-        }
-
-        transform.position = baseWorldPosition;
-        transform.localScale = Vector3.one;
-        gameObject.SetActive(true);
-
         if (exitRenderer != null)
         {
             exitRenderer.enabled = true;
@@ -266,6 +251,16 @@ public class DungeonExitInteractable : MonoBehaviour, IPointerClickHandler, IPoi
             exitRenderer.color = Color.white;
             exitRenderer.sortingOrder = 20;
         }
+
+        // Ground the exit monolith cleanly on GroundSurfaceY at Position_1 X
+        Transform pos1 = GameObject.Find("Position_1")?.transform;
+        float targetX = pos1 != null ? pos1.position.x : 2.0f;
+        baseWorldPosition = DungeonUIAssetHelper.GetGroundedStationPosition(exitRenderer, targetX);
+
+        transform.position = baseWorldPosition;
+        transform.localScale = Vector3.one;
+        DungeonUIAssetHelper.AlignStationCollider(boxCollider, exitRenderer, 2.8f, 3.6f);
+        gameObject.SetActive(true);
 
         if (promptCanvas != null)
         {
@@ -328,8 +323,11 @@ public class DungeonExitInteractable : MonoBehaviour, IPointerClickHandler, IPoi
         Vector2 mouseWorld = new Vector2(mouseWorld3D.x, mouseWorld3D.y);
 
         bool overCollider = boxCollider != null && boxCollider.OverlapPoint(mouseWorld);
+        Camera promptCam = (promptCanvas != null && promptCanvas.renderMode != RenderMode.ScreenSpaceOverlay)
+            ? promptCanvas.worldCamera
+            : null;
         bool overPrompt = promptPanelRect != null && promptCanvas != null && promptCanvas.gameObject.activeInHierarchy &&
-                          RectTransformUtility.RectangleContainsScreenPoint(promptPanelRect, mousePos, null);
+                          RectTransformUtility.RectangleContainsScreenPoint(promptPanelRect, mousePos, promptCam);
 
         // Update hover state dynamically
         isHovered = overCollider || overPrompt;
@@ -362,9 +360,8 @@ public class DungeonExitInteractable : MonoBehaviour, IPointerClickHandler, IPoi
 
     private void AnimateVisuals()
     {
-        // 1. Subtle mystical float & pulse
-        float bob = Mathf.Sin(Time.time * 2.5f) * 0.05f;
-        transform.position = new Vector3(baseWorldPosition.x, baseWorldPosition.y + bob, baseWorldPosition.z);
+        // Keep the teleport monolith planted firmly on the dungeon floor
+        transform.position = baseWorldPosition;
 
         Vector3 targetScale = isHovered ? new Vector3(1.12f, 1.12f, 1f) : Vector3.one;
         transform.localScale = Vector3.Lerp(transform.localScale, targetScale, Time.deltaTime * 12f);
@@ -384,23 +381,9 @@ public class DungeonExitInteractable : MonoBehaviour, IPointerClickHandler, IPoi
             }
         }
 
-        // 2. Position floating prompt above the portal in screen space
-        if (promptPanelRect != null && promptCanvas != null)
-        {
-            if (mainCam == null) mainCam = Camera.main;
-            if (mainCam != null)
-            {
-                Vector3 worldPromptPos = transform.position + new Vector3(0f, 2.7f, 0f);
-                Vector3 screenPos = mainCam.WorldToScreenPoint(worldPromptPos);
-
-                if (screenPos.z >= 0f)
-                {
-                    float scale = promptCanvas.scaleFactor > 0f ? promptCanvas.scaleFactor : 1f;
-                    float promptBob = Mathf.Sin(Time.time * 4f) * 4f;
-                    promptPanelRect.anchoredPosition = new Vector2(screenPos.x / scale, (screenPos.y + promptBob) / scale);
-                }
-            }
-        }
+        // Position floating prompt above the portal's top bounds in screen space
+        if (mainCam == null) mainCam = Camera.main;
+        DungeonUIAssetHelper.UpdateWorldPromptPosition(promptPanelRect, promptCanvas, mainCam, exitRenderer, baseWorldPosition, 2.7f);
     }
 
     #region Unity EventSystem Interfaces

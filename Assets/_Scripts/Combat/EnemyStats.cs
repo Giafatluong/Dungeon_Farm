@@ -327,7 +327,7 @@ public class EnemyStats : MonoBehaviour
         activeBuffs.Add(newBuff);
     }
 
-    public void ReduceTurnBuffDuration()
+    public void ReduceTurnBuffDuration(bool skipPositiveBuffs = false)
     {
         for (int i = activeBuffs.Count - 1; i >= 0; i--)
         {
@@ -338,6 +338,9 @@ public class EnemyStats : MonoBehaviour
             }
 
             if (activeBuffs[i].buffDurationType != FoodData.BuffDurationType.Turn) continue;
+            if (skipPositiveBuffs && activeBuffs[i].buffValue > 0 && (activeBuffs[i].buff == null || !activeBuffs[i].buff.IsDebuff))
+                continue;
+
             activeBuffs[i].remainingDuration--;
             if (activeBuffs[i].remainingDuration <= 0)
                 activeBuffs.RemoveAt(i);

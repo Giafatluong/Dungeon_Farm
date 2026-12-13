@@ -315,6 +315,11 @@ public partial class StatueUI : MonoBehaviour
         if (statuePanel != null)
         {
             statuePanel.SetActive(true);
+            Transform windowT = statuePanel.transform.Find("Window");
+            if (windowT != null && !windowT.gameObject.activeSelf)
+            {
+                windowT.gameObject.SetActive(true);
+            }
             statuePanel.transform.SetAsLastSibling();
         }
 

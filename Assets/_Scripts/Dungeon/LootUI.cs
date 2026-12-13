@@ -116,8 +116,23 @@ public class LootUI : MonoBehaviour
         if (IsOpen && Input.GetKeyDown(KeyCode.Escape))
         {
             UIEscapeManager.ConsumeEscape();
-            OnContinueClicked();
+            OnLootAllClicked();
+            if (!HasAnyRemainingLoot())
+            {
+                Close();
+            }
         }
+    }
+
+    private bool HasAnyRemainingLoot()
+    {
+        if (lootContainer == null || lootContainer.itemSlots == null) return false;
+        for (int i = 0; i < lootContainer.itemSlots.Length; i++)
+        {
+            var s = lootContainer.itemSlots[i];
+            if (s != null && s.itemData != null && s.amount > 0) return true;
+        }
+        return false;
     }
 
     private Canvas GetCanvas()
@@ -263,9 +278,20 @@ public class LootUI : MonoBehaviour
         backpackContainer = playerBackpack;
         onLootClosed = onClose;
 
-        // Calculate required loot slots (round up to multiple of 6 for full rows)
-        int rawLootCount = incomingLoot != null ? incomingLoot.Count : 0;
-        int lootCapacity = Mathf.Max(6, Mathf.CeilToInt(Mathf.Max(1, rawLootCount) / 6f) * 6);
+        // Calculate required loot slots accurately (accounting for non-stackable multi-drops)
+        int requiredSlots = 0;
+        if (incomingLoot != null)
+        {
+            for (int i = 0; i < incomingLoot.Count; i++)
+            {
+                var slot = incomingLoot[i];
+                if (slot != null && slot.itemData != null && slot.amount > 0)
+                {
+                    requiredSlots += slot.itemData.isStackable ? 1 : slot.amount;
+                }
+            }
+        }
+        int lootCapacity = Mathf.Max(6, Mathf.CeilToInt(Mathf.Max(1, requiredSlots) / 6f) * 6);
 
         if (lootContainer != null)
         {
@@ -319,14 +345,15 @@ public class LootUI : MonoBehaviour
             if (hintText != null)
             {
                 hintText.text = "Kéo thả vật phẩm vào Ba Lô, hoặc bấm [NHẶT HẾT] để thu thập tất cả.";
-                hintText.color = new Color(0.9f, 0.95f, 1f);
+                hintText.color = new Color(0.22f, 0.12f, 0.04f);
             }
         }
         else
         {
             if (hintText != null)
             {
-                hintText.text = "<color=#68D391>Không có vật phẩm mới. Bạn có thể sắp xếp ba lô hoặc bấm [TIẾP TỤC].</color>";
+                hintText.color = Color.white;
+                hintText.text = "<color=#166534>Không có vật phẩm mới. Bạn có thể sắp xếp ba lô hoặc bấm [TIẾP TỤC].</color>";
             }
         }
 
@@ -436,14 +463,30 @@ public class LootUI : MonoBehaviour
                 if (slot == null || slot.itemData == null || slot.amount <= 0)
                     continue;
 
-                bool canTake = backpackContainer.CanAddItem(slot.itemData, slot.amount);
-
-                if (canTake)
+                if (backpackContainer.CanAddItem(slot.itemData, slot.amount))
                 {
                     backpackContainer.AddItem(slot.itemData, slot.amount);
                     itemsLooted += slot.amount;
                     slot.itemData = null;
                     slot.amount = 0;
+                }
+                else if (!slot.itemData.isStackable && slot.amount > 1)
+                {
+                    while (slot.amount > 0 && backpackContainer.CanAddItem(slot.itemData, 1))
+                    {
+                        backpackContainer.AddItem(slot.itemData, 1);
+                        itemsLooted++;
+                        slot.amount--;
+                    }
+                    if (slot.amount <= 0)
+                    {
+                        slot.itemData = null;
+                        slot.amount = 0;
+                    }
+                    else
+                    {
+                        hasLootLeft = true;
+                    }
                 }
                 else
                 {
@@ -470,16 +513,17 @@ public class LootUI : MonoBehaviour
             if (hintText != null)
             {
                 hintText.text = "Ba lô đã đầy! Hãy dọn chỗ trống hoặc kéo thả đổi vị trí.";
-                hintText.color = new Color(1f, 0.6f, 0.3f);
+                hintText.color = new Color(0.60f, 0.20f, 0.07f);
             }
         }
         else
         {
             if (hintText != null)
             {
+                hintText.color = Color.white;
                 hintText.text = itemsLooted > 0
-                    ? $"<color=#68D391>Successfully collected {itemsLooted} items into Backpack! Click [CONTINUE] to advance.</color>"
-                    : "<color=#68D391>All loot collected. Click [CONTINUE] to advance!</color>";
+                    ? $"<color=#166534>Đã thu thập {itemsLooted} vật phẩm vào Ba Lô! Bấm [TIẾP TỤC] để đi tiếp.</color>"
+                    : "<color=#166534>Đã thu thập hết vật phẩm. Bấm [TIẾP TỤC] để đi tiếp!</color>";
             }
         }
     }
@@ -556,7 +600,7 @@ public class LootUI : MonoBehaviour
                 Image padImg = padBtn.GetComponent<Image>();
                 if (padImg != null)
                 {
-                    padImg.color = new Color(0.12f, 0.15f, 0.22f, 0.45f);
+                    padImg.color = new Color(0.72f, 0.64f, 0.54f, 0.55f);
                 }
                 Button b = padBtn.GetComponent<Button>();
                 if (b != null) b.interactable = false;
@@ -628,13 +672,13 @@ public class LootUI : MonoBehaviour
             if (lootAllBtnImg != null)
             {
                 lootAllBtnImg.color = hasLoot
-                    ? new Color(0.85f, 0.65f, 0.15f, 1f)
-                    : new Color(0.40f, 0.32f, 0.18f, 0.65f);
+                    ? Color.white
+                    : new Color(0.60f, 0.56f, 0.54f, 0.85f);
             }
             if (lootAllTxt != null)
             {
                 lootAllTxt.text = "NHẶT HẾT";
-                lootAllTxt.color = hasLoot ? Color.white : new Color(0.7f, 0.7f, 0.7f);
+                lootAllTxt.color = hasLoot ? Color.white : new Color(0.78f, 0.75f, 0.72f, 0.9f);
             }
         }
 
@@ -642,11 +686,12 @@ public class LootUI : MonoBehaviour
         {
             if (contBtnImg != null)
             {
-                contBtnImg.color = new Color(0.18f, 0.48f, 0.28f, 1f);
+                contBtnImg.color = Color.white;
             }
             if (contTxt != null)
             {
                 contTxt.text = "TIẾP TỤC [->]";
+                contTxt.color = Color.white;
             }
         }
     }

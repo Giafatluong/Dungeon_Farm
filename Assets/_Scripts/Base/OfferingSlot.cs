@@ -120,16 +120,25 @@ public class OfferingSlot : MonoBehaviour, IDropHandler, IPointerClickHandler, I
             }
         }
 
+        bool isLightSlot = slotBackground != null && slotBackground.sprite != null &&
+            (slotBackground.sprite.name.StartsWith("UI_Slot") || slotBackground.sprite.name.StartsWith("Comp_"));
+
         if (countText != null)
         {
+            countText.color = isLightSlot ? new Color(0.22f, 0.10f, 0.03f, 1f) : new Color(0.95f, 0.92f, 0.86f, 1f);
             if (isCompleted)
             {
-                countText.text = $"<color=#55FF88>{requiredAmount}/{requiredAmount}</color>";
+                countText.text = isLightSlot
+                    ? $"<color=#166534><b>{requiredAmount}/{requiredAmount}</b></color>"
+                    : $"<color=#55FF88>{requiredAmount}/{requiredAmount}</color>";
             }
             else
             {
-                string curColor = currentContributed > 0 ? "#FFD700" : "#CCCCCC";
-                countText.text = $"<color={curColor}>{currentContributed}</color>/{requiredAmount}";
+                string curColor = currentContributed > 0
+                    ? (isLightSlot ? "#B45309" : "#FFD700")
+                    : (isLightSlot ? "#381A08" : "#FFFFFF");
+                string sepReqColor = isLightSlot ? "#381A08" : "#D6D0C4";
+                countText.text = $"<color={curColor}><b>{currentContributed}</b></color><color={sepReqColor}>/{requiredAmount}</color>";
             }
         }
 
@@ -157,17 +166,18 @@ public class OfferingSlot : MonoBehaviour, IDropHandler, IPointerClickHandler, I
     {
         if (slotBackground != null)
         {
-            bool usesGotySlot = slotBackground.sprite != null && slotBackground.sprite.name.StartsWith("Comp_");
+            bool usesGotySlot = slotBackground.sprite != null &&
+                (slotBackground.sprite.name.StartsWith("UI_Slot") || slotBackground.sprite.name.StartsWith("Comp_"));
             if (usesGotySlot)
             {
                 if (isCompleted)
-                    slotBackground.color = new Color(0.76f, 1f, 0.80f, 1f);
+                    slotBackground.color = new Color(0.84f, 1f, 0.86f, 1f);
                 else if (isHovered)
-                    slotBackground.color = new Color(1f, 0.96f, 0.82f, 1f);
+                    slotBackground.color = new Color(1f, 0.96f, 0.80f, 1f);
                 else if (currentContributed > 0)
-                    slotBackground.color = new Color(1f, 0.95f, 0.78f, 1f);
+                    slotBackground.color = new Color(1f, 0.95f, 0.82f, 1f);
                 else if (requiredItem != null && requiredItem.isRare)
-                    slotBackground.color = new Color(1f, 0.90f, 0.74f, 1f);
+                    slotBackground.color = new Color(1f, 0.92f, 0.78f, 1f);
                 else
                     slotBackground.color = Color.white;
             }

@@ -27,7 +27,12 @@ public partial class CombatUI
             defeatPanel.SetActive(true);
             if (defeatText != null)
             {
-                defeatText.text = "THẤT BẠI TRONG CHIẾN ĐẤU!\n\nBạn đã bị đánh gục trong hầm ngục.\nChiến lợi phẩm thu thập trong chuyến thám hiểm này đã bị rơi mất.";
+                ProgressionManager pm = ProgressionManager.Instance;
+                bool isProtected = ProgressionManager.LastDefeatKeepLootTriggered ||
+                                   (pm != null && (pm.HasBlessing(BlessingType.KeepLootOnDefeat) || pm.IsStarterProtectionActive()));
+                defeatText.text = isProtected
+                    ? "THẤT BẠI TRONG CHIẾN ĐẤU!\n\nBạn đã bị đánh gục trong hầm ngục.\nNhờ Phước Lành / Bảo Hộ Tân Thủ, toàn bộ vật phẩm trong ba lô vẫn được giữ nguyên."
+                    : "THẤT BẠI TRONG CHIẾN ĐẤU!\n\nBạn đã bị đánh gục trong hầm ngục.\nChiến lợi phẩm thu thập trong chuyến thám hiểm này đã bị rơi mất.";
             }
         }
     }

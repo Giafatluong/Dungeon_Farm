@@ -6,19 +6,18 @@ using TMPro;
 
 /// <summary>
 /// Universal high-visibility UI component for buttons and interactive controls:
-/// - Distinct, bold glowing golden outline (3px) on hover.
-/// - Surface illumination (warm golden glow / brightness boost on hover, tactile press dim on click).
-/// - Smooth tactile scale feedback (1.025x hover, 0.975x click, using unscaledDeltaTime for pause safety).
-/// - Text highlight on hover.
-/// - Automatically auto-attaches to all UI Buttons across all scenes and canvases.
+/// - Crisp golden outline on hover (and genuine keyboard navigation, never stuck after mouse clicks).
+/// - Luminance-aware text & surface illumination on hover, solid tactile press feedback, and readable disabled state.
+/// - Automatic runtime tracking of Selectable.IsInteractable() and external color updates.
+/// - Smooth tactile scale feedback using unscaledDeltaTime for pause safety.
 /// </summary>
 [DisallowMultipleComponent]
 public class UIButtonHoverGlow : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerDownHandler, IPointerUpHandler, ISelectHandler, IDeselectHandler
 {
     [Header("Outline Configuration")]
     [SerializeField] private Outline outline;
-    [SerializeField] private Color hoverOutlineColor = new Color(1.0f, 0.95f, 0.42f, 1.0f); // Brilliant sunlight gold
-    [SerializeField] private Vector2 outlineDistance = new Vector2(3f, -3f);
+    [SerializeField] private Color hoverOutlineColor = new Color(1.0f, 0.90f, 0.35f, 0.95f);
+    [SerializeField] private Vector2 outlineDistance = new Vector2(2f, -2f);
 
     [Header("Scale Animation")]
     [SerializeField] private bool enableScaleEffect = true;
@@ -28,21 +27,31 @@ public class UIButtonHoverGlow : MonoBehaviour, IPointerEnterHandler, IPointerEx
 
     [Header("Text Configuration")]
     [SerializeField] private TextMeshProUGUI buttonText;
-    [SerializeField] private Color hoverTextColor = new Color(1.0f, 0.95f, 0.50f, 1.0f); // Sunlight gold text
+    [SerializeField] private Color hoverTextColor = new Color(1.0f, 0.95f, 0.50f, 1.0f);
 
     private Selectable selectable;
+    private Graphic buttonGraphic;
     private Image buttonImage;
     private Color originalColor = Color.white;
     private bool hasOriginalColor = false;
     private Color originalTextColor = Color.white;
     private bool hasOriginalTextColor = false;
 
+    private Color lastAppliedGraphicColor;
+    private bool hasAppliedGraphicColor = false;
+    private Color lastAppliedTextColor;
+    private bool hasAppliedTextColor = false;
+
     private Vector3 defaultScale = Vector3.one;
     private Vector3 targetScale = Vector3.one;
+    private bool hasDefaultScale = false;
 
     private bool isHovered = false;
     private bool isPressed = false;
     private bool isSelected = false;
+    private bool pointerDownOnSelf = false;
+    private bool lastInteractable = true;
+    private bool isAnimatingScale = false;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void AutoRegisterSceneButtons()
@@ -74,10 +83,8 @@ public class UIButtonHoverGlow : MonoBehaviour, IPointerEnterHandler, IPointerEx
     /// </summary>
     public static UIButtonHoverGlow Ensure(Button btn)
     {
-        if (btn == null) return null;
-        // Inventory slots have specialized state handling in InventoryButton
+        if (btn == null || !btn.enabled) return null;
         if (btn.GetComponent<InventoryButton>() != null) return null;
-        // Skip layout/container GameObjects with an unused graphicless Button component
         if (btn.GetComponent<Graphic>() == null && btn.targetGraphic == null) return null;
 
         UIButtonHoverGlow glow = btn.GetComponent<UIButtonHoverGlow>();
@@ -94,25 +101,42 @@ public class UIButtonHoverGlow : MonoBehaviour, IPointerEnterHandler, IPointerEx
 
     private void Awake()
     {
-        defaultScale = transform.localScale;
-        targetScale = defaultScale;
+        CaptureDefaultScale();
         Initialize();
+    }
+
+    private void CaptureDefaultScale()
+    {
+        if (hasDefaultScale) return;
+        defaultScale = transform.localScale.sqrMagnitude < 0.0001f ? Vector3.one : transform.localScale;
+        targetScale = defaultScale;
+        hasDefaultScale = true;
     }
 
     public void Initialize()
     {
-        selectable = GetComponent<Selectable>();
-        buttonImage = GetComponent<Image>();
+        CaptureDefaultScale();
 
-        if (buttonImage != null && !hasOriginalColor)
+        selectable = GetComponent<Selectable>();
+        if (selectable is Behaviour selBehaviour && !selBehaviour.enabled)
         {
-            originalColor = buttonImage.color;
+            enabled = false;
+            return;
+        }
+        buttonGraphic = (selectable != null && selectable.targetGraphic != null)
+            ? selectable.targetGraphic
+            : GetComponent<Graphic>();
+        buttonImage = buttonGraphic as Image;
+
+        if (buttonGraphic != null && !hasOriginalColor)
+        {
+            originalColor = buttonGraphic.color;
             hasOriginalColor = true;
         }
 
         if (buttonText == null)
         {
-            buttonText = GetComponentInChildren<TextMeshProUGUI>(true);
+            buttonText = ResolveButtonLabel();
         }
         if (buttonText != null && !hasOriginalTextColor)
         {
@@ -122,51 +146,88 @@ public class UIButtonHoverGlow : MonoBehaviour, IPointerEnterHandler, IPointerEx
 
         if (selectable != null)
         {
-            // Disable SpriteSwap and ColorTint transitions so Unity UI doesn't fight our custom hover
             selectable.transition = Selectable.Transition.None;
             selectable.spriteState = default;
         }
 
         if (buttonImage != null)
         {
-            // Disable preserveAspect to prevent aspect-ratio squashing inside fixed frames
             buttonImage.preserveAspect = false;
         }
 
-        // Guarantee an Outline component is always present
-        if (outline == null)
+        if (outline == null && buttonGraphic != null)
         {
-            outline = GetComponent<Outline>();
+            outline = buttonGraphic.GetComponent<Outline>();
             if (outline == null)
             {
-                outline = gameObject.AddComponent<Outline>();
+                outline = buttonGraphic.gameObject.AddComponent<Outline>();
             }
         }
 
         if (outline != null)
         {
-            outline.effectDistance = outlineDistance;
+            outline.effectDistance = GetClampedOutlineDistance();
             outline.useGraphicAlpha = true;
             outline.enabled = false;
         }
 
-        if (defaultScale == Vector3.zero) defaultScale = Vector3.one;
-        targetScale = defaultScale;
-
+        lastInteractable = IsButtonInteractable();
         UpdateVisual();
+    }
+
+    private TextMeshProUGUI ResolveButtonLabel()
+    {
+        Transform named = transform.Find("Text")
+            ?? transform.Find("Text (TMP)")
+            ?? transform.Find("Label")
+            ?? transform.Find("Title");
+        if (named != null)
+        {
+            TextMeshProUGUI namedTmp = named.GetComponent<TextMeshProUGUI>();
+            if (namedTmp != null) return namedTmp;
+        }
+
+        TextMeshProUGUI[] tmps = GetComponentsInChildren<TextMeshProUGUI>(true);
+        if (tmps != null && tmps.Length == 1)
+        {
+            return tmps[0];
+        }
+        return null;
+    }
+
+    private Vector2 GetClampedOutlineDistance()
+    {
+        return new Vector2(
+            Mathf.Clamp(outlineDistance.x, -2f, 2f),
+            Mathf.Clamp(outlineDistance.y, -2f, 2f)
+        );
+    }
+
+    private bool IsButtonInteractable()
+    {
+        return selectable == null || selectable.IsInteractable();
     }
 
     private void OnEnable()
     {
+        CaptureDefaultScale();
         isHovered = false;
         isPressed = false;
         isSelected = false;
+        pointerDownOnSelf = false;
+        isAnimatingScale = false;
         targetScale = defaultScale;
         transform.localScale = defaultScale;
 
-        if (buttonImage != null && !hasOriginalColor)
+        if (selectable == null || buttonGraphic == null)
         {
-            originalColor = buttonImage.color;
+            Initialize();
+            return;
+        }
+
+        if (buttonGraphic != null && !hasOriginalColor)
+        {
+            originalColor = buttonGraphic.color;
             hasOriginalColor = true;
         }
         if (buttonText != null && !hasOriginalTextColor)
@@ -175,6 +236,7 @@ public class UIButtonHoverGlow : MonoBehaviour, IPointerEnterHandler, IPointerEx
             hasOriginalTextColor = true;
         }
 
+        lastInteractable = IsButtonInteractable();
         UpdateVisual();
     }
 
@@ -183,29 +245,57 @@ public class UIButtonHoverGlow : MonoBehaviour, IPointerEnterHandler, IPointerEx
         isHovered = false;
         isPressed = false;
         isSelected = false;
+        pointerDownOnSelf = false;
+        isAnimatingScale = false;
         targetScale = defaultScale;
         transform.localScale = defaultScale;
 
         if (outline != null) outline.enabled = false;
-        if (buttonImage != null && hasOriginalColor)
+        if (buttonGraphic != null && hasOriginalColor)
         {
-            buttonImage.color = originalColor;
+            buttonGraphic.color = originalColor;
+            lastAppliedGraphicColor = originalColor;
+            hasAppliedGraphicColor = true;
         }
         if (buttonText != null && hasOriginalTextColor)
         {
             buttonText.color = originalTextColor;
+            lastAppliedTextColor = originalTextColor;
+            hasAppliedTextColor = true;
         }
     }
 
-    private bool isAnimatingScale = true;
-
     private void Update()
     {
+        bool needsVisualRefresh = SyncExternalBaseColors();
+
+        bool currentInteractable = IsButtonInteractable();
+        if (currentInteractable != lastInteractable)
+        {
+            lastInteractable = currentInteractable;
+            if (!currentInteractable)
+            {
+                isPressed = false;
+                isSelected = false;
+                pointerDownOnSelf = false;
+            }
+            isAnimatingScale = true;
+            needsVisualRefresh = true;
+        }
+
+        if (needsVisualRefresh)
+        {
+            UpdateVisual();
+        }
+
         if (!enableScaleEffect || !isAnimatingScale) return;
 
-        targetScale = isPressed 
-            ? (defaultScale * pressScale) 
-            : ((isHovered || isSelected) ? (defaultScale * hoverScale) : defaultScale);
+        bool interactable = lastInteractable;
+        bool active = interactable && (isHovered || isSelected);
+
+        targetScale = (interactable && isPressed)
+            ? (defaultScale * pressScale)
+            : (active ? (defaultScale * hoverScale) : defaultScale);
 
         if (transform.localScale != targetScale)
         {
@@ -222,27 +312,60 @@ public class UIButtonHoverGlow : MonoBehaviour, IPointerEnterHandler, IPointerEx
         }
     }
 
+    private bool SyncExternalBaseColors()
+    {
+        bool changed = false;
+        if (buttonGraphic != null && hasAppliedGraphicColor && !ColorsApproximatelyEqual(buttonGraphic.color, lastAppliedGraphicColor))
+        {
+            originalColor = buttonGraphic.color;
+            hasOriginalColor = true;
+            changed = true;
+        }
+        if (buttonText != null && hasAppliedTextColor && !ColorsApproximatelyEqual(buttonText.color, lastAppliedTextColor))
+        {
+            originalTextColor = buttonText.color;
+            hasOriginalTextColor = true;
+            changed = true;
+        }
+        return changed;
+    }
+
+    private static bool ColorsApproximatelyEqual(Color a, Color b)
+    {
+        return Mathf.Abs(a.r - b.r) < 0.004f
+            && Mathf.Abs(a.g - b.g) < 0.004f
+            && Mathf.Abs(a.b - b.b) < 0.004f
+            && Mathf.Abs(a.a - b.a) < 0.004f;
+    }
+
     public void OnPointerEnter(PointerEventData eventData)
     {
-        if (selectable != null && !selectable.interactable) return;
         isHovered = true;
         isAnimatingScale = true;
         UpdateVisual();
-        AudioManager.Instance?.PlayUIHover();
+        if (IsButtonInteractable())
+        {
+            AudioManager.Instance?.PlayUIHover();
+        }
     }
 
     public void OnPointerExit(PointerEventData eventData)
     {
         isHovered = false;
         isPressed = false;
+        pointerDownOnSelf = false;
         isAnimatingScale = true;
         UpdateVisual();
     }
 
     public void OnPointerDown(PointerEventData eventData)
     {
-        if (selectable != null && !selectable.interactable) return;
+        if (eventData != null && eventData.button != PointerEventData.InputButton.Left) return;
+        if (!IsButtonInteractable()) return;
+
+        pointerDownOnSelf = true;
         isPressed = true;
+        isSelected = false;
         isAnimatingScale = true;
         UpdateVisual();
         AudioManager.Instance?.PlayUIClick();
@@ -250,13 +373,30 @@ public class UIButtonHoverGlow : MonoBehaviour, IPointerEnterHandler, IPointerEx
 
     public void OnPointerUp(PointerEventData eventData)
     {
+        if (eventData != null && eventData.button != PointerEventData.InputButton.Left) return;
+
         isPressed = false;
+        isSelected = false;
+        pointerDownOnSelf = false;
         isAnimatingScale = true;
         UpdateVisual();
+
+        if (EventSystem.current != null && EventSystem.current.currentSelectedGameObject == gameObject)
+        {
+            EventSystem.current.SetSelectedGameObject(null);
+        }
     }
 
     public void OnSelect(BaseEventData eventData)
     {
+        // Ignore Unity's automatic selection on pointer click so buttons don't stay stuck glowing after mouse-up
+        if (pointerDownOnSelf || Input.GetMouseButton(0) || Input.GetMouseButtonUp(0))
+        {
+            isSelected = false;
+            return;
+        }
+        if (!IsButtonInteractable()) return;
+
         isSelected = true;
         isAnimatingScale = true;
         UpdateVisual();
@@ -271,6 +411,7 @@ public class UIButtonHoverGlow : MonoBehaviour, IPointerEnterHandler, IPointerEx
 
     public void SetOriginalColor(Color color)
     {
+        if (buttonGraphic == null) Initialize();
         originalColor = color;
         hasOriginalColor = true;
         UpdateVisual();
@@ -287,17 +428,21 @@ public class UIButtonHoverGlow : MonoBehaviour, IPointerEnterHandler, IPointerEx
 
     private void UpdateVisual()
     {
-        bool interactable = selectable == null || selectable.interactable;
-        bool active = (isHovered || isSelected) && interactable;
+        SyncExternalBaseColors();
 
-        // 1. Golden glowing outline
+        bool interactable = IsButtonInteractable();
+        lastInteractable = interactable;
+
+        bool active = interactable && (isHovered || isSelected);
+        bool pressed = interactable && isPressed;
+
         if (outline != null)
         {
             if (active)
             {
                 outline.enabled = true;
                 outline.effectColor = hoverOutlineColor;
-                outline.effectDistance = outlineDistance;
+                outline.effectDistance = GetClampedOutlineDistance();
             }
             else
             {
@@ -305,56 +450,90 @@ public class UIButtonHoverGlow : MonoBehaviour, IPointerEnterHandler, IPointerEx
             }
         }
 
-        // 2. Surface illumination
-        if (buttonImage != null && hasOriginalColor)
+        if (buttonGraphic != null && hasOriginalColor)
         {
+            Color targetImgColor;
             if (!interactable)
             {
-                buttonImage.color = originalColor * 0.6f;
+                targetImgColor = new Color(
+                    originalColor.r * 0.68f,
+                    originalColor.g * 0.68f,
+                    originalColor.b * 0.68f,
+                    originalColor.a * 0.88f
+                );
             }
-            else if (isPressed)
+            else if (pressed)
             {
-                // Tactile feedback on click
-                buttonImage.color = originalColor * 0.82f;
+                targetImgColor = new Color(
+                    originalColor.r * 0.78f,
+                    originalColor.g * 0.78f,
+                    originalColor.b * 0.78f,
+                    originalColor.a
+                );
             }
             else if (active)
             {
-                // Surface illumination on hover
-                if (originalColor.r >= 0.85f && originalColor.g >= 0.85f && originalColor.b >= 0.85f)
+                if (originalColor.r >= 0.92f && originalColor.g >= 0.92f && originalColor.b >= 0.92f)
                 {
-                    // For white / pre-rendered button frames: warm golden illumination
-                    buttonImage.color = new Color(1.0f, 0.94f, 0.72f, originalColor.a);
+                    targetImgColor = new Color(1.0f, 0.97f, 0.88f, originalColor.a);
                 }
                 else
                 {
-                    buttonImage.color = Color.Lerp(originalColor, new Color(1.0f, 0.96f, 0.80f, 1.0f), 0.35f);
+                    targetImgColor = Color.Lerp(originalColor, Color.white, 0.28f);
+                    targetImgColor.a = originalColor.a;
                 }
             }
             else
             {
-                buttonImage.color = originalColor;
+                targetImgColor = originalColor;
             }
+
+            buttonGraphic.color = targetImgColor;
+            lastAppliedGraphicColor = targetImgColor;
+            hasAppliedGraphicColor = true;
         }
 
-        // 3. Text color highlight
         if (buttonText != null && hasOriginalTextColor)
         {
+            float lum = 0.299f * originalTextColor.r + 0.587f * originalTextColor.g + 0.114f * originalTextColor.b;
+            bool isLightText = lum >= 0.45f;
+
+            Color targetTextColor;
             if (!interactable)
             {
-                buttonText.color = originalTextColor * 0.6f;
+                targetTextColor = isLightText
+                    ? new Color(originalTextColor.r * 0.72f, originalTextColor.g * 0.72f, originalTextColor.b * 0.72f, originalTextColor.a * 0.78f)
+                    : Color.Lerp(originalTextColor, new Color(0.48f, 0.43f, 0.38f, originalTextColor.a), 0.5f);
+                if (!isLightText) targetTextColor.a = originalTextColor.a * 0.80f;
             }
-            else if (isPressed)
+            else if (pressed)
             {
-                buttonText.color = originalTextColor * 0.85f;
+                targetTextColor = new Color(
+                    originalTextColor.r * 0.88f,
+                    originalTextColor.g * 0.88f,
+                    originalTextColor.b * 0.88f,
+                    originalTextColor.a
+                );
             }
             else if (active)
             {
-                buttonText.color = hoverTextColor;
+                targetTextColor = isLightText
+                    ? new Color(hoverTextColor.r, hoverTextColor.g, hoverTextColor.b, originalTextColor.a)
+                    : new Color(
+                        Mathf.Max(0.10f, originalTextColor.r * 0.65f),
+                        Mathf.Max(0.04f, originalTextColor.g * 0.65f),
+                        Mathf.Max(0.01f, originalTextColor.b * 0.65f),
+                        originalTextColor.a
+                    );
             }
             else
             {
-                buttonText.color = originalTextColor;
+                targetTextColor = originalTextColor;
             }
+
+            buttonText.color = targetTextColor;
+            lastAppliedTextColor = targetTextColor;
+            hasAppliedTextColor = true;
         }
     }
 }

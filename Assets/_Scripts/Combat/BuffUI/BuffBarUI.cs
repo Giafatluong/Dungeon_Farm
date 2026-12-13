@@ -24,6 +24,7 @@ public class BuffBarUI : MonoBehaviour
     public EnemyStats trackedEnemy;
 
     private int lastBuffHash = -9999;
+    private Vector3 lastParentLossyScale = new Vector3(-999f, -999f, -999f);
 
     private void Awake()
     {
@@ -33,6 +34,7 @@ public class BuffBarUI : MonoBehaviour
 
     private void OnEnable()
     {
+        lastParentLossyScale = new Vector3(-999f, -999f, -999f);
         AdjustScaleToParent();
     }
 
@@ -45,6 +47,12 @@ public class BuffBarUI : MonoBehaviour
         if (transform.parent != null)
         {
             Vector3 parentLossy = transform.parent.lossyScale;
+            if ((parentLossy - lastParentLossyScale).sqrMagnitude < 0.00000001f)
+            {
+                return;
+            }
+            lastParentLossyScale = parentLossy;
+
             float px = Mathf.Abs(parentLossy.x);
             float py = Mathf.Abs(parentLossy.y);
 

@@ -6,16 +6,28 @@ using TMPro;
 public partial class CampUI
 {
     #region Food Modal Population
+    private readonly Stack<GameObject> _pooledCampRows = new();
+    private readonly List<ItemSlot> _campFoodSlotsBuffer = new(16);
+
+    private void RecycleCampCards(List<GameObject> activeList)
+    {
+        for (int i = 0; i < activeList.Count; i++)
+        {
+            GameObject go = activeList[i];
+            if (go != null)
+            {
+                go.SetActive(false);
+                _pooledCampRows.Push(go);
+            }
+        }
+        activeList.Clear();
+    }
 
     public void PopulateFoodModal()
     {
         if (foodListContainer == null) return;
 
-        for (int i = 0; i < activeFoodCards.Count; i++)
-        {
-            if (activeFoodCards[i] != null) Destroy(activeFoodCards[i]);
-        }
-        activeFoodCards.Clear();
+        RecycleCampCards(activeFoodCards);
 
         ItemContainer inventory = camp != null ? camp.itemContainer : (playerStats != null ? playerStats.itemContainer : null);
         if (inventory == null)
@@ -39,7 +51,7 @@ public partial class CampUI
             return;
         }
 
-        List<ItemSlot> foodSlots = new List<ItemSlot>();
+        _campFoodSlotsBuffer.Clear();
         for (int i = 0; i < inventory.itemSlots.Length; i++)
         {
             ItemSlot slot = inventory.itemSlots[i];
@@ -49,12 +61,12 @@ public partial class CampUI
                     slot.itemData.itemType == ItemData.ItemType.Food || 
                     slot.itemData.itemType == ItemData.ItemType.Produce)
                 {
-                    foodSlots.Add(slot);
+                    _campFoodSlotsBuffer.Add(slot);
                 }
             }
         }
 
-        if (foodSlots.Count == 0)
+        if (_campFoodSlotsBuffer.Count == 0)
         {
             if (noFoodText != null)
             {
@@ -66,16 +78,20 @@ public partial class CampUI
 
         if (noFoodText != null) noFoodText.gameObject.SetActive(false);
 
-        for (int i = 0; i < foodSlots.Count; i++)
+        for (int i = 0; i < _campFoodSlotsBuffer.Count; i++)
         {
-            ItemSlot slot = foodSlots[i];
+            ItemSlot slot = _campFoodSlotsBuffer[i];
             ItemData food = slot.itemData;
             int count = slot.amount;
 
             GameObject cardGO = CreateFoodCard(food, count);
             if (cardGO != null)
             {
-                cardGO.transform.SetParent(foodListContainer, false);
+                if (cardGO.transform.parent != foodListContainer)
+                {
+                    cardGO.transform.SetParent(foodListContainer, false);
+                }
+                cardGO.transform.SetAsLastSibling();
                 activeFoodCards.Add(cardGO);
             }
         }
@@ -94,7 +110,11 @@ public partial class CampUI
         }
         else
         {
-            labelStr = $"<b>{food.itemName}</b> x{count}\n<size=11><color=#FF6B6B><b>+6 Máu</b></color> | <color=#FFD043><b>+15 Độ No</b></color> <color=#94A3B8>(Ăn Thô)</color></size>";
+            bool hasRawVitality = ProgressionManager.Instance != null && ProgressionManager.Instance.HasBlessing(BlessingType.RawVitality);
+            int hp = hasRawVitality ? 12 : 6;
+            int hunger = hasRawVitality ? 20 : 15;
+            string tag = hasRawVitality ? "<color=#86EFAC><b>(Sức Sống Tươi Nguyên)</b></color>" : "<color=#94A3B8>(Ăn Thô)</color>";
+            labelStr = $"<b>{food.itemName}</b> x{count}\n<size=11><color=#FF6B6B><b>+{hp} Máu</b></color> | <color=#FFD043><b>+{hunger} Độ No</b></color> {tag}</size>";
         }
 
         bool hasBuffs = food is FoodData buffFood && buffFood.foodBuff != null && buffFood.foodBuff.Length > 0;
@@ -126,11 +146,7 @@ public partial class CampUI
     {
         if (recipeListContainer == null) return;
 
-        for (int i = 0; i < activeRecipeCards.Count; i++)
-        {
-            if (activeRecipeCards[i] != null) Destroy(activeRecipeCards[i]);
-        }
-        activeRecipeCards.Clear();
+        RecycleCampCards(activeRecipeCards);
 
         List<RecipeData> recipes = CookingManager.Instance != null
             ? CookingManager.Instance.GetUnlockedRecipes()
@@ -221,7 +237,20 @@ public partial class CampUI
         if (templateTrans == null) return null;
         templateTrans.gameObject.SetActive(false);
 
-        GameObject row = Instantiate(templateTrans.gameObject);
+        GameObject row = null;
+        while (_pooledCampRows.Count > 0)
+        {
+            GameObject candidate = _pooledCampRows.Pop();
+            if (candidate != null)
+            {
+                row = candidate;
+                break;
+            }
+        }
+        if (row == null)
+        {
+            row = Instantiate(templateTrans.gameObject);
+        }
         row.name = rowName;
         row.SetActive(true);
 
@@ -285,7 +314,7 @@ public partial class CampUI
             }
         }
 
-        Transform btnTrans = row.transform.Find("ActionBtn") ?? row.transform.Find(btnName);
+        Transform btnTrans = row.transform.Find("ActionBtn") ?? row.transform.Find(btnName) ?? row.transform.Find("EatBtn") ?? row.transform.Find("CookBtn");
         if (btnTrans != null)
         {
             btnTrans.name = btnName;

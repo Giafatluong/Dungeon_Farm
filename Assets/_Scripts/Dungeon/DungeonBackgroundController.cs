@@ -75,6 +75,8 @@ public class DungeonBackgroundController : MonoBehaviour
     [Tooltip("Y position of the top walking surface (where player and enemies stand).")]
     [SerializeField] private float groundSurfaceY = -0.5625f;
 
+    public float GroundSurfaceY => groundSurfaceY;
+
     [SerializeField]
     private ParallaxLayer groundLayer = new ParallaxLayer
     {
@@ -370,33 +372,35 @@ public class DungeonBackgroundController : MonoBehaviour
             groundShadowColor = new Color(0.14f, 0.06f, 0.05f, 1f)
         });
 
-        // Floor 5 Theme: Frost Catacombs (E1 - Frozen Glacial Stone)
+        // Floor 5 Theme: Frost Catacombs (E5 - Native Frost Catacomb Art)
         AddThemeIfMissing(new BackgroundTheme
         {
             floorNumber = 5,
             themeName = "Frost Catacombs",
-            backgroundSprite = LoadEnvironmentSprite("E1_BackgroundLayer"),
-            midgroundSprite = LoadEnvironmentSprite("E1_MidLayer"),
-            foregroundSprite = LoadEnvironmentSprite("E1_FrontLayer"),
-            backgroundColor = new Color(0.65f, 0.88f, 1.0f, 1f),
-            midgroundColor = new Color(0.78f, 0.92f, 1.0f, 1f),
-            foregroundColor = new Color(0.85f, 0.95f, 1.0f, 1f),
+            backgroundSprite = LoadEnvironmentSprite("E5_BackgroundLayer"),
+            midgroundSprite = LoadEnvironmentSprite("E5_MidLayer"),
+            foregroundSprite = LoadEnvironmentSprite("E5_FrontLayer"),
+            customGroundSprite = LoadEnvironmentSprite("DungeonGround_Floor5"),
+            backgroundColor = Color.white,
+            midgroundColor = Color.white,
+            foregroundColor = Color.white,
             groundHighlightColor = new Color(0.60f, 0.85f, 0.98f, 1f),
             groundBaseColor = new Color(0.18f, 0.28f, 0.38f, 1f),
             groundShadowColor = new Color(0.08f, 0.12f, 0.18f, 1f)
         });
 
-        // Floor 6 Theme: Toxic Spore Hollow (E2 - Toxic Emerald Gloom)
+        // Floor 6 Theme: Toxic Spore Hollow (E6 - Native Toxic Mushroom Hollow Art)
         AddThemeIfMissing(new BackgroundTheme
         {
             floorNumber = 6,
             themeName = "Toxic Spore Hollow",
-            backgroundSprite = LoadEnvironmentSprite("E2_BackgroundLayer"),
-            midgroundSprite = LoadEnvironmentSprite("E2_MidLayer"),
-            foregroundSprite = LoadEnvironmentSprite("E2_FrontLayer"),
-            backgroundColor = new Color(0.55f, 0.95f, 0.65f, 1f),
-            midgroundColor = new Color(0.75f, 1.0f, 0.75f, 1f),
-            foregroundColor = new Color(0.70f, 0.95f, 0.70f, 1f),
+            backgroundSprite = LoadEnvironmentSprite("E6_BackgroundLayer"),
+            midgroundSprite = LoadEnvironmentSprite("E6_MidLayer"),
+            foregroundSprite = LoadEnvironmentSprite("E6_FrontLayer"),
+            customGroundSprite = LoadEnvironmentSprite("DungeonGround_Floor6"),
+            backgroundColor = Color.white,
+            midgroundColor = Color.white,
+            foregroundColor = Color.white,
             groundHighlightColor = new Color(0.40f, 0.85f, 0.45f, 1f),
             groundBaseColor = new Color(0.14f, 0.30f, 0.16f, 1f),
             groundShadowColor = new Color(0.06f, 0.14f, 0.07f, 1f)
@@ -418,49 +422,52 @@ public class DungeonBackgroundController : MonoBehaviour
             groundShadowColor = new Color(0.14f, 0.04f, 0.05f, 1f)
         });
 
-        // Floor 8 Theme: Ruins of the Void (E1 - Twilight Violet Marble)
+        // Floor 8 Theme: Ruins of the Void (E8 - Native Twilight Violet Ruins Art)
         AddThemeIfMissing(new BackgroundTheme
         {
             floorNumber = 8,
             themeName = "Ruins of the Void",
-            backgroundSprite = LoadEnvironmentSprite("E1_BackgroundLayer"),
-            midgroundSprite = LoadEnvironmentSprite("E1_MidLayer"),
-            foregroundSprite = LoadEnvironmentSprite("E1_FrontLayer"),
-            backgroundColor = new Color(0.75f, 0.60f, 0.95f, 1f),
-            midgroundColor = new Color(0.85f, 0.75f, 1.0f, 1f),
-            foregroundColor = new Color(0.80f, 0.70f, 0.95f, 1f),
+            backgroundSprite = LoadEnvironmentSprite("E8_BackgroundLayer"),
+            midgroundSprite = LoadEnvironmentSprite("E8_MidLayer"),
+            foregroundSprite = LoadEnvironmentSprite("E8_FrontLayer"),
+            customGroundSprite = LoadEnvironmentSprite("DungeonGround_Floor8"),
+            backgroundColor = Color.white,
+            midgroundColor = Color.white,
+            foregroundColor = Color.white,
             groundHighlightColor = new Color(0.68f, 0.48f, 0.90f, 1f),
             groundBaseColor = new Color(0.24f, 0.16f, 0.34f, 1f),
             groundShadowColor = new Color(0.10f, 0.06f, 0.15f, 1f)
         });
 
-        // Floor 9 Theme: Abyssal Depths (E2 - Deep Subterranean Trench)
+        // Floor 9 Theme: Abyssal Depths (E9 - Native Abyssal Crystal Trench Art)
         AddThemeIfMissing(new BackgroundTheme
         {
             floorNumber = 9,
             themeName = "Abyssal Depths",
-            backgroundSprite = LoadEnvironmentSprite("E2_BackgroundLayer"),
-            midgroundSprite = LoadEnvironmentSprite("E2_MidLayer"),
-            foregroundSprite = LoadEnvironmentSprite("E2_FrontLayer"),
-            backgroundColor = new Color(0.40f, 0.60f, 0.85f, 1f),
-            midgroundColor = new Color(0.50f, 0.75f, 0.95f, 1f),
-            foregroundColor = new Color(0.45f, 0.65f, 0.85f, 1f),
+            backgroundSprite = LoadEnvironmentSprite("E9_BackgroundLayer"),
+            midgroundSprite = LoadEnvironmentSprite("E9_MidLayer"),
+            foregroundSprite = LoadEnvironmentSprite("E9_FrontLayer"),
+            customGroundSprite = LoadEnvironmentSprite("DungeonGround_Floor9"),
+            backgroundColor = Color.white,
+            midgroundColor = Color.white,
+            foregroundColor = Color.white,
             groundHighlightColor = new Color(0.35f, 0.60f, 0.80f, 1f),
             groundBaseColor = new Color(0.12f, 0.20f, 0.30f, 1f),
             groundShadowColor = new Color(0.05f, 0.08f, 0.14f, 1f)
         });
 
-        // Floor 10 Theme: The Eternal Throne (E3 - Royal Obsidian & Radiant Gold)
+        // Floor 10 Theme: The Eternal Throne (E10 - Native Eternal Throne Cathedral Art)
         AddThemeIfMissing(new BackgroundTheme
         {
             floorNumber = 10,
             themeName = "The Eternal Throne",
-            backgroundSprite = LoadEnvironmentSprite("E3_BackgroundLayer"),
-            midgroundSprite = LoadEnvironmentSprite("E3_MidLayer"),
-            foregroundSprite = LoadEnvironmentSprite("E3_FrontLayer"),
-            backgroundColor = new Color(1.0f, 0.88f, 0.45f, 1f),
-            midgroundColor = new Color(1.0f, 0.92f, 0.65f, 1f),
-            foregroundColor = new Color(1.0f, 0.85f, 0.55f, 1f),
+            backgroundSprite = LoadEnvironmentSprite("E10_BackgroundLayer"),
+            midgroundSprite = LoadEnvironmentSprite("E10_MidLayer"),
+            foregroundSprite = LoadEnvironmentSprite("E10_FrontLayer"),
+            customGroundSprite = LoadEnvironmentSprite("DungeonGround_Floor10"),
+            backgroundColor = Color.white,
+            midgroundColor = Color.white,
+            foregroundColor = Color.white,
             groundHighlightColor = new Color(1.0f, 0.82f, 0.30f, 1f),
             groundBaseColor = new Color(0.28f, 0.22f, 0.14f, 1f),
             groundShadowColor = new Color(0.12f, 0.09f, 0.05f, 1f)
@@ -790,47 +797,66 @@ public class DungeonBackgroundController : MonoBehaviour
             camLeftWorld = targetCamera.transform.position.x - camHalfWidth;
         }
 
-        foreach (ParallaxLayer layer in allLayers)
+        for (int l = 0; l < allLayers.Count; l++)
         {
+            ParallaxLayer layer = allLayers[l];
             if (layer.segments == null || layer.segments.Count == 0) continue;
 
             float stepX = Mathf.Max(0.1f, layer.segmentWidth - overlapAmount);
             float layerMove = distance * layer.speedMultiplier;
-
-            // 1. Shift all segments to the left
-            for (int i = 0; i < layer.segments.Count; i++)
-            {
-                SpriteRenderer sr = layer.segments[i];
-                if (sr == null) continue;
-
-                Vector3 pos = sr.transform.localPosition;
-                pos.x -= layerMove;
-                sr.transform.localPosition = pos;
-            }
+            int segCount = layer.segments.Count;
 
             // Determine left threshold in layer.container's local coordinate space
             float camLeftInLayer = camLeftWorld;
             if (layer.container != null)
             {
-                camLeftInLayer = layer.container.transform.InverseTransformPoint(new Vector3(camLeftWorld, 0f, 0f)).x;
+                Transform ct = layer.container.transform;
+                Vector3 cPos = ct.position;
+                Vector3 cScale = ct.lossyScale;
+                if (Mathf.Abs(cPos.x) > 0.0001f || Mathf.Abs(cScale.x - 1f) > 0.0001f)
+                {
+                    camLeftInLayer = ct.InverseTransformPoint(new Vector3(camLeftWorld, 0f, 0f)).x;
+                }
             }
 
-            // Left threshold: when segment right edge has completely cleared camera view with safety margin
             float leftThreshold = camLeftInLayer - 1.0f;
+            float halfSegWidth = layer.segmentWidth * 0.5f;
+            float maxRightX = float.MinValue;
 
-            // 2. Wrap leftmost segments to the right
-            while (layer.segments.Count > 1 && layer.segments[0] != null &&
-                   (layer.segments[0].transform.localPosition.x + layer.segmentWidth * 0.5f) < leftThreshold)
+            // 1. Shift all segments to the left and track current rightmost X in one pass
+            for (int i = 0; i < segCount; i++)
             {
-                SpriteRenderer leftmost = layer.segments[0];
-                SpriteRenderer rightmost = layer.segments[layer.segments.Count - 1];
+                SpriteRenderer sr = layer.segments[i];
+                if (sr == null) continue;
 
-                Vector3 newPos = leftmost.transform.localPosition;
-                newPos.x = rightmost.transform.localPosition.x + stepX;
-                leftmost.transform.localPosition = newPos;
+                Transform tr = sr.transform;
+                Vector3 pos = tr.localPosition;
+                pos.x -= layerMove;
+                tr.localPosition = pos;
 
-                layer.segments.RemoveAt(0);
-                layer.segments.Add(leftmost);
+                if (pos.x > maxRightX)
+                {
+                    maxRightX = pos.x;
+                }
+            }
+
+            // 2. Wrap any segment whose right edge cleared leftThreshold without List.RemoveAt(0) array shifting
+            if (segCount > 1 && maxRightX > float.MinValue)
+            {
+                for (int i = 0; i < segCount; i++)
+                {
+                    SpriteRenderer sr = layer.segments[i];
+                    if (sr == null) continue;
+
+                    Transform tr = sr.transform;
+                    Vector3 pos = tr.localPosition;
+                    if (pos.x + halfSegWidth < leftThreshold)
+                    {
+                        maxRightX += stepX;
+                        pos.x = maxRightX;
+                        tr.localPosition = pos;
+                    }
+                }
             }
         }
     }

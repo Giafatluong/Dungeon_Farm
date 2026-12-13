@@ -49,6 +49,10 @@ public partial class CombatUI
         {
             if (Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.Escape))
             {
+                if (Input.GetKeyDown(KeyCode.Escape))
+                {
+                    UIEscapeManager.ConsumeEscape();
+                }
                 OnReturnToBaseAfterDefeatClicked();
                 return;
             }

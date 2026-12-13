@@ -84,7 +84,7 @@ public class CombatManager : MonoBehaviour
     {
         BattleSpeed = Mathf.Clamp(speed, 1.0f, 2.0f);
         PlayerPrefs.SetFloat("Combat_BattleSpeed", BattleSpeed);
-        PlayerPrefs.Save();
+        GameSaveManager.RequestDeferredPrefsFlush();
         if (Instance != null && Instance.isCombatActive && !Instance.isPreparingCombat && Time.timeScale > 0f)
         {
             Time.timeScale = BattleSpeed;
@@ -258,7 +258,10 @@ public class CombatManager : MonoBehaviour
         preparationTimeRemaining = 0f;
         isPreparingCombat = false;
         isCombatActive = true;
-        Time.timeScale = BattleSpeed;
+        if (MainMenuUI.Instance == null || !MainMenuUI.Instance.IsOpen)
+        {
+            Time.timeScale = BattleSpeed;
+        }
 
         OnCombatStarted?.Invoke();
         LogMessage("Trận chiến bắt đầu!");
@@ -383,10 +386,10 @@ public class CombatManager : MonoBehaviour
             yield break;
         }
 
-        // Reduce enemy turn buffs (not reduced on the same turn it was cast)
-        if (enemy != null && actionTaken != EnemyData.EnemyIntent.Buff)
+        // Reduce enemy turn buffs (skip newly applied positive self-buff on the turn it was cast, but always tick debuffs)
+        if (enemy != null && enemy.currentHealth > 0)
         {
-            enemy.ReduceTurnBuffDuration();
+            enemy.ReduceTurnBuffDuration(skipPositiveBuffs: actionTaken == EnemyData.EnemyIntent.Buff);
         }
 
         if (turnManager != null)
@@ -647,18 +650,6 @@ public class CombatManager : MonoBehaviour
         EnemyStats target = currentActingEnemy != null && currentActingEnemy.currentHealth > 0
             ? currentActingEnemy
             : null;
-
-        if (target == null)
-        {
-            for (int i = 0; i < enemies.Length; i++)
-            {
-                if (enemies[i] != null && enemies[i].currentHealth > 0)
-                {
-                    target = enemies[i];
-                    break;
-                }
-            }
-        }
 
         if (target != null)
         {

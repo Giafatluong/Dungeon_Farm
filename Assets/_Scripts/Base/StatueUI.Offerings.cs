@@ -9,8 +9,10 @@ public partial class StatueUI
     {
         if (offering == null) return;
 
-        bool alreadyDone = offering.completed ||
-            (ProgressionManager.Instance != null && ProgressionManager.Instance.IsOfferingCompleted(offering.offeringKey));
+        bool alreadyDone = ProgressionManager.Instance != null
+            ? ProgressionManager.Instance.IsOfferingCompleted(offering.offeringKey)
+            : offering.completed;
+        offering.completed = alreadyDone;
 
         if (alreadyDone)
         {
@@ -90,7 +92,8 @@ public partial class StatueUI
             return;
         }
 
-        bool isDone = offering.completed || ProgressionManager.Instance.IsOfferingCompleted(offering.offeringKey);
+        bool isDone = ProgressionManager.Instance.IsOfferingCompleted(offering.offeringKey);
+        offering.completed = isDone;
         if (isDone)
         {
             SetFeedback("<color=#88FF88>Cột mốc dâng lễ này đã hoàn thành!</color>");
@@ -165,6 +168,8 @@ public partial class StatueUI
         }
     }
 
+    private readonly Dictionary<Offering, GameObject> _cachedOfferingCards = new();
+
     private void BuildOfferingsList(bool resetScroll = false)
     {
         if (offeringsContainer == null || currentOfferings == null) return;
@@ -174,16 +179,18 @@ public partial class StatueUI
         Transform cardTemplate = offeringsContainer.Find("OfferingCardTemplate");
         if (cardTemplate != null) cardTemplate.gameObject.SetActive(false);
 
-        List<GameObject> toDestroy = new List<GameObject>();
+        // Hide any uncached non-template children cleanly without Destroy churn
         foreach (Transform child in offeringsContainer)
         {
-            if (child == cardTemplate) continue;
-            toDestroy.Add(child.gameObject);
+            if (child == null || child == cardTemplate) continue;
+            child.gameObject.SetActive(false);
         }
-        for (int i = 0; i < toDestroy.Count; i++) { toDestroy[i].transform.SetParent(null); Destroy(toDestroy[i]); }
 
-        // Sort by Category then Milestone Tier
-        currentOfferings.RemoveAll(o => o == null);
+        // Sort by Category then Milestone Tier (zero-alloc backward null prune)
+        for (int i = currentOfferings.Count - 1; i >= 0; i--)
+        {
+            if (currentOfferings[i] == null) currentOfferings.RemoveAt(i);
+        }
         currentOfferings.Sort((a, b) =>
         {
             if (a == null && b == null) return 0;
@@ -194,7 +201,6 @@ public partial class StatueUI
         });
 
         // 1. Navigation Category Tabs (Tấn Công (ATK), Phòng Thủ (DEF), Tốc Độ (SPD), Sinh Mệnh (HP))
-        // Place sticky category tabs in OfferingsColumn (outside ScrollRect content) so they stay fixed when scrolling
         ScrollRect sr = offeringsContainer.GetComponentInParent<ScrollRect>();
         Transform columnTransform = sr != null && sr.transform.parent != null ? sr.transform.parent : offeringsContainer.parent;
         EnsureStickyHeaderAndScrollLayout(columnTransform, sr);
@@ -210,10 +216,13 @@ public partial class StatueUI
             _ => Offering.RewardStat.ATK
         };
 
-        var filtered = currentOfferings.FindAll(o => o.rewardStat == filterStat);
-        for (int i = 0; i < filtered.Count; i++)
+        for (int i = 0; i < currentOfferings.Count; i++)
         {
-            CreateOfferingCard(filtered[i], offeringsContainer);
+            Offering off = currentOfferings[i];
+            if (off != null && off.rewardStat == filterStat)
+            {
+                CreateOfferingCard(off, offeringsContainer);
+            }
         }
 
         if (offeringsContainer is RectTransform contentRT)
@@ -221,19 +230,8 @@ public partial class StatueUI
             LayoutRebuilder.ForceRebuildLayoutImmediate(contentRT);
         }
 
-        MaskableGraphic[] graphics = offeringsContainer.GetComponentsInChildren<MaskableGraphic>(false);
-        for (int i = 0; i < graphics.Length; i++)
-        {
-            if (graphics[i] != null)
-            {
-                graphics[i].maskable = true;
-                graphics[i].RecalculateClipping();
-            }
-        }
-
         if (resetScroll && sr != null)
         {
-            Canvas.ForceUpdateCanvases();
             sr.verticalNormalizedPosition = 1f;
         }
     }
@@ -308,7 +306,17 @@ public partial class StatueUI
         GameObject btnGO = btnTrans.gameObject;
         bool isSelected = currentViewCategory == category;
         Image img = btnGO.GetComponent<Image>();
-        
+        if (img != null)
+        {
+            Sprite tabSpr = DungeonUIAssetHelper.FindSprite(isSelected ? "Tab_Active" : "Tab_Inactive");
+            if (tabSpr != null)
+            {
+                img.sprite = tabSpr;
+                img.type = Image.Type.Sliced;
+                img.pixelsPerUnitMultiplier = 1f;
+                img.color = Color.white;
+            }
+        }
 
         Button btn = btnGO.GetComponent<Button>();
         if (btn != null)
@@ -334,7 +342,7 @@ public partial class StatueUI
             tmp.overflowMode = TextOverflowModes.Ellipsis;
             tmp.alignment = TextAlignmentOptions.Center;
             tmp.text = label;
-            tmp.color = isSelected ? new Color(1f, 0.92f, 0.55f) : new Color(0.84f, 0.80f, 0.78f);
+            tmp.color = isSelected ? new Color(0.24f, 0.12f, 0.05f, 1f) : new Color(0.87f, 0.82f, 0.72f, 1f);
         }
     }
 
@@ -343,12 +351,25 @@ public partial class StatueUI
         Transform cardTemplate = parent.Find("OfferingCardTemplate");
         if (cardTemplate == null) return;
 
-        bool isDone = off.completed ||
-            (ProgressionManager.Instance != null && ProgressionManager.Instance.IsOfferingCompleted(off.offeringKey));
+        bool isDone = ProgressionManager.Instance != null
+            ? ProgressionManager.Instance.IsOfferingCompleted(off.offeringKey)
+            : off.completed;
+        off.completed = isDone;
         bool isUnlocked = off.IsUnlocked();
 
-        GameObject cardGO = Instantiate(cardTemplate.gameObject, parent, false);
-        cardGO.name = $"Card_{off.offeringKey}";
+        bool isNewCard = false;
+        if (!_cachedOfferingCards.TryGetValue(off, out GameObject cardGO) || cardGO == null)
+        {
+            cardGO = Instantiate(cardTemplate.gameObject, parent, false);
+            cardGO.name = $"Card_{off.offeringKey}";
+            _cachedOfferingCards[off] = cardGO;
+            isNewCard = true;
+        }
+        else if (cardGO.transform.parent != parent)
+        {
+            cardGO.transform.SetParent(parent, false);
+        }
+        cardGO.transform.SetAsLastSibling();
         cardGO.SetActive(true);
 
         Image cardBg = cardGO.GetComponent<Image>();
@@ -395,7 +416,7 @@ public partial class StatueUI
                     if (isDone)
                         titleTMP.color = new Color(0.50f, 1f, 0.65f);
                     else if (!isUnlocked)
-                        titleTMP.color = new Color(0.68f, 0.66f, 0.70f);
+                        titleTMP.color = new Color(0.88f, 0.84f, 0.76f);
                     else
                         titleTMP.color = new Color(1f, 0.88f, 0.51f);
                 }
@@ -448,14 +469,28 @@ public partial class StatueUI
             else if (!isUnlocked && lockTrans != null)
             {
                 Image lockBg = lockTrans.GetComponent<Image>();
-                if (lockBg != null) lockBg.color = new Color(0.35f, 0.15f, 0.15f, 0.95f);
+                if (lockBg != null)
+                {
+                    Sprite disSpr = DungeonUIAssetHelper.FindSprite("Btn_Wood_Disabled");
+                    if (disSpr != null)
+                    {
+                        lockBg.sprite = disSpr;
+                        lockBg.type = Image.Type.Sliced;
+                        lockBg.pixelsPerUnitMultiplier = 1f;
+                        lockBg.color = Color.white;
+                    }
+                    else
+                    {
+                        lockBg.color = new Color(0.35f, 0.15f, 0.15f, 0.95f);
+                    }
+                }
 
                 TextMeshProUGUI lockTMP = lockTrans.GetComponentInChildren<TextMeshProUGUI>(true);
                 if (lockTMP != null)
                 {
                     
                     lockTMP.text = off.tier == 5 ? "[CẦN BOSS 1]" : (off.tier == 10 ? "[CẦN BOSS TỐI THƯỢNG]" : "[CHƯA MỞ KHÓA]");
-                    lockTMP.color = new Color(1f, 0.65f, 0.65f);
+                    lockTMP.color = new Color(1f, 0.84f, 0.80f);
                 }
             }
             else if (btnTrans != null)
@@ -498,7 +533,34 @@ public partial class StatueUI
                 ItemRequirement req = off.requiredItems[r];
                 if (req.item == null) continue;
 
-                CreateOfferingSlot(off, r, req, reqsRowTrans, reqSlotTemplate);
+                Transform existingSlot = !isNewCard ? reqsRowTrans.Find($"ReqSlot_{r}") : null;
+                if (existingSlot != null)
+                {
+                    existingSlot.gameObject.SetActive(true);
+                    OfferingSlot slotComp = existingSlot.GetComponent<OfferingSlot>();
+                    if (slotComp != null)
+                    {
+                        slotComp.Setup(off, r, req);
+                        activeOfferingSlots.Add(slotComp);
+                    }
+                }
+                else
+                {
+                    CreateOfferingSlot(off, r, req, reqsRowTrans, reqSlotTemplate);
+                }
+            }
+        }
+
+        if (isNewCard)
+        {
+            MaskableGraphic[] graphics = cardGO.GetComponentsInChildren<MaskableGraphic>(true);
+            for (int i = 0; i < graphics.Length; i++)
+            {
+                if (graphics[i] != null)
+                {
+                    graphics[i].maskable = true;
+                    graphics[i].RecalculateClipping();
+                }
             }
         }
     }
@@ -523,7 +585,7 @@ public partial class StatueUI
         if (checkGO != null)
         {
             TextMeshProUGUI checkTMP = checkGO.GetComponent<TextMeshProUGUI>();
-            
+            if (checkTMP != null) checkTMP.text = "<color=#166534>[V]</color>";
             checkGO.SetActive(false);
         }
 

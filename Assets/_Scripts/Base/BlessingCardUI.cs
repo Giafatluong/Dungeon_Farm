@@ -68,24 +68,12 @@ public class BlessingCardUI : MonoBehaviour, IPointerEnterHandler, IPointerExitH
 
     private System.Action<BlessingType> onSelectCallback;
 
-    // Runtime-constructed glow & active badge elements
-    private static Sprite _outerGlowFrameSprite;
-    private static Sprite _crispBorderSprite;
-    private static Sprite _badgePillSprite;
-
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    private static void ResetStatics()
-    {
-        _outerGlowFrameSprite = null;
-        _crispBorderSprite = null;
-        _badgePillSprite = null;
-    }
-
-    private Image outerGlowImage;
-    private GameObject activeBadgeGO;
-    private Image activeBadgeBg;
-    private Outline activeBadgeOutline;
-    private TextMeshProUGUI activeBadgeText;
+    [Header("Scene-Authored Glow & Active Badge")]
+    [SerializeField] private Image outerGlowImage;
+    [SerializeField] private GameObject activeBadgeGO;
+    [SerializeField] private Image activeBadgeBg;
+    [SerializeField] private Outline activeBadgeOutline;
+    [SerializeField] private TextMeshProUGUI activeBadgeText;
     private Material activeBadgeTextMat;
     private float selectionFlashTimer = 0f;
     private const float SELECTION_FLASH_DURATION = 0.5f;
@@ -120,13 +108,19 @@ public class BlessingCardUI : MonoBehaviour, IPointerEnterHandler, IPointerExitH
 
     private void Update()
     {
-        if (transform.localScale != targetScale)
+        Vector3 curScale = transform.localScale;
+        if ((curScale - targetScale).sqrMagnitude > 0.000004f)
         {
-            transform.localScale = Vector3.Lerp(transform.localScale, targetScale, Time.unscaledDeltaTime * SCALE_SPEED);
-            if (Vector3.Distance(transform.localScale, targetScale) < 0.002f)
+            curScale = Vector3.Lerp(curScale, targetScale, Time.unscaledDeltaTime * SCALE_SPEED);
+            if ((curScale - targetScale).sqrMagnitude <= 0.000004f)
             {
-                transform.localScale = targetScale;
+                curScale = targetScale;
             }
+            transform.localScale = curScale;
+        }
+        else if (!isCurrentActive && !isHovered && selectionFlashTimer <= 0f)
+        {
+            return;
         }
 
         if (selectionFlashTimer > 0f)
@@ -218,8 +212,8 @@ public class BlessingCardUI : MonoBehaviour, IPointerEnterHandler, IPointerExitH
 
         if (cardBackground != null)
         {
-            // If cardBackground does not have a sprite yet, assign matching blessing sprite
-            if (cardBackground.sprite == null)
+            // If cardBackground does not have a custom artwork yet, assign matching blessing sprite
+            if (cardBackground.sprite == null || cardBackground.sprite.name == "Card_RewardBlessing_9Slice")
             {
                 Sprite cardSprite = GetBlessingCardSprite(blessingType);
                 if (cardSprite != null)
@@ -227,6 +221,20 @@ public class BlessingCardUI : MonoBehaviour, IPointerEnterHandler, IPointerExitH
                     cardBackground.sprite = cardSprite;
                 }
             }
+
+            if (titleText == null)
+            {
+                Transform titleTf = transform.Find("TitleText") ?? transform.Find("Title");
+                if (titleTf != null) titleText = titleTf.GetComponent<TextMeshProUGUI>();
+            }
+            if (titleText != null) titleText.gameObject.SetActive(true);
+
+            if (descText == null)
+            {
+                Transform descTf = transform.Find("DescText") ?? transform.Find("Description");
+                if (descTf != null) descText = descTf.GetComponent<TextMeshProUGUI>();
+            }
+            if (descText != null) descText.gameObject.SetActive(true);
 
             cardBackground.type = Image.Type.Simple;
             cardBackground.preserveAspect = false;
@@ -251,141 +259,75 @@ public class BlessingCardUI : MonoBehaviour, IPointerEnterHandler, IPointerExitH
             selectButton.gameObject.SetActive(false);
         }
 
-        // 3. Ensure Outer Glow & Crisp Border Highlight layers
-        Transform outerTr = transform.Find("Card_OuterGlow");
-        if (outerTr == null)
+        // 3. Bind scene-authored Outer Glow & Crisp Border Highlight layers
+        if (outerGlowImage == null)
         {
-            GameObject outerGO = new GameObject("Card_OuterGlow", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
-            outerGO.layer = gameObject.layer;
-            outerGO.transform.SetParent(transform, false);
-            outerTr = outerGO.transform;
+            Transform outerTr = transform.Find("Card_OuterGlow");
+            if (outerTr != null) outerGlowImage = outerTr.GetComponent<Image>();
         }
-        if (outerTr is RectTransform outerRT)
-        {
-            outerRT.anchorMin = Vector2.zero;
-            outerRT.anchorMax = Vector2.one;
-            outerRT.pivot = new Vector2(0.5f, 0.5f);
-            outerRT.offsetMin = new Vector2(-10f, -10f);
-            outerRT.offsetMax = new Vector2(10f, 10f);
-        }
-        outerGlowImage = outerTr.GetComponent<Image>();
         if (outerGlowImage != null)
         {
-            outerGlowImage.sprite = GetOuterGlowFrameSprite();
             outerGlowImage.type = Image.Type.Sliced;
+            outerGlowImage.fillCenter = false;
             outerGlowImage.raycastTarget = false;
         }
 
         Transform borderTr = transform.Find("Card_Border_Highlight");
-        if (borderTr == null)
-        {
-            GameObject borderGO = new GameObject("Card_Border_Highlight", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
-            borderGO.layer = gameObject.layer;
-            borderGO.transform.SetParent(transform, false);
-            borderTr = borderGO.transform;
-        }
-        if (borderTr is RectTransform borderRT)
-        {
-            borderRT.anchorMin = Vector2.zero;
-            borderRT.anchorMax = Vector2.one;
-            borderRT.pivot = new Vector2(0.5f, 0.5f);
-            borderRT.offsetMin = new Vector2(-3f, -3f);
-            borderRT.offsetMax = new Vector2(3f, 3f);
-        }
-        borderTr.SetAsLastSibling();
-        if (borderHighlight == null) borderHighlight = borderTr.GetComponent<Image>();
-        if (borderOutline == null) borderOutline = borderTr.GetComponent<Outline>();
+        if (borderHighlight == null && borderTr != null) borderHighlight = borderTr.GetComponent<Image>();
+        if (borderOutline == null && borderTr != null) borderOutline = borderTr.GetComponent<Outline>();
         if (borderHighlight != null)
         {
-            if (borderHighlight.sprite == null) borderHighlight.sprite = GetCrispBorderSprite();
             borderHighlight.type = Image.Type.Sliced;
+            borderHighlight.fillCenter = false;
             borderHighlight.raycastTarget = false;
         }
 
-        // 4. Ensure floating "★ ĐANG CHỌN ★" badge with glowing text outline
-        Transform badgeTr = transform.Find("Card_ActiveBadge");
-        if (badgeTr == null)
+        // 4. Bind scene-authored "★ ĐANG CHỌN ★" badge
+        Transform badgeTr = activeBadgeGO != null ? activeBadgeGO.transform : transform.Find("Card_ActiveBadge");
+        if (badgeTr != null)
         {
-            GameObject badgeGO = new GameObject("Card_ActiveBadge", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Outline));
-            badgeGO.layer = gameObject.layer;
-            badgeGO.transform.SetParent(transform, false);
-            badgeTr = badgeGO.transform;
+            activeBadgeGO = badgeTr.gameObject;
+            if (activeBadgeBg == null) activeBadgeBg = activeBadgeGO.GetComponent<Image>();
+            if (activeBadgeBg != null) activeBadgeBg.raycastTarget = false;
 
-            GameObject badgeTextGO = new GameObject("BadgeText", typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
-            badgeTextGO.layer = gameObject.layer;
-            badgeTextGO.transform.SetParent(badgeTr, false);
-        }
-        activeBadgeGO = badgeTr.gameObject;
-        badgeTr.SetAsLastSibling();
-        if (badgeTr is RectTransform badgeRT)
-        {
-            badgeRT.anchorMin = new Vector2(0.5f, 1f);
-            badgeRT.anchorMax = new Vector2(0.5f, 1f);
-            badgeRT.pivot = new Vector2(0.5f, 0.5f);
-            badgeRT.anchoredPosition = new Vector2(0f, 2f);
-            badgeRT.sizeDelta = new Vector2(158f, 28f);
-        }
-
-        activeBadgeBg = activeBadgeGO.GetComponent<Image>();
-        if (activeBadgeBg != null)
-        {
-            activeBadgeBg.sprite = GetBadgePillSprite();
-            activeBadgeBg.type = Image.Type.Sliced;
-            activeBadgeBg.color = new Color(0.14f, 0.08f, 0.03f, 0.96f);
-            activeBadgeBg.raycastTarget = false;
-        }
-
-        activeBadgeOutline = activeBadgeGO.GetComponent<Outline>();
-        if (activeBadgeOutline != null)
-        {
-            activeBadgeOutline.effectColor = ColorActiveBorder;
-            activeBadgeOutline.effectDistance = new Vector2(2f, -2f);
-        }
-
-        Transform badgeTextTr = badgeTr.Find("BadgeText");
-        if (badgeTextTr is RectTransform badgeTextRT)
-        {
-            badgeTextRT.anchorMin = Vector2.zero;
-            badgeTextRT.anchorMax = Vector2.one;
-            badgeTextRT.offsetMin = new Vector2(6f, 0f);
-            badgeTextRT.offsetMax = new Vector2(-6f, 0f);
-        }
-        activeBadgeText = badgeTextTr != null ? badgeTextTr.GetComponent<TextMeshProUGUI>() : null;
-        if (activeBadgeText != null)
-        {
-            TMP_FontAsset targetFont = (titleText != null && titleText.font != null)
-                ? titleText.font
-                : (StatueUI.Instance != null ? StatueUI.Instance.GetDefaultFont() : TMP_Settings.defaultFontAsset);
-            if (targetFont != null) activeBadgeText.font = targetFont;
-
-            activeBadgeText.text = "★ ĐANG CHỌN ★";
-            activeBadgeText.fontSize = 13f;
-            activeBadgeText.fontStyle = FontStyles.Bold;
-            activeBadgeText.alignment = TextAlignmentOptions.Center;
-            activeBadgeText.textWrappingMode = TextWrappingModes.NoWrap;
-            activeBadgeText.raycastTarget = false;
-            activeBadgeText.color = new Color(1f, 0.97f, 0.80f, 1f);
-
-            if (activeBadgeTextMat == null && activeBadgeText.fontSharedMaterial != null)
+            if (activeBadgeOutline == null) activeBadgeOutline = activeBadgeGO.GetComponent<Outline>();
+            if (activeBadgeOutline != null)
             {
-                activeBadgeTextMat = new Material(activeBadgeText.fontSharedMaterial);
-                activeBadgeTextMat.hideFlags = HideFlags.HideAndDontSave;
-                activeBadgeTextMat.EnableKeyword(ShaderUtilities.Keyword_Outline);
-                activeBadgeTextMat.EnableKeyword(ShaderUtilities.Keyword_Glow);
-                if (activeBadgeTextMat.HasProperty(ShaderUtilities.ID_OutlineWidth))
-                    activeBadgeTextMat.SetFloat(ShaderUtilities.ID_OutlineWidth, 0.24f);
-                if (activeBadgeTextMat.HasProperty(ShaderUtilities.ID_OutlineColor))
-                    activeBadgeTextMat.SetColor(ShaderUtilities.ID_OutlineColor, new Color(1f, 0.72f, 0.08f, 1f));
-                if (activeBadgeTextMat.HasProperty(ShaderUtilities.ID_GlowColor))
-                    activeBadgeTextMat.SetColor(ShaderUtilities.ID_GlowColor, new Color(1f, 0.85f, 0.20f, 0.9f));
-                if (activeBadgeTextMat.HasProperty(ShaderUtilities.ID_GlowOuter))
-                    activeBadgeTextMat.SetFloat(ShaderUtilities.ID_GlowOuter, 0.45f);
-                if (activeBadgeTextMat.HasProperty(ShaderUtilities.ID_GlowPower))
-                    activeBadgeTextMat.SetFloat(ShaderUtilities.ID_GlowPower, 0.65f);
-                activeBadgeText.fontMaterial = activeBadgeTextMat;
+                activeBadgeOutline.effectColor = ColorActiveBorder;
+                activeBadgeOutline.effectDistance = new Vector2(2f, -2f);
             }
+
+            if (activeBadgeText == null)
+            {
+                Transform badgeTextTr = badgeTr.Find("BadgeText");
+                if (badgeTextTr != null) activeBadgeText = badgeTextTr.GetComponent<TextMeshProUGUI>();
+            }
+            if (activeBadgeText != null)
+            {
+                activeBadgeText.text = "★ ĐANG CHỌN ★";
+                activeBadgeText.raycastTarget = false;
+
+                if (activeBadgeTextMat == null && activeBadgeText.fontSharedMaterial != null)
+                {
+                    activeBadgeTextMat = new Material(activeBadgeText.fontSharedMaterial);
+                    activeBadgeTextMat.hideFlags = HideFlags.HideAndDontSave;
+                    activeBadgeTextMat.EnableKeyword(ShaderUtilities.Keyword_Outline);
+                    activeBadgeTextMat.EnableKeyword(ShaderUtilities.Keyword_Glow);
+                    if (activeBadgeTextMat.HasProperty(ShaderUtilities.ID_OutlineWidth))
+                        activeBadgeTextMat.SetFloat(ShaderUtilities.ID_OutlineWidth, 0.24f);
+                    if (activeBadgeTextMat.HasProperty(ShaderUtilities.ID_OutlineColor))
+                        activeBadgeTextMat.SetColor(ShaderUtilities.ID_OutlineColor, new Color(1f, 0.72f, 0.08f, 1f));
+                    if (activeBadgeTextMat.HasProperty(ShaderUtilities.ID_GlowColor))
+                        activeBadgeTextMat.SetColor(ShaderUtilities.ID_GlowColor, new Color(1f, 0.85f, 0.20f, 0.9f));
+                    if (activeBadgeTextMat.HasProperty(ShaderUtilities.ID_GlowOuter))
+                        activeBadgeTextMat.SetFloat(ShaderUtilities.ID_GlowOuter, 0.45f);
+                    if (activeBadgeTextMat.HasProperty(ShaderUtilities.ID_GlowPower))
+                        activeBadgeTextMat.SetFloat(ShaderUtilities.ID_GlowPower, 0.65f);
+                    activeBadgeText.fontMaterial = activeBadgeTextMat;
+                }
+            }
+            activeBadgeGO.SetActive(false);
         }
-        activeBadgeGO.SetActive(false);
 
         // Card outer outline component on root card image (authored in scene)
         if (cardOutline == null) cardOutline = GetComponent<Outline>();
@@ -563,157 +505,6 @@ public class BlessingCardUI : MonoBehaviour, IPointerEnterHandler, IPointerExitH
         }
     }
 
-    private static Sprite GetOuterGlowFrameSprite()
-    {
-        if (_outerGlowFrameSprite != null) return _outerGlowFrameSprite;
-
-        const int size = 64;
-        Texture2D tex = new Texture2D(size, size, TextureFormat.RGBA32, false)
-        {
-            hideFlags = HideFlags.HideAndDontSave,
-            filterMode = FilterMode.Bilinear,
-            wrapMode = TextureWrapMode.Clamp
-        };
-
-        float half = (size - 1) * 0.5f;
-        const float boxHalf = 22f;
-        const float cornerR = 6f;
-
-        Color32[] pixels = new Color32[size * size];
-        for (int y = 0; y < size; y++)
-        {
-            for (int x = 0; x < size; x++)
-            {
-                float dx = Mathf.Abs(x - half);
-                float dy = Mathf.Abs(y - half);
-                float qx = Mathf.Max(0f, dx - (boxHalf - cornerR));
-                float qy = Mathf.Max(0f, dy - (boxHalf - cornerR));
-                float sdf = Mathf.Sqrt(qx * qx + qy * qy) - cornerR;
-
-                float a = 0f;
-                if (sdf >= 0f && sdf <= 9.5f)
-                {
-                    a = Mathf.Pow(1f - Mathf.Clamp01(sdf / 9.5f), 1.6f);
-                }
-                else if (sdf < 0f && sdf >= -2f)
-                {
-                    a = Mathf.Clamp01(1f + sdf * 0.5f);
-                }
-                pixels[y * size + x] = new Color32(255, 255, 255, (byte)Mathf.RoundToInt(a * 255f));
-            }
-        }
-        tex.SetPixels32(pixels);
-        tex.Apply(false, true);
-
-        _outerGlowFrameSprite = Sprite.Create(
-            tex,
-            new Rect(0f, 0f, size, size),
-            new Vector2(0.5f, 0.5f),
-            100f,
-            0,
-            SpriteMeshType.FullRect,
-            new Vector4(22f, 22f, 22f, 22f)
-        );
-        return _outerGlowFrameSprite;
-    }
-
-    private static Sprite GetCrispBorderSprite()
-    {
-        if (_crispBorderSprite != null) return _crispBorderSprite;
-
-        const int size = 64;
-        Texture2D tex = new Texture2D(size, size, TextureFormat.RGBA32, false)
-        {
-            hideFlags = HideFlags.HideAndDontSave,
-            filterMode = FilterMode.Bilinear,
-            wrapMode = TextureWrapMode.Clamp
-        };
-
-        float half = (size - 1) * 0.5f;
-        const float outerHalf = 30.5f;
-        const float outerR = 7f;
-        const float innerHalf = 26.5f;
-        const float innerR = 5f;
-
-        Color32[] pixels = new Color32[size * size];
-        for (int y = 0; y < size; y++)
-        {
-            for (int x = 0; x < size; x++)
-            {
-                float dx = Mathf.Abs(x - half);
-                float dy = Mathf.Abs(y - half);
-
-                float oqx = Mathf.Max(0f, dx - (outerHalf - outerR));
-                float oqy = Mathf.Max(0f, dy - (outerHalf - outerR));
-                float sdfOuter = Mathf.Sqrt(oqx * oqx + oqy * oqy) - outerR;
-
-                float iqx = Mathf.Max(0f, dx - (innerHalf - innerR));
-                float iqy = Mathf.Max(0f, dy - (innerHalf - innerR));
-                float sdfInner = Mathf.Sqrt(iqx * iqx + iqy * iqy) - innerR;
-
-                float a = Mathf.Clamp01(1f - sdfOuter) * Mathf.Clamp01(sdfInner + 1f);
-                pixels[y * size + x] = new Color32(255, 255, 255, (byte)Mathf.RoundToInt(a * 255f));
-            }
-        }
-        tex.SetPixels32(pixels);
-        tex.Apply(false, true);
-
-        _crispBorderSprite = Sprite.Create(
-            tex,
-            new Rect(0f, 0f, size, size),
-            new Vector2(0.5f, 0.5f),
-            100f,
-            0,
-            SpriteMeshType.FullRect,
-            new Vector4(16f, 16f, 16f, 16f)
-        );
-        return _crispBorderSprite;
-    }
-
-    private static Sprite GetBadgePillSprite()
-    {
-        if (_badgePillSprite != null) return _badgePillSprite;
-
-        const int w = 32;
-        const int h = 16;
-        Texture2D tex = new Texture2D(w, h, TextureFormat.RGBA32, false)
-        {
-            hideFlags = HideFlags.HideAndDontSave,
-            filterMode = FilterMode.Bilinear,
-            wrapMode = TextureWrapMode.Clamp
-        };
-
-        float radius = (h - 1) * 0.5f;
-        float cy = radius;
-        float minCx = radius;
-        float maxCx = (w - 1) - radius;
-
-        Color32[] pixels = new Color32[w * h];
-        for (int y = 0; y < h; y++)
-        {
-            for (int x = 0; x < w; x++)
-            {
-                float cx = Mathf.Clamp(x, minCx, maxCx);
-                float dist = Mathf.Sqrt((x - cx) * (x - cx) + (y - cy) * (y - cy));
-                float a = Mathf.Clamp01(radius - dist + 0.5f);
-                pixels[y * w + x] = new Color32(255, 255, 255, (byte)Mathf.RoundToInt(a * 255f));
-            }
-        }
-        tex.SetPixels32(pixels);
-        tex.Apply(false, true);
-
-        _badgePillSprite = Sprite.Create(
-            tex,
-            new Rect(0f, 0f, w, h),
-            new Vector2(0.5f, 0.5f),
-            100f,
-            0,
-            SpriteMeshType.FullRect,
-            new Vector4(8f, 0f, 8f, 0f)
-        );
-        return _badgePillSprite;
-    }
-
     /// <summary>
     /// Refreshes the visual state of this card based on player's unlock status and active blessing.
     /// </summary>
@@ -733,7 +524,7 @@ public class BlessingCardUI : MonoBehaviour, IPointerEnterHandler, IPointerExitH
         isCurrentActive = isUnlocked && ProgressionManager.Instance != null && ProgressionManager.Instance.activeBlessing == blessingType;
 
         // Ensure full card sprite is applied (never overwrite an already assigned custom card sprite!)
-        if (cardBackground != null && cardBackground.sprite == null)
+        if (cardBackground != null && (cardBackground.sprite == null || cardBackground.sprite.name == "Card_RewardBlessing_9Slice"))
         {
             Sprite sp = GetBlessingCardSprite(blessingType);
             if (sp != null) cardBackground.sprite = sp;
@@ -742,6 +533,7 @@ public class BlessingCardUI : MonoBehaviour, IPointerEnterHandler, IPointerExitH
         // Title text (if element exists)
         if (titleText != null)
         {
+            if (!titleText.gameObject.activeSelf) titleText.gameObject.SetActive(true);
             titleText.text = title;
         }
 
@@ -850,45 +642,5 @@ public class BlessingCardUI : MonoBehaviour, IPointerEnterHandler, IPointerExitH
         }
 
         return null;
-    }
-
-    /// <summary>
-    /// Maps each BlessingType to its corresponding handcrafted Figma GOTY Card Artwork.
-    /// </summary>
-    public static Sprite GetBlessingArtwork(BlessingType type)
-    {
-        string path = type switch
-        {
-            BlessingType.KeepLootOnDefeat => "UI_Cards/Artworks/Art_01_NatureShield",
-            BlessingType.RawVitality      => "UI_Cards/Artworks/Art_02_AncientRoots",
-            BlessingType.SwiftMomentum   => "UI_Cards/Artworks/Art_05_SwiftnessBoots",
-            BlessingType.BastionStrike    => "UI_Cards/Artworks/Art_03_RustedShield_PureInner",
-            BlessingType.BitterDecay      => "UI_Cards/Artworks/Art_03_CursedApple",
-            BlessingType.StarvingFury     => "UI_Cards/Artworks/Art_06_FlamingPumpkin",
-            BlessingType.GluttonousAegis  => "UI_Cards/Artworks/Art_02_ThornPumpkin_PureInner",
-            BlessingType.EndlessFeast     => "UI_Cards/Artworks/Art_04_HarvestBasket",
-            _                             => "UI_Cards/Artworks/Art_01_NatureShield"
-        };
-        return Resources.Load<Sprite>(path);
-    }
-
-    /// <summary>
-    /// Maps each BlessingType to its corresponding Elemental Jewel Crest.
-    /// </summary>
-    public static Sprite GetBlessingGem(BlessingType type)
-    {
-        string path = type switch
-        {
-            BlessingType.KeepLootOnDefeat => "UI_Cards/Gems/Gem_01_Emerald_Nature",
-            BlessingType.RawVitality      => "UI_Cards/Gems/Gem_02_Jade_Earth",
-            BlessingType.SwiftMomentum   => "UI_Cards/Gems/Gem_05_Sapphire_Wind",
-            BlessingType.BastionStrike    => "UI_Cards/Gems/Gem_02_Jade_Earth",
-            BlessingType.BitterDecay      => "UI_Cards/Gems/Gem_03_Amethyst_Void",
-            BlessingType.StarvingFury     => "UI_Cards/Gems/Gem_06_Amber_Fire",
-            BlessingType.GluttonousAegis  => "UI_Cards/Gems/Gem_04_Topaz_Bounty",
-            BlessingType.EndlessFeast     => "UI_Cards/Gems/Gem_04_Topaz_Bounty",
-            _                             => "UI_Cards/Gems/Gem_01_Emerald_Nature"
-        };
-        return Resources.Load<Sprite>(path);
     }
 }

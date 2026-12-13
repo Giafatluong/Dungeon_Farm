@@ -27,7 +27,7 @@ public partial class KitchenUI
         // 3. Strict 4-slot ingredient check
         if (potSlots.Count < MAX_POT_SLOTS)
         {
-            ShowToast($"<color=#FFCC00>Cần đặt đủ {MAX_POT_SLOTS} ô nguyên liệu vào nồi (hiện có: {potSlots.Count}/{MAX_POT_SLOTS} ô) mới có thể nấu!</color>");
+            ShowToast($"<color=#9A3D00>Cần đặt đủ {MAX_POT_SLOTS} ô nguyên liệu vào nồi ({potSlots.Count}/{MAX_POT_SLOTS}) mới nấu được!</color>");
             return;
         }
 
@@ -55,12 +55,12 @@ public partial class KitchenUI
         {
             TutorialManager.Instance?.NotifyDishCooked();
             string dishName = dish != null ? dish.DisplayName : "Món ăn";
-            ShowToast($"Đã nhận món: <color=#88FF88>{dishName}</color> x{amount} vào Balo!");
+            ShowToast($"Đã nhận món: <color=#166534>{dishName}</color> x{amount} vào Balo!");
             RefreshUI();
         }
         else
         {
-            ShowToast($"<color=#FFAA00>{failReason}</color>");
+            ShowToast($"<color=#9A3D00>{failReason}</color>");
         }
     }
 
@@ -69,20 +69,20 @@ public partial class KitchenUI
         RefreshUI();
         if (currentStation != null && currentStation.completedRecipe != null)
         {
-            ShowToast($"Đã nấu xong: <color=#88FF88>{currentStation.completedRecipe.DisplayName}</color>! Nhấp [NHẬN MÓN ĂN] để nhận vào Balo.");
+            ShowToast($"Đã nấu xong: <color=#166534>{currentStation.completedRecipe.DisplayName}</color>! Nhấp [NHẬN MÓN ĂN] để nhận vào Balo.");
         }
         else
         {
-            ShowToast("<color=#FF6666>Nấu thất bại! Các nguyên liệu bị cháy khét thành tro.</color>");
+            ShowToast("<color=#A61C1C>Nấu thất bại! Các nguyên liệu bị cháy khét thành tro.</color>");
         }
     }
 
     private void OnCancelButtonClicked()
     {
-        if (currentStation != null && (currentStation.isCooking || (currentStation.hasCompletedFood && currentStation.completedRecipe.resultFood == null)))
+        if (currentStation != null && (currentStation.isCooking || (currentStation.completedRecipe != null && currentStation.completedRecipe.resultFood == null)))
         {
             currentStation.CancelCooking();
-            ShowToast("<color=#FF8888>Đã tắt bếp và hủy mẻ nấu ăn hiện tại.</color>");
+            ShowToast("<color=#A61C1C>Đã tắt bếp và hủy mẻ nấu ăn hiện tại.</color>");
             RefreshUI();
         }
         else
@@ -97,14 +97,15 @@ public partial class KitchenUI
         if (cookButton == null) return;
         cookButton.interactable = interactable;
         Image img = cookButton.GetComponent<Image>();
+        DungeonUIAssetHelper.ConfigureButtonSpriteStates(
+            cookButton,
+            img,
+            interactable ? "Btn_Parchment_Normal" : "Btn_Parchment_Disabled",
+            "Btn_Parchment_Hover",
+            "Btn_Parchment_Pressed",
+            "Btn_Parchment_Disabled");
         if (img != null)
         {
-            Sprite frameSpr = DungeonUIAssetHelper.GetFrameSprite();
-            if (frameSpr != null)
-            {
-                img.sprite = frameSpr;
-                img.type = Image.Type.Sliced;
-            }
             img.color = tint;
         }
     }
@@ -129,9 +130,9 @@ public partial class KitchenUI
             if (cookButtonText != null)
             {
                 cookButtonText.text = "NHẬN MÓN ĂN";
-                cookButtonText.color = new Color(0.10f, 0.24f, 0.10f, 1f);
+                cookButtonText.color = new Color(0.09f, 0.35f, 0.14f, 1f);
             }
-            ApplyCookButtonVisual(true, new Color(0.52f, 0.86f, 0.48f, 1f));
+            ApplyCookButtonVisual(true, new Color(0.84f, 0.98f, 0.80f, 1f));
             if (cancelPotButton != null)
             {
                 bool hasValidFood = currentStation.completedRecipe != null && currentStation.completedRecipe.resultFood != null;
@@ -162,7 +163,7 @@ public partial class KitchenUI
                 cookButtonText.text = "ĐANG NẤU...";
                 cookButtonText.color = new Color(0.35f, 0.22f, 0.12f, 1f);
             }
-            ApplyCookButtonVisual(false, new Color(0.82f, 0.74f, 0.64f, 1f));
+            ApplyCookButtonVisual(false, Color.white);
             if (cancelPotButton != null)
             {
                 cancelPotButton.gameObject.SetActive(true);
@@ -185,7 +186,7 @@ public partial class KitchenUI
                 cookButtonText.text = "BẮT ĐẦU NẤU MÓN";
                 cookButtonText.color = new Color(0.22f, 0.11f, 0.04f, 1f);
             }
-            ApplyCookButtonVisual(true, new Color(1.0f, 0.82f, 0.45f, 1f));
+            ApplyCookButtonVisual(true, Color.white);
             if (cancelPotButton != null)
             {
                 cancelPotButton.gameObject.SetActive(true);

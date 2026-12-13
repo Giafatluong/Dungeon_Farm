@@ -375,7 +375,7 @@ public class ItemTooltipUI : MonoBehaviour
         if (tooltipRoot != null)
         {
             if (!tooltipRoot.activeSelf) tooltipRoot.SetActive(true);
-            LayoutRebuilder.ForceRebuildLayoutImmediate(tooltipRT);
+            RebuildTooltipLayout();
 
             Vector2 targetPos = CalculateTargetPosition();
             if (wasHidden)
@@ -434,7 +434,7 @@ public class ItemTooltipUI : MonoBehaviour
         if (tooltipRoot != null)
         {
             if (!tooltipRoot.activeSelf) tooltipRoot.SetActive(true);
-            LayoutRebuilder.ForceRebuildLayoutImmediate(tooltipRT);
+            RebuildTooltipLayout();
 
             Vector2 targetPos = CalculateTargetPosition();
             if (wasHidden)
@@ -530,7 +530,7 @@ public class ItemTooltipUI : MonoBehaviour
 
         if (itemTypeBadge != null)
         {
-            itemTypeBadge.text = info.durationText ?? "";
+            itemTypeBadge.text = string.IsNullOrEmpty(info.durationText) ? "" : $"• {info.durationText}";
         }
 
         if (statsText != null)
@@ -547,12 +547,12 @@ public class ItemTooltipUI : MonoBehaviour
             descriptionText.gameObject.SetActive(true);
         }
 
-        // Frame visuals authored in prefab
+        ApplyTooltipVisualStyle(EpicBorder, EpicBg, new Color(1f, 0.90f, 0.55f, 1f), info.categoryColor);
 
         if (tooltipRoot != null)
         {
             if (!tooltipRoot.activeSelf) tooltipRoot.SetActive(true);
-            LayoutRebuilder.ForceRebuildLayoutImmediate(tooltipRT);
+            RebuildTooltipLayout();
 
             Vector2 targetPos = CalculateTargetPosition();
             if (wasHidden)
@@ -615,7 +615,7 @@ public class ItemTooltipUI : MonoBehaviour
         int currentStageNum = Mathf.Clamp(plot.currentStage + 1, 1, totalStages);
         if (itemTypeBadge != null)
         {
-            itemTypeBadge.text = isReady ? "SẴN SÀNG" : $"GIAI ĐOẠN {currentStageNum}/{totalStages}";
+            itemTypeBadge.text = isReady ? "• SẴN SÀNG" : $"• GIAI ĐOẠN {currentStageNum}/{totalStages}";
         }
 
         // 4. Stats & Information
@@ -713,13 +713,14 @@ public class ItemTooltipUI : MonoBehaviour
 
         if (itemTypeBadge != null)
         {
-            itemTypeBadge.text = item.itemType switch
+            string typeLabel = item.itemType switch
             {
                 ItemData.ItemType.Produce => "NÔNG SẢN",
                 ItemData.ItemType.Food => "MÓN ĂN",
                 ItemData.ItemType.Seed => "HẠT GIỐNG",
                 _ => (rarity == ItemData.ItemRarity.Epic ? "BẢO VẬT" : (item.name.Contains("Monster") || item.name.Contains("Slime") || item.name.Contains("Bone") || item.name.Contains("Wing") || item.name.Contains("Spore") || item.name.Contains("Talon") ? "NGUYÊN LIỆU QUÁI" : "VẬT PHẨM"))
             };
+            itemTypeBadge.text = string.IsNullOrEmpty(typeLabel) ? "" : $"• {typeLabel}";
         }
 
         // 4. Stats & Effects
@@ -864,9 +865,17 @@ public class ItemTooltipUI : MonoBehaviour
         }
 
         if (itemNameText != null) itemNameText.color = textColor;
-        if (itemRarityBadge != null) itemRarityBadge.color = badgeColor;
-        if (divider1 != null) divider1.color = new Color(borderColor.r, borderColor.g, borderColor.b, 0.45f);
-        if (divider2 != null) divider2.color = new Color(borderColor.r, borderColor.g, borderColor.b, 0.25f);
+        if (itemRarityBadge != null)
+        {
+            itemRarityBadge.color = badgeColor;
+            Image badgeBg = itemRarityBadge.transform.parent != null ? itemRarityBadge.transform.parent.GetComponent<Image>() : null;
+            if (badgeBg != null)
+            {
+                badgeBg.color = new Color(borderColor.r * 0.22f + 0.08f, borderColor.g * 0.22f + 0.08f, borderColor.b * 0.22f + 0.08f, 0.92f);
+            }
+        }
+        if (divider1 != null) divider1.color = new Color(borderColor.r, borderColor.g, borderColor.b, 0.55f);
+        if (divider2 != null) divider2.color = new Color(borderColor.r, borderColor.g, borderColor.b, 0.35f);
 
         if (cornerAccents != null)
         {
@@ -878,6 +887,36 @@ public class ItemTooltipUI : MonoBehaviour
                     if (!useGotyFrame) cornerAccents[i].color = badgeColor;
                 }
             }
+        }
+    }
+
+    private void RebuildTooltipLayout()
+    {
+        if (itemRarityBadge != null && itemRarityBadge.transform.parent is RectTransform badgeBgRT)
+        {
+            LayoutRebuilder.ForceRebuildLayoutImmediate(badgeBgRT);
+        }
+        Transform badgesRow = itemRarityBadge != null && itemRarityBadge.transform.parent != null ? itemRarityBadge.transform.parent.parent : null;
+        if (badgesRow is RectTransform badgesRowRT)
+        {
+            LayoutRebuilder.ForceRebuildLayoutImmediate(badgesRowRT);
+        }
+        Transform titleCol = badgesRow != null ? badgesRow.parent : null;
+        if (titleCol is RectTransform titleColRT)
+        {
+            LayoutRebuilder.ForceRebuildLayoutImmediate(titleColRT);
+        }
+        if (tooltipRoot != null)
+        {
+            Transform headerRow = tooltipRoot.transform.Find("HeaderRow");
+            if (headerRow is RectTransform headerRT)
+            {
+                LayoutRebuilder.ForceRebuildLayoutImmediate(headerRT);
+            }
+        }
+        if (tooltipRT != null)
+        {
+            LayoutRebuilder.ForceRebuildLayoutImmediate(tooltipRT);
         }
     }
 

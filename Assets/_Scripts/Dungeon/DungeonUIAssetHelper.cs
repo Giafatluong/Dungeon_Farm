@@ -24,24 +24,36 @@ public static class DungeonUIAssetHelper
         { "CloseBtn", "Btn_CloseX" },
         { "UI_Frame", "UI_Frame" },
         { "UI_Slot", "UI_Slot" },
-        { "Ô trống", "UI_Slot" },
-        { "Ô chọn", "UI_Slot" },
-        { "Ô khi rê chuột", "UI_Slot" },
+        { "Ô trống", "Slot_Light_Empty" },
+        { "Ô chọn", "Slot_Light_Selected" },
+        { "Ô khóa", "Slot_Light_Locked" },
+        { "Ô khi rê chuột", "Slot_Light_Hover" },
         { "UI_Toolbar", "UI_Toolbar" },
-        { "Food_Card", "UI_Frame" },
+        { "Food_Card", "Panel_WoodDark_9Slice" },
         { "Atom_Card_Missing", "UI_Frame" },
         { "Atom_Card_Ready", "UI_Frame" },
         { "Atom_Card_Locked", "UI_Frame" },
-        { "Btn_Auto_Fill", "UI_Frame" },
-        { "Món ăn  (không chọn)", "UI_Frame" },
-        { "Btn_Missing_Ingredients", "UI_Frame" },
+        { "Btn_Auto_Fill", "Btn_Parchment_Normal" },
+        { "Món ăn  (không chọn)", "Btn_Parchment_Normal" },
+        { "Btn_Missing_Ingredients", "Btn_Parchment_Disabled" },
         { "Comp_Combat_HPRealFill", "Bar_Fill_Ghost" },
         { "Fill_100", "Bar_Fill_Ghost" },
         { "Comp_Combat_HPGhostFill", "Bar_Fill_Ghost" },
         { "Comp_Combat_HPTrack", "Bar_Track" },
         { "Comp_Camp_RiskGaugeTrack", "Bar_Track" },
         { "RiskGauge_Bg", "Bar_Track" },
-        { "Comp_Camp_RiskGaugeFill", "Bar_Fill_Ghost" }
+        { "Comp_Camp_RiskGaugeFill", "Bar_Fill_Ghost" },
+        { "Comp_Combat_SpeedBtn", "Btn_Wood_Normal" },
+        { "Comp_Combat_ActionBtn", "Badge_IntentPill" },
+        { "Comp_EnterDungeon_StatusBadge", "Badge_IntentPill" },
+        { "Comp_Statue_ActionButton", "Btn_Wood_Normal" },
+        { "Comp_Statue_RewardBadge", "Badge_IntentPill" },
+        { "Comp_Merchant_TradeBtn", "Btn_Wood_Normal" },
+        { "Comp_Merchant_TradeRowBase", "Panel_WoodDark_9Slice" },
+        { "Comp_Merchant_ItemSlot", "UI_Slot" },
+        { "Comp_Merchant_SectionBanner", "Btn_Wood_Wide" },
+        { "Comp_Merchant_HeaderPlaque", "Merchant_StallPlaque" },
+        { "Comp_Merchant_ArrowBadge", "Icon_Arrow_Trade" }
     };
 
     private static readonly string[] s_NewUiSubfolders = new[]
@@ -259,17 +271,16 @@ public static class DungeonUIAssetHelper
     private static void StyleSlicedFrame(Image img, Color color)
     {
         if (img == null) return;
-        Sprite frame = GetFrameSprite();
-        if (frame != null)
+        if (img.sprite == null)
         {
-            img.sprite = frame;
-            img.type = Image.Type.Sliced;
-            img.color = color;
+            Sprite frame = GetFrameSprite();
+            if (frame != null)
+            {
+                img.sprite = frame;
+                img.type = Image.Type.Sliced;
+            }
         }
-        else
-        {
-            img.color = color;
-        }
+        img.color = color;
     }
 
     public static Sprite GetRiskGaugeBgSprite(int tier = 0)
@@ -321,7 +332,12 @@ public static class DungeonUIAssetHelper
         if (sp == null) return false;
 
         img.sprite = sp;
-        img.type = (sliced && sp.border != Vector4.zero) ? Image.Type.Sliced : Image.Type.Simple;
+        bool useSliced = sliced && sp.border != Vector4.zero;
+        img.type = useSliced ? Image.Type.Sliced : Image.Type.Simple;
+        if (useSliced)
+        {
+            img.pixelsPerUnitMultiplier = sp.name == "Badge_IntentPill" ? 2.5f : 2f;
+        }
         img.color = tint ?? Color.white;
         return true;
     }
@@ -349,6 +365,43 @@ public static class DungeonUIAssetHelper
             glow.RefreshOutline();
         }
         return true;
+    }
+
+    /// <summary>
+    /// Wires SpriteSwap transitions on a Button using named UI sprites (e.g. Btn_Parchment_*, Btn_CloseX_*).
+    /// </summary>
+    public static void ConfigureButtonSpriteStates(
+        Button btn,
+        Image img,
+        string normalSpriteName,
+        string hoverSpriteName,
+        string pressedSpriteName,
+        string disabledSpriteName = null,
+        bool sliced = true)
+    {
+        if (btn == null) return;
+        if (img == null) img = btn.GetComponent<Image>();
+
+        Sprite normalSpr = FindSprite(normalSpriteName);
+        Sprite hoverSpr = FindSprite(hoverSpriteName);
+        Sprite pressedSpr = FindSprite(pressedSpriteName);
+        Sprite disabledSpr = !string.IsNullOrEmpty(disabledSpriteName) ? FindSprite(disabledSpriteName) : null;
+
+        if (img != null && normalSpr != null)
+        {
+            img.sprite = normalSpr;
+            bool useSliced = sliced && normalSpr.border != Vector4.zero;
+            img.type = useSliced ? Image.Type.Sliced : Image.Type.Simple;
+            btn.targetGraphic = img;
+        }
+
+        btn.transition = Selectable.Transition.SpriteSwap;
+        SpriteState st = btn.spriteState;
+        if (hoverSpr != null) st.highlightedSprite = hoverSpr;
+        if (pressedSpr != null) st.pressedSprite = pressedSpr;
+        if (hoverSpr != null) st.selectedSprite = hoverSpr;
+        if (disabledSpr != null) st.disabledSprite = disabledSpr;
+        btn.spriteState = st;
     }
     #endregion
 
@@ -426,7 +479,7 @@ public static class DungeonUIAssetHelper
         {
             found = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>($"Assets/_Assets/Ui_Inventory/{spriteName}.png");
         }
-        else if (found == null && (spriteName.StartsWith("E1_") || spriteName.StartsWith("E2_") || spriteName.StartsWith("E3_") || spriteName.StartsWith("DungeonGround_")))
+        else if (found == null && ((spriteName.Length >= 3 && (spriteName[0] == 'E' || spriteName[0] == 'e') && char.IsDigit(spriteName[1])) || spriteName.StartsWith("DungeonGround_", System.StringComparison.OrdinalIgnoreCase)))
         {
             found = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>($"Assets/Fantasy Adventure Pack/Sprites/Environment Sprites/{spriteName}.png");
         }
@@ -470,15 +523,16 @@ public static class DungeonUIAssetHelper
             found = RuntimeAssetRegistry.Instance.FindSprite(spriteName);
         }
 
-        // 2. Direct memory scan pass for loaded sprites
+        // 2. Direct memory scan pass for loaded sprites (reused for fallback contains pass to avoid double native marshaling)
+        Sprite[] loadedSprites = null;
         if (found == null)
         {
-            Sprite[] sprites = Resources.FindObjectsOfTypeAll<Sprite>();
-            for (int i = 0; i < sprites.Length; i++)
+            loadedSprites = Resources.FindObjectsOfTypeAll<Sprite>();
+            for (int i = 0; i < loadedSprites.Length; i++)
             {
-                if (sprites[i] != null && sprites[i].name.Equals(spriteName, System.StringComparison.OrdinalIgnoreCase))
+                if (loadedSprites[i] != null && loadedSprites[i].name.Equals(spriteName, System.StringComparison.OrdinalIgnoreCase))
                 {
-                    found = sprites[i];
+                    found = loadedSprites[i];
                     break;
                 }
             }
@@ -536,15 +590,15 @@ public static class DungeonUIAssetHelper
         }
 #endif
 
-        // 4. Fallback contains match
+        // 4. Fallback contains match (reuses loadedSprites if already fetched above)
         if (found == null)
         {
-            Sprite[] sprites = Resources.FindObjectsOfTypeAll<Sprite>();
-            for (int i = 0; i < sprites.Length; i++)
+            if (loadedSprites == null) loadedSprites = Resources.FindObjectsOfTypeAll<Sprite>();
+            for (int i = 0; i < loadedSprites.Length; i++)
             {
-                if (sprites[i] != null && sprites[i].name.IndexOf(spriteName, System.StringComparison.OrdinalIgnoreCase) >= 0)
+                if (loadedSprites[i] != null && loadedSprites[i].name.IndexOf(spriteName, System.StringComparison.OrdinalIgnoreCase) >= 0)
                 {
-                    found = sprites[i];
+                    found = loadedSprites[i];
                     break;
                 }
             }
@@ -578,6 +632,81 @@ public static class DungeonUIAssetHelper
                 return allCanvases[i];
         }
         return allCanvases.Length > 0 ? allCanvases[0] : null;
+    }
+    #endregion
+
+    #region World Interactable Placement Helpers
+    /// <summary>
+    /// Computes the world position for an in-world Dungeon interactable so the bottom of its sprite sits flush on GroundSurfaceY.
+    /// </summary>
+    public static Vector3 GetGroundedStationPosition(SpriteRenderer renderer, float worldX, float fallbackGroundY = -0.5625f)
+    {
+        float groundY = DungeonBackgroundController.Instance != null
+            ? DungeonBackgroundController.Instance.GroundSurfaceY
+            : fallbackGroundY;
+
+        float pivotOffset = 0f;
+        if (renderer != null && renderer.sprite != null && renderer.sprite.rect.height > 0f)
+        {
+            float pivotYNorm = renderer.sprite.pivot.y / renderer.sprite.rect.height;
+            pivotOffset = pivotYNorm * renderer.sprite.bounds.size.y;
+        }
+
+        return new Vector3(worldX, groundY + pivotOffset, 0f);
+    }
+
+    /// <summary>
+    /// Centers a trigger BoxCollider2D vertically around the visible sprite bounds.
+    /// </summary>
+    public static void AlignStationCollider(BoxCollider2D collider, SpriteRenderer renderer, float minWidth = 2.4f, float minHeight = 2.6f)
+    {
+        if (collider == null) return;
+
+        float w = minWidth;
+        float h = minHeight;
+        float centerOffsetY = h * 0.5f;
+
+        if (renderer != null && renderer.sprite != null && renderer.sprite.rect.height > 0f)
+        {
+            Vector2 boundsSize = renderer.sprite.bounds.size;
+            w = Mathf.Max(minWidth, boundsSize.x + 0.6f);
+            h = Mathf.Max(minHeight, boundsSize.y + 0.4f);
+            float pivotYNorm = renderer.sprite.pivot.y / renderer.sprite.rect.height;
+            centerOffsetY = (0.5f - pivotYNorm) * boundsSize.y;
+        }
+
+        collider.size = new Vector2(w, h);
+        collider.offset = new Vector2(0f, centerOffsetY);
+    }
+
+    /// <summary>
+    /// Projects and clamps a floating world-space interaction prompt cleanly above the interactable sprite bounds.
+    /// </summary>
+    public static void UpdateWorldPromptPosition(
+        RectTransform promptPanelRect,
+        Canvas promptCanvas,
+        Camera cam,
+        SpriteRenderer renderer,
+        Vector3 anchorPos,
+        float fallbackHeight)
+    {
+        if (promptPanelRect == null || promptCanvas == null || cam == null) return;
+
+        float topY = (renderer != null && renderer.sprite != null)
+            ? (renderer.bounds.max.y + 0.3f)
+            : (anchorPos.y + fallbackHeight);
+
+        Vector3 screenPos = cam.WorldToScreenPoint(new Vector3(anchorPos.x, topY, anchorPos.z));
+        if (screenPos.z < 0f) return;
+
+        float scale = promptCanvas.scaleFactor > 0f ? promptCanvas.scaleFactor : 1f;
+        float promptBob = Mathf.Sin(Time.time * 4f) * 4f;
+        float halfW = Mathf.Max(180f, promptPanelRect.rect.width * 0.5f + 16f);
+        float maxW = Screen.width / scale;
+        float maxH = Screen.height / scale;
+        float clampedX = Mathf.Clamp(screenPos.x / scale, halfW, Mathf.Max(halfW, maxW - halfW));
+        float clampedY = Mathf.Clamp((screenPos.y + promptBob) / scale, 20f, Mathf.Max(20f, maxH - 104f));
+        promptPanelRect.anchoredPosition = new Vector2(clampedX, clampedY);
     }
     #endregion
 }

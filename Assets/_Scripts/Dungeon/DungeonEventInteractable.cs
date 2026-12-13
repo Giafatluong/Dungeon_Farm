@@ -41,7 +41,7 @@ public class DungeonEventInteractable : MonoBehaviour, IPointerClickHandler, IPo
     [SerializeField] private TextMeshProUGUI promptHintText;
     [SerializeField] private Button promptClickButton;
 
-    private Vector3 baseWorldPosition = new Vector3(1.8f, -0.06f, 0f);
+    private Vector3 baseWorldPosition = new Vector3(1.8f, -0.5625f, 0f);
     private Camera mainCam;
 
     public static DungeonEventInteractable EnsureInstance()
@@ -201,31 +201,29 @@ public class DungeonEventInteractable : MonoBehaviour, IPointerClickHandler, IPo
 
         EnsureVisualComponents();
 
-        // Position Altar at Position_1 or center of combat positions
-        Transform pos1 = GameObject.Find("Position_1")?.transform;
-        if (pos1 != null)
-        {
-            baseWorldPosition = pos1.position;
-        }
-        else
-        {
-            baseWorldPosition = new Vector3(1.8f, -0.06f, 0f);
-        }
-
-        transform.position = baseWorldPosition;
-        transform.localScale = Vector3.one;
-        gameObject.SetActive(true);
-
         if (altarRenderer != null)
         {
             altarRenderer.enabled = true;
-            if (altarRenderer.sprite == null)
+            Sprite eventSprite = null;
+            if (evt != null && !string.IsNullOrEmpty(evt.eventID))
             {
-                altarRenderer.sprite = DungeonUIAssetHelper.GetAltarSprite();
+                eventSprite = Resources.Load<Sprite>($"DungeonEvents/{evt.eventID}")
+                           ?? RuntimeAssetRegistry.Instance?.FindSprite(evt.eventID);
             }
+            altarRenderer.sprite = eventSprite != null ? eventSprite : DungeonUIAssetHelper.GetAltarSprite();
             altarRenderer.color = Color.white;
             altarRenderer.sortingOrder = 20;
         }
+
+        // Ground the station cleanly on GroundSurfaceY at Position_1 X
+        Transform pos1 = GameObject.Find("Position_1")?.transform;
+        float targetX = pos1 != null ? pos1.position.x : 1.8f;
+        baseWorldPosition = DungeonUIAssetHelper.GetGroundedStationPosition(altarRenderer, targetX);
+
+        transform.position = baseWorldPosition;
+        transform.localScale = Vector3.one;
+        DungeonUIAssetHelper.AlignStationCollider(boxCollider, altarRenderer);
+        gameObject.SetActive(true);
 
         if (promptCanvas != null)
         {
@@ -290,8 +288,11 @@ public class DungeonEventInteractable : MonoBehaviour, IPointerClickHandler, IPo
         Vector2 mouseWorld = new Vector2(mouseWorld3D.x, mouseWorld3D.y);
 
         bool overCollider = boxCollider != null && boxCollider.OverlapPoint(mouseWorld);
+        Camera promptCam = (promptCanvas != null && promptCanvas.renderMode != RenderMode.ScreenSpaceOverlay)
+            ? promptCanvas.worldCamera
+            : null;
         bool overPrompt = promptPanelRect != null && promptCanvas != null && promptCanvas.gameObject.activeInHierarchy &&
-                          RectTransformUtility.RectangleContainsScreenPoint(promptPanelRect, mousePos, null);
+                          RectTransformUtility.RectangleContainsScreenPoint(promptPanelRect, mousePos, promptCam);
 
         // Update hover state dynamically
         isHovered = overCollider || overPrompt;
@@ -324,9 +325,8 @@ public class DungeonEventInteractable : MonoBehaviour, IPointerClickHandler, IPo
 
     private void AnimateVisuals()
     {
-        // 1. Altar subtle mystical float & pulse
-        float bob = Mathf.Sin(Time.time * 3f) * 0.05f;
-        transform.position = new Vector3(baseWorldPosition.x, baseWorldPosition.y + bob, baseWorldPosition.z);
+        // Keep ground-standing event station planted firmly on the dungeon floor
+        transform.position = baseWorldPosition;
 
         Vector3 targetScale = isHovered ? new Vector3(1.12f, 1.12f, 1f) : Vector3.one;
         transform.localScale = Vector3.Lerp(transform.localScale, targetScale, Time.deltaTime * 12f);
@@ -346,27 +346,9 @@ public class DungeonEventInteractable : MonoBehaviour, IPointerClickHandler, IPo
             }
         }
 
-        // 2. Position floating prompt above the Altar in screen space
-        if (promptPanelRect != null && promptCanvas != null)
-        {
-            if (mainCam == null) mainCam = Camera.main;
-            if (mainCam != null)
-            {
-                Vector3 worldPromptPos = transform.position + new Vector3(0f, 2.3f, 0f);
-                Vector3 screenPos = mainCam.WorldToScreenPoint(worldPromptPos);
-
-                if (screenPos.z >= 0f)
-                {
-                    float scale = promptCanvas.scaleFactor > 0f ? promptCanvas.scaleFactor : 1f;
-                    float promptBob = Mathf.Sin(Time.time * 4f) * 4f;
-                    float maxW = Screen.width / scale;
-                    float maxH = Screen.height / scale;
-                    float clampedX = Mathf.Clamp(screenPos.x / scale, 180f, Mathf.Max(180f, maxW - 180f));
-                    float clampedY = Mathf.Clamp((screenPos.y + promptBob) / scale, 20f, Mathf.Max(20f, maxH - 90f));
-                    promptPanelRect.anchoredPosition = new Vector2(clampedX, clampedY);
-                }
-            }
-        }
+        // Position floating prompt above the sprite's top bounds in screen space
+        if (mainCam == null) mainCam = Camera.main;
+        DungeonUIAssetHelper.UpdateWorldPromptPosition(promptPanelRect, promptCanvas, mainCam, altarRenderer, baseWorldPosition, 2.3f);
     }
 
     #region Unity EventSystem Interfaces (For Physics2DRaycaster & EventSystem dispatch)

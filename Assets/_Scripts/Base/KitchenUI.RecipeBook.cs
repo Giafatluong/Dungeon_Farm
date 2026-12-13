@@ -14,19 +14,19 @@ public partial class KitchenUI
         if (currentStation == null) currentStation = KitchenStation.Instance;
         if (currentStation != null && currentStation.hasCompletedFood)
         {
-            ShowToast("<color=#FFAA00>Hãy nhận món ăn đã nấu xong trước khi nấu món mới!</color>");
+            ShowToast("<color=#B34700>Hãy nhận món ăn đã nấu xong trước khi nấu món mới!</color>");
             return;
         }
 
         if (currentStation != null && currentStation.isCooking)
         {
-            ShowToast("<color=#FFAA00>Bếp đang nấu! Vui lòng chờ nấu xong trước khi cho thêm nguyên liệu.</color>");
+            ShowToast("<color=#B34700>Bếp đang nấu! Vui lòng chờ nấu xong trước khi cho thêm nguyên liệu.</color>");
             return;
         }
 
         if (ProgressionManager.Instance != null && !ProgressionManager.Instance.IsRecipeUnlocked(recipe))
         {
-            ShowToast($"<color=#FF6666>Công thức {recipe.DisplayName} đang bị khóa! Hãy tự thử nghiệm nấu đủ 4 ô nguyên liệu trên bếp để khám phá.</color>");
+            ShowToast($"<color=#A61C1C>Công thức {recipe.DisplayName} đang bị khóa! Hãy tự thử nghiệm nấu đủ 4 ô nguyên liệu trên bếp để khám phá.</color>");
             return;
         }
 
@@ -38,7 +38,7 @@ public partial class KitchenUI
 
         if (!CookingManager.Instance.CanCook(recipe, backpackContainer, chestContainer))
         {
-            ShowToast($"Không đủ nguyên liệu để nấu <color=#FFAA00>{recipe.DisplayName}</color>!");
+            ShowToast($"Không đủ nguyên liệu để nấu <color=#B34700>{recipe.DisplayName}</color>!");
             if (hadPotItems) RefreshUI();
             return;
         }
@@ -117,7 +117,7 @@ public partial class KitchenUI
             }
             PlayerStats.Instance?.SaveBackpack(false);
 
-            ShowToast($"Đã tự điền nguyên liệu cho: <color=#88FF88>{recipe.DisplayName}</color>!");
+            ShowToast($"Đã tự điền nguyên liệu cho: <color=#166534>{recipe.DisplayName}</color>!");
             RefreshUI();
             return;
         }
@@ -186,7 +186,7 @@ public partial class KitchenUI
         }
         PlayerStats.Instance?.SaveBackpack(false);
 
-        ShowToast($"Đã tự điền nguyên liệu cho: <color=#88FF88>{recipe.DisplayName}</color>!");
+        ShowToast($"Đã tự điền nguyên liệu cho: <color=#166534>{recipe.DisplayName}</color>!");
         RefreshUI();
     }
     #endregion
@@ -268,35 +268,9 @@ public partial class KitchenUI
             cachedText = existing.GetComponent<TextMeshProUGUI>();
         }
 
-        if (cachedText == null)
-        {
-            GameObject qGO = new GameObject("QuestionMarkText", typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
-            qGO.layer = iconFrame.gameObject.layer;
-            qGO.transform.SetParent(iconFrame, false);
-            RectTransform qRT = qGO.GetComponent<RectTransform>();
-            qRT.anchorMin = Vector2.zero;
-            qRT.anchorMax = Vector2.one;
-            qRT.offsetMin = Vector2.zero;
-            qRT.offsetMax = Vector2.zero;
-            qRT.localScale = Vector3.one;
-            cachedText = qGO.GetComponent<TextMeshProUGUI>();
-        }
-
         if (cachedText != null)
         {
-            if (fontReference != null && fontReference.font != null)
-            {
-                cachedText.font = fontReference.font;
-                if (fontReference.fontSharedMaterial != null)
-                {
-                    cachedText.fontSharedMaterial = fontReference.fontSharedMaterial;
-                }
-            }
             cachedText.text = "?";
-            cachedText.fontStyle = FontStyles.Bold;
-            cachedText.fontSize = fontSize;
-            cachedText.alignment = TextAlignmentOptions.Center;
-            cachedText.color = new Color(1f, 0.85f, 0.35f, 1f);
             cachedText.raycastTarget = false;
         }
 
@@ -419,7 +393,7 @@ public partial class KitchenUI
                     }
                     if (finishedDishHeader != null) finishedDishHeader.text = "ĐANG NẤU MÓN DỰ KIẾN...";
                     if (finishedDishTitle != null) finishedDishTitle.text = "?";
-                    if (finishedDishStats != null) finishedDishStats.text = "<color=#FFD275>Chưa rõ món ăn — chờ nấu xong để xem kết quả...</color>";
+                    if (finishedDishStats != null) finishedDishStats.text = "<color=#9A3D00>Chưa rõ món ăn — chờ nấu xong để xem kết quả...</color>";
                 }
             }
         }
@@ -454,9 +428,9 @@ public partial class KitchenUI
         if (previewCardGO == null) return;
         if (currentStation == null) currentStation = KitchenStation.Instance;
 
-        if (previewHeaderLabel != null) previewHeaderLabel.color = new Color(0.95f, 0.90f, 0.78f, 1f);
-        if (previewFoodTitle != null) previewFoodTitle.color = new Color(1f, 0.89f, 0.60f, 1f);
-        if (previewFoodStats != null) previewFoodStats.color = new Color(0.91f, 0.87f, 0.81f, 1f);
+        if (previewHeaderLabel != null) previewHeaderLabel.color = new Color(0.55f, 0.23f, 0.0f, 1f);
+        if (previewFoodTitle != null) previewFoodTitle.color = new Color(0.29f, 0.12f, 0.024f, 1f);
+        if (previewFoodStats != null) previewFoodStats.color = new Color(0.17f, 0.086f, 0.031f, 1f);
 
         // 1. If cooking or dish is finished:
         // HIDE bottom preview card because the expected/finished dish is displayed in the CENTER!
@@ -497,7 +471,7 @@ public partial class KitchenUI
             }
             if (previewHeaderLabel != null) previewHeaderLabel.text = "MÓN THÀNH PHẨM DỰ KIẾN:";
             if (previewFoodTitle != null) previewFoodTitle.text = $"Đang chuẩn bị ({potSlots.Count}/{MAX_POT_SLOTS} ô)";
-            if (previewFoodStats != null) previewFoodStats.text = $"<color=#FFD275>Cần thêm {MAX_POT_SLOTS - potSlots.Count} ô nguyên liệu nữa mới đủ điều kiện nấu!</color>";
+            if (previewFoodStats != null) previewFoodStats.text = $"<color=#9A3D00>Cần thêm {MAX_POT_SLOTS - potSlots.Count} ô nguyên liệu nữa mới đủ điều kiện nấu!</color>";
         }
         else if (potSlots.Count >= MAX_POT_SLOTS)
         {
@@ -518,7 +492,7 @@ public partial class KitchenUI
             }
             if (previewHeaderLabel != null) previewHeaderLabel.text = "MÓN THÀNH PHẨM DỰ KIẾN:";
             if (previewFoodTitle != null) previewFoodTitle.text = "?";
-            if (previewFoodStats != null) previewFoodStats.text = "<color=#FFD275>Chưa rõ món ăn. Bấm [Bắt Đầu Nấu] để nấu và khám phá công thức!</color>";
+            if (previewFoodStats != null) previewFoodStats.text = "<color=#9A3D00>Chưa rõ món ăn. Bấm [Bắt Đầu Nấu] để nấu và khám phá công thức!</color>";
         }
         else
         {
@@ -527,7 +501,7 @@ public partial class KitchenUI
             if (previewFoodIcon != null) previewFoodIcon.gameObject.SetActive(false);
             if (previewHeaderLabel != null) previewHeaderLabel.text = "MÓN THÀNH PHẨM DỰ KIẾN:";
             if (previewFoodTitle != null) previewFoodTitle.text = "(Chưa có nguyên liệu)";
-            if (previewFoodStats != null) previewFoodStats.text = "<color=#D6CBBE>Bỏ đủ 4 nguyên liệu từ Balo hoặc chọn Sổ Công Thức để xem trước.</color>";
+            if (previewFoodStats != null) previewFoodStats.text = "<color=#6B3A18>Bỏ đủ 4 nguyên liệu từ Balo hoặc chọn Sổ Công Thức để xem trước.</color>";
         }
     }
 
@@ -668,8 +642,8 @@ public partial class KitchenUI
             : recipe.isDefaultUnlocked;
 
         Image cardBg = cardGO.GetComponent<Image>();
-        Color inkDark = new Color(1f, 0.89f, 0.60f, 1f);
-        Color inkBody = new Color(0.91f, 0.87f, 0.81f, 1f);
+        Color inkDark = new Color(0.29f, 0.12f, 0.024f, 1f);
+        Color inkBody = new Color(0.17f, 0.086f, 0.031f, 1f);
 
         if (!isUnlocked)
         {
@@ -685,8 +659,10 @@ public partial class KitchenUI
             }
             if (title != null)
             {
+                if (title.transform.parent != null) title.transform.parent.gameObject.SetActive(true);
+                title.gameObject.SetActive(true);
                 title.color = inkDark;
-                title.text = "<color=#C7B8A6>??? [CHƯA MỞ KHÓA]</color>";
+                title.text = "<color=#6B3A18>??? [CHƯA MỞ KHÓA]</color>";
                 title.enableAutoSizing = true;
                 title.fontSizeMin = 10.5f;
             }
@@ -701,12 +677,12 @@ public partial class KitchenUI
                 detail.color = inkBody;
                 detail.enableAutoSizing = true;
                 detail.fontSizeMin = 8.5f;
-                detail.text = "<color=#B8A99A>Chưa rõ công thức - Hãy tự kết hợp 4 nguyên liệu và nấu trên bếp để mở khóa!</color>";
+                detail.text = "<color=#6B3A18>Thử kết hợp 4 nguyên liệu và nấu để mở khóa công thức!</color>";
             }
             if (actionBtn != null)
             {
                 actionBtn.onClick.RemoveAllListeners();
-                if (actionText != null) { actionText.text = "KHÓA"; actionText.color = new Color(0.92f, 0.86f, 0.78f, 1f); }
+                if (actionText != null) { actionText.text = "KHÓA"; actionText.color = new Color(0.42f, 0.23f, 0.09f, 1f); }
                 if (actionBg != null)
                 {
                     Sprite missSpr = DungeonUIAssetHelper.FindSprite("Btn_Missing_Ingredients");
@@ -732,6 +708,8 @@ public partial class KitchenUI
 
         if (title != null)
         {
+            if (title.transform.parent != null) title.transform.parent.gameObject.SetActive(true);
+            title.gameObject.SetActive(true);
             title.color = inkDark;
             title.text = recipe.DisplayName;
             title.enableAutoSizing = true;
@@ -752,32 +730,32 @@ public partial class KitchenUI
             sb.Clear();
             if (recipe.resultFood != null)
             {
-                if (recipe.resultFood.healthValue > 0) sb.Append($"<color=#FF8A80><b>+{recipe.resultFood.healthValue} Máu</b></color>");
+                if (recipe.resultFood.healthValue > 0) sb.Append($"<color=#A61C1C><b>+{recipe.resultFood.healthValue} Máu</b></color>");
                 if (recipe.resultFood.hungerValue > 0)
                 {
-                    if (sb.Length > 0) sb.Append(" <color=#C7B8A6>|</color> ");
-                    sb.Append($"<color=#FFD275><b>+{recipe.resultFood.hungerValue} Độ No</b></color>");
+                    if (sb.Length > 0) sb.Append(" <color=#6B3A18>|</color> ");
+                    sb.Append($"<color=#9A3D00><b>+{recipe.resultFood.hungerValue} Độ No</b></color>");
                 }
             }
-            if (sb.Length > 0) sb.Append(" <color=#C7B8A6>|</color> ");
+            if (sb.Length > 0) sb.Append(" <color=#6B3A18>|</color> ");
             if (recipe.isCategoryRecipe)
             {
-                sb.Append("<color=#D6CBBE>Cần: </color>");
+                sb.Append("<color=#6B3A18>Cần: </color>");
                 bool hasCatReq = false;
                 if (recipe.requiredVeggieCount > 0)
                 {
-                    sb.Append($"<color=#FFF3DC><b>{recipe.requiredVeggieCount} Rau củ bất kỳ</b></color>");
+                    sb.Append($"<color=#2B1608><b>{recipe.requiredVeggieCount} Rau củ bất kỳ</b></color>");
                     hasCatReq = true;
                 }
                 if (recipe.requiredMeatCount > 0)
                 {
-                    if (hasCatReq) sb.Append("<color=#C7B8A6> + </color>");
-                    sb.Append($"<color=#FFF3DC><b>{recipe.requiredMeatCount} Thịt bất kỳ</b></color>");
+                    if (hasCatReq) sb.Append("<color=#6B3A18> + </color>");
+                    sb.Append($"<color=#2B1608><b>{recipe.requiredMeatCount} Thịt bất kỳ</b></color>");
                 }
             }
             else
             {
-                sb.Append("<color=#D6CBBE>Cần: </color>");
+                sb.Append("<color=#6B3A18>Cần: </color>");
                 if (recipe.ingredients != null)
                 {
                     for (int ing = 0; ing < recipe.ingredients.Length; ing++)
@@ -785,8 +763,8 @@ public partial class KitchenUI
                         var req = recipe.ingredients[ing];
                         if (req != null && req.item != null)
                         {
-                            if (ing > 0) sb.Append("<color=#C7B8A6> + </color>");
-                            sb.Append($"<color=#FFF3DC><b>{req.item.itemName}x{req.amount}</b></color>");
+                            if (ing > 0) sb.Append("<color=#6B3A18> + </color>");
+                            sb.Append($"<color=#2B1608><b>{req.item.itemName}x{req.amount}</b></color>");
                         }
                     }
                 }
@@ -807,23 +785,27 @@ public partial class KitchenUI
                     actionText.text = "ĐANG CHỌN";
                     actionText.color = new Color(0.22f, 0.13f, 0.06f, 1f);
                 }
-                if (actionBg != null)
-                {
-                    Sprite btnSpr = DungeonUIAssetHelper.FindSprite("Món ăn  (không chọn)");
-                    if (btnSpr != null) { actionBg.sprite = btnSpr; actionBg.type = Image.Type.Sliced; actionBg.color = new Color(0.98f, 0.68f, 0.14f, 1f); }
-                    else actionBg.color = new Color(0.98f, 0.68f, 0.14f, 1f);
-                }
+                DungeonUIAssetHelper.ConfigureButtonSpriteStates(
+                    actionBtn,
+                    actionBg,
+                    "Btn_Parchment_Normal",
+                    "Btn_Parchment_Hover",
+                    "Btn_Parchment_Pressed",
+                    "Btn_Parchment_Disabled");
+                if (actionBg != null) actionBg.color = new Color(1.0f, 0.88f, 0.56f, 1f);
                 actionBtn.interactable = false;
             }
             else if (canCook)
             {
-                if (actionText != null) actionText.text = "TỰ ĐIỀN";
-                if (actionBg != null)
-                {
-                    Sprite autoSpr = DungeonUIAssetHelper.FindSprite("Btn_Auto_Fill");
-                    if (autoSpr != null) { actionBg.sprite = autoSpr; actionBg.type = Image.Type.Sliced; actionBg.color = Color.white; }
-                    else actionBg.color = new Color(0.18f, 0.52f, 0.20f, 1f);
-                }
+                if (actionText != null) { actionText.text = "TỰ ĐIỀN"; actionText.color = new Color(0.086f, 0.396f, 0.204f, 1f); }
+                DungeonUIAssetHelper.ConfigureButtonSpriteStates(
+                    actionBtn,
+                    actionBg,
+                    "Btn_Parchment_Normal",
+                    "Btn_Parchment_Hover",
+                    "Btn_Parchment_Pressed",
+                    "Btn_Parchment_Disabled");
+                if (actionBg != null) actionBg.color = Color.white;
                 actionBtn.interactable = true;
                 actionBtn.onClick.AddListener(() => AutoFillRecipe(recipe));
             }
@@ -832,14 +814,16 @@ public partial class KitchenUI
                 if (actionText != null)
                 {
                     actionText.text = "THIẾU NL";
-                    actionText.color = new Color(0.92f, 0.86f, 0.78f, 1f);
+                    actionText.color = new Color(0.42f, 0.23f, 0.09f, 1f);
                 }
-                if (actionBg != null)
-                {
-                    Sprite missSpr = DungeonUIAssetHelper.FindSprite("Btn_Missing_Ingredients");
-                    if (missSpr != null) { actionBg.sprite = missSpr; actionBg.type = Image.Type.Sliced; actionBg.color = Color.white; }
-                    else actionBg.color = new Color(0.36f, 0.30f, 0.26f, 0.9f);
-                }
+                DungeonUIAssetHelper.ConfigureButtonSpriteStates(
+                    actionBtn,
+                    actionBg,
+                    "Btn_Parchment_Disabled",
+                    "Btn_Parchment_Hover",
+                    "Btn_Parchment_Pressed",
+                    "Btn_Parchment_Disabled");
+                if (actionBg != null) actionBg.color = Color.white;
                 actionBtn.interactable = false;
             }
         }
@@ -1014,16 +998,17 @@ public partial class KitchenUI
     {
         if (btn == null) return;
         Image img = btn.GetComponent<Image>();
+        DungeonUIAssetHelper.ConfigureButtonSpriteStates(
+            btn,
+            img,
+            "Btn_Parchment_Normal",
+            "Btn_Parchment_Hover",
+            "Btn_Parchment_Pressed",
+            "Btn_Parchment_Disabled");
         if (img != null)
         {
-            Sprite frameSprite = DungeonUIAssetHelper.GetFrameSprite();
-            if (frameSprite != null)
-            {
-                img.sprite = frameSprite;
-                img.type = Image.Type.Sliced;
-            }
             img.color = isActive
-                ? new Color(1.0f, 0.86f, 0.56f, 1f)
+                ? new Color(1.0f, 0.88f, 0.58f, 1f)
                 : Color.white;
         }
         if (txt != null)
@@ -1039,8 +1024,8 @@ public partial class KitchenUI
     {
         if (food == null) return "";
         List<string> parts = new List<string>();
-        if (food.healthValue > 0) parts.Add($"<color=#FF8A80><b>+{food.healthValue} Máu</b></color>");
-        if (food.hungerValue > 0) parts.Add($"<color=#FFD275><b>+{food.hungerValue} Độ No</b></color>");
+        if (food.healthValue > 0) parts.Add($"<color=#A61C1C><b>+{food.healthValue} Máu</b></color>");
+        if (food.hungerValue > 0) parts.Add($"<color=#9A3D00><b>+{food.hungerValue} Độ No</b></color>");
         if (food.foodBuff != null)
         {
             for (int i = 0; i < food.foodBuff.Length; i++)
@@ -1049,11 +1034,11 @@ public partial class KitchenUI
                 if (fb != null && fb.buffs != null)
                 {
                     string stat = CombatUI.GetBuffStatLabel(fb.buffs);
-                    parts.Add($"<color=#81D4FA><b>+{fb.buffValue} {stat}</b></color>");
+                    parts.Add($"<color=#1D4E89><b>+{fb.buffValue} {stat}</b></color>");
                 }
             }
         }
-        return parts.Count > 0 ? string.Join(" | ", parts) : "<color=#FFF3DC>Món ăn ngon miệng</color>";
+        return parts.Count > 0 ? string.Join(" | ", parts) : "<color=#2B1608>Món ăn ngon miệng</color>";
     }
     #endregion
 }

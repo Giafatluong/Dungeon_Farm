@@ -110,13 +110,8 @@ public class MerchantUI : MonoBehaviour
         if (isExplicitlyOpened)
         {
             isExplicitlyOpened = false;
+            onContinueCallback = null;
             UIEscapeManager.NotifyModalClosed("Merchant");
-            if (gameObject.scene.isLoaded && onContinueCallback != null)
-            {
-                var cb = onContinueCallback;
-                onContinueCallback = null;
-                cb.Invoke();
-            }
         }
     }
 
@@ -164,7 +159,7 @@ public class MerchantUI : MonoBehaviour
                 occupied++;
             }
         }
-        backpackHeaderTitle.text = $"BA LÔ CỦA BẠN <size=11><color=#A0D8EF>({occupied}/{backpackContainer.maxSlots} Ô)</color></size>";
+        backpackHeaderTitle.text = $"BA LÔ CỦA BẠN <size=11><color=#155E75>({occupied}/{backpackContainer.maxSlots} Ô)</color></size>";
     }
 
     public void Open(MerchantEvent merchant, ItemContainer backpack, System.Action onContinue)
