@@ -1,4 +1,4 @@
-﻿%YAML 1.1
+%YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
 --- !u!114 &11400000
 MonoBehaviour:
@@ -15,6 +15,23 @@ MonoBehaviour:
   floorName: "H\u1EA7m Ng\u1EE5c C\u1ED5 X\u01B0a (T\u1EA7ng 1)"
   floorNumber: 1
   waves:
-  - {fileID: 11400000, guid: 7ef44aee34e5f224d90412309eabf330, type: 2}
-  - {fileID: 11400000, guid: 361cc5e484d52824d8405584fcf64ef7, type: 2}
-  - {fileID: 11400000, guid: 361cc5e484d52824d8405584fcf64ef7, type: 2}
+  - {fileID: 11400000, guid: a1f10001a1f10001a1f10001a1f10001, type: 2}
+  - {fileID: 11400000, guid: a1f10002a1f10002a1f10002a1f10002, type: 2}
+  - {fileID: 11400000, guid: a1f10003a1f10003a1f10003a1f10003, type: 2}
+  - {fileID: 11400000, guid: a1f10004a1f10004a1f10004a1f10004, type: 2}
+  - {fileID: 11400000, guid: a1f10005a1f10005a1f10005a1f10005, type: 2}
+  - {fileID: 11400000, guid: a1f10006a1f10006a1f10006a1f10006, type: 2}
+  - {fileID: 11400000, guid: a1f10007a1f10007a1f10007a1f10007, type: 2}
+  - {fileID: 11400000, guid: a1f10008a1f10008a1f10008a1f10008, type: 2}
+  bossName: "Vua X\u01B0\u01A1ng Kh\u00F4"
+  clearRewardItems:
+  - itemData: {fileID: 11400000, guid: 7051582e83d39b94f9bb70c1a5bb259d, type: 2}
+    amount: 5
+  - itemData: {fileID: 11400000, guid: 96b10b9a95c45c84484c4737865e12cb, type: 2}
+    amount: 5
+  bonusPermanentATK: 1
+  bonusPermanentDEF: 0
+  bonusPermanentMaxHP: 10
+  bonusPermanentSpeed: 0
+  victoryTitle: "CHINH PH\u1EE4C T\u1EA6NG 1 TH\u00C0NH C\u00D4NG!"
+  victoryDescription: "Vua X\u01B0\u01A1ng Kh\u00F4 \u0111\u00E3 b\u1ECB \u0111\u00E1nh b\u1EA1i! C\u00E1nh c\u1ED5ng ti\u1EBFn v\u00E0o \u0110\u1EA7m L\u1EA7y Qu\u00E1i V\u1EADt (T\u1EA7ng 2) \u0111\u00E3 m\u1EDF ra."

@@ -70,7 +70,17 @@ public class RuntimeAssetRegistryBuilder : IPreprocessBuildWithReport
 
         void AddSpritesInFolders(string[] folders)
         {
-            string[] guids = AssetDatabase.FindAssets("t:Sprite", folders);
+            List<string> validFolders = new List<string>();
+            for (int f = 0; f < folders.Length; f++)
+            {
+                if (!string.IsNullOrEmpty(folders[f]) && AssetDatabase.IsValidFolder(folders[f]))
+                {
+                    validFolders.Add(folders[f]);
+                }
+            }
+            if (validFolders.Count == 0) return;
+
+            string[] guids = AssetDatabase.FindAssets("t:Sprite", validFolders.ToArray());
             for (int i = 0; i < guids.Length; i++)
             {
                 string path = AssetDatabase.GUIDToAssetPath(guids[i]);
@@ -92,6 +102,9 @@ public class RuntimeAssetRegistryBuilder : IPreprocessBuildWithReport
             "Assets/_Assets/UI_New/02_Production_Ready",
             "Assets/_Assets/Assets",
             "Assets/_Assets/Ui_Inventory",
+            "Assets/_Resources/BuffIcons",
+            "Assets/Resources/BuffIcons",
+            "Assets/Resources/DungeonEvents",
             "Assets/Fantasy Adventure Pack/Sprites/Environment Sprites"
         });
 
