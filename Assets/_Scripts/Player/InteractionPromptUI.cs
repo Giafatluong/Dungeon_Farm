@@ -134,14 +134,15 @@ public class InteractionPromptUI : MonoBehaviour
         Image bgImg = panelRect.GetComponent<Image>();
         if (bgImg != null)
         {
-            bgImg.pixelsPerUnitMultiplier = 1.5f;
+            bgImg.pixelsPerUnitMultiplier = 2f;
+            bgImg.color = Color.white;
         }
 
         HorizontalLayoutGroup hlg = panelRect.GetComponent<HorizontalLayoutGroup>();
         if (hlg != null)
         {
-            hlg.padding = new RectOffset(20, 24, 13, 17);
-            hlg.spacing = 8f;
+            hlg.padding = new RectOffset(14, 18, 10, 10);
+            hlg.spacing = 10f;
             hlg.childAlignment = TextAnchor.MiddleCenter;
             hlg.childControlWidth = true;
             hlg.childControlHeight = true;
@@ -155,10 +156,17 @@ public class InteractionPromptUI : MonoBehaviour
             LayoutElement le = keyT.GetComponent<LayoutElement>();
             if (le != null)
             {
-                le.minWidth = 32f;
-                le.minHeight = 32f;
-                le.preferredWidth = 32f;
-                le.preferredHeight = 32f;
+                le.minWidth = 34f;
+                le.minHeight = 34f;
+                le.preferredWidth = 34f;
+                le.preferredHeight = 34f;
+            }
+
+            Image keyImg = keyT.GetComponent<Image>();
+            if (keyImg != null)
+            {
+                keyImg.pixelsPerUnitMultiplier = 2f;
+                keyImg.color = Color.white;
             }
 
             Shadow keyShadow = keyT.GetComponent<Shadow>();
@@ -173,14 +181,14 @@ public class InteractionPromptUI : MonoBehaviour
                 RectTransform keyTextRT = keyTextT.GetComponent<RectTransform>();
                 if (keyTextRT != null)
                 {
-                    keyTextRT.anchoredPosition = new Vector2(0f, 2f);
-                    keyTextRT.sizeDelta = new Vector2(0f, -4f);
+                    keyTextRT.anchoredPosition = Vector2.zero;
+                    keyTextRT.sizeDelta = Vector2.zero;
                 }
 
                 TextMeshProUGUI keyTMP = keyTextT.GetComponent<TextMeshProUGUI>();
                 if (keyTMP != null)
                 {
-                    keyTMP.fontSize = 18f;
+                    keyTMP.fontSize = 20f;
                     keyTMP.fontStyle = FontStyles.Bold;
                     keyTMP.alignment = TextAlignmentOptions.Center;
                     keyTMP.color = new Color(1f, 0.96f, 0.84f, 1f);
@@ -190,12 +198,13 @@ public class InteractionPromptUI : MonoBehaviour
 
         if (labelText != null)
         {
-            labelText.fontSize = 19f;
+            labelText.fontSize = 21f;
             labelText.fontStyle = FontStyles.Bold;
+            labelText.color = new Color(0.17f, 0.09f, 0.03f, 1f);
             labelText.horizontalAlignment = HorizontalAlignmentOptions.Left;
             labelText.verticalAlignment = VerticalAlignmentOptions.Middle;
             labelText.textWrappingMode = TextWrappingModes.NoWrap;
-            labelText.margin = new Vector4(0f, 0f, 0f, 4f);
+            labelText.margin = Vector4.zero;
         }
 
         LayoutRebuilder.ForceRebuildLayoutImmediate(panelRect);
@@ -218,24 +227,37 @@ public class InteractionPromptUI : MonoBehaviour
         string label = FindPromptLabel();
         bool show = label != null;
 
+        if (!show && canvasGroup.alpha <= 0.0001f)
+        {
+            currentLabel = null;
+            return;
+        }
+
         if (show && label != currentLabel)
         {
             currentLabel = label;
             if (labelText != null) labelText.text = label;
             LayoutRebuilder.ForceRebuildLayoutImmediate(panelRect);
             popScale = 0.8f;
+            panelRect.localScale = new Vector3(popScale, popScale, 1f);
         }
 
         float target = show ? 1f : 0f;
-        canvasGroup.alpha = Mathf.MoveTowards(canvasGroup.alpha, target, fadeSpeed * Time.unscaledDeltaTime);
+        if (!Mathf.Approximately(canvasGroup.alpha, target))
+        {
+            canvasGroup.alpha = Mathf.MoveTowards(canvasGroup.alpha, target, fadeSpeed * Time.unscaledDeltaTime);
+        }
         if (canvasGroup.alpha <= 0f)
         {
             currentLabel = null;
             return;
         }
 
-        popScale = Mathf.MoveTowards(popScale, 1f, 2.5f * Time.unscaledDeltaTime);
-        panelRect.localScale = Vector3.one * popScale;
+        if (popScale < 0.999f)
+        {
+            popScale = Mathf.MoveTowards(popScale, 1f, 2.5f * Time.unscaledDeltaTime);
+            panelRect.localScale = new Vector3(popScale, popScale, 1f);
+        }
 
         PositionPanel();
     }

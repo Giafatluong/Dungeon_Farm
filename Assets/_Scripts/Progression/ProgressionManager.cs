@@ -5,12 +5,14 @@ public class ProgressionManager : MonoBehaviour
 {
     private static ProgressionManager _instance;
     private static bool isQuitting = false;
+    public static bool LastDefeatKeepLootTriggered { get; private set; } = false;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetStatics()
     {
         _instance = null;
         isQuitting = false;
+        LastDefeatKeepLootTriggered = false;
     }
 
     public static ProgressionManager Instance
@@ -288,6 +290,7 @@ public class ProgressionManager : MonoBehaviour
     public void StartRun(int floor = 1)
     {
         runActive = true;
+        LastDefeatKeepLootTriggered = false;
         currentFloor = floor >= 0 ? floor : 1;
         selectedFloor = currentFloor;
         currentStage = 0;
@@ -735,10 +738,12 @@ public class ProgressionManager : MonoBehaviour
         }
 
         bool keepLoot = HasBlessing(BlessingType.KeepLootOnDefeat);
+        LastDefeatKeepLootTriggered = keepLoot;
         if (inventory != null)
         {
             if (keepLoot)
             {
+                LastLostItems.Clear();
                 Debug.Log("[ProgressionManager] 'Divine Protection' blessing triggered! Retaining all items in inventory upon defeat.");
             }
             else
@@ -759,6 +764,7 @@ public class ProgressionManager : MonoBehaviour
         DungeonEntrance.SetReturnToEntranceFlag();
         Debug.Log("Dungeon Run completed successfully!");
         runActive = false;
+        LastDefeatKeepLootTriggered = false;
         LastLostItems.Clear();
 
         if (currentFloor > 0)
@@ -816,6 +822,7 @@ public class ProgressionManager : MonoBehaviour
         DungeonEntrance.SetReturnToEntranceFlag();
         Debug.Log("Player retreated safely from the dungeon! Keeping all loot.");
         runActive = false;
+        LastDefeatKeepLootTriggered = false;
 
         if (currentFloor <= 0)
         {
@@ -829,8 +836,6 @@ public class ProgressionManager : MonoBehaviour
         // Clear temporary run blessings
         ClearRunBlessing();
         PlayerStats.Instance?.ClearTemporaryBuffs();
-
-        OnRunEnded?.Invoke(false);
 
         if (!DungeonSummaryUI.HasConfirmedReturn)
         {

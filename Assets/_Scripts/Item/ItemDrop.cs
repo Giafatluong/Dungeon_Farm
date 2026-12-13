@@ -29,6 +29,34 @@ public class ItemDrop : MonoBehaviour
         rb = GetComponent<Rigidbody2D>();
     }
 
+    /// <summary>
+    /// Spawns a runtime world ItemDrop even when ItemData.dropPrefab is not assigned,
+    /// guaranteeing items are never silently lost when containers are full.
+    /// </summary>
+    public static ItemDrop SpawnRuntimeDrop(ItemData data, int dropAmount, Vector3 position, ItemContainer targetContainer = null, GameObject targetPlayer = null)
+    {
+        if (data == null || dropAmount <= 0) return null;
+
+        GameObject go = new GameObject($"ItemDrop_{data.name}");
+        go.transform.position = position;
+
+        SpriteRenderer sr = go.AddComponent<SpriteRenderer>();
+        sr.sprite = data.itemIcon;
+        sr.sortingOrder = 15;
+
+        Rigidbody2D body = go.AddComponent<Rigidbody2D>();
+        body.gravityScale = 0.8f;
+        body.collisionDetectionMode = CollisionDetectionMode2D.Discrete;
+
+        ItemDrop drop = go.AddComponent<ItemDrop>();
+        drop.itemData = data;
+        drop.amount = dropAmount;
+        drop.itemContainer = targetContainer;
+        drop.player = targetPlayer;
+        drop.PlayDropEffect();
+        return drop;
+    }
+
     private void Start()
     {
         UpdateVisual();

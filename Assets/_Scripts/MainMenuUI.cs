@@ -22,8 +22,6 @@ public class MainMenuUI : MonoBehaviour
     {
         Instance = null;
         _hasShownInitialMenu = false;
-        _sliderTrackSprite = null;
-        _sliderHandleSprite = null;
     }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -87,11 +85,9 @@ public class MainMenuUI : MonoBehaviour
     private readonly List<Renderer> hiddenPlayerRenderers = new();
     private readonly List<GameObject> hiddenHUDObjects = new();
 
-    // Volume slider UI
-    private Slider volumeSlider;
+    [Header("Volume Slider")]
+    [SerializeField] private Slider volumeSlider;
     private bool volumePrefsDirty = false;
-    private static Sprite _sliderTrackSprite;
-    private static Sprite _sliderHandleSprite;
 
     // Cached full-screen background Image on MainMenu_Root
     private Image menuBackgroundImage;
@@ -108,6 +104,8 @@ public class MainMenuUI : MonoBehaviour
         }
 
         Instance = this;
+        if (transform.parent != null) transform.SetParent(null);
+        DontDestroyOnLoad(gameObject);
         isBaseScene = SceneManager.GetActiveScene().name.Equals("Base", System.StringComparison.OrdinalIgnoreCase);
         AutoBindReferences();
 
@@ -169,9 +167,7 @@ public class MainMenuUI : MonoBehaviour
             }
         }
 
-        if (!isBaseScene) return;
-
-        // Press ESC to open / close Main Menu
+        // Press ESC to open / close Main Menu (both in Base and in Dungeon)
         if (Input.GetKeyDown(KeyCode.Escape))
         {
             if (isMenuOpen)
@@ -193,7 +189,18 @@ public class MainMenuUI : MonoBehaviour
                 }
                 else
                 {
-                    Close();
+                    bool shouldResumeDungeonFromStart = isInitialStartupMenu
+            && PlayerPrefs.HasKey(GameSaveManager.ActiveDungeonFloorKey);
+        int resumeDungeonFloor = shouldResumeDungeonFromStart
+            ? PlayerPrefs.GetInt(GameSaveManager.ActiveDungeonFloorKey, 1)
+            : -1;
+
+        Close();
+
+        if (shouldResumeDungeonFromStart && resumeDungeonFloor >= 0 && SceneTransitionManager.Instance != null)
+        {
+            SceneTransitionManager.Instance.LoadDungeon(resumeDungeonFloor);
+        }
                 }
             }
             else
@@ -328,6 +335,25 @@ public class MainMenuUI : MonoBehaviour
             else
             {
                 AudioManager.Instance?.PlayFarmMusic();
+            }
+        }
+        else
+        {
+            if (CampUI.Instance != null && CampUI.Instance.IsOpen)
+            {
+                AudioManager.Instance?.PlayCampMusic();
+            }
+            else if (MerchantUI.Instance != null && MerchantUI.Instance.IsOpen)
+            {
+                AudioManager.Instance?.PlayMerchantMusic();
+            }
+            else if (CombatManager.Instance != null && CombatManager.Instance.isCombatActive)
+            {
+                AudioManager.Instance?.PlayCombatMusic();
+            }
+            else
+            {
+                AudioManager.Instance?.PlayDungeonMusic();
             }
         }
 
@@ -502,7 +528,18 @@ public class MainMenuUI : MonoBehaviour
             }
         }
 
+        bool shouldResumeDungeonFromStart = isInitialStartupMenu
+            && PlayerPrefs.HasKey(GameSaveManager.ActiveDungeonFloorKey);
+        int resumeDungeonFloor = shouldResumeDungeonFromStart
+            ? PlayerPrefs.GetInt(GameSaveManager.ActiveDungeonFloorKey, 1)
+            : -1;
+
         Close();
+
+        if (shouldResumeDungeonFromStart && resumeDungeonFloor >= 0 && SceneTransitionManager.Instance != null)
+        {
+            SceneTransitionManager.Instance.LoadDungeon(resumeDungeonFloor);
+        }
     }
 
     public void OnNewGameClicked()
@@ -839,118 +876,13 @@ public class MainMenuUI : MonoBehaviour
             soundBtnText.raycastTarget = false;
         }
 
-        Transform existingSlider = snd.Find("VolumeSlider");
-        if (existingSlider != null)
+        if (volumeSlider == null)
         {
-            volumeSlider = existingSlider.GetComponent<Slider>();
-        }
-        else
-        {
-            GameObject sliderGO = new GameObject("VolumeSlider", typeof(RectTransform), typeof(Slider));
-            sliderGO.layer = snd.gameObject.layer;
-            sliderGO.transform.SetParent(snd, false);
-
-            RectTransform sliderRT = sliderGO.GetComponent<RectTransform>();
-            sliderRT.anchorMin = new Vector2(0f, 0f);
-            sliderRT.anchorMax = new Vector2(1f, 0f);
-            sliderRT.pivot = new Vector2(0.5f, 0f);
-            sliderRT.anchoredPosition = new Vector2(0f, 22f);
-            sliderRT.sizeDelta = new Vector2(-84f, 30f);
-
-            Sprite trackSprite = GetSliderTrackSprite();
-            Sprite handleSprite = GetSliderHandleSprite();
-
-            // Track background
-            GameObject bgGO = new GameObject("Background", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
-            bgGO.layer = snd.gameObject.layer;
-            bgGO.transform.SetParent(sliderGO.transform, false);
-            RectTransform bgRT = bgGO.GetComponent<RectTransform>();
-            bgRT.anchorMin = new Vector2(0f, 0.5f);
-            bgRT.anchorMax = new Vector2(1f, 0.5f);
-            bgRT.pivot = new Vector2(0.5f, 0.5f);
-            bgRT.anchoredPosition = Vector2.zero;
-            bgRT.sizeDelta = new Vector2(0f, 14f);
-
-            Image bgImg = bgGO.GetComponent<Image>();
-            bgImg.sprite = trackSprite;
-            bgImg.type = Image.Type.Sliced;
-            bgImg.color = new Color(0.14f, 0.09f, 0.06f, 0.92f);
-            bgImg.raycastTarget = true;
-
-            // Fill area + fill
-            GameObject fillAreaGO = new GameObject("Fill Area", typeof(RectTransform));
-            fillAreaGO.layer = snd.gameObject.layer;
-            fillAreaGO.transform.SetParent(sliderGO.transform, false);
-            RectTransform fillAreaRT = fillAreaGO.GetComponent<RectTransform>();
-            fillAreaRT.anchorMin = new Vector2(0f, 0.5f);
-            fillAreaRT.anchorMax = new Vector2(1f, 0.5f);
-            fillAreaRT.pivot = new Vector2(0.5f, 0.5f);
-            fillAreaRT.anchoredPosition = Vector2.zero;
-            fillAreaRT.sizeDelta = new Vector2(0f, 14f);
-
-            GameObject fillGO = new GameObject("Fill", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
-            fillGO.layer = snd.gameObject.layer;
-            fillGO.transform.SetParent(fillAreaGO.transform, false);
-            RectTransform fillRT = fillGO.GetComponent<RectTransform>();
-            fillRT.anchorMin = Vector2.zero;
-            fillRT.anchorMax = new Vector2(0f, 1f);
-            fillRT.pivot = new Vector2(0.5f, 0.5f);
-            fillRT.anchoredPosition = Vector2.zero;
-            fillRT.sizeDelta = Vector2.zero;
-
-            Image fillImg = fillGO.GetComponent<Image>();
-            fillImg.sprite = trackSprite;
-            fillImg.type = Image.Type.Sliced;
-            fillImg.color = new Color(0.95f, 0.76f, 0.24f, 1f);
-            fillImg.raycastTarget = false;
-
-            // Handle slide area + handle
-            GameObject handleAreaGO = new GameObject("Handle Slide Area", typeof(RectTransform));
-            handleAreaGO.layer = snd.gameObject.layer;
-            handleAreaGO.transform.SetParent(sliderGO.transform, false);
-            RectTransform handleAreaRT = handleAreaGO.GetComponent<RectTransform>();
-            handleAreaRT.anchorMin = Vector2.zero;
-            handleAreaRT.anchorMax = Vector2.one;
-            handleAreaRT.pivot = new Vector2(0.5f, 0.5f);
-            handleAreaRT.anchoredPosition = Vector2.zero;
-            handleAreaRT.sizeDelta = new Vector2(-24f, 0f);
-
-            GameObject handleGO = new GameObject("Handle", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Outline));
-            handleGO.layer = snd.gameObject.layer;
-            handleGO.transform.SetParent(handleAreaGO.transform, false);
-            RectTransform handleRT = handleGO.GetComponent<RectTransform>();
-            handleRT.anchorMin = new Vector2(0f, 0.5f);
-            handleRT.anchorMax = new Vector2(0f, 0.5f);
-            handleRT.pivot = new Vector2(0.5f, 0.5f);
-            handleRT.anchoredPosition = Vector2.zero;
-            handleRT.sizeDelta = new Vector2(26f, 26f);
-
-            Image handleImg = handleGO.GetComponent<Image>();
-            handleImg.sprite = handleSprite;
-            handleImg.type = Image.Type.Simple;
-            handleImg.color = new Color(1f, 0.96f, 0.84f, 1f);
-            handleImg.raycastTarget = true;
-
-            Outline handleOutline = handleGO.GetComponent<Outline>();
-            handleOutline.effectColor = new Color(0.55f, 0.36f, 0.10f, 0.95f);
-            handleOutline.effectDistance = new Vector2(1.5f, -1.5f);
-
-            volumeSlider = sliderGO.GetComponent<Slider>();
-            volumeSlider.fillRect = fillRT;
-            volumeSlider.handleRect = handleRT;
-            volumeSlider.targetGraphic = handleImg;
-            volumeSlider.direction = Slider.Direction.LeftToRight;
-            volumeSlider.minValue = 0f;
-            volumeSlider.maxValue = 1f;
-            volumeSlider.wholeNumbers = false;
-            volumeSlider.transition = Selectable.Transition.ColorTint;
-            ColorBlock cb = volumeSlider.colors;
-            cb.normalColor = Color.white;
-            cb.highlightedColor = new Color(1f, 0.98f, 0.85f, 1f);
-            cb.pressedColor = new Color(0.95f, 0.78f, 0.32f, 1f);
-            cb.selectedColor = Color.white;
-            cb.colorMultiplier = 1f;
-            volumeSlider.colors = cb;
+            Transform existingSlider = snd.Find("VolumeSlider");
+            if (existingSlider != null)
+            {
+                volumeSlider = existingSlider.GetComponent<Slider>();
+            }
         }
 
         if (volumeSlider != null)
@@ -970,82 +902,6 @@ public class MainMenuUI : MonoBehaviour
             volumeSlider.SetValueWithoutNotify(currentVolume);
             UpdateSoundLabel(currentVolume);
         }
-    }
-
-    private static Sprite GetSliderTrackSprite()
-    {
-        if (_sliderTrackSprite != null) return _sliderTrackSprite;
-
-        const int w = 32;
-        const int h = 16;
-        Texture2D tex = new Texture2D(w, h, TextureFormat.RGBA32, false)
-        {
-            hideFlags = HideFlags.HideAndDontSave,
-            filterMode = FilterMode.Bilinear,
-            wrapMode = TextureWrapMode.Clamp
-        };
-
-        float radius = (h - 1) * 0.5f;
-        float cy = radius;
-        float minCx = radius;
-        float maxCx = (w - 1) - radius;
-
-        Color32[] pixels = new Color32[w * h];
-        for (int y = 0; y < h; y++)
-        {
-            for (int x = 0; x < w; x++)
-            {
-                float cx = Mathf.Clamp(x, minCx, maxCx);
-                float dist = Mathf.Sqrt((x - cx) * (x - cx) + (y - cy) * (y - cy));
-                float a = Mathf.Clamp01(radius - dist + 0.5f);
-                pixels[y * w + x] = new Color32(255, 255, 255, (byte)Mathf.RoundToInt(a * 255f));
-            }
-        }
-        tex.SetPixels32(pixels);
-        tex.Apply(false, true);
-
-        _sliderTrackSprite = Sprite.Create(
-            tex,
-            new Rect(0f, 0f, w, h),
-            new Vector2(0.5f, 0.5f),
-            100f,
-            0,
-            SpriteMeshType.FullRect,
-            new Vector4(8f, 0f, 8f, 0f)
-        );
-        return _sliderTrackSprite;
-    }
-
-    private static Sprite GetSliderHandleSprite()
-    {
-        if (_sliderHandleSprite != null) return _sliderHandleSprite;
-
-        const int size = 32;
-        Texture2D tex = new Texture2D(size, size, TextureFormat.RGBA32, false)
-        {
-            hideFlags = HideFlags.HideAndDontSave,
-            filterMode = FilterMode.Bilinear,
-            wrapMode = TextureWrapMode.Clamp
-        };
-
-        float center = (size - 1) * 0.5f;
-        float radius = center - 1f;
-
-        Color32[] pixels = new Color32[size * size];
-        for (int y = 0; y < size; y++)
-        {
-            for (int x = 0; x < size; x++)
-            {
-                float dist = Mathf.Sqrt((x - center) * (x - center) + (y - center) * (y - center));
-                float a = Mathf.Clamp01(radius - dist + 0.5f);
-                pixels[y * size + x] = new Color32(255, 255, 255, (byte)Mathf.RoundToInt(a * 255f));
-            }
-        }
-        tex.SetPixels32(pixels);
-        tex.Apply(false, true);
-
-        _sliderHandleSprite = Sprite.Create(tex, new Rect(0f, 0f, size, size), new Vector2(0.5f, 0.5f), 100f);
-        return _sliderHandleSprite;
     }
 
     private void RefreshSaveSummary()

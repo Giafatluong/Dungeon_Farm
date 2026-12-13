@@ -44,9 +44,16 @@ public class ItemDropSpawner : MonoBehaviour
 
         if (itemData.dropPrefab == null)
         {
-            if (itemContainer != null)
+            if (itemContainer != null && itemContainer.CanAddItem(itemData, amount))
             {
                 itemContainer.AddItem(itemData, amount);
+                return;
+            }
+
+            for (int i = 0; i < amount; i++)
+            {
+                Vector3 offset = (Vector3)(Random.insideUnitCircle * 0.35f);
+                ItemDrop.SpawnRuntimeDrop(itemData, 1, transform.position + offset, itemContainer, player);
             }
             return;
         }

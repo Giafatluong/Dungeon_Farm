@@ -30,6 +30,10 @@ public class FarmCursorHighlight : MonoBehaviour
     private FarmPlot currentHoveredPlot;
     private float hoverTimer;
     private float currentHighlightAlpha;
+    private FarmPlot _lastShownTooltipPlot;
+    private int _lastShownTooltipStage = -1;
+    private int _lastShownTooltipDaysInStage = -1;
+    private FarmPlot.State _lastShownTooltipState;
 
     private void Awake()
     {
@@ -172,10 +176,23 @@ public class FarmCursorHighlight : MonoBehaviour
 
         if (isCropPlot && hoverTimer >= 0.04f)
         {
-            ItemTooltipUI.EnsureInstance()?.ShowCrop(plot);
+            if (_lastShownTooltipPlot != plot ||
+                _lastShownTooltipStage != plot.currentStage ||
+                _lastShownTooltipDaysInStage != plot.daysInCurrentStage ||
+                _lastShownTooltipState != plot.currentState ||
+                ItemTooltipUI.Instance == null ||
+                !ItemTooltipUI.Instance.IsShowingCrop)
+            {
+                _lastShownTooltipPlot = plot;
+                _lastShownTooltipStage = plot.currentStage;
+                _lastShownTooltipDaysInStage = plot.daysInCurrentStage;
+                _lastShownTooltipState = plot.currentState;
+                ItemTooltipUI.EnsureInstance()?.ShowCrop(plot);
+            }
         }
         else
         {
+            _lastShownTooltipPlot = null;
             if (ItemTooltipUI.Instance != null && ItemTooltipUI.Instance.IsShowingCrop)
             {
                 ItemTooltipUI.Instance.Hide();
@@ -185,15 +202,20 @@ public class FarmCursorHighlight : MonoBehaviour
 
     private void DismissHighlights()
     {
-        if (highlightRenderer != null)
+        _lastShownTooltipPlot = null;
+        if (highlightRenderer != null && (currentHighlightAlpha > 0f || (highlightGO != null && highlightGO.activeSelf)))
         {
             currentHighlightAlpha = Mathf.MoveTowards(currentHighlightAlpha, 0f, Time.deltaTime * 14f);
             Color c = highlightRenderer.color;
             c.a = currentHighlightAlpha;
             highlightRenderer.color = c;
-            if (currentHighlightAlpha <= 0.01f && highlightGO != null && highlightGO.activeSelf)
+            if (currentHighlightAlpha <= 0.01f)
             {
-                highlightGO.SetActive(false);
+                currentHighlightAlpha = 0f;
+                if (highlightGO != null && highlightGO.activeSelf)
+                {
+                    highlightGO.SetActive(false);
+                }
             }
         }
 

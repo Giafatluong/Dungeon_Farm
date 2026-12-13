@@ -642,7 +642,24 @@ public class PlayerStats : MonoBehaviour
         defendCount = 0;
         currentShield = 0;
         ReduceCombatBuffDuration();
-        ClearTurnBuffs();
+        ClearTurnDebuffs();
+    }
+
+    public void ClearTurnDebuffs()
+    {
+        for (int i = activeBuffs.Count - 1; i >= 0; i--)
+        {
+            ActiveBuff ab = activeBuffs[i];
+            if (ab == null || ab.buff == null)
+            {
+                activeBuffs.RemoveAt(i);
+                continue;
+            }
+            if (ab.buffDurationType == FoodData.BuffDurationType.Turn && (ab.buffValue < 0 || ab.buff.IsDebuff))
+            {
+                activeBuffs.RemoveAt(i);
+            }
+        }
     }
 
     public void ClearTurnBuffs()

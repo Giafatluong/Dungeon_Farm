@@ -61,7 +61,13 @@ public static class UIEscapeManager
         if (DungeonEventUI.Instance != null && DungeonEventUI.Instance.IsOpen) return true;
         if (DungeonSummaryUI.Instance != null && DungeonSummaryUI.Instance.IsOpen) return true;
         if (CampUI.Instance != null && CampUI.Instance.IsOpen) return true;
-        if (CombatUI.Instance != null && CombatUI.Instance.foodPanel != null && CombatUI.Instance.foodPanel.activeSelf) return true;
+        if (CombatUI.Instance != null)
+        {
+            if (CombatUI.Instance.foodPanel != null && CombatUI.Instance.foodPanel.activeSelf) return true;
+            if (CombatUI.Instance.victoryPanel != null && CombatUI.Instance.victoryPanel.activeSelf) return true;
+            if (CombatUI.Instance.defeatPanel != null && CombatUI.Instance.defeatPanel.activeSelf) return true;
+            if (CombatUI.Instance.rewardPanel != null && CombatUI.Instance.rewardPanel.activeSelf) return true;
+        }
 
         return false;
     }

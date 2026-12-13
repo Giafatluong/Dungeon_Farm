@@ -107,7 +107,7 @@ public class AudioManager : MonoBehaviour
         {
             isMuted = value;
             PlayerPrefs.SetInt(MutedKey, isMuted ? 1 : 0);
-            PlayerPrefs.Save();
+            GameSaveManager.RequestDeferredPrefsFlush();
             UpdateVolume();
         }
     }
@@ -119,7 +119,7 @@ public class AudioManager : MonoBehaviour
         {
             masterVolume = Mathf.Clamp01(value);
             PlayerPrefs.SetFloat(MasterVolKey, masterVolume);
-            PlayerPrefs.Save();
+            GameSaveManager.RequestDeferredPrefsFlush();
             UpdateVolume();
         }
     }
@@ -131,7 +131,7 @@ public class AudioManager : MonoBehaviour
         {
             bgmVolume = Mathf.Clamp01(value);
             PlayerPrefs.SetFloat(BGMVolKey, bgmVolume);
-            PlayerPrefs.Save();
+            GameSaveManager.RequestDeferredPrefsFlush();
             UpdateVolume();
         }
     }
@@ -143,7 +143,7 @@ public class AudioManager : MonoBehaviour
         {
             sfxVolume = Mathf.Clamp01(value);
             PlayerPrefs.SetFloat(SFXVolKey, sfxVolume);
-            PlayerPrefs.Save();
+            GameSaveManager.RequestDeferredPrefsFlush();
             UpdateVolume();
         }
     }
@@ -231,7 +231,7 @@ public class AudioManager : MonoBehaviour
 
         if (rt == null || RectTransformUtility.RectangleContainsScreenPoint(rt, Input.mousePosition, uiCam))
         {
-            if (selected.CompareTag("DialogBtn")) PlaySFX(sfxDialogueBlip);
+            if (string.Equals(selected.tag, "DialogBtn", StringComparison.Ordinal)) PlaySFX(sfxDialogueBlip);
             else PlayUIClick();
         }
     }

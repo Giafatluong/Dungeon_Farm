@@ -356,33 +356,33 @@ public class DayTransitionUI : MonoBehaviour
                 cropDetails.Add($"{kvp.Key} x{kvp.Value}");
             }
             string detailStr = string.Join(", ", cropDetails);
-            farmSb.AppendLine($"* <color=#1E6B3A><b>{readyCount} ô nông sản</b> đã chín rộ và sẵn sàng thu hoạch!</color> ({detailStr})");
+            farmSb.AppendLine($"* <color=#86EFAC><b>{readyCount} ô nông sản</b> đã chín rộ và sẵn sàng thu hoạch!</color> ({detailStr})");
         }
         else
         {
-            farmSb.AppendLine("* <color=#6D5B4F>Chưa có nông sản nào chín sáng nay.</color>");
+            farmSb.AppendLine("* <color=#D6CFC4>Chưa có nông sản nào chín sáng nay.</color>");
         }
 
         if (plantedCount > 0)
         {
             if (plantedDetails.Count > 0 && plantedDetails.Count <= 3)
             {
-                farmSb.AppendLine($"* <color=#7A4E00><b>{plantedCount} ô đang lớn</b></color>: {string.Join(", ", plantedDetails)}.");
+                farmSb.AppendLine($"* <color=#FCD34D><b>{plantedCount} ô đang lớn</b></color>: {string.Join(", ", plantedDetails)}.");
             }
             else
             {
-                farmSb.AppendLine($"* <color=#7A4E00><b>{plantedCount} ô đang lớn</b></color> đang phát triển thuận lợi qua các giai đoạn.");
+                farmSb.AppendLine($"* <color=#FCD34D><b>{plantedCount} ô đang lớn</b></color> đang phát triển thuận lợi qua các giai đoạn.");
             }
         }
 
         if (emptyCount > 0)
         {
-            farmSb.AppendLine($"* <color=#5C4A3D><b>{emptyCount} ô đất trống</b></color> đã cày xới. Hãy gieo thêm hạt giống mới để mở rộng vụ mùa.");
+            farmSb.AppendLine($"* <color=#FDE68A><b>{emptyCount} ô đất trống</b></color> đã cày xới. Hãy gieo thêm hạt giống mới để mở rộng vụ mùa.");
         }
 
         if (plots.Length == 0)
         {
-            farmSb.AppendLine("* <color=#5C4A3D>Không có mảnh đất canh tác nào trong khu vực này.</color>");
+            farmSb.AppendLine("* <color=#D6CFC4>Không có mảnh đất canh tác nào trong khu vực này.</color>");
         }
 
         if (farmContentText != null)
@@ -410,13 +410,13 @@ public class DayTransitionUI : MonoBehaviour
                 {
                     if (ProgressionManager.Instance.IsBossAvailable(f))
                     {
-                        worldSb.AppendLine($"* <color=#B71C1C><b>[BOSS TẦNG {f}]</b> đã hồi sinh! Cổng khiêu chiến đã mở lại.</color>");
+                        worldSb.AppendLine($"* <color=#FCA5A5><b>[BOSS TẦNG {f}]</b> đã hồi sinh! Cổng khiêu chiến đã mở lại.</color>");
                         foundBossNews = true;
                     }
                     else
                     {
                         int daysLeft = ProgressionManager.Instance.GetDaysUntilBossReset(f);
-                        worldSb.AppendLine($"* <color=#546E7A><b>[BOSS TẦNG {f}]</b> đang hồi sinh (còn <b>{daysLeft} ngày</b>).</color>");
+                        worldSb.AppendLine($"* <color=#CBD5E1><b>[BOSS TẦNG {f}]</b> đang hồi sinh (còn <b>{daysLeft} ngày</b>).</color>");
                         foundBossNews = true;
                     }
                 }
@@ -424,12 +424,12 @@ public class DayTransitionUI : MonoBehaviour
 
             if (!foundBossNews)
             {
-                worldSb.AppendLine("* <color=#00695C>Tầng 1 Hầm ngục đã mở cửa, sẵn sàng đón các nhà thám hiểm dũng cảm.</color>");
+                worldSb.AppendLine("* <color=#6EE7B7>Tầng 1 Hầm ngục đã mở cửa, sẵn sàng đón các nhà thám hiểm dũng cảm.</color>");
             }
         }
         else
         {
-            worldSb.AppendLine("* <color=#00695C>Hầm ngục đã sẵn sàng cho chuyến thám hiểm tiếp theo của bạn.</color>");
+            worldSb.AppendLine("* <color=#6EE7B7>Hầm ngục đã sẵn sàng cho chuyến thám hiểm tiếp theo của bạn.</color>");
         }
 
         // Check Merchant on each floor (Only notify if merchant was previously encountered on that floor)
@@ -444,11 +444,11 @@ public class DayTransitionUI : MonoBehaviour
                 var m = discoveredMerchants[i];
                 if (m.remainingDays > 0)
                 {
-                    worldSb.AppendLine($"* <color=#006064><b>[THƯƠNG NHÂN DU MỤC]</b> đang ở <b>Tầng {m.floorNumber}</b> (còn <b>{m.remainingDays} ngày</b> ghé thăm).</color>");
+                    worldSb.AppendLine($"* <color=#7DD3FC><b>[THƯƠNG NHÂN DU MỤC]</b> đang ở <b>Tầng {m.floorNumber}</b> (còn <b>{m.remainingDays} ngày</b> ghé thăm).</color>");
                 }
                 else if (m.cooldownDays > 0)
                 {
-                    worldSb.AppendLine($"* <color=#6D5B4F><b>[THƯƠNG NHÂN DU MỤC]</b> ở <b>Tầng {m.floorNumber}</b> đang nhập hàng (Quay lại sau <b>{m.cooldownDays} ngày</b>).</color>");
+                    worldSb.AppendLine($"* <color=#D6CFC4><b>[THƯƠNG NHÂN DU MỤC]</b> ở <b>Tầng {m.floorNumber}</b> đang nhập hàng (Quay lại sau <b>{m.cooldownDays} ngày</b>).</color>");
                 }
             }
         }

@@ -251,7 +251,7 @@ public class TutorialDialogueUI : MonoBehaviour
             trackerRootGO.SetActive(true);
             if (trackerHeaderText != null)
             {
-                trackerHeaderText.text = $"<color=#FFE066>HƯỚNG DẪN TÂN THỦ [{info.stepIndex}/{info.totalSteps}]</color>  <size=11.5><color=#FFE066><b>[F1: Lời dặn]</b></color></size>";
+                trackerHeaderText.text = $"<color=#8C3B00>HƯỚNG DẪN TÂN THỦ [{info.stepIndex}/{info.totalSteps}]</color>  <size=11.5><color=#6B3A18><b>[F1: Lời dặn]</b></color></size>";
             }
             if (trackerTitleText != null)
             {
@@ -265,7 +265,7 @@ public class TutorialDialogueUI : MonoBehaviour
             {
                 if (!string.IsNullOrEmpty(info.targetLabel))
                 {
-                    trackerStatusText.text = $"<color=#50FA7B>Mục tiêu: {info.targetLabel}</color>";
+                    trackerStatusText.text = $"<color=#166534>Mục tiêu: {info.targetLabel}</color>";
                 }
                 else
                 {
@@ -334,7 +334,7 @@ public class TutorialDialogueUI : MonoBehaviour
     {
         if (trackerStatusText != null)
         {
-            trackerStatusText.text = "<color=#50FA7B><b>HOÀN THÀNH MỤC TIÊU!</b></color>";
+            trackerStatusText.text = "<color=#166534><b>HOÀN THÀNH MỤC TIÊU!</b></color>";
         }
 
         yield return new WaitForSecondsRealtime(0.25f);
@@ -503,7 +503,7 @@ public class TutorialDialogueUI : MonoBehaviour
             // Update live distance in HUD tracker
             if (trackerStatusText != null && !string.IsNullOrEmpty(currentInfo.targetLabel))
             {
-                trackerStatusText.text = $"<color=#55FF88>{currentInfo.targetLabel}</color>  |  Cách: <color=#FFD700><b>{distance:F1}m</b></color>";
+                trackerStatusText.text = $"<color=#166534><b>{currentInfo.targetLabel}</b></color>  |  Cách: <color=#9A3D00><b>{distance:F1}m</b></color>";
             }
         }
 

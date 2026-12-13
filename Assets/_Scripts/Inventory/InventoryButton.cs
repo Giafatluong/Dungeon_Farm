@@ -264,32 +264,35 @@ public class InventoryButton : MonoBehaviour,
 
         if (isLocked)
         {
+            if (lockedSlotSprite != null) { slotBackground.sprite = lockedSlotSprite; slotBackground.type = Image.Type.Sliced; }
             if (slotOutline != null) slotOutline.enabled = false;
-            slotBackground.color = new Color(0.6f, 0.6f, 0.6f, 0.85f);
+            slotBackground.color = lockedSlotSprite != null ? Color.white : new Color(0.6f, 0.6f, 0.6f, 0.85f);
             return;
         }
 
         if (isSelected)
         {
+            if (selectedSlotSprite != null) { slotBackground.sprite = selectedSlotSprite; slotBackground.type = Image.Type.Sliced; }
             // Trạng thái Đang Chọn: Viền vàng hổ phách nổi bật (3.5px) + nền ánh vàng ấm nhẹ
             if (slotOutline != null)
             {
-                slotOutline.enabled = true;
+                slotOutline.enabled = selectedSlotSprite == null;
                 slotOutline.effectColor = isHovered 
                     ? new Color(1.0f, 1.0f, 0.50f, 1.0f)   // Hover khi đang chọn: vàng sáng chói
                     : new Color(1.0f, 0.82f, 0.25f, 1.0f);  // Đang chọn: vàng hổ phách
                 slotOutline.effectDistance = new Vector2(3.5f, -3.5f);
             }
-            slotBackground.color = isHovered 
-                ? new Color(1.0f, 0.98f, 0.82f, 1.0f) 
-                : new Color(1.0f, 0.95f, 0.78f, 1.0f);
+            slotBackground.color = selectedSlotSprite != null
+                ? Color.white
+                : (isHovered ? new Color(1.0f, 0.98f, 0.82f, 1.0f) : new Color(1.0f, 0.95f, 0.78f, 1.0f));
         }
         else if (isHovered)
         {
+            if (hoverSlotSprite != null) { slotBackground.sprite = hoverSlotSprite; slotBackground.type = Image.Type.Sliced; }
             // Trạng thái Hover: Viền vàng kim rực rỡ (3px) + Nền slot sáng bừng lên rõ rệt tạo cảm giác chuột đang ở đó
             if (slotOutline != null)
             {
-                slotOutline.enabled = true;
+                slotOutline.enabled = hoverSlotSprite == null;
                 slotOutline.effectColor = new Color(1.0f, 0.95f, 0.42f, 1.0f); // Vàng kim sáng rực rõ nét
                 slotOutline.effectDistance = new Vector2(3f, -3f);
             }
@@ -299,10 +302,11 @@ public class InventoryButton : MonoBehaviour,
                 Mathf.Min(1f, defaultBgColor.b * 1.25f + 0.10f),
                 defaultBgColor.a
             );
-            slotBackground.color = Color.Lerp(defaultBgColor, brightBg, 0.85f);
+            slotBackground.color = hoverSlotSprite != null ? Color.white : Color.Lerp(defaultBgColor, brightBg, 0.85f);
         }
         else
         {
+            if (emptySlotSprite != null) { slotBackground.sprite = emptySlotSprite; slotBackground.type = Image.Type.Sliced; }
             // Trạng thái Bình thường: Tắt viền, màu nền gốc mặc định
             if (slotOutline != null)
             {
@@ -334,6 +338,8 @@ public class InventoryButton : MonoBehaviour,
         {
             itemIcon.gameObject.SetActive(true);
             itemIcon.sprite = itemData.itemIcon;
+            itemIcon.type = Image.Type.Simple;
+            itemIcon.preserveAspect = true;
             itemIcon.color = Color.white;
         }
 
@@ -634,6 +640,8 @@ public class InventoryButton : MonoBehaviour,
             {
                 if (targetAfter != null && targetAfter.itemData != null)
                 {
+                    _selectedItem = targetAfter.itemData;
+                    selectedContainer = itemContainer;
                     selectedSlotIndex = slotIndex;
                     selectedButton = this;
                 }
@@ -646,15 +654,21 @@ public class InventoryButton : MonoBehaviour,
             {
                 if (mergedIntoTarget)
                 {
-                    selectedSlotIndex = slotIndex;
-                    selectedButton = this;
+                    _selectedItem = targetAfter != null ? targetAfter.itemData : null;
+                    selectedContainer = _selectedItem != null ? itemContainer : null;
+                    selectedSlotIndex = _selectedItem != null ? slotIndex : -1;
+                    selectedButton = _selectedItem != null ? this : null;
                 }
                 else
                 {
-                    selectedSlotIndex = draggedButton.SlotIndex;
-                    selectedButton = draggedButton;
+                    _selectedItem = dragAfter != null ? dragAfter.itemData : null;
+                    selectedContainer = _selectedItem != null ? itemContainer : null;
+                    selectedSlotIndex = _selectedItem != null ? draggedButton.SlotIndex : -1;
+                    selectedButton = _selectedItem != null ? draggedButton : null;
                 }
             }
+            UpdateHighlight();
+            draggedButton.UpdateHighlight();
             OnItemSelected?.Invoke(_selectedItem);
 
             if (HomeChest.Instance != null && itemContainer == HomeChest.Instance.chestContainer)

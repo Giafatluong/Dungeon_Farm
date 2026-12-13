@@ -57,11 +57,11 @@ public class LoadingScreenUI : MonoBehaviour
         { 0, "Hầm Ngục Hướng Dẫn" },
         { 1, "Hầm Ngục Cổ Xưa" },
         { 2, "Đầm Lầy Quái Vật" },
-        { 3, "Thành Trì Ác Quỷ" },
-        { 4, "Hầm Mộ Băng Giá" },
-        { 5, "Lò Rèn Hỏa Ngục" },
-        { 6, "Địa Đạo Lãng Quên" },
-        { 7, "Thánh Điện Huyết Tộc" },
+        { 3, "Thành Cổ Quỷ Dữ" },
+        { 4, "Hang Động Nham Thạch" },
+        { 5, "Hầm Mộ Băng Giá" },
+        { 6, "Rừng Nấm Độc" },
+        { 7, "Cấm Địa Huyết Quái" },
         { 8, "Tàn Tích Hư Vô" },
         { 9, "Vực Sâu Hắc Ám" },
         { 10, "Ngai Vàng Vĩnh Cửu" }
@@ -70,24 +70,24 @@ public class LoadingScreenUI : MonoBehaviour
     // Curated Tips Pool
     private static readonly string[] DungeonTips = new string[]
     {
-        "Mẹo: Hãy luôn chọn Phước Lành trước khi vào hầm ngục để nhận sức mạnh bổ trợ to lớn!",
-        "Mẹo: Thu thập quặng và đá ma thuật để nâng cấp các pho tượng vĩnh viễn tại căn cứ.",
-        "Mẹo: Khi xuất hiện vòng đỏ cảnh báo dưới chân, hãy lập tức né tránh kỹ năng của Boss!",
-        "Mẹo: Trạm nghỉ cho phép bạn hồi máu an toàn hoặc tiếp tục tiến sâu để nhận thêm thưởng.",
-        "Mẹo: Các món ăn nấu tại nhà bếp sẽ cung cấp lượng hồi phục và buff chỉ số vượt trội.",
-        "Mẹo: Hãy quản lý điểm thể lực cẩn thận, cân đối giữa tấn công và phòng thủ.",
-        "Mẹo: Đánh bại Boss ở tầng cuối mỗi khu vực để mở khóa tầng hầm ngục tiếp theo.",
-        "Mẹo: Hành trang đầy? Hãy ưu tiên giữ lại các vật phẩm quý hiếm và đá thăng cấp."
+        "Mẹo: Chọn Phước Lành tại Tượng Nữ Thần trước khi vào hầm ngục để tăng mạnh sức chiến đấu.",
+        "Mẹo: Xem Ý Định trên đầu quái trước khi dùng AP để chủ động Phòng Thủ khi địch sắp đánh mạnh.",
+        "Mẹo: Giữ Độ No trong mốc No Nê (30-79%) để nhận +2 Công, +1 Thủ và +2 Tốc độ.",
+        "Mẹo: Tại Trại Nghỉ, bạn có thể hồi máu hoặc Rút Lui An Toàn để mang 100% đồ về nhà.",
+        "Mẹo: Món ăn nấu ở bếp cho hồi phục và buff chỉ số mạnh hơn nhiều so với ăn nông sản thô.",
+        "Mẹo: Phân bổ hợp lý 3 AP mỗi lượt giữa Tấn Công [1], Phòng Thủ [2] và Ăn [3].",
+        "Mẹo: Đánh bại Boss cuối mỗi tầng để mở khóa tầng hầm ngục tiếp theo.",
+        "Mẹo: Cứ vượt 2 phòng hầm ngục, nông trại ở nhà sẽ trôi qua 1 ngày để cây trồng tự lớn."
     };
 
     private static readonly string[] BaseTips = new string[]
     {
-        "Mẹo: Đừng quên tưới nước cho các mảnh đất đã gieo hạt để cây trồng phát triển tốt nhất.",
-        "Mẹo: Thương nhân tại căn cứ sẽ cập nhật hàng hóa và hạt giống mới mỗi ngày.",
-        "Mẹo: Đem nông sản và chiến lợi phẩm về nhà bếp để chế biến các công thức nấu ăn mới.",
-        "Mẹo: Dâng lễ tượng thần tại căn cứ để nhận các chỉ số vĩnh viễn và mở khóa phước lành.",
-        "Mẹo: Thu hoạch cây trồng kịp thời trước khi bắt đầu chuyến thám hiểm hầm ngục tiếp theo.",
-        "Mẹo: Bạn có thể kiểm tra báo cáo buổi sáng để nắm tình trạng nông trại nhanh chóng."
+        "Mẹo: Cây trồng tự lớn khi bạn thám hiểm hầm ngục (2 phòng vượt qua = 1 ngày ở nông trại).",
+        "Mẹo: Cất hạt giống quý vào Rương Nhà trước khi đi hầm ngục để tránh mất đồ nếu gục ngã.",
+        "Mẹo: Nấu nông sản tại Bếp Lửa để tạo các món ăn tăng Tốc độ, Công và Giáp.",
+        "Mẹo: Dâng lễ nông sản tại Tượng Nữ Thần để nhận chỉ số vĩnh viễn và mở khóa Phước Lành.",
+        "Mẹo: Thu hoạch cây chín và gieo hạt mới trước khi xuống hầm ngục để tối ưu thời gian.",
+        "Mẹo: Thương Nhân Du Mục xuất hiện trong hầm ngục giúp đổi hạt giống và nông sản lấy đồ hiếm."
     };
 
     private void Awake()

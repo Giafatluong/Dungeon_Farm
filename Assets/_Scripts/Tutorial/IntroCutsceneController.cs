@@ -120,6 +120,11 @@ public class IntroCutsceneController : MonoBehaviour
 
     private void Start()
     {
+        if (isCutscenePlaying || activeCutsceneRoutine != null)
+        {
+            return;
+        }
+
         FindReferences();
         TutorialManager.Instance?.EnsureTutorialCropsReady();
 

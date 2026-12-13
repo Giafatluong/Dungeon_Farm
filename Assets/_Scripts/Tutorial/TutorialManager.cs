@@ -259,8 +259,16 @@ public class TutorialManager : MonoBehaviour
             return;
         }
 
-        _hasStartedFlowThisScene = false;
-        StartTutorialFlow();
+        string activeScene = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
+        if (!string.IsNullOrEmpty(activeScene) && activeScene != "Base")
+        {
+            return;
+        }
+
+        if (!_hasStartedFlowThisScene)
+        {
+            StartTutorialFlow();
+        }
     }
 
     public void StartTutorialFlow()
@@ -562,6 +570,8 @@ public class TutorialManager : MonoBehaviour
         }
     }
 
+    private float _nextCookingCheckTime = 0f;
+
     private void Update()
     {
         if (currentStep == TutorialStep.Completed || currentStep == TutorialStep.None || currentStep == TutorialStep.IntroCutscene) return;
@@ -592,7 +602,7 @@ public class TutorialManager : MonoBehaviour
                 {
                     lastReportedProgress = distanceTraveled;
                     TutorialDialogueUI.Instance?.UpdateDynamicProgress(
-                        $"Tiến độ di chuyển: <color=#FFD700><b>{Mathf.Min(requiredDistance, distanceTraveled):F1}m / {requiredDistance:F1}m</b></color>"
+                        $"Tiến độ di chuyển: <color=#9A3D00><b>{Mathf.Min(requiredDistance, distanceTraveled):F1}m / {requiredDistance:F1}m</b></color>"
                     );
                 }
                 if (distanceTraveled >= requiredDistance)
@@ -617,19 +627,23 @@ public class TutorialManager : MonoBehaviour
                 AdvanceToNextStep();
             }
         }
-        // Step 5: Cooking fail-safe
+        // Step 5: Cooking fail-safe (throttled to 4 checks/sec instead of per-frame string scanning)
         else if (currentStep == TutorialStep.Cooking)
         {
-            PlayerStats ps = PlayerStats.Instance;
-            if (ps != null && ps.itemContainer != null)
+            if (Time.unscaledTime >= _nextCookingCheckTime)
             {
-                for (int i = 0; i < ps.itemContainer.itemSlots.Length; i++)
+                _nextCookingCheckTime = Time.unscaledTime + 0.25f;
+                PlayerStats ps = PlayerStats.Instance;
+                if (ps != null && ps.itemContainer != null)
                 {
-                    var slot = ps.itemContainer.itemSlots[i];
-                    if (slot != null && slot.itemData != null && IsCookedDish(slot.itemData) && slot.amount > 0)
+                    for (int i = 0; i < ps.itemContainer.itemSlots.Length; i++)
                     {
-                        AdvanceToNextStep();
-                        break;
+                        var slot = ps.itemContainer.itemSlots[i];
+                        if (slot != null && slot.itemData != null && slot.amount > 0 && IsCookedDish(slot.itemData))
+                        {
+                            AdvanceToNextStep();
+                            break;
+                        }
                     }
                 }
             }
@@ -678,14 +692,13 @@ public class TutorialManager : MonoBehaviour
                 {
                     stepIndex = 1,
                     totalSteps = 8,
-                    objectiveTitle = "Di Chuyển & Khám Phá Nông Trại",
+                    objectiveTitle = "Di Chuyển Quanh Nông Trại",
                     targetLabel = "",
                     actionKeyPrompt = "[WASD] / [Shift] Chạy Nhanh",
-                    actionInstruction = "Dùng phím <color=#50FA7B><b>[W][A][S][D]</b></color> để bước đi, giữ <color=#50FA7B><b>[Shift]</b></color> chạy nhanh quanh sân.",
-                    fullDialogue = "Chào mừng bạn đến với Harvest & Hollow! Tôi là Tinh Linh Mầm Cây, sẽ đồng hành hướng dẫn bạn.\n" +
-                                   "- Dùng các phím <color=#50FA7B><b>[W, A, S, D]</b></color> để di chuyển bước chân đầu tiên quanh nông trại.\n" +
-                                   "- Giữ phím <color=#50FA7B><b>[Left Shift]</b></color> khi đi để chạy nhanh (tăng 1.5x tốc độ).\n" +
-                                   "Hãy bước vài bước (khoảng 2 mét) quanh sân nông trại để làm quen cơ thể nhé!",
+                    actionInstruction = "Dùng <color=#166534><b>[W][A][S][D]</b></color> để đi, giữ <color=#166534><b>[Shift]</b></color> để chạy nhanh.",
+                    fullDialogue = "Chào bạn! Tôi là Tinh Linh Mầm Cây.\n" +
+                                   "- Dùng <color=#166534><b>[W, A, S, D]</b></color> để di chuyển, giữ <color=#166534><b>[Shift]</b></color> để chạy nhanh.\n" +
+                                   "Hãy bước vài bước (2m) quanh sân để làm quen nhé!",
                     targetPosition = null,
                     targetTransform = null
                 });
@@ -696,14 +709,13 @@ public class TutorialManager : MonoBehaviour
                 {
                     stepIndex = 2,
                     totalSteps = 8,
-                    objectiveTitle = "Mở Ba Lô Hành Trang",
+                    objectiveTitle = "Mở Ba Lô",
                     targetLabel = "",
                     actionKeyPrompt = "[I] / [B] MỞ TÚI ĐỒ",
-                    actionInstruction = "Nhấn phím <color=#FFEA30><b>[I]</b></color> hoặc <color=#FFEA30><b>[B]</b></color> mở Ba lô kiểm tra hành trang và vật phẩm của bạn.",
-                    fullDialogue = "Nhấn [I] hoặc [B] để mở Ba lô nhé! Đây là nơi lưu giữ toàn bộ nông sản, hạt giống và vật phẩm bạn thu thập được.\n" +
-                                   "- Bạn có thể kéo thả để sắp xếp các vật phẩm trong ba lô.\n" +
-                                   "- Các ô ở hàng đầu tiên tương ứng với thanh Hotbar phím tắt nhanh ở đáy màn hình.\n" +
-                                   "Sau khi xem xong, nhấn [I] hoặc [ESC] để đóng túi đồ.",
+                    actionInstruction = "Nhấn <color=#9A3D00><b>[I]</b></color> hoặc <color=#9A3D00><b>[B]</b></color> để mở Ba lô.",
+                    fullDialogue = "Nhấn <color=#9A3D00><b>[I]</b></color> hoặc <color=#9A3D00><b>[B]</b></color> mở Ba lô xem nông sản và hạt giống.\n" +
+                                   "- Kéo thả để sắp xếp; hàng đầu tiên là thanh Hotbar ở đáy màn hình.\n" +
+                                   "- Xem xong nhấn <color=#9A3D00><b>[I]</b></color> hoặc <color=#9A3D00><b>[ESC]</b></color> để đóng.",
                     targetPosition = null,
                     targetTransform = null
                 });
@@ -720,13 +732,12 @@ public class TutorialManager : MonoBehaviour
                 {
                     stepIndex = 3,
                     totalSteps = 8,
-                    objectiveTitle = "Thu Hoạch Nông Sản Chín Vàng",
+                    objectiveTitle = "Thu Hoạch Cà Rốt",
                     targetLabel = "Ô Đất Cà Rốt Chín",
                     actionKeyPrompt = "[CLICK CHUỘT TRÁI] THU HOẠCH (0/3)",
-                    actionInstruction = "Đi sang ruộng bên trái (xem mũi tên), <color=#FFEA30><b>Click Chuột Trái</b></color> vào 3 luống Cà Rốt chín để thu hoạch đủ 9 củ Cà Rốt.",
-                    fullDialogue = "Tại thế giới này không có tiền vàng đâu, nông sản chính là nguồn sức mạnh duy nhất!\n" +
-                                   "- Luống đất có Cà Rốt chín vàng rực rỡ ở bên trái đang chờ bạn thu hoạch.\n" +
-                                   "- <color=#FFEA30><b>Click Chuột Trái</b></color> trực tiếp vào 3 luống Cà Rốt chín để nhổ 9 củ Cà Rốt tươi vào ba lô nhé!",
+                    actionInstruction = "Sang ruộng bên trái, <color=#9A3D00><b>Click Chuột Trái</b></color> vào 3 luống Cà Rốt chín.",
+                    fullDialogue = "Ở đây không dùng tiền vàng — nông sản chính là sức mạnh!\n" +
+                                   "- Theo mũi tên sang ruộng trái và <color=#9A3D00><b>Click Chuột Trái</b></color> vào 3 luống Cà Rốt chín để thu hoạch.",
                     targetPosition = targetPos,
                     targetTransform = targetPlot != null ? targetPlot.transform : null
                 });
@@ -746,14 +757,13 @@ public class TutorialManager : MonoBehaviour
                 {
                     stepIndex = 4,
                     totalSteps = 8,
-                    objectiveTitle = "Gieo Hạt Giống Mới",
+                    objectiveTitle = "Gieo Hạt Giống",
                     targetLabel = "Ô Đất Trống",
                     actionKeyPrompt = "Chọn Hạt -> Click Chuột Vào Đất",
-                    actionInstruction = "Chọn <color=#50FA7B><b>Hạt Giống Cà Rốt</b></color> trên thanh Hotbar, rồi <color=#FFEA30><b>Click Chuột Trái</b></color> vào ô đất trống để gieo hạt.",
-                    fullDialogue = "Đất trống rồi đừng để lãng phí! Quy trình trồng trọt rất đơn giản:\n" +
-                                   "- Bước 1: Chọn <color=#50FA7B><b>[Hạt Giống Cà Rốt]</b></color> trên thanh Hotbar ở đáy màn hình.\n" +
-                                   "- Bước 2: Di chuột vào ô đất trống vừa thu hoạch và <color=#FFEA30><b>Click Chuột Trái</b></color> để gieo hạt.\n" +
-                                   "- <color=#FFD700><b>Đồng Hồ Sinh Học:</b></color> Khi đi thám hiểm hầm ngục, cây ở nhà vẫn âm thầm lớn lên (cứ mỗi 2 phòng vượt qua = 1 Ngày trôi qua ở Nông Trại). Vượt ải trở về là mùa màng đã chín rộ!",
+                    actionInstruction = "Chọn <color=#166534><b>Hạt Cà Rốt</b></color> trên Hotbar rồi <color=#9A3D00><b>Click Trái</b></color> vào ô đất trống.",
+                    fullDialogue = "Đừng để đất trống nhé!\n" +
+                                   "- Chọn <color=#166534><b>[Hạt Giống Cà Rốt]</b></color> ở Hotbar, rồi <color=#9A3D00><b>Click Trái</b></color> vào ô đất trống.\n" +
+                                   "- <color=#9A3D00><b>Mẹo:</b></color> Vượt mỗi 2 phòng hầm ngục = 1 ngày ở nông trại, cây sẽ tự lớn.",
                     targetPosition = emptyPos,
                     targetTransform = emptyPlot != null ? emptyPlot.transform : null
                 });
@@ -774,17 +784,13 @@ public class TutorialManager : MonoBehaviour
                 {
                     stepIndex = 5,
                     totalSteps = 8,
-                    objectiveTitle = "Nấu Ăn: Tìm Hiểu Độ No & Tốc Độ",
+                    objectiveTitle = "Nấu Ăn & Độ No",
                     targetLabel = "Bếp Lửa Trại",
                     actionKeyPrompt = "[E] MỞ BẾP -> [Nấu Ăn]",
-                    actionInstruction = "Đến Bếp Lửa trại, nhấn <color=#FFEA30><b>[E]</b></color>, chọn Súp Cà Rốt (tốn 4 Cà Rốt) và bấm <color=#FFA726><b>[Nấu Ăn]</b></color>.",
-                    fullDialogue = "Nấu ăn là chìa khóa sinh tồn để chi phối Tốc Độ và Độ No:\n" +
-                                   "- Nhấn <color=#FFEA30><b>[E]</b></color> mở Bếp, chọn <color=#FFA726><b>[Súp Cà Rốt]</b></color> (tốn 4 Cà Rốt) và bấm [Nấu Ăn].\n" +
-                                   "- <color=#50FA7B><b>Tốc Độ:</b></color> Ai có tốc độ cao hơn sẽ RA ĐÒN TRƯỚC! Ăn Súp (+2 Tốc độ) giúp bạn đạt 11 Tốc độ > 10 Tốc độ của quái để giành quyền đi trước.\n" +
-                                   "- <color=#FFD700><b>Độ No:</b></color> Có 3 mốc (hiển thị bằng icon tròn dưới thanh máu):\n" +
-                                   "  + <color=#50FA7B><b>No Nê (30-79%):</b></color> +2 Sức đánh, +1 Thủ, +2 Tốc độ!  |  <color=#FF6B6B><b>Đói (<30%):</b></color> -2 Sức đánh, -3 Tốc độ.\n" +
-                                   "  + <color=#FFA500><b>Bội Thực (>=80%):</b></color> Hồi máu nhưng bị giảm -4 Tốc độ.\n" +
-                                   "Rê chuột vào icon dưới thanh máu để xem chi tiết. Nhớ chuẩn bị thức ăn trước khi xuống hầm ngục nhé!",
+                    actionInstruction = "Đến Bếp Lửa, nhấn <color=#9A3D00><b>[E]</b></color>, chọn Súp Cà Rốt và bấm <color=#B34700><b>[Nấu Ăn]</b></color>.",
+                    fullDialogue = "Đến Bếp Lửa nhấn <color=#9A3D00><b>[E]</b></color>, nấu <color=#B34700><b>[Súp Cà Rốt]</b></color> (tốn 4 Cà Rốt).\n" +
+                                   "- <color=#166534><b>Tốc Độ:</b></color> Cao hơn sẽ đánh trước! Súp cộng +2 Tốc độ.\n" +
+                                   "- <color=#9A3D00><b>Độ No:</b></color> Giữ mốc <color=#166534><b>No Nê (30-79%)</b></color> để nhận +2 Công, +1 Thủ, +2 Tốc (tránh <color=#A61C1C><b>Đói <30%</b></color> hoặc <color=#B34700><b>Bội thực >=80%</b></color>).",
                     targetPosition = kPos,
                     targetTransform = kitchen != null ? kitchen.transform : null
                 });
@@ -805,17 +811,13 @@ public class TutorialManager : MonoBehaviour
                 {
                     stepIndex = 6,
                     totalSteps = 8,
-                    objectiveTitle = "Rương Nhà: Soạn Ba Lô Đi Chiến Dịch",
+                    objectiveTitle = "Cất Đồ Vào Rương Nhà",
                     targetLabel = "Rương Nhà An Toàn",
                     actionKeyPrompt = "[E] MỞ RƯƠNG -> Cất Hạt Giống",
-                    actionInstruction = "Đến Rương Nhà cạnh lều, nhấn <color=#FFEA30><b>[E]</b></color> cất các túi Hạt Giống vào để bảo vệ. LƯU Ý: GIỮ LẠI 4 CÀ RỐT & SÚP trong ba lô!",
-                    fullDialogue = "QUY TẮC SOẠN BA LÔ TRƯỚC KHI VÀO HẦM NGỤC:\n" +
-                                   "- Nếu ngã xuống (HP = 0) trong hầm ngục, bạn sẽ <color=#FF6B6B><b>MẤT TOÀN BỘ VẬT PHẨM TRONG BA LÔ!</b></color>\n" +
-                                   "- Hãy mở Rương Nhà và <color=#50FA7B><b>CẤT CÁC TÚI HẠT GIỐNG</b></color> quý vào đây để bảo hiểm an toàn 100%.\n" +
-                                   "- <color=#FFEA30><b>ĐẶC BIỆT LƯU Ý - ĐỪNG CẤT HẾT:</b></color>\n" +
-                                   "  + <color=#50FA7B><b>Giữ lại ít nhất 4 củ Cà Rốt:</b></color> Để bước tiếp theo dâng lễ Tượng Thần nhận <color=#FF6B6B><b>+1 ATK Vĩnh Viễn!</b></color>\n" +
-                                   "  + <color=#50FA7B><b>Giữ lại bát Súp Cà Rốt:</b></color> Để tăng tốc độ và hồi phục khi chiến đấu.\n" +
-                                   "Sau khi cất hạt giống xong, nhấn [ESC] đóng rương để tiếp tục sang phía Đông!",
+                    actionInstruction = "Mở Rương Nhà (<color=#9A3D00><b>[E]</b></color>), cất Hạt Giống. Giữ lại 4 Cà Rốt & Súp!",
+                    fullDialogue = "Ngã trong hầm ngục sẽ <color=#A61C1C><b>mất hết đồ trong Ba lô</b></color>!\n" +
+                                   "- Nhấn <color=#9A3D00><b>[E]</b></color> mở Rương Nhà và <color=#166534><b>cất các túi Hạt Giống</b></color> cho an toàn.\n" +
+                                   "- <color=#9A3D00><b>Giữ lại:</b></color> 4 củ Cà Rốt (dâng Tượng) và bát Súp (chiến đấu).",
                     targetPosition = cPos,
                     targetTransform = chest != null ? chest.transform : null
                 });
@@ -835,15 +837,13 @@ public class TutorialManager : MonoBehaviour
                 {
                     stepIndex = 7,
                     totalSteps = 8,
-                    objectiveTitle = "Tượng Nữ Thần: Dâng Lễ Tăng Chỉ Số",
+                    objectiveTitle = "Dâng Lễ Tượng Nữ Thần",
                     targetLabel = "Tượng Nữ Thần",
                     actionKeyPrompt = "[E] DÂNG LỄ (4 Cà Rốt)",
-                    actionInstruction = "Đến Tượng Thần ở phía Đông, nhấn <color=#FFEA30><b>[E]</b></color> dùng 4 Cà Rốt đã giữ lại để dâng lễ nhận <color=#FF6B6B><b>+1 Sức Đánh</b></color> vĩnh viễn.",
-                    fullDialogue = "Đây là Tượng Nữ Thần Cổ Đại - nơi bạn dùng nông sản để đổi lấy sức mạnh vĩnh viễn:\n" +
-                                   "- Đến trước Tượng Thần ở phía Đông, nhấn phím <color=#FFEA30><b>[E]</b></color> mở giao diện Dâng Lễ.\n" +
-                                   "- Chọn Trụ Chiến Binh, bấm nút <color=#FFA726><b>[Dâng Lễ Nhanh]</b></color> để hiến tế 4 củ Cà Rốt đã giữ lại trong ba lô.\n" +
-                                   "- Nhận ngay <color=#FF6B6B><b>+1 Sức Đánh Vĩnh Viễn!</b></color>\n" +
-                                   "Tượng Thần sẽ mở thêm nhiều Phước Lành khi bạn dâng lễ nông sản cấp cao sau này (hệ thống tự động nhận diện cả vật phẩm trong Rương Nhà).",
+                    actionInstruction = "Đến Tượng phía Đông, nhấn <color=#9A3D00><b>[E]</b></color>, dâng 4 Cà Rốt nhận <color=#A61C1C><b>+1 Công</b></color>.",
+                    fullDialogue = "Tượng Nữ Thần giúp đổi nông sản lấy chỉ số vĩnh viễn:\n" +
+                                   "- Nhấn <color=#9A3D00><b>[E]</b></color> tại Tượng, chọn Trụ Chiến Binh và bấm <color=#B34700><b>[Dâng Lễ Nhanh]</b></color> (4 Cà Rốt).\n" +
+                                   "- Bạn sẽ nhận ngay <color=#A61C1C><b>+1 Công vĩnh viễn</b></color>!",
                     targetPosition = sPos,
                     targetTransform = statue != null ? statue.transform : null
                 });
@@ -857,13 +857,12 @@ public class TutorialManager : MonoBehaviour
                 {
                     stepIndex = 8,
                     totalSteps = 8,
-                    objectiveTitle = "Cổng Hầm Ngục: Tiến Vào Ải Hướng Dẫn",
+                    objectiveTitle = "Vào Hầm Ngục Hướng Dẫn",
                     targetLabel = "Cổng Hầm Ngục",
                     actionKeyPrompt = "[E] VÀO HẦM NGỤC",
-                    actionInstruction = "Đến Cổng Hầm Ngục ngay cạnh Tượng Thần, nhấn <color=#FFEA30><b>[E]</b></color> để tiến thẳng vào Hầm Ngục Hướng Dẫn (Tầng 0).",
-                    fullDialogue = "Bạn đã nắm vững toàn bộ chu trình sinh tồn ở Căn cứ!\n" +
-                                   "- Bụng no, bát Súp Tốc Độ sẵn sàng trong túi, +1 Sức Đánh vĩnh viễn đã kích hoạt và hạt giống đã cất an toàn!\n" +
-                                   "- Bước lại Cổng Hầm Ngục ngay cạnh Tượng Thần, nhấn phím <color=#FFEA30><b>[E]</b></color> để tiến thẳng vào Hầm Ngục Hướng Dẫn (Tầng 0)!",
+                    actionInstruction = "Đến Cổng Hầm Ngục cạnh Tượng, nhấn <color=#9A3D00><b>[E]</b></color> để vào Tầng 0.",
+                    fullDialogue = "Mọi thứ đã sẵn sàng!\n" +
+                                   "- Đến Cổng Hầm Ngục ngay cạnh Tượng và nhấn <color=#9A3D00><b>[E]</b></color> để vào Hầm Ngục Hướng Dẫn (Tầng 0).",
                     targetPosition = dPos,
                     targetTransform = entrance != null ? entrance.transform : null
                 });
@@ -916,7 +915,7 @@ public class TutorialManager : MonoBehaviour
         {
             cropsHarvestedInTutorial++;
             TutorialDialogueUI.Instance?.UpdateDynamicProgress(
-                $"Tiến độ thu hoạch: <color=#FFD700><b>{cropsHarvestedInTutorial} / {RequiredHarvestCount} luống</b></color>"
+                $"Tiến độ thu hoạch: <color=#9A3D00><b>{cropsHarvestedInTutorial} / {RequiredHarvestCount} luống</b></color>"
             );
 
             if (cropsHarvestedInTutorial >= RequiredHarvestCount)

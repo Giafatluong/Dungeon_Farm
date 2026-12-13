@@ -118,8 +118,9 @@ public class FarmPlot : MonoBehaviour
         _lastAdvancedDay = curDay;
         _hasLoadedPlotData = true;
 
-        SavePlotData();
+        SavePlotData(flush: false);
         PlayerStats.Instance?.SaveBackpack(false);
+        GameSaveManager.RequestDeferredPrefsFlush();
 
         if (VFXManager.Instance != null)
         {
@@ -194,9 +195,17 @@ public class FarmPlot : MonoBehaviour
                     PlayerStats ps = GetCachedPlayerStats();
                     if (ps != null) itemContainer = ps.itemContainer;
                 }
-                if (itemContainer != null)
+                if (itemContainer != null && itemContainer.CanAddItem(currentCrop.producedItem, harvestCount))
                 {
                     itemContainer.AddItem(currentCrop.producedItem, harvestCount);
+                }
+                else
+                {
+                    for (int i = 0; i < harvestCount; i++)
+                    {
+                        Vector3 offset = (Vector3)(Random.insideUnitCircle * 0.35f);
+                        ItemDrop.SpawnRuntimeDrop(currentCrop.producedItem, 1, transform.position + offset, itemContainer);
+                    }
                 }
             }
         }
@@ -232,7 +241,8 @@ public class FarmPlot : MonoBehaviour
         }
 
         _hasLoadedPlotData = true;
-        SavePlotData();
+        SavePlotData(flush: false);
+        GameSaveManager.RequestDeferredPrefsFlush();
     }
 
     private int _lastAdvancedDay = -1;
@@ -400,10 +410,31 @@ public class FarmPlot : MonoBehaviour
     }
 
     #region Persistence
+    private string _cachedSaveKey;
+    private string _keyState;
+    private string _keyCrop;
+    private string _keyGrowthDay;
+    private string _keyStage;
+    private string _keyDaysInStage;
+    private string _keySavedDay;
+
+    private void EnsureCachedSaveKeys()
+    {
+        if (!string.IsNullOrEmpty(_cachedSaveKey)) return;
+        Vector3 pos = transform.position;
+        _cachedSaveKey = $"FarmPlot_{Mathf.RoundToInt(pos.x * 100f)}_{Mathf.RoundToInt(pos.y * 100f)}";
+        _keyState = _cachedSaveKey + "_State";
+        _keyCrop = _cachedSaveKey + "_Crop";
+        _keyGrowthDay = _cachedSaveKey + "_GrowthDay";
+        _keyStage = _cachedSaveKey + "_Stage";
+        _keyDaysInStage = _cachedSaveKey + "_DaysInStage";
+        _keySavedDay = _cachedSaveKey + "_SavedDay";
+    }
+
     public string GetPlotSaveKey()
     {
-        Vector3 pos = transform.position;
-        return $"FarmPlot_{Mathf.RoundToInt(pos.x * 100f)}_{Mathf.RoundToInt(pos.y * 100f)}";
+        EnsureCachedSaveKeys();
+        return _cachedSaveKey;
     }
 
     public void SavePlotData(bool flush = true)
@@ -413,47 +444,53 @@ public class FarmPlot : MonoBehaviour
             return;
         }
 
-        string key = GetPlotSaveKey();
+        EnsureCachedSaveKeys();
         if (currentState == State.Empty || currentCrop == null)
         {
-            PlayerPrefs.DeleteKey(key + "_State");
-            PlayerPrefs.DeleteKey(key + "_Crop");
-            PlayerPrefs.DeleteKey(key + "_GrowthDay");
-            PlayerPrefs.DeleteKey(key + "_Stage");
-            PlayerPrefs.DeleteKey(key + "_DaysInStage");
-            PlayerPrefs.DeleteKey(key + "_SavedDay");
+            PlayerPrefs.DeleteKey(_keyState);
+            PlayerPrefs.DeleteKey(_keyCrop);
+            PlayerPrefs.DeleteKey(_keyGrowthDay);
+            PlayerPrefs.DeleteKey(_keyStage);
+            PlayerPrefs.DeleteKey(_keyDaysInStage);
+            PlayerPrefs.DeleteKey(_keySavedDay);
             if (flush) PlayerPrefs.Save();
             return;
         }
 
         int curDay = DayManager.Instance != null ? DayManager.Instance.GetCurrentDay() : (dayManager != null ? dayManager.GetCurrentDay() : PlayerPrefs.GetInt("Farm_CurrentDay", 1));
-        PlayerPrefs.SetInt(key + "_State", (int)currentState);
-        PlayerPrefs.SetString(key + "_Crop", currentCrop.name);
-        PlayerPrefs.SetInt(key + "_GrowthDay", currentGrowthDay);
-        PlayerPrefs.SetInt(key + "_Stage", currentStage);
-        PlayerPrefs.SetInt(key + "_DaysInStage", daysInCurrentStage);
-        PlayerPrefs.SetInt(key + "_SavedDay", curDay);
+        PlayerPrefs.SetInt(_keyState, (int)currentState);
+        PlayerPrefs.SetString(_keyCrop, currentCrop.name);
+        PlayerPrefs.SetInt(_keyGrowthDay, currentGrowthDay);
+        PlayerPrefs.SetInt(_keyStage, currentStage);
+        PlayerPrefs.SetInt(_keyDaysInStage, daysInCurrentStage);
+        PlayerPrefs.SetInt(_keySavedDay, curDay);
         if (flush) PlayerPrefs.Save();
     }
 
     public void LoadPlotData()
     {
         _hasLoadedPlotData = true;
-        string key = GetPlotSaveKey();
-        if (!PlayerPrefs.HasKey(key + "_State"))
+        EnsureCachedSaveKeys();
+        if (!PlayerPrefs.HasKey(_keyState))
         {
             UpdateCropVisual();
             return;
         }
 
-        int stateInt = PlayerPrefs.GetInt(key + "_State", (int)State.Empty);
+        int stateInt = PlayerPrefs.GetInt(_keyState, (int)State.Empty);
         if (stateInt == (int)State.Empty)
         {
-            SetDefault();
+            currentState = State.Empty;
+            currentCrop = null;
+            currentGrowthDay = 0;
+            currentStage = 0;
+            daysInCurrentStage = 0;
+            if (cropRenderer != null) cropRenderer.sprite = null;
+            if (soilRenderer != null && defaultSoilSprite != null) soilRenderer.sprite = defaultSoilSprite;
             return;
         }
 
-        string cropName = PlayerPrefs.GetString(key + "_Crop", "");
+        string cropName = PlayerPrefs.GetString(_keyCrop, "");
         if (string.IsNullOrEmpty(cropName)) return;
 
         EnsureAvailableCrops();
@@ -491,12 +528,12 @@ public class FarmPlot : MonoBehaviour
 
         currentState = (State)stateInt;
         currentCrop = foundCrop;
-        currentGrowthDay = PlayerPrefs.GetInt(key + "_GrowthDay", 0);
-        currentStage = PlayerPrefs.GetInt(key + "_Stage", 0);
-        daysInCurrentStage = PlayerPrefs.GetInt(key + "_DaysInStage", 0);
+        currentGrowthDay = PlayerPrefs.GetInt(_keyGrowthDay, 0);
+        currentStage = PlayerPrefs.GetInt(_keyStage, 0);
+        daysInCurrentStage = PlayerPrefs.GetInt(_keyDaysInStage, 0);
 
         int curDay = (DayManager.Instance != null) ? DayManager.Instance.GetCurrentDay() : (dayManager != null ? dayManager.GetCurrentDay() : PlayerPrefs.GetInt("Farm_CurrentDay", 1));
-        int savedDay = PlayerPrefs.GetInt(key + "_SavedDay", curDay);
+        int savedDay = PlayerPrefs.GetInt(_keySavedDay, curDay);
         int daysPassed = Mathf.Max(0, curDay - savedDay);
 
         _lastAdvancedDay = curDay;

@@ -42,6 +42,9 @@ public class PlayerInteraction : MonoBehaviour
     private int _lastHoveredFrame = -1;
     private FarmPlot _cachedHoveredPlot;
     private bool _cachedIsNear;
+    private ContactFilter2D _cachedPlotFilter;
+    private bool _hasPlotFilterInitialized = false;
+    private int _lastFarmPlotLayerMask = int.MinValue;
 
     private void Awake()
     {
@@ -143,7 +146,10 @@ public class PlayerInteraction : MonoBehaviour
             // Harvest ready crop if standing in range
             if (currentFarmPlots != null && currentFarmPlots.Count > 0)
             {
-                currentFarmPlots.RemoveAll(p => p == null);
+                for (int i = currentFarmPlots.Count - 1; i >= 0; i--)
+                {
+                    if (currentFarmPlots[i] == null) currentFarmPlots.RemoveAt(i);
+                }
                 if (TutorialManager.Instance == null || TutorialManager.Instance.IsInteractionAllowed(TutorialManager.TutorialInteraction.HarvestCrop))
                 {
                     for (int i = 0; i < currentFarmPlots.Count; i++)
@@ -185,14 +191,19 @@ public class PlayerInteraction : MonoBehaviour
         }
         Vector2 mousePosition = mainCam.ScreenToWorldPoint(Input.mousePosition);
 
-        ContactFilter2D filter = ContactFilter2D.noFilter;
-        filter.useTriggers = true;
-        if (farmPlotLayer.value != 0)
+        if (!_hasPlotFilterInitialized || _lastFarmPlotLayerMask != farmPlotLayer.value)
         {
-            filter.SetLayerMask(farmPlotLayer);
+            _cachedPlotFilter = ContactFilter2D.noFilter;
+            _cachedPlotFilter.useTriggers = true;
+            if (farmPlotLayer.value != 0)
+            {
+                _cachedPlotFilter.SetLayerMask(farmPlotLayer);
+            }
+            _lastFarmPlotLayerMask = farmPlotLayer.value;
+            _hasPlotFilterInitialized = true;
         }
 
-        int hitCount = Physics2D.OverlapPoint(mousePosition, filter, overlapBuffer);
+        int hitCount = Physics2D.OverlapPoint(mousePosition, _cachedPlotFilter, overlapBuffer);
         if (hitCount <= 0)
         {
             _cachedHoveredPlot = null;
@@ -221,7 +232,7 @@ public class PlayerInteraction : MonoBehaviour
             if (currentFarmPlots[i] == null) currentFarmPlots.RemoveAt(i);
         }
 
-        isNear = currentFarmPlots.Contains(farmPlot) || Vector2.Distance(transform.position, farmPlot.transform.position) <= 2.5f;
+        isNear = currentFarmPlots.Contains(farmPlot) || ((Vector2)transform.position - (Vector2)farmPlot.transform.position).sqrMagnitude <= 6.25f;
         _cachedHoveredPlot = farmPlot;
         _cachedIsNear = isNear;
         return farmPlot;

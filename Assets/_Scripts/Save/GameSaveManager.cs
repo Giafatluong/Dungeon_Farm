@@ -15,6 +15,7 @@ using UnityEngine.SceneManagement;
 public class GameSaveManager : MonoBehaviour
 {
     public const string SaveExistsKey = "Game_HasSaveData";
+    public const string ActiveDungeonFloorKey = "Dungeon_ActiveRunFloor";
     public const string PlayerSavedPosXKey = "Player_SavedPosX";
     public const string PlayerSavedPosYKey = "Player_SavedPosY";
     public const string PlayerHasSavedPosKey = "Player_HasSavedPos";
@@ -47,6 +48,8 @@ public class GameSaveManager : MonoBehaviour
     private static ItemContainer _cachedBackpackContainer;
     private static ItemContainer _cachedChestContainer;
     private static Transform _cachedPlayerTransform;
+    private static bool _prefsFlushPending = false;
+    private static float _prefsFlushAtUnscaledTime = 0f;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetStatics()
@@ -59,6 +62,8 @@ public class GameSaveManager : MonoBehaviour
         _cachedBackpackContainer = null;
         _cachedChestContainer = null;
         _cachedPlayerTransform = null;
+        _prefsFlushPending = false;
+        _prefsFlushAtUnscaledTime = 0f;
     }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
@@ -93,10 +98,40 @@ public class GameSaveManager : MonoBehaviour
 
     private void HandleSceneLoaded(Scene scene, LoadSceneMode mode)
     {
+        FlushPendingPrefsImmediate();
         SuppressPositionSaveUntilSceneLoad = false;
         _cachedPlayerTransform = null;
         _cachedBackpackContainer = null;
         _cachedChestContainer = null;
+    }
+
+    private void LateUpdate()
+    {
+        if (_prefsFlushPending && Time.unscaledTime >= _prefsFlushAtUnscaledTime)
+        {
+            FlushPendingPrefsImmediate();
+        }
+    }
+
+    /// <summary>
+    /// Schedules a coalesced PlayerPrefs.Save() after a short debounce window so rapid sequential actions
+    /// (such as sweep-harvesting or sweep-planting 20 FarmPlots) flush disk/registry once instead of every tile.
+    /// </summary>
+    public static void RequestDeferredPrefsFlush(float delaySeconds = 0.35f)
+    {
+        _prefsFlushPending = true;
+        _prefsFlushAtUnscaledTime = Time.unscaledTime + Mathf.Max(0f, delaySeconds);
+        if (Application.isPlaying && _instance == null && !_isQuitting)
+        {
+            _ = Instance;
+        }
+    }
+
+    public static void FlushPendingPrefsImmediate()
+    {
+        if (!_prefsFlushPending) return;
+        _prefsFlushPending = false;
+        PlayerPrefs.Save();
     }
 
     private void OnApplicationQuit()
@@ -173,18 +208,28 @@ public class GameSaveManager : MonoBehaviour
                 SavePlayerPosition();
             }
 
-            // 4. Save Player Backpack
-            ItemContainer backpack = GetBackpackContainer();
-            if (backpack != null)
+            // 4. Save Player Backpack & Home Chest (skip overwriting mid-dungeon so quitting mid-run cleanly restarts from dungeon start)
+            bool inDungeonScene = activeSceneName.Equals("Dungeon", System.StringComparison.OrdinalIgnoreCase);
+            if (inDungeonScene)
             {
-                ItemContainerPersistence.SaveContainer(backpack, ItemContainerPersistence.BackpackKeyPrefix, flush: false);
+                if (ProgressionManager.Instance != null && ProgressionManager.Instance.runActive)
+                {
+                    PlayerPrefs.SetInt(ActiveDungeonFloorKey, ProgressionManager.Instance.currentFloor);
+                }
             }
-
-            // 5. Save Home Chest
-            ItemContainer chest = GetChestContainer();
-            if (chest != null)
+            else
             {
-                ItemContainerPersistence.SaveContainer(chest, ItemContainerPersistence.ChestKeyPrefix, flush: false);
+                ItemContainer backpack = GetBackpackContainer();
+                if (backpack != null)
+                {
+                    ItemContainerPersistence.SaveContainer(backpack, ItemContainerPersistence.BackpackKeyPrefix, flush: false);
+                }
+
+                ItemContainer chest = GetChestContainer();
+                if (chest != null)
+                {
+                    ItemContainerPersistence.SaveContainer(chest, ItemContainerPersistence.ChestKeyPrefix, flush: false);
+                }
             }
 
             // 6. Save Progression (Floors, Bosses, Blessings, Permanent stats, Discovered recipes)
@@ -194,6 +239,7 @@ public class GameSaveManager : MonoBehaviour
             }
 
             // 7. Flush all PlayerPrefs to disk/registry
+            _prefsFlushPending = false;
             PlayerPrefs.Save();
 
             Debug.Log($"[GameSaveManager] Successfully saved game state. Reason: '{reason}'. (Day: {PlayerPrefs.GetInt("Farm_CurrentDay", 1)}, Floor: {PlayerPrefs.GetInt("Dungeon_HighestUnlockedFloor", 1)})");
@@ -363,7 +409,7 @@ public class GameSaveManager : MonoBehaviour
         }
 
         InventoryButton.selectedItem = null;
-        SceneTransitionManager.SpawnAtDungeonEntranceOnBaseLoad = false;
+        SceneTransitionManager.ResetForNewGame();
         DungeonSummaryUI.HasConfirmedReturn = false;
         ProgressionManager.LastLostItems.Clear();
         KitchenStation.Instance?.CancelCooking();

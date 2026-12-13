@@ -28,6 +28,15 @@ public class SceneTransitionManager : MonoBehaviour
     public static bool SpawnAtDungeonEntranceOnBaseLoad = false;
     private string previousSceneName;
 
+    public static void ResetForNewGame()
+    {
+        SpawnAtDungeonEntranceOnBaseLoad = false;
+        if (_instance != null)
+        {
+            _instance.previousSceneName = null;
+        }
+    }
+
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetStatics()
     {
@@ -82,6 +91,7 @@ public class SceneTransitionManager : MonoBehaviour
                 ProgressionManager.Instance.ClearRunBlessing();
                 DungeonSummaryUI.AdvanceDayOnReturnStatic();
             }
+            PlayerPrefs.DeleteKey(GameSaveManager.ActiveDungeonFloorKey);
 
             bool cameFromDungeon = SpawnAtDungeonEntranceOnBaseLoad 
                                 || (previousSceneName != null && previousSceneName.Equals("Dungeon", System.StringComparison.OrdinalIgnoreCase));
@@ -193,6 +203,8 @@ public class SceneTransitionManager : MonoBehaviour
             {
                 ProgressionManager.Instance.StartRun(targetFloor);
             }
+            PlayerPrefs.SetInt(GameSaveManager.ActiveDungeonFloorKey, targetFloor);
+            PlayerPrefs.Save();
         };
 
         System.Action onAfterLoad = () =>
@@ -241,6 +253,7 @@ public class SceneTransitionManager : MonoBehaviour
                 ProgressionManager.Instance.ClearRunBlessing();
                 DungeonSummaryUI.AdvanceDayOnReturnStatic();
             }
+            PlayerPrefs.DeleteKey(GameSaveManager.ActiveDungeonFloorKey);
 
             GameSaveManager.SaveAll("LoadBase");
         };

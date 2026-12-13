@@ -41,28 +41,19 @@ public class InventoryPanel : MonoBehaviour
         Transform closeTrans = transform.Find("TopHeaderBar/CloseBtn");
         if (closeTrans == null) return;
 
-        TMP_Text existing = closeTrans.GetComponentInChildren<TMP_Text>(true);
-        if (existing != null)
+        Image closeImg = closeTrans.GetComponent<Image>();
+        if (closeImg != null && closeImg.sprite != null && closeImg.sprite.name == "Btn_CloseX")
         {
-            if (string.IsNullOrWhiteSpace(existing.text)) existing.text = "X";
+            TMP_Text iconOverlap = closeTrans.GetComponentInChildren<TMP_Text>(true);
+            if (iconOverlap != null) iconOverlap.gameObject.SetActive(false);
             return;
         }
 
-        GameObject labelGO = new GameObject("Text", typeof(RectTransform));
-        labelGO.transform.SetParent(closeTrans, false);
-        RectTransform rt = labelGO.GetComponent<RectTransform>();
-        rt.anchorMin = Vector2.zero;
-        rt.anchorMax = Vector2.one;
-        rt.offsetMin = Vector2.zero;
-        rt.offsetMax = Vector2.zero;
-
-        TextMeshProUGUI tmp = labelGO.AddComponent<TextMeshProUGUI>();
-        tmp.text = "X";
-        tmp.fontSize = 20f;
-        tmp.fontStyle = FontStyles.Bold;
-        tmp.color = Color.white;
-        tmp.alignment = TextAlignmentOptions.Center;
-        tmp.raycastTarget = false;
+        TMP_Text existing = closeTrans.GetComponentInChildren<TMP_Text>(true);
+        if (existing != null && string.IsNullOrWhiteSpace(existing.text))
+        {
+            existing.text = "X";
+        }
     }
 
     private void OnDestroy()

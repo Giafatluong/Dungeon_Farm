@@ -177,7 +177,9 @@ public class ItemContainer : ScriptableObject
 
         if (changed)
         {
-            if (!HasItem(itemData) && IsItemMatch(InventoryButton.selectedItem, itemData))
+            if (!HasItem(itemData) &&
+                IsItemMatch(InventoryButton.selectedItem, itemData) &&
+                (InventoryButton.selectedContainer == null || InventoryButton.selectedContainer == this))
             {
                 InventoryButton.ClearSelection();
             }

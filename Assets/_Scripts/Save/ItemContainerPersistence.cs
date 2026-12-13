@@ -95,8 +95,6 @@ public static class ItemContainerPersistence
         {
             PlayerPrefs.Save();
         }
-
-        Debug.Log($"[ItemContainerPersistence] Saved {keyPrefix} ({count} slots).");
     }
 
     /// <summary>

@@ -18,6 +18,13 @@ public class HealthBar : MonoBehaviour, UnityEngine.EventSystems.IPointerClickHa
     private float lastColliderMaxY = float.NaN;
     private bool hasCachedTargetPos = false;
 
+    [Header("Enemy Intent Icon")]
+    [SerializeField] private BuffIconWidget intentIconWidget;
+    [SerializeField] private Sprite intentAttackSprite;
+    [SerializeField] private Sprite intentDefendSprite;
+    [SerializeField] private Sprite intentBuffSprite;
+    [SerializeField] private Sprite intentDebuffSprite;
+
     [SerializeField] private Image ghostHealthBar;
     [SerializeField] private BuffBarUI buffBar;
     private Coroutine ghostDrainRoutine;
@@ -186,10 +193,21 @@ public class HealthBar : MonoBehaviour, UnityEngine.EventSystems.IPointerClickHa
         }
 
         EnsureIntentText();
+        EnsureIntentIconWidget();
 
         if (intentText != null)
         {
-            intentText.gameObject.SetActive(true);
+            intentText.gameObject.SetActive(false);
+        }
+
+        if (healthBar != null)
+        {
+            healthBar.color = new Color(0.92f, 0.24f, 0.24f, 1f);
+        }
+
+        if (intentIconWidget != null)
+        {
+            intentIconWidget.gameObject.SetActive(true);
         }
 
         EnsureBuffBar();
@@ -224,10 +242,16 @@ public class HealthBar : MonoBehaviour, UnityEngine.EventSystems.IPointerClickHa
         if (existing != null)
         {
             intentText = existing.GetComponent<TextMeshProUGUI>();
-            if (intentText != null)
-            {
+        }
+    }
 
-            }
+    private void EnsureIntentIconWidget()
+    {
+        if (intentIconWidget != null) return;
+        Transform existing = transform.Find("IntentIcon");
+        if (existing != null)
+        {
+            intentIconWidget = existing.GetComponent<BuffIconWidget>();
         }
     }
 
@@ -249,6 +273,17 @@ public class HealthBar : MonoBehaviour, UnityEngine.EventSystems.IPointerClickHa
         if (intentText != null)
         {
             intentText.gameObject.SetActive(false);
+        }
+
+        EnsureIntentIconWidget();
+        if (intentIconWidget != null)
+        {
+            intentIconWidget.gameObject.SetActive(false);
+        }
+
+        if (healthBar != null)
+        {
+            healthBar.color = new Color(0.24f, 0.85f, 0.38f, 1f);
         }
 
         EnsureBuffBar();
@@ -305,7 +340,7 @@ public class HealthBar : MonoBehaviour, UnityEngine.EventSystems.IPointerClickHa
                 SetHealthBar(curHp, maxHp);
             }
 
-            if (intentText != null)
+            if (intentIconWidget != null || intentText != null)
             {
                 int curAtk = enemyTarget.GetCurrentATK();
                 EnemyData.EnemyIntent curIntent = enemyTarget.currentIntent;
@@ -315,24 +350,14 @@ public class HealthBar : MonoBehaviour, UnityEngine.EventSystems.IPointerClickHa
                     lastIntent = curIntent;
                     lastAtk = curAtk;
 
-                    switch (curIntent)
+                    if (intentText != null && intentText.gameObject.activeSelf)
                     {
-                        case EnemyData.EnemyIntent.Attack:
-                            intentText.text = $"<color=#FF5555>TẤN CÔNG {curAtk}</color>";
-                            break;
-                        case EnemyData.EnemyIntent.Defend:
-                            int defVal = (enemyTarget.enemyData != null) ? Mathf.Max(5, enemyTarget.enemyData.DEF) : 5;
-                            intentText.text = $"<color=#55AAFF>PHÒNG THỦ (+{defVal})</color>";
-                            break;
-                        case EnemyData.EnemyIntent.Buff:
-                            intentText.text = "<color=#FFDD44>TĂNG LỰC</color>";
-                            break;
-                        case EnemyData.EnemyIntent.Debuff:
-                            intentText.text = "<color=#DD55FF>GÂY HẠI</color>";
-                            break;
-                        default:
-                            intentText.text = $"<color=#FF5555>TẤN CÔNG {curAtk}</color>";
-                            break;
+                        intentText.gameObject.SetActive(false);
+                    }
+
+                    if (intentIconWidget != null)
+                    {
+                        intentIconWidget.Setup(BuildIntentDisplayInfo(curIntent, curAtk));
                     }
                 }
             }
@@ -364,5 +389,96 @@ public class HealthBar : MonoBehaviour, UnityEngine.EventSystems.IPointerClickHa
                 SetHealthBar(curHp, maxHp);
             }
         }
+    }
+
+    private BuffDisplayInfo BuildIntentDisplayInfo(EnemyData.EnemyIntent intent, int curAtk)
+    {
+        int defVal = (enemyTarget != null && enemyTarget.enemyData != null) ? Mathf.Max(5, enemyTarget.enemyData.DEF) : 5;
+        switch (intent)
+        {
+            case EnemyData.EnemyIntent.Defend:
+                return new BuffDisplayInfo
+                {
+                    id = "intent_defend",
+                    title = "PHÒNG THỦ",
+                    category = "[Ý ĐỊNH ĐỊCH]",
+                    categoryColor = new Color(0.45f, 0.78f, 1f, 1f),
+                    icon = intentDefendSprite != null ? intentDefendSprite : DungeonUIAssetHelper.FindSprite("Icon_Defend"),
+                    durationText = "Lượt này",
+                    description = $"Kẻ địch dự định phòng thủ, nhận <color=#77B5FE><b>+{defVal} Giáp Ảo</b></color> để giảm sát thương nhận vào."
+                };
+
+            case EnemyData.EnemyIntent.Buff:
+            {
+                string detail = BuildIntentEffectDetail(EnemyData.EnemyIntent.Buff);
+                if (string.IsNullOrEmpty(detail))
+                    detail = "Kẻ địch đang chuẩn bị cường hóa chỉ số cho bản thân.";
+                return new BuffDisplayInfo
+                {
+                    id = "intent_buff",
+                    title = "TĂNG LỰC",
+                    category = "[Ý ĐỊNH ĐỊCH]",
+                    categoryColor = new Color(1f, 0.84f, 0.28f, 1f),
+                    icon = intentBuffSprite != null ? intentBuffSprite : DungeonUIAssetHelper.FindSprite("Icon_Blessing_Star"),
+                    durationText = "Lượt này",
+                    description = detail
+                };
+            }
+
+            case EnemyData.EnemyIntent.Debuff:
+            {
+                string detail = BuildIntentEffectDetail(EnemyData.EnemyIntent.Debuff);
+                if (string.IsNullOrEmpty(detail))
+                    detail = "Kẻ địch dự định tung hiệu ứng bất lợi lên bạn.";
+                return new BuffDisplayInfo
+                {
+                    id = "intent_debuff",
+                    title = "GÂY HẠI",
+                    category = "[Ý ĐỊNH ĐỊCH]",
+                    categoryColor = new Color(0.86f, 0.45f, 1f, 1f),
+                    icon = intentDebuffSprite != null ? intentDebuffSprite : BuffSpriteFactory.GetSprite("poison"),
+                    durationText = "Lượt này",
+                    description = detail
+                };
+            }
+
+            default:
+                return new BuffDisplayInfo
+                {
+                    id = "intent_attack",
+                    title = "TẤN CÔNG",
+                    category = "[Ý ĐỊNH ĐỊCH]",
+                    categoryColor = new Color(1f, 0.42f, 0.42f, 1f),
+                    icon = intentAttackSprite != null ? intentAttackSprite : DungeonUIAssetHelper.FindSprite("Icon_Attack"),
+                    durationText = "Lượt này",
+                    description = $"Kẻ địch sắp tấn công, gây <color=#FF7777><b>{curAtk} sát thương</b></color>."
+                };
+        }
+    }
+
+    private string BuildIntentEffectDetail(EnemyData.EnemyIntent intent)
+    {
+        if (enemyTarget == null || enemyTarget.enemyData == null || enemyTarget.enemyData.intentEffects == null)
+            return null;
+
+        System.Text.StringBuilder sb = new System.Text.StringBuilder();
+        var effects = enemyTarget.enemyData.intentEffects;
+        for (int i = 0; i < effects.Length; i++)
+        {
+            var eff = effects[i];
+            if (eff == null || eff.effect == null) continue;
+            bool isPlayerTarget = eff.target == EnemyData.EffectTarget.Player;
+            if (intent == EnemyData.EnemyIntent.Debuff && !isPlayerTarget) continue;
+            if (intent == EnemyData.EnemyIntent.Buff && isPlayerTarget) continue;
+
+            string effName = !string.IsNullOrEmpty(eff.effect.buffName) ? eff.effect.buffName : CombatUI.GetBuffStatLabel(eff.effect);
+            string targetLabel = isPlayerTarget ? "lên bạn" : "cho bản thân";
+            int val = (eff.effect.IsDebuff && eff.value > 0) ? -eff.value : eff.value;
+            string sign = val > 0 ? "+" : "";
+            string dur = eff.duration > 0 ? $" ({eff.duration} lượt)" : "";
+            if (sb.Length > 0) sb.Append('\n');
+            sb.Append($"• Gây <b>{sign}{val} {effName}</b> {targetLabel}{dur}.");
+        }
+        return sb.Length > 0 ? sb.ToString() : null;
     }
 }
