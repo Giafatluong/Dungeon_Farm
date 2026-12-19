@@ -97,9 +97,16 @@ public class Boss : EnemyStats
         currentPhase = phase;
         Debug.Log($"[Boss] {bossName} entered Phase {phase}!");
 
+        int currentFloorNum = ProgressionManager.Instance != null && ProgressionManager.Instance.currentFloor > 0
+            ? ProgressionManager.Instance.currentFloor
+            : 1;
+        int effectiveATKBuff = phaseATKBuffValue == 5
+            ? Mathf.Clamp(2 + (currentFloorNum / 2), 3, 7)
+            : phaseATKBuffValue;
+
         if (phaseATKBuff != null)
         {
-            AddBuff(phaseATKBuff, phaseATKBuffValue, 999, FoodData.BuffDurationType.Combat);
+            AddBuff(phaseATKBuff, effectiveATKBuff, 999, FoodData.BuffDurationType.Combat);
         }
 
         if (phaseSPDBuff != null)

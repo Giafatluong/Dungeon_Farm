@@ -406,17 +406,18 @@ public class DungeonBackgroundController : MonoBehaviour
             groundShadowColor = new Color(0.06f, 0.14f, 0.07f, 1f)
         });
 
-        // Floor 7 Theme: Bloodfang Lair (E3 - Crimson Bloodstone)
+        // Floor 7 Theme: Bloodfang Lair (E7 - Native Crimson Bloodstone Art)
         AddThemeIfMissing(new BackgroundTheme
         {
             floorNumber = 7,
             themeName = "Bloodfang Lair",
-            backgroundSprite = LoadEnvironmentSprite("E3_BackgroundLayer"),
-            midgroundSprite = LoadEnvironmentSprite("E3_MidLayer"),
-            foregroundSprite = LoadEnvironmentSprite("E3_FrontLayer"),
-            backgroundColor = new Color(0.95f, 0.45f, 0.45f, 1f),
-            midgroundColor = new Color(1.0f, 0.60f, 0.60f, 1f),
-            foregroundColor = new Color(1.0f, 0.50f, 0.50f, 1f),
+            backgroundSprite = LoadEnvironmentSprite("E7_BackgroundLayer"),
+            midgroundSprite = LoadEnvironmentSprite("E7_MidLayer"),
+            foregroundSprite = LoadEnvironmentSprite("E7_FrontLayer"),
+            customGroundSprite = LoadEnvironmentSprite("DungeonGround_Floor7"),
+            backgroundColor = Color.white,
+            midgroundColor = Color.white,
+            foregroundColor = Color.white,
             groundHighlightColor = new Color(0.85f, 0.30f, 0.30f, 1f),
             groundBaseColor = new Color(0.32f, 0.10f, 0.12f, 1f),
             groundShadowColor = new Color(0.14f, 0.04f, 0.05f, 1f)

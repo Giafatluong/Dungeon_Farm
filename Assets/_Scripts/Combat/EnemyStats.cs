@@ -12,6 +12,7 @@ public class EnemyStats : MonoBehaviour
     public int maxHealthScaled = 0;
     public int scaledATKBonus = 0;
     public int scaledDEFBonus = 0;
+    public int scaledSpeedBonus = 0;
     public EnemyData.EnemyIntent currentIntent;
     public bool isIntentLocked = false;
     public bool hasActedThisRound = false;
@@ -59,14 +60,15 @@ public class EnemyStats : MonoBehaviour
 
             if (currentFloorNum > 1)
             {
-                // Balanced progressive scaling:
-                // HP: +8% per floor above Floor 1 (+72% at Floor 10)
-                // ATK: +1 per 2 floors (max +4-5 ATK at Floor 9-10)
-                // DEF: +1 per 3 floors (max +2-3 DEF at Floor 7-10)
-                float hpMultiplier = 1f + (currentFloorNum - 1) * 0.08f;
+                // Smooth progressive scaling across Floors 1-10 matching player offering + floor-clear growth:
+                // f = currentFloorNum - 1 (0 at F1 .. 9 at F10)
+                int f = currentFloorNum - 1;
+                bool isBossUnit = this is Boss;
+                float hpMultiplier = 1f + f * 0.16f + (f >= 4 ? (f - 3) * 0.06f : 0f);
                 currentHealth = Mathf.RoundToInt(enemyData.maxHealth * hpMultiplier);
-                scaledATKBonus = Mathf.Min(5, (currentFloorNum - 1) / 2);
-                scaledDEFBonus = Mathf.Min(2, (currentFloorNum - 1) / 3);
+                scaledATKBonus = Mathf.RoundToInt(f * (isBossUnit ? 2.65f : 2.35f));
+                scaledDEFBonus = Mathf.RoundToInt(f * 1.1f);
+                scaledSpeedBonus = Mathf.FloorToInt(f * 1.1f);
             }
             maxHealthScaled = currentHealth;
         }
@@ -143,7 +145,7 @@ public class EnemyStats : MonoBehaviour
 
     public int GetCurrentSpeed()
     {
-        int value = enemyData != null ? enemyData.speed : 0;
+        int value = (enemyData != null ? enemyData.speed : 0) + scaledSpeedBonus;
         for (int i = 0; i < activeBuffs.Count; i++)
         {
             if (activeBuffs[i] != null && activeBuffs[i].buff != null &&
@@ -384,7 +386,7 @@ public class EnemyStats : MonoBehaviour
                 break;
 
             case EnemyData.EnemyIntent.Defend:
-                int defVal = enemyData != null ? Mathf.Max(5, enemyData.DEF) : 5;
+                int defVal = Mathf.Max(3, (GetCurrentDEF() / 2) + 3);
                 defendBonus = defVal;
                 isDefending = true;
                 DamagePopupManager.ShowText(transform.position + Vector3.up * 1.2f, $"+{defVal} Thủ", new Color(0.4f, 0.75f, 1f), 4.6f);

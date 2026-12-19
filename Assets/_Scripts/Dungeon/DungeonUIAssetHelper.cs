@@ -708,5 +708,25 @@ public static class DungeonUIAssetHelper
         float clampedY = Mathf.Clamp((screenPos.y + promptBob) / scale, 20f, Mathf.Max(20f, maxH - 104f));
         promptPanelRect.anchoredPosition = new Vector2(clampedX, clampedY);
     }
+
+    /// <summary>
+    /// Returns true if any modal UI, bag, main menu, or blocking combat result panel is active.
+    /// </summary>
+    public static bool IsBlockingCombatOrModalUI()
+    {
+        if (UIEscapeManager.IsAnyModalUIOpen(includeInventory: true, includeMainMenu: true))
+            return true;
+
+        if (CombatUI.Instance != null)
+        {
+            if ((CombatUI.Instance.foodPanel != null && CombatUI.Instance.foodPanel.activeSelf) ||
+                (CombatUI.Instance.rewardPanel != null && CombatUI.Instance.rewardPanel.activeSelf) ||
+                (CombatUI.Instance.victoryPanel != null && CombatUI.Instance.victoryPanel.activeSelf) ||
+                (CombatUI.Instance.defeatPanel != null && CombatUI.Instance.defeatPanel.activeSelf))
+                return true;
+        }
+
+        return false;
+    }
     #endregion
 }

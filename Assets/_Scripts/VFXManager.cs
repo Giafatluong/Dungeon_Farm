@@ -68,6 +68,8 @@ public class VFXManager : MonoBehaviour
     private ParticleSystem _cookingSparklesSystem;
     private ParticleSystem _ambientLeavesSystem;
     private Material _leafMaterial;
+    private Material _defaultParticleMaterial;
+    private Texture2D _softParticleTexture;
 
     private bool _initialized = false;
     private Camera _cachedMainCam;
@@ -126,6 +128,16 @@ public class VFXManager : MonoBehaviour
         {
             Destroy(_leafMaterial);
             _leafMaterial = null;
+        }
+        if (_defaultParticleMaterial != null)
+        {
+            Destroy(_defaultParticleMaterial);
+            _defaultParticleMaterial = null;
+        }
+        if (_softParticleTexture != null)
+        {
+            Destroy(_softParticleTexture);
+            _softParticleTexture = null;
         }
         if (_instance == this) _instance = null;
     }
@@ -398,6 +410,8 @@ public class VFXManager : MonoBehaviour
     #region Particle Systems Construction
     private void BuildParticleSystems()
     {
+        EnsureDefaultParticleMaterial();
+
         _footstepDustSystem = CreateParticleSystem("VFX_FootstepDust", 5);
         ConfigureFootstepDust(_footstepDustSystem);
 
@@ -415,6 +429,91 @@ public class VFXManager : MonoBehaviour
 
         _ambientLeavesSystem = CreateParticleSystem("VFX_AmbientLeaves", 25);
         ConfigureAmbientLeaves(_ambientLeavesSystem);
+    }
+
+    private static Shader FindParticleShader()
+    {
+        return Shader.Find("Universal Render Pipeline/Particles/Unlit")
+            ?? Shader.Find("Sprites/Default")
+            ?? Shader.Find("Legacy Shaders/Particles/Alpha Blended");
+    }
+
+    private static Material CreateTransparentParticleMaterial(Shader shader, Texture texture, bool enableAlphaClip = false)
+    {
+        if (shader == null) return null;
+
+        Material mat = new Material(shader);
+        if (shader.name.Contains("Particles/Unlit"))
+        {
+            // Configure transparent render mode for URP Particles/Unlit
+            mat.SetFloat("_Surface", 1f); // 1 = Transparent
+            mat.SetFloat("_Blend", 0f);   // 0 = Alpha blend
+            mat.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha);
+            mat.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+            mat.SetInt("_ZWrite", 0);
+            mat.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
+            mat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            mat.DisableKeyword("_ALPHAPREMULTIPLY_ON");
+
+            if (enableAlphaClip)
+            {
+                mat.SetFloat("_AlphaClip", 1f);
+                mat.SetFloat("_Cutoff", 0.1f);
+                mat.EnableKeyword("_ALPHATEST_ON");
+            }
+        }
+        else if (mat.HasProperty("_ZWrite"))
+        {
+            mat.SetInt("_ZWrite", 0);
+        }
+
+        if (texture != null)
+        {
+            if (mat.HasProperty("_BaseMap")) mat.SetTexture("_BaseMap", texture);
+            if (mat.HasProperty("_MainTex")) mat.SetTexture("_MainTex", texture);
+            mat.mainTexture = texture;
+        }
+
+        return mat;
+    }
+
+    private void EnsureDefaultParticleMaterial()
+    {
+        if (_defaultParticleMaterial != null) return;
+
+        if (_softParticleTexture == null)
+        {
+            const int size = 32;
+            _softParticleTexture = new Texture2D(size, size, TextureFormat.RGBA32, false)
+            {
+                name = "VFX_SoftCircleParticle",
+                wrapMode = TextureWrapMode.Clamp,
+                filterMode = FilterMode.Bilinear
+            };
+
+            float center = (size - 1) * 0.5f;
+            float invRadius = 1f / center;
+            Color[] pixels = new Color[size * size];
+
+            for (int y = 0; y < size; y++)
+            {
+                for (int x = 0; x < size; x++)
+                {
+                    float dx = (x - center) * invRadius;
+                    float dy = (y - center) * invRadius;
+                    float dist = Mathf.Sqrt(dx * dx + dy * dy);
+                    float alpha = Mathf.Clamp01(1f - dist);
+                    alpha *= alpha;
+                    pixels[y * size + x] = new Color(1f, 1f, 1f, alpha);
+                }
+            }
+
+            _softParticleTexture.SetPixels(pixels);
+            _softParticleTexture.Apply(false, true);
+        }
+
+        Shader shader = FindParticleShader();
+        _defaultParticleMaterial = CreateTransparentParticleMaterial(shader, _softParticleTexture);
     }
 
     private ParticleSystem CreateParticleSystem(string name, int sortingOrder)
@@ -436,6 +535,10 @@ public class VFXManager : MonoBehaviour
         {
             renderer.sortingLayerName = "Default";
             renderer.sortingOrder = sortingOrder;
+            if (_defaultParticleMaterial != null)
+            {
+                renderer.sharedMaterial = _defaultParticleMaterial;
+            }
         }
 
         return ps;
@@ -644,37 +747,15 @@ public class VFXManager : MonoBehaviour
             ParticleSystemRenderer rend = ps.GetComponent<ParticleSystemRenderer>();
             if (rend != null)
             {
-                Shader s = Shader.Find("Universal Render Pipeline/2D/Sprite-Unlit")
-                        ?? Shader.Find("Universal Render Pipeline/Particles/Unlit")
-                        ?? Shader.Find("Legacy Shaders/Particles/Alpha Blended")
-                        ?? Shader.Find("Sprites/Default");
+                Shader s = FindParticleShader();
                 if (s != null)
                 {
                     if (_leafMaterial != null) Destroy(_leafMaterial);
-                    Material mat = new Material(s);
-                    _leafMaterial = mat;
-
-                    // Configure transparent render mode for URP
-                    mat.SetFloat("_Surface", 1f); // 1 = Transparent
-                    mat.SetFloat("_Blend", 0f);   // 0 = Alpha blend
-                    mat.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha);
-                    mat.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
-                    mat.SetInt("_ZWrite", 0);
-                    mat.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
-                    mat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
-                    mat.DisableKeyword("_ALPHAPREMULTIPLY_ON");
-
-                    // Enable Alpha Clipping to remove black borders
-                    mat.SetFloat("_AlphaClip", 1f);
-                    mat.SetFloat("_Cutoff", 0.1f);
-                    mat.EnableKeyword("_ALPHATEST_ON");
-
-                    // Assign texture to both URP BaseMap and standard MainTex
-                    mat.SetTexture("_BaseMap", _leafSprite.texture);
-                    mat.SetTexture("_MainTex", _leafSprite.texture);
-                    mat.mainTexture = _leafSprite.texture;
-
-                    rend.material = mat;
+                    _leafMaterial = CreateTransparentParticleMaterial(s, _leafSprite.texture, enableAlphaClip: true);
+                    if (_leafMaterial != null)
+                    {
+                        rend.sharedMaterial = _leafMaterial;
+                    }
                 }
             }
         }

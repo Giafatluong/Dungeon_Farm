@@ -4,16 +4,16 @@ using UnityEngine;
 public class PlayerStats : MonoBehaviour
 {
     [Header("Health")]
-    public int maxHealth = 45;
-    public int currentHealth = 45;
+    public int maxHealth = 50;
+    public int currentHealth = 50;
 
     [Header("Combat Stats")]
-    public int ATK = 8;
-    public int DEF = 1;
+    public int ATK = 9;
+    public int DEF = 2;
     public int speed = 14;
     public int defendCount;
     public int currentShield;
-    public int defendValue = 6;
+    public int defendValue = 8;
 
     [Header("Action Point")]
     public int maxAP = 3;
@@ -132,16 +132,22 @@ public class PlayerStats : MonoBehaviour
         RefreshStatsFromProgression();
         LoadBackpack();
         currentHealth = maxHealth;
-        currentHunger = maxHunger;
         currentAP = maxAP;
-        lastAnnouncedTier = GetCurrentFullnessTier();
 
-        // When at Base or outside Dungeon, clear all temporary buffs
+        // When at Base or outside Dungeon, clear all temporary buffs and keep full hunger;
+        // inside Dungeon, start at 78% Hunger (prime Satiated tier) to avoid accidental Overstuffed debuff on Stage 1
         UnityEngine.SceneManagement.Scene activeScene = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
-        if (activeScene.IsValid() && (activeScene.name == "Base" || activeScene.name.Contains("Base")))
+        bool isBaseScene = activeScene.IsValid() && (activeScene.name == "Base" || activeScene.name.Contains("Base"));
+        if (isBaseScene)
         {
+            currentHunger = maxHunger;
             ClearTemporaryBuffs();
         }
+        else
+        {
+            currentHunger = Mathf.Clamp(Mathf.RoundToInt(maxHunger * 0.78f), 1, maxHunger);
+        }
+        lastAnnouncedTier = GetCurrentFullnessTier();
 
         if (healthBar != null && !healthBar.gameObject.scene.IsValid())
         {
@@ -204,8 +210,8 @@ public class PlayerStats : MonoBehaviour
                     return false;
                 }
 
-                int hungerGain = hasRawVitality ? 20 : 15;
-                int healGain = hasRawVitality ? 12 : 6;
+                int hungerGain = hasRawVitality ? 22 : 15;
+                int healGain = hasRawVitality ? (12 + Mathf.RoundToInt(maxHealth * 0.08f)) : 6;
 
                 AddHunger(hungerGain);
                 Heal(healGain);
@@ -214,7 +220,7 @@ public class PlayerStats : MonoBehaviour
                     itemContainer.RemoveItem(item, 1);
                     SaveBackpack(false);
                 }
-                string bonusMsg = hasRawVitality ? "Nông Sản Tươi! +12 Máu, +20 Độ No" : $"+{healGain} Máu, +{hungerGain} Độ No";
+                string bonusMsg = hasRawVitality ? $"Nông Sản Tươi! +{healGain} Máu, +{hungerGain} Độ No" : $"+{healGain} Máu, +{hungerGain} Độ No";
                 DamagePopupManager.ShowText(transform.position + Vector3.up * 1.1f, bonusMsg, new Color(0.4f, 0.9f, 0.3f), 4.5f);
                 Debug.Log($"Ate produce/item {item.itemName} (+{healGain} HP, +{hungerGain} Hunger)!");
                 return true;
@@ -271,10 +277,25 @@ public class PlayerStats : MonoBehaviour
         return true;
     }
 
+    public int GetEffectiveDefendShield()
+    {
+        return defendValue + Mathf.FloorToInt(GetCurrentDEF() * 0.5f);
+    }
+
+    public int GetOverstuffedHealAmount()
+    {
+        return Mathf.Max(2, Mathf.RoundToInt(maxHealth * 0.04f));
+    }
+
+    public int GetStarvationDamage()
+    {
+        return Mathf.Clamp(Mathf.RoundToInt(maxHealth * 0.10f), 5, 16);
+    }
+
     public void Defend()
     {
         defendCount++;
-        currentShield += defendValue;
+        currentShield += GetEffectiveDefendShield();
         OnPlayerDefended?.Invoke();
     }
 
@@ -351,9 +372,13 @@ public class PlayerStats : MonoBehaviour
         // Mốc 2 (30% - 79%): Buff +2 ATK (tràn đầy năng lượng)
         // Mốc 3 (>= 80%): Debuff -1 ATK (khó dồn toàn lực vung đòn khi bụng quá no)
         FullnessTier tier = GetCurrentFullnessTier();
+        bool hasStarvingFury = ProgressionManager.Instance != null
+            && ProgressionManager.Instance.HasBlessing(BlessingType.StarvingFury)
+            && maxHunger > 0 && currentHunger <= maxHunger * 0.40f;
+
         if (tier == FullnessTier.Hungry)
         {
-            value -= 2;
+            if (!hasStarvingFury) value -= 2;
         }
         else if (tier == FullnessTier.Satiated)
         {
@@ -371,10 +396,10 @@ public class PlayerStats : MonoBehaviour
                 value += Mathf.RoundToInt(GetCurrentDEF() * 0.5f);
             }
 
-            // Blessing: Starving Fury (Hunger < 35% grants +6 ATK)
-            if (ProgressionManager.Instance.HasBlessing(BlessingType.StarvingFury) && maxHunger > 0 && currentHunger <= maxHunger * 0.35f)
+            // Blessing: Starving Fury (Hunger <= 40% negates Hungry ATK penalty and grants +5 + 20% base ATK)
+            if (hasStarvingFury)
             {
-                value += 6;
+                value += 5 + (ATK / 5);
             }
         }
 
@@ -412,7 +437,7 @@ public class PlayerStats : MonoBehaviour
         {
             if (ProgressionManager.Instance.HasBlessing(BlessingType.GluttonousAegis) && maxHunger > 0 && currentHunger >= maxHunger * 0.70f)
             {
-                value += 8;
+                value += 4 + (DEF / 5);
             }
         }
 
@@ -567,11 +592,11 @@ public class PlayerStats : MonoBehaviour
             AudioManager.Instance?.PlayPlayerHurtSFX();
         }
 
-        // Blessing: Gluttonous Aegis - Reflect 40% damage when well-fed (>70% Hunger)
+        // Blessing: Gluttonous Aegis - Reflect 35% damage when well-fed (>=70% Hunger)
         if (damage > 0 && ProgressionManager.Instance != null && ProgressionManager.Instance.HasBlessing(BlessingType.GluttonousAegis)
             && maxHunger > 0 && currentHunger >= maxHunger * 0.70f)
         {
-            int reflected = Mathf.Max(1, Mathf.RoundToInt(damage * 0.4f));
+            int reflected = Mathf.Max(2, Mathf.RoundToInt(damage * 0.35f));
             if (CombatManager.Instance != null && CombatManager.Instance.isCombatActive)
             {
                 CombatManager.Instance.ReflectDamageToCurrentEnemy(reflected);
@@ -614,12 +639,12 @@ public class PlayerStats : MonoBehaviour
 
     public void OnStageTransition()
     {
-        ReduceHunger(12);
+        ReduceHunger(9);
 
-        // Starvation penalty: when out of hunger, player loses 8 HP per room (leaves at least 1 HP)
+        // Starvation penalty: when out of hunger, player loses 10% MaxHP (5-16 HP) per room (leaves at least 1 HP)
         if (currentHunger <= 0 && currentHealth > 1)
         {
-            int starveDamage = Mathf.Min(8, currentHealth - 1);
+            int starveDamage = Mathf.Min(GetStarvationDamage(), currentHealth - 1);
             currentHealth -= starveDamage;
             DamagePopupManager.ShowText(transform.position + Vector3.up * 1.2f, $"-{starveDamage} Máu (Đói)!", new Color(1f, 0.25f, 0.2f), 4.5f);
             if (healthBar != null)
@@ -630,8 +655,9 @@ public class PlayerStats : MonoBehaviour
         }
         else if (GetCurrentFullnessTier() == FullnessTier.Overstuffed && currentHealth < maxHealth)
         {
-            Heal(2);
-            DamagePopupManager.ShowText(transform.position + Vector3.up * 1.2f, "+2 Máu", new Color(0.35f, 1f, 0.45f), 4.2f);
+            int overHeal = GetOverstuffedHealAmount();
+            Heal(overHeal);
+            DamagePopupManager.ShowText(transform.position + Vector3.up * 1.2f, $"+{overHeal} Máu", new Color(0.35f, 1f, 0.45f), 4.2f);
         }
 
         ReduceTurnBuffDuration(); // Decrement turn-based buffs when player advances through stages

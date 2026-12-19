@@ -24,7 +24,7 @@ public class DungeonEntrance : MonoBehaviour, IPointerClickHandler, IPointerEnte
     private Collider2D col;
     private Transform playerTransform;
     private float nextPlayerSearchTime;
-    private bool isHovered = false;
+    private Vector3 lastCheckedPlayerPos = new Vector3(float.MinValue, float.MinValue, 0f);
 
     [Header("Floating Prompt UI")]
     [SerializeField] private Canvas promptCanvas;
@@ -91,12 +91,13 @@ public class DungeonEntrance : MonoBehaviour, IPointerClickHandler, IPointerEnte
                 rb.linearVelocity = Vector2.zero;
             }
 
-            if (Camera.main != null)
+            if (cachedMainCam == null) cachedMainCam = Camera.main;
+            if (cachedMainCam != null)
             {
-                CameraController cam = Camera.main.GetComponent<CameraController>();
+                CameraController cam = cachedMainCam.GetComponent<CameraController>();
                 Vector3 camOffset = cam != null ? cam.offset : new Vector3(0, 1.5f, -10f);
                 Vector3 targetCamPos = spawnPos + camOffset;
-                Camera.main.transform.position = cam != null ? cam.ClampToBounds(targetCamPos) : targetCamPos;
+                cachedMainCam.transform.position = cam != null ? cam.ClampToBounds(targetCamPos) : targetCamPos;
             }
         }
     }
@@ -130,19 +131,27 @@ public class DungeonEntrance : MonoBehaviour, IPointerClickHandler, IPointerEnte
 
         if (playerTransform != null)
         {
-            Vector3 center = col != null ? col.bounds.center : transform.position;
-            float dist = Vector2.Distance(center, playerTransform.position);
-            playerInRange = dist <= 2.2f;
+            Vector3 currentPPos = playerTransform.position;
+            if (currentPPos != lastCheckedPlayerPos)
+            {
+                lastCheckedPlayerPos = currentPPos;
+                Vector3 center = col != null ? col.bounds.center : transform.position;
+                float sqrDist = ((Vector2)(center - currentPPos)).sqrMagnitude;
+                playerInRange = sqrDist <= (2.2f * 2.2f);
+            }
         }
 
-        HandleMouseInteraction();
         UpdatePromptPositionAndVisibility();
 
         if (!playerInRange)
             return;
 
+        HandleMouseInteraction();
+
         if (Input.GetKeyDown(KeyCode.E))
         {
+            if (LoadingScreenUI.Instance != null && LoadingScreenUI.Instance.IsTransitioning) return;
+            if (TutorialManager.Instance != null && TutorialManager.Instance.IsInputBlocked) return;
             OpenDungeonUI();
         }
     }
@@ -152,30 +161,17 @@ public class DungeonEntrance : MonoBehaviour, IPointerClickHandler, IPointerEnte
 
     private void HandleMouseInteraction()
     {
+        if (!Input.GetMouseButtonDown(0)) return;
+        if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject())
+            return;
+
         if (cachedMainCam == null) cachedMainCam = Camera.main;
         if (cachedMainCam == null || col == null) return;
 
         Vector2 mouseWorld = cachedMainCam.ScreenToWorldPoint(Input.mousePosition);
-        bool hovered = col.OverlapPoint(mouseWorld);
-
-        if (hovered && !isHovered)
+        if (col.OverlapPoint(mouseWorld))
         {
-            isHovered = true;
-        }
-        else if (!hovered && isHovered)
-        {
-            isHovered = false;
-        }
-
-        if (hovered && Input.GetMouseButtonDown(0))
-        {
-            if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject())
-                return;
-
-            if (playerInRange)
-            {
-                OpenDungeonUI();
-            }
+            OpenDungeonUI();
         }
     }
 
@@ -205,15 +201,9 @@ public class DungeonEntrance : MonoBehaviour, IPointerClickHandler, IPointerEnte
         }
     }
 
-    public void OnPointerEnter(PointerEventData eventData)
-    {
-        isHovered = true;
-    }
+    public void OnPointerEnter(PointerEventData eventData) { }
 
-    public void OnPointerExit(PointerEventData eventData)
-    {
-        isHovered = false;
-    }
+    public void OnPointerExit(PointerEventData eventData) { }
 
     private void OnMouseDown()
     {

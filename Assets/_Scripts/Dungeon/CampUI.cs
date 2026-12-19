@@ -564,7 +564,7 @@ public partial class CampUI : MonoBehaviour
         bool success = camp.PerformAction(Camp.ActionType.Rest);
         if (success && CombatUI.Instance != null)
         {
-            CombatUI.Instance.LogMessage($"Đã nghỉ ngơi bên lửa trại! Hồi phục {camp.restHealAmount} Máu.");
+            CombatUI.Instance.LogMessage($"Đã nghỉ ngơi bên lửa trại! Hồi phục {camp.lastRestHealedAmount} Máu.");
         }
     }
 

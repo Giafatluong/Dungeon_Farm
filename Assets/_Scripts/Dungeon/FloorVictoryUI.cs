@@ -399,13 +399,13 @@ public class FloorVictoryUI : MonoBehaviour
         switch (currentFloorNum)
         {
             case 0:
-                blessingLine = "- <color=#55CCFF><b>[BẢO HỘ] Hộ Mệnh Khởi Đầu:</b></color>\n   Bảo vệ toàn bộ vật phẩm trong túi khi thất bại ở Tầng 1-2.\n\n- <color=#FFD700><b>[MỞ KHÓA] Tầng 1 Chính Thức:</b></color>\n   Tầng 1 Hầm Ngục đã sẵn sàng để bạn chinh phục!";
+                blessingLine = "- <color=#55CCFF><b>[BẢO HỘ] Hộ Mệnh Khởi Đầu:</b></color>\n   Bảo vệ toàn bộ vật phẩm trong túi khi thất bại ở Tầng 1 (trước khi hạ Boss Tầng 1).\n\n- <color=#FFD700><b>[MỞ KHÓA] Tầng 1 Chính Thức:</b></color>\n   Tầng 1 Hầm Ngục đã sẵn sàng để bạn chinh phục!";
                 break;
             case 1:
                 blessingLine = "- <color=#FFD700><b>[PHÁO ĐÀI] Pháo Đài Vững Chắc:</b></color>\n   Cộng Thủ vào Công; Phòng thủ hồi +1 Thể Lực.\n\n- <color=#55FF88><b>[THẦN TỐC] Xung Kích Thần Tốc:</b></color>\n   +4 Tốc Độ, tăng sát thương khi nhanh hơn kẻ địch.";
                 break;
             case 2:
-                blessingLine = "- <color=#FFD700><b>[PHẢN ĐÒN] Khiên No Nê:</b></color>\n   +8 Thủ khi no bụng & phản đòn cận chiến.\n\n- <color=#D070FF><b>[ĂN MÒN] Hủ Bại Ăn Mòn:</b></color>\n   Gây độc sâu và giảm 2 Thủ của kẻ thù.";
+                blessingLine = "- <color=#FFD700><b>[PHẢN ĐÒN] Khiên No Nê:</b></color>\n   Tăng Thủ theo cấp độ khi no bụng & phản 35% sát thương.\n\n- <color=#D070FF><b>[ĂN MÒN] Hủ Bại Ăn Mòn:</b></color>\n   Gây 3-6 độc chuẩn theo tầng và giảm 1 Thủ của kẻ thù.";
                 break;
             case 3:
                 blessingLine = "- <color=#FFD700><b>[ĐẠI TIỆC] Đại Tiệc Bất Tận:</b></color>\n   Hiệu ứng thức ăn kéo dài gấp đôi; món ăn đầu tiên mỗi lượt tốn 0 Thể Lực.";

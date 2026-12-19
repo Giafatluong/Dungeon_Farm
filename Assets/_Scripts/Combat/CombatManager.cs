@@ -305,12 +305,13 @@ public class CombatManager : MonoBehaviour
             playerStats.defendCount = 0;
             playerStats.currentShield = 0;
 
-            // Fullness Tier 3 (Overstuffed) passive effect: digestion heals +2 HP per turn
+            // Fullness Tier 3 (Overstuffed) passive effect: digestion heals scaled HP per turn
             if (playerStats.GetCurrentFullnessTier() == PlayerStats.FullnessTier.Overstuffed && playerStats.currentHealth < playerStats.maxHealth)
             {
-                playerStats.Heal(2);
-                DamagePopupManager.ShowText(playerStats.transform.position + Vector3.up * 1.3f, "+2 Máu", new Color(0.35f, 1f, 0.45f), 4.2f);
-                LogMessage("[Độ No: Bội Thực] Quá trình tiêu hóa hồi phục +2 Máu!");
+                int overHeal = playerStats.GetOverstuffedHealAmount();
+                playerStats.Heal(overHeal);
+                DamagePopupManager.ShowText(playerStats.transform.position + Vector3.up * 1.3f, $"+{overHeal} Máu", new Color(0.35f, 1f, 0.45f), 4.2f);
+                LogMessage($"[Độ No: Bội Thực] Quá trình tiêu hóa hồi phục +{overHeal} Máu!");
             }
         }
 
@@ -478,11 +479,12 @@ public class CombatManager : MonoBehaviour
         StartPlayerActionCooldown(0.48f);
 
         int atk = playerStats.GetCurrentATK();
+        int curFloor = ProgressionManager.Instance != null ? Mathf.Max(1, ProgressionManager.Instance.currentFloor) : 1;
 
-        // Blessing: Swift Momentum - Deals extra damage when speed is higher than enemy
+        // Blessing: Swift Momentum - Deals extra damage when speed is higher than enemy (capped cleanly per floor)
         if (ProgressionManager.Instance != null && ProgressionManager.Instance.HasBlessing(BlessingType.SwiftMomentum))
         {
-            int speedDiff = Mathf.Max(0, playerStats.GetCurrentSpeed() - target.GetCurrentSpeed());
+            int speedDiff = Mathf.Clamp(playerStats.GetCurrentSpeed() - target.GetCurrentSpeed(), 0, 6 + (curFloor / 2));
             if (speedDiff > 0)
             {
                 atk += speedDiff;
@@ -490,10 +492,10 @@ public class CombatManager : MonoBehaviour
             }
         }
 
-        // Blessing: Starving Fury - 1.5x crit damage when hunger < 35%
+        // Blessing: Starving Fury - 1.5x crit damage when hunger <= 40%
         bool isHungerCrit = false;
         if (ProgressionManager.Instance != null && ProgressionManager.Instance.HasBlessing(BlessingType.StarvingFury)
-            && playerStats.maxHunger > 0 && playerStats.currentHunger <= playerStats.maxHunger * 0.35f)
+            && playerStats.maxHunger > 0 && playerStats.currentHunger <= playerStats.maxHunger * 0.40f)
         {
             if (Random.value < 0.35f)
             {
@@ -510,13 +512,14 @@ public class CombatManager : MonoBehaviour
 
         LogMessage($"Bạn đã tấn công {target.enemyData?.enemyName ?? "kẻ địch"}, gây {dealtDamage} sát thương!");
 
-        // Blessing: Bitter Decay - Reduces 2 DEF and inflicts direct poison damage
+        // Blessing: Bitter Decay - Reduces 1 DEF and inflicts floor-scaled direct poison damage
         if (ProgressionManager.Instance != null && ProgressionManager.Instance.HasBlessing(BlessingType.BitterDecay) && target.currentHealth > 0)
         {
-            target.ReduceDEF(2);
-            int poisonDmg = target.TakeDamage(4, showFeedback: true, ignoreDefense: true); // Extra 4 direct poison damage
+            target.ReduceDEF(1);
+            int basePoison = 3 + (curFloor / 3);
+            int poisonDmg = target.TakeDamage(basePoison, showFeedback: true, ignoreDefense: true);
             DamagePopupManager.ShowText(target.transform.position + Vector3.up * 1.2f, $"Độc Ăn Mòn! -{poisonDmg} Máu", new Color(0.6f, 0.3f, 0.9f), 4.5f);
-            LogMessage($"[Phước Lành: Rữa Mục] Giảm 2 Thủ và gây {poisonDmg} sát thương độc lên {target.enemyData?.enemyName ?? "quái vật"}!");
+            LogMessage($"[Phước Lành: Rữa Mục] Giảm 1 Thủ và gây {poisonDmg} sát thương độc lên {target.enemyData?.enemyName ?? "quái vật"}!");
             if (VFXManager.Instance != null)
             {
                 VFXManager.Instance.PlayAttackAnimationByDamage(target.transform.position, poisonDmg, false, isPoison: true);
@@ -553,8 +556,9 @@ public class CombatManager : MonoBehaviour
             LogMessage("[Phước Lành: Pháo Đài] Lần thủ đầu tiên hồi lại +1 Thể lực!");
         }
 
-        DamagePopupManager.ShowText(playerStats.transform.position + Vector3.up * 1.1f, $"+{playerStats.defendValue} Thủ", new Color(0.4f, 0.75f, 1f), 4.6f);
-        LogMessage($"Bạn vào thế phòng thủ! (+{playerStats.defendValue} giáp mỗi cộng dồn, hiện có {playerStats.defendCount} cộng dồn)");
+        int shieldGain = playerStats.GetEffectiveDefendShield();
+        DamagePopupManager.ShowText(playerStats.transform.position + Vector3.up * 1.1f, $"+{shieldGain} Giáp", new Color(0.4f, 0.75f, 1f), 4.6f);
+        LogMessage($"Bạn vào thế phòng thủ! (+{shieldGain} giáp mỗi cộng dồn, hiện có {playerStats.currentShield} giáp)");
         OnPlayerDefendAction?.Invoke();
         AudioManager.Instance?.PlayDefendSFX();
     }
@@ -674,10 +678,23 @@ public class CombatManager : MonoBehaviour
         List<ItemSlot> drops = deadEnemy.GetLootDrops();
         if ((drops == null || drops.Count == 0) && deadEnemy.enemyData != null && deadEnemy.enemyData.lootDrops != null && deadEnemy.enemyData.lootDrops.Length > 0)
         {
-            var fallback = deadEnemy.enemyData.lootDrops[0];
-            if (fallback != null && fallback.item != null)
+            int curFloor = ProgressionManager.Instance != null ? Mathf.Max(1, ProgressionManager.Instance.currentFloor) : 1;
+            bool isBossUnit = deadEnemy is Boss;
+            // For regular mobs, only trigger a modest 35% pity drop for non-seed materials to prevent loot inflation
+            if (isBossUnit || Random.value <= 0.35f)
             {
-                drops = new List<ItemSlot> { new ItemSlot { itemData = fallback.item, amount = Mathf.Max(1, fallback.minAmount) } };
+                for (int i = 0; i < deadEnemy.enemyData.lootDrops.Length; i++)
+                {
+                    var fallback = deadEnemy.enemyData.lootDrops[i];
+                    if (fallback == null || fallback.item == null) continue;
+                    bool isSeed = fallback.item.itemType == ItemData.ItemType.Seed
+                               || fallback.item.name.IndexOf("seed", System.StringComparison.OrdinalIgnoreCase) >= 0;
+                    if (isSeed && curFloor < ProgressionManager.GetSeedMinFloor(fallback.item)) continue;
+                    if (!isBossUnit && isSeed) continue;
+
+                    drops = new List<ItemSlot> { new ItemSlot { itemData = fallback.item, amount = 1 } };
+                    break;
+                }
             }
         }
 

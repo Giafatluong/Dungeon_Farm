@@ -29,6 +29,7 @@ public class DungeonExitInteractable : MonoBehaviour, IPointerClickHandler, IPoi
 
     private bool isAwaitingInteraction = false;
     private bool isHovered = false;
+    private int setupFrame = -1;
 
     [Header("Visual Components")]
     [SerializeField] private SpriteRenderer exitRenderer;
@@ -198,8 +199,6 @@ public class DungeonExitInteractable : MonoBehaviour, IPointerClickHandler, IPoi
             promptPanelRect.sizeDelta = new Vector2(420f, 96f);
         }
 
-        Image bgImage = panelGO.GetComponent<Image>();
-        Outline outline = panelGO.GetComponent<Outline>();
         // Prompt background authored directly in scene
 
         VerticalLayoutGroup vLayout = panelGO.GetComponent<VerticalLayoutGroup>();
@@ -238,6 +237,7 @@ public class DungeonExitInteractable : MonoBehaviour, IPointerClickHandler, IPoi
         onInteractCallback = onInteract;
         isAwaitingInteraction = true;
         isHovered = false;
+        setupFrame = Time.frameCount;
 
         EnsureVisualComponents();
 
@@ -283,29 +283,27 @@ public class DungeonExitInteractable : MonoBehaviour, IPointerClickHandler, IPoi
         Debug.Log($"[DungeonExitInteractable] Exit Portal active for Floor {floorNumber} at {transform.position}. Awaiting player interaction.");
     }
 
+    private Vector3 lastMousePos = new Vector3(float.MinValue, float.MinValue, 0f);
+
     private void Update()
     {
         if (!isAwaitingInteraction) return;
 
         AnimateVisuals();
-        HandleMouseInteraction();
 
-        // Ignore hotkey while any modal UI or bag/eating is open
-        if (UIEscapeManager.IsAnyModalUIOpen(includeInventory: true, includeMainMenu: true))
-            return;
-
-        if (CombatUI.Instance != null)
+        // Ignore input and hover checks while any modal UI or bag/eating is open
+        if (DungeonUIAssetHelper.IsBlockingCombatOrModalUI())
         {
-            if ((CombatUI.Instance.foodPanel != null && CombatUI.Instance.foodPanel.activeSelf) ||
-                (CombatUI.Instance.rewardPanel != null && CombatUI.Instance.rewardPanel.activeSelf) ||
-                (CombatUI.Instance.victoryPanel != null && CombatUI.Instance.victoryPanel.activeSelf) ||
-                (CombatUI.Instance.defeatPanel != null && CombatUI.Instance.defeatPanel.activeSelf))
-                return;
+            isHovered = false;
+            return;
         }
 
-        // Player presses [E], [Space], [Enter] to interact
-        if (Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.Space) ||
-            Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter))
+        HandleMouseInteraction();
+
+        // Player presses [E], [Space], [Enter] to interact (skip setup frame to avoid accidental instant activation)
+        if (Time.frameCount > setupFrame + 1 &&
+            (Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.Space) ||
+            Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter)))
         {
             TriggerInteraction();
         }
@@ -315,10 +313,14 @@ public class DungeonExitInteractable : MonoBehaviour, IPointerClickHandler, IPoi
     {
         if (!isAwaitingInteraction) return;
 
+        bool clicked = Input.GetMouseButtonDown(0);
+        Vector3 mousePos = Input.mousePosition;
+        if (!clicked && mousePos == lastMousePos) return;
+        lastMousePos = mousePos;
+
         if (mainCam == null) mainCam = Camera.main;
         if (mainCam == null) return;
 
-        Vector3 mousePos = Input.mousePosition;
         Vector3 mouseWorld3D = mainCam.ScreenToWorldPoint(mousePos);
         Vector2 mouseWorld = new Vector2(mouseWorld3D.x, mouseWorld3D.y);
 
@@ -333,20 +335,8 @@ public class DungeonExitInteractable : MonoBehaviour, IPointerClickHandler, IPoi
         isHovered = overCollider || overPrompt;
 
         // Direct mouse click check
-        if (Input.GetMouseButtonDown(0))
+        if (clicked)
         {
-            if (UIEscapeManager.IsAnyModalUIOpen(includeInventory: true, includeMainMenu: true))
-                return;
-
-            if (CombatUI.Instance != null)
-            {
-                if ((CombatUI.Instance.foodPanel != null && CombatUI.Instance.foodPanel.activeSelf) ||
-                    (CombatUI.Instance.rewardPanel != null && CombatUI.Instance.rewardPanel.activeSelf) ||
-                    (CombatUI.Instance.victoryPanel != null && CombatUI.Instance.victoryPanel.activeSelf) ||
-                    (CombatUI.Instance.defeatPanel != null && CombatUI.Instance.defeatPanel.activeSelf))
-                    return;
-            }
-
             if (overPrompt)
             {
                 TriggerInteraction();
@@ -392,17 +382,8 @@ public class DungeonExitInteractable : MonoBehaviour, IPointerClickHandler, IPoi
         if (!isAwaitingInteraction) return;
         if (eventData.button != PointerEventData.InputButton.Left) return;
 
-        if (UIEscapeManager.IsAnyModalUIOpen(includeInventory: true, includeMainMenu: true))
+        if (DungeonUIAssetHelper.IsBlockingCombatOrModalUI())
             return;
-
-        if (CombatUI.Instance != null)
-        {
-            if ((CombatUI.Instance.foodPanel != null && CombatUI.Instance.foodPanel.activeSelf) ||
-                (CombatUI.Instance.rewardPanel != null && CombatUI.Instance.rewardPanel.activeSelf) ||
-                (CombatUI.Instance.victoryPanel != null && CombatUI.Instance.victoryPanel.activeSelf) ||
-                (CombatUI.Instance.defeatPanel != null && CombatUI.Instance.defeatPanel.activeSelf))
-                return;
-        }
 
         TriggerInteraction();
     }
@@ -435,17 +416,8 @@ public class DungeonExitInteractable : MonoBehaviour, IPointerClickHandler, IPoi
     {
         if (!isAwaitingInteraction) return;
 
-        if (UIEscapeManager.IsAnyModalUIOpen(includeInventory: true, includeMainMenu: true))
+        if (DungeonUIAssetHelper.IsBlockingCombatOrModalUI())
             return;
-
-        if (CombatUI.Instance != null)
-        {
-            if ((CombatUI.Instance.foodPanel != null && CombatUI.Instance.foodPanel.activeSelf) ||
-                (CombatUI.Instance.rewardPanel != null && CombatUI.Instance.rewardPanel.activeSelf) ||
-                (CombatUI.Instance.victoryPanel != null && CombatUI.Instance.victoryPanel.activeSelf) ||
-                (CombatUI.Instance.defeatPanel != null && CombatUI.Instance.defeatPanel.activeSelf))
-                return;
-        }
 
         TriggerInteraction();
     }

@@ -38,6 +38,8 @@ public class DungeonEventManager : MonoBehaviour
         }
     }
 
+    private int lastBuiltFloor = -999;
+
     private void Awake()
     {
         if (Instance != null && Instance != this)
@@ -67,10 +69,10 @@ public class DungeonEventManager : MonoBehaviour
             return;
         }
 
-        // Dynamically find sample items in project for default event trades
-        ItemData wheatSeed = null, carrotSeed = null, tomatoSeed = null, cornSeed = null;
-        ItemData wheat = null, carrot = null, cabbage = null;
-        FoodData tomatoSoup = null, freshSalad = null;
+        // Dynamically find all tiered items in project for floor-appropriate event trades
+        ItemData wheatSeed = null, carrotSeed = null, tomatoSeed = null, cornSeed = null, cabbageSeed = null, cucumberSeed = null, chilliSeed = null;
+        ItemData wheat = null, carrot = null, cabbage = null, tomato = null, corn = null, chilli = null;
+        FoodData carrotSoup = null, tomatoSoup = null, cabbageSalad = null, cornButter = null, cornSpicy = null, spicyStew = null;
 
         ItemData[] allItems = GameAssetHelper.LoadAll<ItemData>();
         for (int i = 0; i < allItems.Length; i++)
@@ -82,17 +84,62 @@ public class DungeonEventManager : MonoBehaviour
             else if (n.Contains("carrotseed")) carrotSeed = it;
             else if (n.Contains("tomatoseed")) tomatoSeed = it;
             else if (n.Contains("cornseed")) cornSeed = it;
+            else if (n.Contains("cabbageseed")) cabbageSeed = it;
+            else if (n.Contains("cucumberseed")) cucumberSeed = it;
+            else if (n.Contains("chilliseed") || n.Contains("chiliseed")) chilliSeed = it;
             else if (n == "wheat") wheat = it;
             else if (n == "carrot") carrot = it;
             else if (n == "cabbage") cabbage = it;
+            else if (n == "tomato") tomato = it;
+            else if (n == "corn") corn = it;
+            else if (n == "chilli" || n == "chili") chilli = it;
             else if (it is FoodData fd)
             {
-                if (n.Contains("tomato") && n.Contains("soup")) tomatoSoup = fd;
+                if (n.Contains("carrot") && n.Contains("soup")) carrotSoup = fd;
+                else if (n.Contains("tomato") && n.Contains("soup")) tomatoSoup = fd;
                 else if (tomatoSoup == null && n.Contains("soup") && !n.Contains("bone") && !n.Contains("monster")) tomatoSoup = fd;
-                else if ((n.Contains("cabbage") || n.Contains("cucumber")) && n.Contains("salad")) freshSalad = fd;
-                else if (freshSalad == null && n.Contains("salad")) freshSalad = fd;
+                else if (n.Contains("cabbage") && n.Contains("salad")) cabbageSalad = fd;
+                else if (n.Contains("corn") && n.Contains("butter")) cornButter = fd;
+                else if (n.Contains("corn") && n.Contains("spicy")) cornSpicy = fd;
+                else if (n.Contains("spicy") && n.Contains("cabbage")) spicyStew = fd;
             }
         }
+
+        int curFloor = ProgressionManager.Instance != null ? Mathf.Max(1, ProgressionManager.Instance.currentFloor) : 1;
+        lastBuiltFloor = curFloor;
+
+        PlayerStats psRef = PlayerStats.Instance != null ? PlayerStats.Instance : FindFirstObjectByType<PlayerStats>();
+        int pMaxHp = psRef != null && psRef.maxHealth > 0 ? psRef.maxHealth : 50;
+
+        // Floor-scaled buff magnitudes & HP values (so choiceDetails always matches exact runtime outcome)
+        int atkEvtBuff = 3 + (curFloor / 3);          // F1-2: +3, F3-5: +4, F6-8: +5, F9-10: +6
+        int defEvtBuff = 3 + (curFloor / 3);          // F1-2: +3, F3-5: +4, F6-8: +5, F9-10: +6
+        int spdEvtBuff = 2 + (curFloor / 4);          // F1-3: +2, F4-7: +3, F8-10: +4
+        int shrineDefBuff = 2 + (curFloor / 4);       // F1-3: +2, F4-7: +3, F8-10: +4
+        int prayAllBuff = 2 + (curFloor / 4);         // F1-3: +2, F4-7: +3, F8-10: +4
+
+        int hpSacrifice = Mathf.Max(8, Mathf.RoundToInt(pMaxHp * 0.16f));
+        int trapDmg = Mathf.Max(10, Mathf.RoundToInt(pMaxHp * 0.20f));
+        int healSmall = Mathf.Max(10, Mathf.RoundToInt(pMaxHp * 0.20f));
+        int healMed = Mathf.Max(18, Mathf.RoundToInt(pMaxHp * 0.35f));
+        int healLarge = Mathf.Max(23, Mathf.RoundToInt(pMaxHp * 0.45f));
+
+        // Tiered rewards based on current floor
+        FoodData tierFood = curFloor >= 7
+            ? (spicyStew ?? cornSpicy ?? cornButter ?? tomatoSoup)
+            : (curFloor >= 4 ? (cornButter ?? cabbageSalad ?? tomatoSoup) : (tomatoSoup ?? carrotSoup));
+        ItemData tierSeedIn = curFloor >= 6
+            ? (cornSeed ?? tomatoSeed ?? wheatSeed)
+            : (curFloor >= 3 ? (tomatoSeed ?? wheatSeed) : (wheatSeed ?? carrotSeed));
+        ItemData tierSeedOut = curFloor >= 6
+            ? (chilliSeed ?? cucumberSeed ?? cornSeed)
+            : (curFloor >= 3 ? (cornSeed ?? cabbageSeed ?? tomatoSeed) : (tomatoSeed ?? cornSeed ?? wheatSeed));
+        ItemData foragerSeedReward = curFloor >= 7
+            ? (chilliSeed ?? cucumberSeed ?? cornSeed)
+            : (curFloor >= 4 ? (cornSeed ?? cucumberSeed ?? cabbageSeed) : (curFloor >= 2 ? (tomatoSeed ?? cabbageSeed ?? carrotSeed) : (carrotSeed ?? wheatSeed)));
+        ItemData tierProduce = curFloor >= 6
+            ? (chilli ?? corn ?? carrot)
+            : (curFloor >= 3 ? (corn ?? tomato ?? carrot) : (carrot ?? wheat));
 
         // 1. DIVERSE MERCHANT ARCHETYPES (Appears in Random Events when merchant calendar is active)
         if (includeMerchantInRandomEvents)
@@ -103,10 +150,10 @@ public class DungeonEventManager : MonoBehaviour
                 eventID = "Event_Merchant_Seeds",
                 eventTitle = "Nhà Thực Vật Học Kỳ Bí",
                 eventCategory = "THƯƠNG NHÂN",
-                narrativeStory = "Một nhà thực vật học lập dị trong chiếc áo choàng phủ rêu đang chăm chú quan sát những mầm cây phát quang trong khe đá hầm ngục.\n\"Chào người nông dân! Hạt giống mặt đất thích nghi rất tốt với tinh hoa hầm ngục. Hãy trao đổi hạt giống thường với ta nào!\""
+                narrativeStory = "Một nhà thực vật học lập dị trong chiếc áo choàng phủ rêu đang chăm chú quan sát những mầm cây phát quang trong khe đá hầm ngục.\n\"Chào người nông dân! Hạt giống mặt đất thích nghi rất tốt với tinh hoa hầm ngục. Hãy trao đổi hạt giống với ta nào!\""
             };
-            ItemData reqSeed = wheatSeed != null ? wheatSeed : carrotSeed;
-            ItemData rewSeed = tomatoSeed != null ? tomatoSeed : (cornSeed != null ? cornSeed : wheatSeed);
+            ItemData reqSeed = tierSeedIn;
+            ItemData rewSeed = tierSeedOut;
             string reqSeedName = reqSeed != null ? reqSeed.itemName : "Hạt Giống";
             string rewSeedName = rewSeed != null ? rewSeed.itemName : "Hạt Giống Hiếm";
             botanistEvt.choices.Add(new DungeonEventChoice
@@ -122,13 +169,13 @@ public class DungeonEventManager : MonoBehaviour
             botanistEvt.choices.Add(new DungeonEventChoice
             {
                 choiceLabel = "[Chiết Xuất Vỏ Cây Rừng]",
-                choiceDetails = "Giao 1x Nông Sản -> Uống thảo dược tăng cường (+3 Thủ trong 6 lượt, +15 Độ No)",
+                choiceDetails = $"Giao 1x Nông Sản -> Uống thảo dược (+{defEvtBuff} Thủ trong 2 trận, +18 Độ No)",
                 requiredItem = wheat != null ? wheat : (carrot != null ? carrot : cabbage),
                 requiredItemAmount = 1,
                 acceptAnyProduce = true,
-                defBuff = 3,
-                buffDuration = 6,
-                hungerRecovery = 15,
+                defBuff = defEvtBuff,
+                buffDuration = 2,
+                hungerRecovery = 18,
                 outcomeNarrative = "Bạn uống cạn chén thuốc thảo mộc. Làn da bạn trở nên cứng cáp như vỏ cây cổ thụ nghìn năm!"
             });
             botanistEvt.choices.Add(new DungeonEventChoice
@@ -155,31 +202,31 @@ public class DungeonEventManager : MonoBehaviour
                 eventCategory = "THƯƠNG NHÂN",
                 narrativeStory = "Hương thơm ngào ngạt của thảo mộc nướng và canh hầm sưởi ấm hành lang ẩm ướt.\nMột đầu bếp vui tính đang khuấy chiếc nồi gang lớn trên bếp lửa rực hồng.\n\"Đừng bao giờ thám hiểm với cái bụng đói, bạn ơi! Hãy đổi chút nông sản để thưởng thức bữa tiệc nóng hổi nào!\""
             };
-            ItemData chefFeastReward = freshSalad != null ? freshSalad : (tomatoSoup != null ? tomatoSoup : cabbage);
+            ItemData chefFeastReward = tierFood != null ? tierFood : cabbage;
             string chefFeastBonus = chefFeastReward != null ? $" + 1x {chefFeastReward.itemName}" : "";
             chefEvt.choices.Add(new DungeonEventChoice
             {
                 choiceLabel = "[Thưởng Thức Đại Tiệc Nóng]",
-                choiceDetails = $"Giao 2x Nông Sản -> Hồi 40 Máu, 30 Độ No{chefFeastBonus}",
+                choiceDetails = $"Giao 2x Nông Sản -> Hồi {healLarge} Máu, 30 Độ No{chefFeastBonus}",
                 requiredItem = carrot != null ? carrot : (wheat != null ? wheat : cabbage),
                 requiredItemAmount = 2,
                 acceptAnyProduce = true,
                 rewardItem = chefFeastReward,
                 rewardItemAmount = 1,
-                hpRecovery = 40,
+                hpRecovery = healLarge,
                 hungerRecovery = 30,
                 outcomeNarrative = "Món hầm nóng hổi, thơm ngon phục hồi thể lực và sưởi ấm toàn thân bạn! Sức sống tuôn trào trở lại."
             });
             chefEvt.choices.Add(new DungeonEventChoice
             {
                 choiceLabel = "[Canh Ớt Chiến Binh]",
-                choiceDetails = "Giao 1x Nông Sản -> Uống nước hầm ớt cay nồng (+4 Sức Đánh trong 6 lượt, hồi 15 Máu)",
+                choiceDetails = $"Giao 1x Nông Sản -> Uống nước hầm ớt (+{atkEvtBuff} Công trong 2 trận, hồi {healSmall} Máu)",
                 requiredItem = carrot != null ? carrot : (wheat != null ? wheat : cabbage),
                 requiredItemAmount = 1,
                 acceptAnyProduce = true,
-                atkBuff = 4,
-                buffDuration = 6,
-                hpRecovery = 15,
+                atkBuff = atkEvtBuff,
+                buffDuration = 2,
+                hpRecovery = healSmall,
                 outcomeNarrative = "Vị cay nồng bùng cháy tiếp thêm sinh lực cho từng thớ cơ! Bạn cảm thấy sẵn sàng đập vỡ đá tảng!"
             });
             chefEvt.choices.Add(new DungeonEventChoice
@@ -206,30 +253,30 @@ public class DungeonEventManager : MonoBehaviour
                 eventCategory = "THƯƠNG NHÂN",
                 narrativeStory = "Một viên sĩ quan hậu cần kỳ cựu mặc giáp sắt đứng gác cạnh những kiện hàng tiếp tế.\n\"Đội tiền tiêu của hội đang cần nông sản làm lương khô. Hãy bán nông sản cho chúng tôi, chúng tôi sẽ cấp quân nhu chiến thuật cho bạn.\""
             };
-            ItemData qmRationReward = tomatoSoup != null ? tomatoSoup : freshSalad;
+            ItemData qmRationReward = tierFood != null ? tierFood : cabbageSalad;
             string qmRationName = qmRationReward != null ? qmRationReward.itemName : "Lương Khô";
             quartermasterEvt.choices.Add(new DungeonEventChoice
             {
                 choiceLabel = "[Đổi Quân Nhu Chiến Thuật]",
-                choiceDetails = $"Giao 2x Nông Sản -> Nhận 2x {qmRationName}, Hồi 20 Máu & +2 Tốc Độ (5 lượt)",
+                choiceDetails = $"Giao 2x Nông Sản -> Nhận 1x {qmRationName}, Hồi {healSmall} Máu & +{spdEvtBuff} Tốc (2 trận)",
                 requiredItem = wheat != null ? wheat : (carrot != null ? carrot : cabbage),
                 requiredItemAmount = 2,
                 acceptAnyProduce = true,
                 rewardItem = qmRationReward,
-                rewardItemAmount = 2,
-                speedBuff = 2,
-                buffDuration = 5,
-                hpRecovery = 20,
+                rewardItemAmount = 1,
+                speedBuff = spdEvtBuff,
+                buffDuration = 2,
+                hpRecovery = healSmall,
                 outcomeNarrative = "Sĩ quan đóng dấu phiếu quân nhu và trao tận tay phần lương thực quân sự. Bạn cảm thấy đôi chân thoăn thoắt nhẹ nhàng!"
             });
             quartermasterEvt.choices.Add(new DungeonEventChoice
             {
                 choiceLabel = "[Băng Gạc Chiến Trường]",
-                choiceDetails = "Giao 1x Nông Sản -> Làm sạch và băng bó vết thương (Hồi 30 Máu)",
+                choiceDetails = $"Giao 1x Nông Sản -> Làm sạch và băng bó vết thương (Hồi {healMed} Máu)",
                 requiredItem = carrot != null ? carrot : (wheat != null ? wheat : cabbage),
                 requiredItemAmount = 1,
                 acceptAnyProduce = true,
-                hpRecovery = 30,
+                hpRecovery = healMed,
                 outcomeNarrative = "Dùng băng gạc vô trùng chiến trường, bạn cầm máu các vết cắt và làm dịu các cơ bắp đau nhức."
             });
             quartermasterEvt.choices.Add(new DungeonEventChoice
@@ -260,19 +307,19 @@ public class DungeonEventManager : MonoBehaviour
         shrineEvt.choices.Add(new DungeonEventChoice
         {
             choiceLabel = "[Hiến Tế Máu]",
-            choiceDetails = "Hy sinh 12 Máu -> Nhận Phước Lành Cổ Xưa (+3 Công, +2 Thủ trong 5 lượt)",
-            hpCost = 12,
-            atkBuff = 3,
-            defBuff = 2,
-            buffDuration = 5,
-            outcomeNarrative = "Những giọt máu đỏ chạm vào văn tự cổ. Một luồng sức mạnh huyền bí chảy rực qua huyết quản của bạn!\nĐòn đánh và phòng thủ được cường hóa mạnh mẽ trong 5 lượt tiếp theo!"
+            choiceDetails = $"Hy sinh {hpSacrifice} Máu -> Nhận Phước Lành Cổ Xưa (+{atkEvtBuff} Công, +{shrineDefBuff} Thủ trong 2 trận)",
+            hpCost = hpSacrifice,
+            atkBuff = atkEvtBuff,
+            defBuff = shrineDefBuff,
+            buffDuration = 2,
+            outcomeNarrative = "Những giọt máu đỏ chạm vào văn tự cổ. Một luồng sức mạnh huyền bí chảy rực qua huyết quản của bạn!\nĐòn đánh và phòng thủ được cường hóa mạnh mẽ trong 2 trận chiến tiếp theo!"
         });
         shrineEvt.choices.Add(new DungeonEventChoice
         {
             choiceLabel = "[Cầu Nguyện Thành Tâm]",
-            choiceDetails = "Tiêu tốn 10 Độ No tĩnh tâm thiền định -> Hồi phục 35 Máu",
-            hungerCost = 10,
-            hpRecovery = 35,
+            choiceDetails = $"Tiêu tốn 12 Độ No tĩnh tâm thiền định -> Hồi phục {healMed} Máu",
+            hungerCost = 12,
+            hpRecovery = healMed,
             outcomeNarrative = "Bạn quỳ gối thành tâm cầu nguyện. Hơi ấm dịu nhẹ xoa dịu vết thương, khép miệng các vết rách trên cơ thể."
         });
         shrineEvt.choices.Add(new DungeonEventChoice
@@ -295,18 +342,18 @@ public class DungeonEventManager : MonoBehaviour
         fountainEvt.choices.Add(new DungeonEventChoice
         {
             choiceLabel = "[Uống Nước Suối]",
-            choiceDetails = "Uống làn nước suối tinh khiết -> Hồi phục 45 Máu và 30 Độ No",
-            hpRecovery = 45,
-            hungerRecovery = 30,
+            choiceDetails = $"Uống làn nước suối tinh khiết -> Hồi phục {healLarge} Máu và 25 Độ No",
+            hpRecovery = healLarge,
+            hungerRecovery = 25,
             outcomeNarrative = "Làn nước mát lạnh hồi sinh cơ thể và làm sáng tỏ tâm trí bạn!\nBạn cảm thấy hoàn toàn tràn đầy sinh lực và sẵn sàng chiến đấu."
         });
         fountainEvt.choices.Add(new DungeonEventChoice
         {
             choiceLabel = "[Thanh Tẩy Vũ Khí]",
-            choiceDetails = "Nhúng vũ khí vào dòng nước thánh -> Nhận Buff +4 Công trong 6 lượt",
-            atkBuff = 4,
-            buffDuration = 6,
-            outcomeNarrative = "Lưỡi kiếm ánh lên ánh sáng rực rỡ! Các đòn đánh của bạn sẽ giáng xuống với uy lực khủng khiếp."
+            choiceDetails = $"Nhúng vũ khí vào dòng nước thánh -> Nhận Buff +{atkEvtBuff} Công trong 3 trận",
+            atkBuff = atkEvtBuff,
+            buffDuration = 3,
+            outcomeNarrative = "Lưỡi kiếm ánh lên ánh sáng rực rỡ! Các đòn đánh của bạn sẽ giáng xuống với uy lực khủng khiếp trong 3 trận tới."
         });
         fountainEvt.choices.Add(new DungeonEventChoice
         {
@@ -325,24 +372,28 @@ public class DungeonEventManager : MonoBehaviour
             eventCategory = "BÍ ẨN",
             narrativeStory = "Bạn bắt gặp một chiếc rương nạm ngọc tinh xảo đang phát ra ánh sáng tím ma quái.\nMột then cài giữ chặt nắp rương, nhưng làn khói đen u tối đang rỉ qua các khe hở."
         };
+        FoodData relicFood = tierFood != null ? tierFood : cabbageSalad;
+        string relicFoodName = relicFood != null ? relicFood.itemName : "Lương Khô";
         relicEvt.choices.Add(new DungeonEventChoice
         {
             choiceLabel = "[Cạy Mở Rương]",
-            choiceDetails = "70% Tỉ lệ: Nhận nhu yếu phẩm quý / 30% Tỉ lệ: Bẫy nổ trúng độc (-15 Máu)",
+            choiceDetails = $"70% Tỉ lệ: Nhận 2x {relicFoodName} / 30% Tỉ lệ: Bẫy nổ (-{trapDmg} Máu)",
             gambleSuccessChance = 0.70f,
-            rewardItem = tomatoSoup != null ? tomatoSoup : freshSalad,
+            rewardItem = relicFood,
             rewardItemAmount = 2,
-            failureDamage = 15,
-            failureNarrative = "KÍCH HOẠT BẪY! Nắp rương bật mở, phun ra khí độc chết người! Bạn nhận 15 sát thương!",
+            failureDamage = trapDmg,
+            failureNarrative = $"KÍCH HOẠT BẪY! Nắp rương bật mở, phun ra khí độc chết người! Bạn nhận {trapDmg} sát thương!",
             outcomeNarrative = "THÀNH CÔNG! Bạn vô hiệu hóa cơ quan kịp thời! Bên trong, bạn tìm thấy những phần lương thực quý giá."
         });
+        int safeProduceAmt = curFloor >= 6 ? 3 : 2;
+        string safeProduceName = tierProduce != null ? tierProduce.itemName : "Nông Sản";
         relicEvt.choices.Add(new DungeonEventChoice
         {
             choiceLabel = "[Cẩn Thận Giải Trừ]",
-            choiceDetails = "Dùng 12 Độ No cẩn thận phá giải cổ tự -> Nhận an toàn 2x Nông Sản",
-            hungerCost = 12,
-            rewardItem = carrot != null ? carrot : wheat,
-            rewardItemAmount = 2,
+            choiceDetails = $"Dùng 10 Độ No cẩn thận phá giải cổ tự -> Nhận an toàn {safeProduceAmt}x {safeProduceName}",
+            hungerCost = 10,
+            rewardItem = tierProduce,
+            rewardItemAmount = safeProduceAmt,
             outcomeNarrative = "Với sự kiên nhẫn và tập trung cao độ, bạn hóa giải lời nguyền an toàn và lấy được nông sản bên trong."
         });
         relicEvt.choices.Add(new DungeonEventChoice
@@ -362,24 +413,26 @@ public class DungeonEventManager : MonoBehaviour
             eventCategory = "GẶP GỠ",
             narrativeStory = "Một nhà thám hiểm kiệt sức ngồi co ro bên vách đá, ôm chặt chiếc bao tải rỗng tuếch.\n\"Làm ơn... Tôi bị lũ yêu tinh cướp sạch lương thảo ở tầng trên rồi. Bạn có chút thức ăn thừa nào không?\""
         };
+        string foragerSeedName = foragerSeedReward != null ? foragerSeedReward.itemName : "Hạt Giống";
         foragerEvt.choices.Add(new DungeonEventChoice
         {
             choiceLabel = "[Chia Sẻ Thức Ăn]",
-            choiceDetails = "Tặng 1x Nông Sản cho kẻ hái lượm -> Đáp lại, anh ấy tặng túi hạt giống bí mật",
+            choiceDetails = $"Tặng 1x Nông Sản -> Nhận lại túi 3x {foragerSeedName}",
             requiredItem = carrot != null ? carrot : (wheat != null ? wheat : cabbage),
             requiredItemAmount = 1,
             acceptAnyProduce = true,
-            rewardItem = cornSeed != null ? cornSeed : wheatSeed,
+            rewardItem = foragerSeedReward,
             rewardItemAmount = 3,
             outcomeNarrative = "Nước mắt lăn dài trên má nhà thám hiểm. \"Cảm ơn bạn hiền! Hãy nhận túi hạt giống tôi cất giấu này - nó sẽ hữu ích với bạn hơn!\""
         });
         foragerEvt.choices.Add(new DungeonEventChoice
         {
             choiceLabel = "[Chỉ Đường Đến Trạm Nghỉ]",
-            choiceDetails = "Chỉ cho anh ấy hướng đến Lửa Trại an toàn -> Nhận +2 Tốc Độ từ lòng tốt",
-            speedBuff = 2,
-            buffDuration = 5,
-            outcomeNarrative = "\"Có khu trại gần đây ư? Đội ơn bạn!\" Nhà thám hiểm vội vã gom đồ đạc và chạy về hướng an toàn."
+            choiceDetails = $"Chỉ hướng đến Lửa Trại an toàn -> Nhận +{spdEvtBuff} Tốc (3 trận) & +10 Độ No",
+            speedBuff = spdEvtBuff,
+            buffDuration = 3,
+            hungerRecovery = 10,
+            outcomeNarrative = "\"Có khu trại gần đây ư? Đội ơn bạn!\" Nhà thám hiểm vội vã gom đồ đạc và tặng bạn một mẩu bánh nhỏ thay lời cảm ơn."
         });
         foragerEvt.choices.Add(new DungeonEventChoice
         {
@@ -401,9 +454,9 @@ public class DungeonEventManager : MonoBehaviour
         blessingEvt.choices.Add(new DungeonEventChoice
         {
             choiceLabel = "[Dâng Lễ Nhận Phước Lành]",
-            choiceDetails = "Hiến tế 1x Nông Sản -> Nhận 1 Phước Lành Chiến Đấu ngẫu nhiên cho chuyến đi (kể cả Bảo Hộ Không Rơi Đồ)",
+            choiceDetails = "Hiến tế 2x Nông Sản -> Nhận 1 Phước Lành đã mở khóa ngẫu nhiên cho chuyến đi này",
             requiredItem = wheat != null ? wheat : (carrot != null ? carrot : cabbage),
-            requiredItemAmount = 1,
+            requiredItemAmount = 2,
             acceptAnyProduce = true,
             grantRandomBlessing = true,
             outcomeNarrative = "Ánh hào quang thần thánh bao bọc cơ thể bạn! Nguồn năng lượng cổ xưa cuộn trào trong huyết quản!"
@@ -411,13 +464,13 @@ public class DungeonEventManager : MonoBehaviour
         blessingEvt.choices.Add(new DungeonEventChoice
         {
             choiceLabel = "[Cầu Nguyện Chân Thành]",
-            choiceDetails = "Dành thời gian thiền định (-10 Độ No) -> Nhận buff toàn diện (+3 Công, +3 Thủ, +2 Tốc trong 8 lượt, hồi 25 Máu)",
+            choiceDetails = $"Thiền định (-10 Độ No) -> Buff +{prayAllBuff} Công/Thủ, +{spdEvtBuff} Tốc (2 trận), hồi {healSmall} Máu",
             hungerCost = 10,
-            hpRecovery = 25,
-            atkBuff = 3,
-            defBuff = 3,
-            speedBuff = 2,
-            buffDuration = 8,
+            hpRecovery = healSmall,
+            atkBuff = prayAllBuff,
+            defBuff = prayAllBuff,
+            speedBuff = spdEvtBuff,
+            buffDuration = 2,
             outcomeNarrative = "Tâm trí bạn hòa làm một với thánh địa thiêng liêng. Sức chiến đấu và sức bền được gia tăng vượt bậc!"
         });
         blessingEvt.choices.Add(new DungeonEventChoice
@@ -434,7 +487,8 @@ public class DungeonEventManager : MonoBehaviour
     #region Event Resolution
     public DungeonEvent GetRandomEvent()
     {
-        if (runtimeEvents == null || runtimeEvents.Count == 0)
+        int curFloor = ProgressionManager.Instance != null ? Mathf.Max(1, ProgressionManager.Instance.currentFloor) : 1;
+        if (runtimeEvents == null || runtimeEvents.Count == 0 || lastBuiltFloor != curFloor)
         {
             InitializeDefaultEvents();
         }
@@ -560,10 +614,12 @@ public class DungeonEventManager : MonoBehaviour
             }
         }
 
-        // Deduct costs
-        if (choice.hpCost > 0 && player != null)
+        // Deduct costs using exact helper matching CanPlayerSelect
+        int effectiveHpCost = choice.GetEffectiveHpCost(player);
+        if (effectiveHpCost > 0 && player != null)
         {
-            player.TakeDamage(choice.hpCost);
+            int safeCost = Mathf.Min(effectiveHpCost, Mathf.Max(1, player.currentHealth - 1));
+            player.TakeDamage(safeCost);
         }
 
         if (choice.hungerCost > 0 && player != null)
@@ -595,17 +651,18 @@ public class DungeonEventManager : MonoBehaviour
                 isSuccess = false;
                 if (choice.failureDamage > 0 && player != null)
                 {
-                    player.TakeDamage(choice.failureDamage);
+                    int scaledTrapDmg = choice.GetEffectiveFailureDamage(player);
+                    player.TakeDamage(scaledTrapDmg);
                 }
                 resultNarrative = choice.failureNarrative;
                 return true;
             }
         }
 
-        // Grant Recoveries
+        // Grant Recoveries using exact helper matching choiceDetails
         if (choice.hpRecovery > 0 && player != null)
         {
-            player.Heal(choice.hpRecovery);
+            player.Heal(choice.GetEffectiveHpRecovery(player));
         }
 
         if (choice.hungerRecovery > 0 && player != null)
@@ -613,22 +670,23 @@ public class DungeonEventManager : MonoBehaviour
             player.AddHunger(choice.hungerRecovery);
         }
 
-        // Grant Buffs
+        // Grant Buffs (Combat-duration so buffs do not tick down during room walking transitions)
         if (player != null && (choice.atkBuff > 0 || choice.defBuff > 0 || choice.speedBuff > 0))
         {
             EnsureCachedStatEffects();
+            int combatDur = choice.buffDuration > 4 ? 2 : Mathf.Max(1, choice.buffDuration);
 
             if (choice.atkBuff > 0 && cachedAtkEffect != null)
             {
-                player.AddBuff(cachedAtkEffect, choice.atkBuff, choice.buffDuration, FoodData.BuffDurationType.Turn);
+                player.AddBuff(cachedAtkEffect, choice.atkBuff, combatDur, FoodData.BuffDurationType.Combat);
             }
             if (choice.defBuff > 0 && cachedDefEffect != null)
             {
-                player.AddBuff(cachedDefEffect, choice.defBuff, choice.buffDuration, FoodData.BuffDurationType.Turn);
+                player.AddBuff(cachedDefEffect, choice.defBuff, combatDur, FoodData.BuffDurationType.Combat);
             }
             if (choice.speedBuff > 0 && cachedSpdEffect != null)
             {
-                player.AddBuff(cachedSpdEffect, choice.speedBuff, choice.buffDuration, FoodData.BuffDurationType.Turn);
+                player.AddBuff(cachedSpdEffect, choice.speedBuff, combatDur, FoodData.BuffDurationType.Combat);
             }
         }
 
@@ -657,25 +715,44 @@ public class DungeonEventManager : MonoBehaviour
             }
         }
 
-        // Grant Blessing Rewards
+        // Grant Blessing Rewards (restricted to unlocked blessings so players cannot bypass progression)
         if (choice.grantRandomBlessing && ProgressionManager.Instance != null)
         {
-            var randomList = BlessingDatabase.GetRandomChoices(1);
-            if (randomList != null && randomList.Count > 0)
+            var allBlessings = BlessingDatabase.GetAllBlessings();
+            var unlockedPool = new List<BlessingInfo>();
+            for (int i = 0; i < allBlessings.Count; i++)
             {
-                var granted = randomList[0];
+                var b = allBlessings[i];
+                if (b != null && ProgressionManager.Instance.IsBlessingUnlocked(b.type) && b.type != ProgressionManager.Instance.activeBlessing)
+                {
+                    unlockedPool.Add(b);
+                }
+            }
+            if (unlockedPool.Count == 0 && allBlessings.Count > 0)
+            {
+                for (int i = 0; i < allBlessings.Count; i++)
+                {
+                    if (allBlessings[i] != null && ProgressionManager.Instance.IsBlessingUnlocked(allBlessings[i].type))
+                    {
+                        unlockedPool.Add(allBlessings[i]);
+                    }
+                }
+            }
+
+            if (unlockedPool.Count > 0)
+            {
+                var granted = unlockedPool[Random.Range(0, unlockedPool.Count)];
                 ProgressionManager.Instance.SetBlessing(granted.type);
-                ProgressionManager.Instance.UnlockBlessing(granted.type);
-                resultNarrative += $"\n<color=#55FF88>[OK] Thần linh ban tặng Phước Lành: [{granted.iconSymbol} {granted.title}] (Đã mở khóa vĩnh viễn tại Tượng Thần)!</color>";
+                resultNarrative += $"\n<color=#55FF88>[OK] Thần linh ban tặng Phước Lành: [{granted.iconSymbol} {granted.title}] cho chuyến đi này!</color>";
             }
         }
         else if (choice.grantedBlessing != BlessingType.None && ProgressionManager.Instance != null)
         {
-            ProgressionManager.Instance.SetBlessing(choice.grantedBlessing);
             ProgressionManager.Instance.UnlockBlessing(choice.grantedBlessing);
+            ProgressionManager.Instance.SetBlessing(choice.grantedBlessing);
             var info = BlessingDatabase.GetBlessingInfo(choice.grantedBlessing);
             string title = info != null ? $"{info.iconSymbol} {info.title}" : choice.grantedBlessing.ToString();
-            resultNarrative += $"\n<color=#55FF88>[OK] Thần linh ban tặng Phước Lành: [{title}] (Đã mở khóa vĩnh viễn tại Tượng Thần)!</color>";
+            resultNarrative += $"\n<color=#55FF88>[OK] Thần linh ban tặng Phước Lành: [{title}] cho chuyến đi này!</color>";
         }
 
         return true;

@@ -20,7 +20,7 @@ public partial class StatueUI
 
         if (isStarter)
         {
-            blessingStatusText.text = "<b><color=#55CCFF>[BẢO HỘ TÂN THỦ] Thần Linh Che Chở:</color></b> Tự động bảo vệ ba lô của bạn (không bị rơi vật phẩm khi gục ngã ở Tầng 1-2)!";
+            blessingStatusText.text = "<b><color=#55CCFF>[BẢO HỘ TÂN THỦ] Thần Linh Che Chở:</color></b> Tự động bảo vệ ba lô của bạn (không bị rơi vật phẩm khi gục ngã ở Tầng 1 trước khi hạ Boss Tầng 1)!";
             if (blessingButtonText != null) blessingButtonText.text = "Đổi Phước Lành";
             hasActiveBlessingGlow = true;
             activeBlessingGlowColor = new Color(0.35f, 0.82f, 1f, 1f);

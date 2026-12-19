@@ -44,16 +44,39 @@ public class DungeonEventChoice
     public bool isLeaveChoice = false;
     public bool opensMerchantShop = false;
 
+    public int GetEffectiveHpCost(PlayerStats player)
+    {
+        if (hpCost <= 0) return 0;
+        if (player == null) return hpCost;
+        return Mathf.Max(hpCost, Mathf.RoundToInt(player.maxHealth * 0.16f));
+    }
+
+    public int GetEffectiveFailureDamage(PlayerStats player)
+    {
+        if (failureDamage <= 0) return 0;
+        if (player == null) return failureDamage;
+        return Mathf.Max(failureDamage, Mathf.RoundToInt(player.maxHealth * 0.20f));
+    }
+
+    public int GetEffectiveHpRecovery(PlayerStats player)
+    {
+        if (hpRecovery <= 0) return 0;
+        if (player == null) return hpRecovery;
+        float pct = hpRecovery >= 40 ? 0.45f : (hpRecovery >= 30 ? 0.35f : 0.22f);
+        return Mathf.Max(hpRecovery, Mathf.RoundToInt(player.maxHealth * pct));
+    }
+
     public bool CanPlayerSelect(PlayerStats player, ItemContainer backpack, out string reason)
     {
         reason = string.Empty;
 
         if (player == null) return false;
 
-        // Check HP cost
-        if (hpCost > 0 && player.currentHealth <= hpCost)
+        // Check HP cost (uses scaled effective HP cost so UI & execution always match)
+        int effectiveHpCost = GetEffectiveHpCost(player);
+        if (effectiveHpCost > 0 && player.currentHealth <= effectiveHpCost)
         {
-            reason = $"Cần > {hpCost} Máu (Quá nguy hiểm)";
+            reason = $"Cần > {effectiveHpCost} Máu (Quá nguy hiểm)";
             return false;
         }
 

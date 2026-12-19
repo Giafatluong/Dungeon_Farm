@@ -14,14 +14,22 @@ public class Camp : MonoBehaviour
 
     [Header("Encounter Risk Rates")]
     public float encounterChance = 0f;
-    public float eatRisk = 0.15f;
-    public float cookRisk = 0.20f;
-    public float exerciseRisk = 0.35f;
+    public float eatRisk = 0.12f;
+    public float cookRisk = 0.18f;
+    public float exerciseRisk = 0.25f;
     public float restRisk = 0.10f;
 
     [Header("Values")]
     public int exerciseHungerReduction = 25;
     public int restHealAmount = 25;
+    [HideInInspector] public int lastRestHealedAmount = 25;
+
+    public int GetEffectiveRestHealAmount(PlayerStats targetPlayer = null)
+    {
+        PlayerStats ps = targetPlayer != null ? targetPlayer : playerStats;
+        if (ps == null) return restHealAmount;
+        return Mathf.Max(restHealAmount, Mathf.RoundToInt(ps.maxHealth * 0.40f));
+    }
 
     [Header("Camp State")]
     public bool isCampOpen = false;
@@ -151,9 +159,10 @@ public class Camp : MonoBehaviour
                     Debug.LogWarning("[Camp] Health is already full!");
                     return false;
                 }
-                playerStats.Heal(restHealAmount);
+                lastRestHealedAmount = GetEffectiveRestHealAmount(playerStats);
+                playerStats.Heal(lastRestHealedAmount);
                 AudioManager.Instance?.PlayCampRestSFX();
-                Debug.Log($"[Camp] Rested by campfire! Recovered {restHealAmount} HP.");
+                Debug.Log($"[Camp] Rested by campfire! Recovered {lastRestHealedAmount} HP.");
                 encounterChance += restRisk;
                 break;
 

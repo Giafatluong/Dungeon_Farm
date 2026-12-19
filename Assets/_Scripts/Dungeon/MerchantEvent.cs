@@ -379,9 +379,9 @@ public class MerchantEvent : MonoBehaviour
                 {
                     tradeName = "Wheat Seed -> Tomato Seed",
                     inputSeed = wheatSeed,
-                    inputAmount = 3,
+                    inputAmount = 2,
                     outputSeed = tomatoSeed,
-                    outputAmount = 1
+                    outputAmount = 2
                 });
             }
             if (carrotSeed != null && cornSeed != null)
@@ -390,8 +390,19 @@ public class MerchantEvent : MonoBehaviour
                 {
                     tradeName = "Carrot Seed -> Corn Seed",
                     inputSeed = carrotSeed,
-                    inputAmount = 3,
+                    inputAmount = 2,
                     outputSeed = cornSeed,
+                    outputAmount = 1
+                });
+            }
+            if (cornSeed != null && cabbageSeed != null)
+            {
+                trades.Add(new SeedTrade
+                {
+                    tradeName = "Corn Seed -> Cabbage Seed",
+                    inputSeed = cornSeed,
+                    inputAmount = 2,
+                    outputSeed = cabbageSeed,
                     outputAmount = 1
                 });
             }
@@ -401,30 +412,19 @@ public class MerchantEvent : MonoBehaviour
                 {
                     tradeName = "Cabbage Seed -> Cucumber Seed",
                     inputSeed = cabbageSeed,
-                    inputAmount = 3,
+                    inputAmount = 2,
                     outputSeed = cucumberSeed,
                     outputAmount = 1
                 });
             }
-            if (cornSeed != null && chilliSeed != null)
+            if (cucumberSeed != null && chilliSeed != null)
             {
                 trades.Add(new SeedTrade
                 {
-                    tradeName = "Corn Seed -> Chilli Seed",
-                    inputSeed = cornSeed,
-                    inputAmount = 3,
-                    outputSeed = chilliSeed,
-                    outputAmount = 1
-                });
-            }
-            if (cucumberSeed != null && cabbageSeed != null)
-            {
-                trades.Add(new SeedTrade
-                {
-                    tradeName = "Cucumber Seed -> Cabbage Seed",
+                    tradeName = "Cucumber Seed -> Chilli Seed",
                     inputSeed = cucumberSeed,
-                    inputAmount = 3,
-                    outputSeed = cabbageSeed,
+                    inputAmount = 2,
+                    outputSeed = chilliSeed,
                     outputAmount = 1
                 });
             }
@@ -454,7 +454,7 @@ public class MerchantEvent : MonoBehaviour
                 {
                     tradeName = "Tomato -> Tomato Soup",
                     inputProduce = tomato,
-                    inputAmount = 2,
+                    inputAmount = 1,
                     outputFood = tomatoSoup,
                     outputAmount = 1
                 });
@@ -681,7 +681,7 @@ public class SeedTrade
 {
     public string tradeName;
     public ItemData inputSeed;
-    public int inputAmount = 3;
+    public int inputAmount = 2;
     public ItemData outputSeed;
     public int outputAmount = 1;
 }

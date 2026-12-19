@@ -330,6 +330,7 @@ public class KitchenStation : MonoBehaviour, IInteractable
     }
 
     private float nextPlayerSearchTime = 0f;
+    private Vector3 lastCheckedPlayerPos = new Vector3(float.MinValue, float.MinValue, 0f);
 
     private void Update()
     {
@@ -352,13 +353,18 @@ public class KitchenStation : MonoBehaviour, IInteractable
 
         if (playerTransform != null)
         {
-            float dist = Vector2.Distance(transform.position, playerTransform.position);
-            bool wasInRange = playerInRange;
-            playerInRange = (dist <= interactDistance);
-
-            if (wasInRange && !playerInRange && isOpen)
+            Vector3 currentPPos = playerTransform.position;
+            if (currentPPos != lastCheckedPlayerPos)
             {
-                CloseKitchen();
+                lastCheckedPlayerPos = currentPPos;
+                float sqrDist = ((Vector2)(transform.position - currentPPos)).sqrMagnitude;
+                bool wasInRange = playerInRange;
+                playerInRange = (sqrDist <= interactDistance * interactDistance);
+
+                if (wasInRange && !playerInRange && isOpen)
+                {
+                    CloseKitchen();
+                }
             }
         }
 
@@ -366,7 +372,7 @@ public class KitchenStation : MonoBehaviour, IInteractable
         {
             if (!isOpen && UIEscapeManager.IsAnyModalUIOpen()) return;
 
-            if (HomeChest.Instance != null && HomeChest.Instance.playerInRange)
+            if (playerTransform != null && HomeChest.Instance != null && HomeChest.Instance.playerInRange)
             {
                 float distToKitchen = ((Vector2)(transform.position - playerTransform.position)).sqrMagnitude;
                 float distToChest = ((Vector2)(HomeChest.Instance.transform.position - playerTransform.position)).sqrMagnitude;

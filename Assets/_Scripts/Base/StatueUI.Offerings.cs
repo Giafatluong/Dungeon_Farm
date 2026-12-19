@@ -489,7 +489,7 @@ public partial class StatueUI
                 if (lockTMP != null)
                 {
                     
-                    lockTMP.text = off.tier == 5 ? "[CẦN BOSS 1]" : (off.tier == 10 ? "[CẦN BOSS TỐI THƯỢNG]" : "[CHƯA MỞ KHÓA]");
+                    lockTMP.text = off.tier == 5 ? "[CẦN TÍN VẬT BOSS]" : (off.tier == 10 ? "[CẦN BOSS TỐI THƯỢNG]" : "[CHƯA MỞ KHÓA]");
                     lockTMP.color = new Color(1f, 0.84f, 0.80f);
                 }
             }

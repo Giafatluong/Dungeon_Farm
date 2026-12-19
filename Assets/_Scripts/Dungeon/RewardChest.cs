@@ -262,11 +262,32 @@ public class RewardChest : MonoBehaviour
 
         List<ItemData> candidateItems = _cachedCandidates;
 
-        // 4. Procedurally roll a balanced assortment of 2 to 4 distinct items
+        // 4. Procedurally roll a balanced anti-inflation assortment of 2 to 3 distinct items
         ShuffleList(candidateItems);
-        int minRolls = Mathf.Max(2, minLootItems);
-        int maxRolls = Mathf.Max(minRolls + 1, maxLootItems + 1);
-        int rolls = Mathf.Clamp(Random.Range(minRolls, maxRolls) + (bonusRollsPerFloor * Mathf.Max(0, floorNumber - 1)), 2, 4);
+        int floorBonus = Mathf.Max(0, floorNumber - 1) / 3; // 0 (F1-3), 1 (F4-6), 2 (F7-9), 3 (F10)
+        int minRolls = floorNumber >= 6 ? 3 : 2;
+        int maxRolls = 3;
+        int rolls = Mathf.Clamp(Random.Range(minRolls, maxRolls + 1), 2, 3);
+
+        // On Floor 4+, prioritize mid/high-tier seeds over Floor 1 seeds when picking
+        if (floorNumber >= 4 && candidateItems.Count > rolls)
+        {
+            candidateItems.Sort((a, b) =>
+            {
+                int tierA = (a != null && (a.itemType == ItemData.ItemType.Seed || ContainsIgnoreCase(a.name, "seed"))) ? ProgressionManager.GetSeedMinFloor(a) : 2;
+                int tierB = (b != null && (b.itemType == ItemData.ItemType.Seed || ContainsIgnoreCase(b.name, "seed"))) ? ProgressionManager.GetSeedMinFloor(b) : 2;
+                return tierB.CompareTo(tierA);
+            });
+            int topPool = Mathf.Min(candidateItems.Count, Mathf.Max(rolls + 2, (candidateItems.Count * 2) / 3));
+            for (int s = topPool - 1; s > 0; s--)
+            {
+                int j = Random.Range(0, s + 1);
+                ItemData tmp = candidateItems[s];
+                candidateItems[s] = candidateItems[j];
+                candidateItems[j] = tmp;
+            }
+        }
+
         int itemsToPick = Mathf.Min(rolls, candidateItems.Count);
 
         for (int i = 0; i < itemsToPick; i++)
@@ -277,17 +298,19 @@ public class RewardChest : MonoBehaviour
             int amount = 1;
             if (ContainsIgnoreCase(it.name, "seed") || ContainsIgnoreCase(it.itemName, "seed"))
             {
-                // Seeds drop in stacks of 1 to 3
-                amount = Random.Range(1, 4);
+                // Seeds drop in controlled stacks: 1-2 (F1-6), 2-3 (F7-10)
+                int minSeed = floorBonus >= 2 ? 2 : 1;
+                int maxSeed = floorBonus >= 2 ? 3 : 2;
+                amount = Random.Range(minSeed, maxSeed + 1);
             }
             else if (it is FoodData)
             {
-                // Raw produce / basic food drops in stacks of 1
+                // Basic food drops in stacks of 1
                 amount = 1;
             }
             else
             {
-                // Harvest crops/materials drop in stacks of 1 to 2
+                // Harvest crops drop in stacks of 1-2
                 amount = Random.Range(1, 3);
             }
 

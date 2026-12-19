@@ -98,13 +98,13 @@ public class PlayerInteraction : MonoBehaviour
             else if (Input.GetMouseButton(0))
             {
                 _sweepCooldownTimer -= Time.deltaTime;
-                FarmPlot plot = GetHoveredFarmPlot(out bool isNear);
-                if (plot != null && isNear)
+                if (_sweepCooldownTimer <= 0f)
                 {
-                    // Only sweep actionable plots (Ready to harvest or Empty to plant)
-                    if (plot.currentState == FarmPlot.State.Ready || plot.currentState == FarmPlot.State.Empty)
+                    FarmPlot plot = GetHoveredFarmPlot(out bool isNear);
+                    if (plot != null && isNear && plot != _lastSweptPlot)
                     {
-                        if (plot != _lastSweptPlot && _sweepCooldownTimer <= 0f)
+                        // Only sweep actionable plots (Ready to harvest or Empty to plant)
+                        if (plot.currentState == FarmPlot.State.Ready || plot.currentState == FarmPlot.State.Empty)
                         {
                             _lastSweptPlot = plot;
                             _sweepCooldownTimer = 0.08f;

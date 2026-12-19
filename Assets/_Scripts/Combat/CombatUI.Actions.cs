@@ -9,21 +9,22 @@ public partial class CombatUI
     {
         if (playerStats == null || target == null) return 0;
         int atk = playerStats.GetCurrentATK();
+        int curFloor = ProgressionManager.Instance != null ? Mathf.Max(1, ProgressionManager.Instance.currentFloor) : 1;
 
         // Blessing: Swift Momentum
         if (ProgressionManager.Instance != null && ProgressionManager.Instance.HasBlessing(BlessingType.SwiftMomentum))
         {
-            int speedDiff = Mathf.Max(0, playerStats.GetCurrentSpeed() - target.GetCurrentSpeed());
+            int speedDiff = Mathf.Clamp(playerStats.GetCurrentSpeed() - target.GetCurrentSpeed(), 0, 6 + (curFloor / 2));
             atk += speedDiff;
         }
 
         int targetDef = target.GetCurrentDEF();
         int baseDmg = Mathf.Max(1, atk - targetDef);
 
-        // Blessing: Bitter Decay (bonus 4 direct poison damage)
+        // Blessing: Bitter Decay (bonus floor-scaled direct poison damage)
         if (ProgressionManager.Instance != null && ProgressionManager.Instance.HasBlessing(BlessingType.BitterDecay))
         {
-            baseDmg += 4;
+            baseDmg += 3 + (curFloor / 3);
         }
 
         return baseDmg;
@@ -196,7 +197,7 @@ public partial class CombatUI
             var txt = GetButtonLabel(defendButton, ref _cachedDefendOwner, ref _cachedDefendLabel);
             if (txt != null)
             {
-                int defVal = playerStats != null ? playerStats.defendValue : 5;
+                int defVal = playerStats != null ? playerStats.GetEffectiveDefendShield() : 8;
                 bool isFree = ProgressionManager.Instance != null && ProgressionManager.Instance.HasBlessing(BlessingType.BastionStrike) && combatManager != null && !combatManager.hasDefendedThisTurn;
                 string cost = isFree ? "<color=#50FA7B>0 Thể lực</color>" : "1 Thể lực";
                 txt.text = $"PHÒNG THỦ [2]\n<size=11><color=#AADDFF>+{defVal} Giáp ({cost})</color></size>";

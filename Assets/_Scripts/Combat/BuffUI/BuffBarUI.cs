@@ -236,30 +236,35 @@ public class BuffBarUI : MonoBehaviour
                 break;
 
             case PlayerStats.FullnessTier.Hungry:
+                int starveDmg = p.GetStarvationDamage();
+                bool furyNegate = ProgressionManager.Instance != null
+                    && ProgressionManager.Instance.HasBlessing(BlessingType.StarvingFury)
+                    && p.maxHunger > 0 && p.currentHunger <= p.maxHunger * 0.40f;
                 list.Add(new BuffDisplayInfo
                 {
                     id = "fullness_hungry",
-                    title = "Đói Bụng (-2 Công, -3 Tốc)",
+                    title = furyNegate ? "Đói Bụng (-3 Tốc | Thịnh Nộ xóa phạt Công)" : "Đói Bụng (-2 Công, -3 Tốc)",
                     category = "[BẤT LỢI]",
                     categoryColor = new Color(1f, 0.4f, 0.25f),
                     icon = BuffSpriteFactory.GetSprite("fullness_hungry"),
-                    stackBadge = "-2",
+                    stackBadge = furyNegate ? "-3" : "-2",
                     durationText = "Tới Khi Ăn (< 30%)",
-                    description = "Cơ thể suy nhược vì đói! Bị giảm <b>-2 Công</b>, <b>-3 Tốc độ</b>. Mất <b>8 Máu</b> mỗi phòng chuyển giao nếu chạm đáy 0 Độ No."
+                    description = $"Cơ thể suy nhược vì đói! Bị giảm {(furyNegate ? "<b>-3 Tốc độ</b> (Thịnh Nộ đã triệt tiêu phạt Công)" : "<b>-2 Công</b>, <b>-3 Tốc độ</b>")}. Mất <b>{starveDmg} Máu</b> mỗi phòng chuyển giao nếu chạm đáy 0 Độ No."
                 });
                 break;
 
             case PlayerStats.FullnessTier.Overstuffed:
+                int overHeal = p.GetOverstuffedHealAmount();
                 list.Add(new BuffDisplayInfo
                 {
                     id = "fullness_overstuffed",
-                    title = "Bội Thực (+3 Thủ, Hồi 2 Máu)",
+                    title = $"Bội Thực (+3 Thủ, Hồi {overHeal} Máu)",
                     category = "[TRẠNG THÁI]",
                     categoryColor = new Color(1f, 0.82f, 0.2f),
                     icon = BuffSpriteFactory.GetSprite("fullness_overstuffed"),
                     stackBadge = "+3",
                     durationText = "Tới Khi Tiêu Hóa (>= 80%)",
-                    description = "Bụng quá no hóa thân thành Pháo Đài: Nhận <b>+3 Thủ</b> và tự động hồi <b>+2 Máu mỗi lượt</b> & mỗi phòng mới. Bị giảm <b>-2 Tốc độ, -1 Công</b>."
+                    description = $"Bụng quá no hóa thân thành Pháo Đài: Nhận <b>+3 Thủ</b> và tự động hồi <b>+{overHeal} Máu mỗi lượt</b> & mỗi phòng mới. Bị giảm <b>-2 Tốc độ, -1 Công</b>."
                 });
                 break;
         }

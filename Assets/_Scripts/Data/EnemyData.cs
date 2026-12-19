@@ -64,13 +64,35 @@ public class EnemyData : ScriptableObject
     public System.Collections.Generic.List<ItemSlot> RollDrops()
     {
         var drops = new System.Collections.Generic.List<ItemSlot>();
+        int currentFloor = ProgressionManager.Instance != null ? Mathf.Max(1, ProgressionManager.Instance.currentFloor) : 1;
+        bool isBoss = this.name.IndexOf("Boss", System.StringComparison.OrdinalIgnoreCase) >= 0
+                   || this.name.IndexOf("FlyingRider", System.StringComparison.OrdinalIgnoreCase) >= 0;
+        int maxEntries = isBoss ? 6 : 2;
+        bool droppedSeed = false;
 
         if (lootDrops != null)
         {
             for (int i = 0; i < lootDrops.Length; i++)
             {
+                if (drops.Count >= maxEntries) break;
+
                 var entry = lootDrops[i];
                 if (entry == null || entry.item == null) continue;
+
+                bool isSeedEntry = entry.item.itemType == ItemData.ItemType.Seed
+                                || entry.item.name.IndexOf("seed", System.StringComparison.OrdinalIgnoreCase) >= 0;
+
+                // Prevent higher-tier seeds from dropping on earlier floors
+                if (isSeedEntry && currentFloor < ProgressionManager.GetSeedMinFloor(entry.item))
+                {
+                    continue;
+                }
+
+                // Non-boss enemies drop at most 1 seed entry per kill to avoid seed inflation
+                if (!isBoss && isSeedEntry && droppedSeed)
+                {
+                    continue;
+                }
 
                 if (entry.requireUnlock)
                 {
@@ -86,14 +108,14 @@ public class EnemyData : ScriptableObject
                     if (amount > 0)
                     {
                         drops.Add(new ItemSlot { itemData = entry.item, amount = amount });
+                        if (isSeedEntry) droppedSeed = true;
                     }
                 }
             }
         }
 
-        if (dropUnlockedSeeds && ProgressionManager.Instance != null && ProgressionManager.Instance.unlockedSeeds != null)
+        if (dropUnlockedSeeds && !droppedSeed && drops.Count < maxEntries && ProgressionManager.Instance != null && ProgressionManager.Instance.unlockedSeeds != null)
         {
-            int currentFloor = ProgressionManager.Instance.currentFloor;
             var eligibleSeeds = new System.Collections.Generic.List<ItemData>();
             for (int i = 0; i < ProgressionManager.Instance.unlockedSeeds.Count; i++)
             {
