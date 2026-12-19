@@ -77,6 +77,7 @@ public class MainMenuUI : MonoBehaviour
     [SerializeField] private TextMeshProUGUI saveInfoText;
     [SerializeField] private TextMeshProUGUI fullscreenBtnText;
     [SerializeField] private TextMeshProUGUI soundBtnText;
+    [SerializeField] private TextMeshProUGUI sfxSoundBtnText;
 
     [Header("HUD")]
     [SerializeField] private GameObject hudMenuButtonGO;
@@ -87,6 +88,7 @@ public class MainMenuUI : MonoBehaviour
 
     [Header("Volume Slider")]
     [SerializeField] private Slider volumeSlider;
+    [SerializeField] private Slider sfxVolumeSlider;
     private bool volumePrefsDirty = false;
 
     // Cached full-screen background Image on MainMenu_Root
@@ -660,18 +662,32 @@ public class MainMenuUI : MonoBehaviour
         return Mathf.Clamp01(AudioListener.volume);
     }
 
+    private float GetCurrentSFXVolumeNormalized()
+    {
+        if (AudioManager.Instance != null)
+        {
+            return Mathf.Clamp01(AudioManager.Instance.SFXVolume);
+        }
+        return Mathf.Clamp01(PlayerPrefs.GetFloat("Audio_SFXVolume", 1f));
+    }
+
+    private static void UpdateVolumeLabel(TextMeshProUGUI label, string title, float normalizedVolume)
+    {
+        if (label == null) return;
+        int pct = Mathf.RoundToInt(Mathf.Clamp01(normalizedVolume) * 100f);
+        label.text = pct <= 0
+            ? $"{title}: <color=#FF7B7B>TẮT (0%)</color>"
+            : $"{title}: <color=#FFE066>{pct}%</color>";
+    }
+
     private void UpdateSoundLabel(float normalizedVolume)
     {
-        if (soundBtnText == null) return;
-        int pct = Mathf.RoundToInt(Mathf.Clamp01(normalizedVolume) * 100f);
-        if (pct <= 0)
-        {
-            soundBtnText.text = "Âm Lượng: <color=#FF7B7B>TẮT (0%)</color>";
-        }
-        else
-        {
-            soundBtnText.text = $"Âm Lượng: <color=#FFE066>{pct}%</color>";
-        }
+        UpdateVolumeLabel(soundBtnText, "Âm Lượng Chung", normalizedVolume);
+    }
+
+    private void UpdateSFXSoundLabel(float normalizedVolume)
+    {
+        UpdateVolumeLabel(sfxSoundBtnText, "Âm Thanh Thao Tác", normalizedVolume);
     }
 
     private void OnVolumeSliderChanged(float value)
@@ -689,10 +705,34 @@ public class MainMenuUI : MonoBehaviour
         UpdateSoundLabel(clamped);
     }
 
+    private void OnSFXVolumeSliderChanged(float value)
+    {
+        float clamped = Mathf.Clamp01(value);
+        if (AudioManager.Instance != null)
+        {
+            AudioManager.Instance.SetSFXVolumeLive(clamped, saveToDisk: false);
+        }
+        else
+        {
+            PlayerPrefs.SetFloat("Audio_SFXVolume", clamped);
+        }
+        volumePrefsDirty = true;
+        UpdateSFXSoundLabel(clamped);
+    }
+
     private void OnVolumeSliderPointerUp()
     {
         FlushVolumePrefsIfDirty();
-        if (GetCurrentVolumeNormalized() > 0.001f)
+        if (GetCurrentVolumeNormalized() > 0.001f && GetCurrentSFXVolumeNormalized() > 0.001f)
+        {
+            AudioManager.Instance?.PlayUIClick();
+        }
+    }
+
+    private void OnSFXVolumeSliderPointerUp()
+    {
+        FlushVolumePrefsIfDirty();
+        if (GetCurrentVolumeNormalized() > 0.001f && GetCurrentSFXVolumeNormalized() > 0.001f)
         {
             AudioManager.Instance?.PlayUIClick();
         }
@@ -718,6 +758,13 @@ public class MainMenuUI : MonoBehaviour
             volumeSlider.SetValueWithoutNotify(currentVolume);
         }
         UpdateSoundLabel(currentVolume);
+
+        float currentSfxVolume = GetCurrentSFXVolumeNormalized();
+        if (sfxVolumeSlider != null)
+        {
+            sfxVolumeSlider.SetValueWithoutNotify(currentSfxVolume);
+        }
+        UpdateSFXSoundLabel(currentSfxVolume);
     }
 
     public void OnQuitClicked()
@@ -838,69 +885,127 @@ public class MainMenuUI : MonoBehaviour
         Transform snd = settingsPanel.transform.Find("Btn_Sound");
         if (snd == null) return;
 
-        Button oldBtn = snd.GetComponent<Button>();
+        Transform sfxCard = settingsPanel.transform.Find("Btn_SFXSound");
+        if (sfxCard == null)
+        {
+            GameObject clonedCard = Instantiate(snd.gameObject, settingsPanel.transform);
+            clonedCard.name = "Btn_SFXSound";
+            sfxCard = clonedCard.transform;
+            sfxCard.SetSiblingIndex(snd.GetSiblingIndex() + 1);
+
+            Transform clonedSlider = sfxCard.Find("VolumeSlider");
+            if (clonedSlider != null)
+            {
+                clonedSlider.name = "SFXVolumeSlider";
+            }
+        }
+
+        ConfigureVolumeCard(
+            snd,
+            "VolumeSlider",
+            ref soundBtnText,
+            ref volumeSlider,
+            OnVolumeSliderChanged,
+            OnVolumeSliderPointerUp,
+            GetCurrentVolumeNormalized(),
+            UpdateSoundLabel
+        );
+
+        ConfigureVolumeCard(
+            sfxCard,
+            "SFXVolumeSlider",
+            ref sfxSoundBtnText,
+            ref sfxVolumeSlider,
+            OnSFXVolumeSliderChanged,
+            OnSFXVolumeSliderPointerUp,
+            GetCurrentSFXVolumeNormalized(),
+            UpdateSFXSoundLabel
+        );
+
+        if (settingsPanel.TryGetComponent(out RectTransform settingsRT))
+        {
+            LayoutRebuilder.ForceRebuildLayoutImmediate(settingsRT);
+        }
+    }
+
+    private void ConfigureVolumeCard(
+        Transform cardTransform,
+        string sliderObjectName,
+        ref TextMeshProUGUI labelField,
+        ref Slider sliderField,
+        UnityEngine.Events.UnityAction<float> onValueChanged,
+        System.Action onPointerUp,
+        float currentValue,
+        System.Action<float> updateLabel)
+    {
+        if (cardTransform == null) return;
+
+        Button oldBtn = cardTransform.GetComponent<Button>();
         if (oldBtn != null) oldBtn.enabled = false;
 
-        UIButtonHoverGlow oldGlow = snd.GetComponent<UIButtonHoverGlow>();
+        UIButtonHoverGlow oldGlow = cardTransform.GetComponent<UIButtonHoverGlow>();
         if (oldGlow != null) oldGlow.enabled = false;
 
-        Image cardBg = snd.GetComponent<Image>();
+        Image cardBg = cardTransform.GetComponent<Image>();
         if (cardBg != null) cardBg.raycastTarget = false;
 
-        RectTransform cardRT = snd.GetComponent<RectTransform>();
+        RectTransform cardRT = cardTransform.GetComponent<RectTransform>();
         if (cardRT != null)
         {
             cardRT.sizeDelta = new Vector2(cardRT.sizeDelta.x, 104f);
         }
 
-        if (soundBtnText == null)
+        if (labelField == null)
         {
-            Transform textT = snd.Find("Text");
-            soundBtnText = textT != null
+            Transform textT = cardTransform.Find("Text");
+            labelField = textT != null
                 ? textT.GetComponent<TextMeshProUGUI>()
-                : snd.GetComponentInChildren<TextMeshProUGUI>(true);
+                : cardTransform.GetComponentInChildren<TextMeshProUGUI>(true);
         }
 
-        if (soundBtnText != null)
+        if (labelField != null)
         {
-            RectTransform labelRT = soundBtnText.rectTransform;
+            RectTransform labelRT = labelField.rectTransform;
             labelRT.anchorMin = new Vector2(0f, 1f);
             labelRT.anchorMax = new Vector2(1f, 1f);
             labelRT.pivot = new Vector2(0.5f, 1f);
             labelRT.anchoredPosition = new Vector2(0f, -15f);
             labelRT.sizeDelta = new Vector2(-64f, 28f);
 
-            soundBtnText.fontSize = 18f;
-            soundBtnText.fontStyle = FontStyles.Bold;
-            soundBtnText.alignment = TextAlignmentOptions.Center;
-            soundBtnText.raycastTarget = false;
+            labelField.fontSize = 18f;
+            labelField.fontStyle = FontStyles.Bold;
+            labelField.alignment = TextAlignmentOptions.Center;
+            labelField.raycastTarget = false;
         }
 
-        if (volumeSlider == null)
+        if (sliderField == null)
         {
-            Transform existingSlider = snd.Find("VolumeSlider");
+            Transform existingSlider = cardTransform.Find(sliderObjectName);
             if (existingSlider != null)
             {
-                volumeSlider = existingSlider.GetComponent<Slider>();
+                sliderField = existingSlider.GetComponent<Slider>();
+            }
+            else
+            {
+                sliderField = cardTransform.GetComponentInChildren<Slider>(true);
             }
         }
 
-        if (volumeSlider != null)
+        if (sliderField != null)
         {
-            volumeSlider.onValueChanged.RemoveListener(OnVolumeSliderChanged);
-            volumeSlider.onValueChanged.AddListener(OnVolumeSliderChanged);
+            sliderField.onValueChanged.RemoveListener(onValueChanged);
+            sliderField.onValueChanged.AddListener(onValueChanged);
 
-            EventTrigger trigger = volumeSlider.GetComponent<EventTrigger>();
-            if (trigger == null) trigger = volumeSlider.gameObject.AddComponent<EventTrigger>();
+            EventTrigger trigger = sliderField.GetComponent<EventTrigger>();
+            if (trigger == null) trigger = sliderField.gameObject.AddComponent<EventTrigger>();
             if (trigger.triggers == null) trigger.triggers = new List<EventTrigger.Entry>();
             trigger.triggers.Clear();
             EventTrigger.Entry upEntry = new EventTrigger.Entry { eventID = EventTriggerType.PointerUp };
-            upEntry.callback.AddListener(_ => OnVolumeSliderPointerUp());
+            upEntry.callback.AddListener(_ => onPointerUp?.Invoke());
             trigger.triggers.Add(upEntry);
 
-            float currentVolume = GetCurrentVolumeNormalized();
-            volumeSlider.SetValueWithoutNotify(currentVolume);
-            UpdateSoundLabel(currentVolume);
+            sliderField.SetValueWithoutNotify(currentValue);
+            updateLabel?.Invoke(currentValue);
         }
     }
 

@@ -118,6 +118,11 @@ public class AudioManager : MonoBehaviour
         set
         {
             masterVolume = Mathf.Clamp01(value);
+            if (masterVolume > 0.001f && isMuted)
+            {
+                isMuted = false;
+                PlayerPrefs.SetInt(MutedKey, 0);
+            }
             PlayerPrefs.SetFloat(MasterVolKey, masterVolume);
             GameSaveManager.RequestDeferredPrefsFlush();
             UpdateVolume();
@@ -160,6 +165,15 @@ public class AudioManager : MonoBehaviour
         isMuted = clamped <= 0.001f;
         PlayerPrefs.SetFloat(MasterVolKey, masterVolume);
         PlayerPrefs.SetInt(MutedKey, isMuted ? 1 : 0);
+        if (saveToDisk) PlayerPrefs.Save();
+        UpdateVolume();
+    }
+
+    public void SetSFXVolumeLive(float volume, bool saveToDisk = false)
+    {
+        float clamped = Mathf.Clamp01(volume);
+        sfxVolume = clamped;
+        PlayerPrefs.SetFloat(SFXVolKey, sfxVolume);
         if (saveToDisk) PlayerPrefs.Save();
         UpdateVolume();
     }
@@ -474,9 +488,11 @@ public class AudioManager : MonoBehaviour
 
     public void PlaySFX(EventReference eventRef, float volumeScale = 1f, float pitchMin = 1f, float pitchMax = 1f)
     {
-        if (isMuted || eventRef.IsNull) return;
+        if (isMuted || sfxVolume <= 0.001f || eventRef.IsNull) return;
 
-        bool customVol = !Mathf.Approximately(volumeScale, 1f);
+        // Avoid double-scaling when FMOD vca:/SFX is active; only fall back to instance volume if VCA is unavailable.
+        float finalVolumeScale = vcaSfx.isValid() ? volumeScale : Mathf.Clamp01(volumeScale * sfxVolume);
+        bool customVol = !Mathf.Approximately(finalVolumeScale, 1f);
         bool customPitch = !Mathf.Approximately(pitchMin, 1f) || !Mathf.Approximately(pitchMax, 1f);
 
         try
@@ -488,7 +504,7 @@ public class AudioManager : MonoBehaviour
             }
 
             EventInstance instance = RuntimeManager.CreateInstance(eventRef);
-            if (customVol) instance.setVolume(Mathf.Clamp01(volumeScale));
+            if (customVol) instance.setVolume(Mathf.Clamp01(finalVolumeScale));
             if (customPitch) instance.setPitch(UnityEngine.Random.Range(pitchMin, pitchMax));
             instance.start();
             instance.release();
