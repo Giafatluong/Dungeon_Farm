@@ -437,7 +437,7 @@ public partial class CombatUI : MonoBehaviour
             targetSelector.OnTargetChanged -= UpdateTargetInfo;
         }
 
-        if (ProgressionManager.Instance != null)
+        if (ProgressionManager.HasInstance)
         {
             ProgressionManager.Instance.OnRunEnded -= HandleRunEnded;
         }

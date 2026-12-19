@@ -17,12 +17,19 @@ public partial class KitchenUI : MonoBehaviour
 {
     #region Singleton & Statics
     private static KitchenUI _instance;
+    private static bool _isQuitting = false;
     public static KitchenUI Instance => _instance;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetStatics()
     {
         _instance = null;
+        _isQuitting = false;
+    }
+
+    private void OnApplicationQuit()
+    {
+        _isQuitting = true;
     }
 
     public static KitchenUI EnsureInstance()
@@ -270,23 +277,24 @@ public partial class KitchenUI : MonoBehaviour
 
     private void OnDisable()
     {
-        CleanupOnTeardown(allowItemReturn: gameObject.scene.isLoaded);
+        bool canDropInWorld = !_isQuitting && gameObject.scene.isLoaded;
+        CleanupOnTeardown(allowItemReturn: true, allowWorldDrop: canDropInWorld);
     }
 
     private void OnDestroy()
     {
-        CleanupOnTeardown(allowItemReturn: true);
+        CleanupOnTeardown(allowItemReturn: !_isQuitting && gameObject.scene.isLoaded, allowWorldDrop: false);
         if (_instance == this)
         {
             _instance = null;
         }
     }
 
-    private void CleanupOnTeardown(bool allowItemReturn)
+    private void CleanupOnTeardown(bool allowItemReturn, bool allowWorldDrop)
     {
         if (allowItemReturn)
         {
-            ReturnAllPotItemsToBackpack(refreshUI: false);
+            ReturnAllPotItemsToBackpack(refreshUI: false, allowWorldDrop: allowWorldDrop);
         }
         UnsubscribeContainerEvents();
         if (isExplicitlyOpened)
@@ -305,8 +313,6 @@ public partial class KitchenUI : MonoBehaviour
         backpackContainer = backpack;
         chestContainer = chest;
 
-        UIEscapeManager.NotifyModalOpened("Kitchen");
-
         if (kitchenPanel == null)
         {
             AutoBindReferences();
@@ -322,6 +328,8 @@ public partial class KitchenUI : MonoBehaviour
             kitchenPanel.SetActive(true);
             kitchenPanel.transform.SetAsLastSibling();
         }
+
+        UIEscapeManager.NotifyModalOpened("Kitchen");
 
         AudioManager.Instance?.PlayCookingMusic();
 

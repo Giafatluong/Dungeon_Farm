@@ -5,6 +5,7 @@ public class ProgressionManager : MonoBehaviour
 {
     private static ProgressionManager _instance;
     private static bool isQuitting = false;
+    public static bool HasInstance => _instance != null;
     public static bool LastDefeatKeepLootTriggered { get; private set; } = false;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -301,6 +302,7 @@ public class ProgressionManager : MonoBehaviour
     {
         runActive = true;
         LastDefeatKeepLootTriggered = false;
+        DungeonSummaryUI.HasConfirmedReturn = false;
         currentFloor = floor >= 0 ? floor : 1;
         selectedFloor = currentFloor;
         currentStage = 0;

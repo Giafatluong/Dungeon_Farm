@@ -361,7 +361,6 @@ public class ChestUI : MonoBehaviour
         chestContainer = chest;
         backpackContainer = backpack;
 
-        UIEscapeManager.NotifyModalOpened("Chest");
         AutoBindReferences();
         RegisterButtonEvents();
 
@@ -379,6 +378,8 @@ public class ChestUI : MonoBehaviour
             chestPanel.SetActive(true);
             chestPanel.transform.SetAsLastSibling();
         }
+
+        UIEscapeManager.NotifyModalOpened("Chest");
 
         SubscribeEvents();
 

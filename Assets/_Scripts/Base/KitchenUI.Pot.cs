@@ -102,7 +102,7 @@ public partial class KitchenUI
         ReturnAllPotItemsToBackpack(refreshUI: true);
     }
 
-    public void ReturnAllPotItemsToBackpack(bool refreshUI)
+    public void ReturnAllPotItemsToBackpack(bool refreshUI, bool allowWorldDrop = true)
     {
         if (potSlots.Count == 0) return;
 
@@ -114,7 +114,7 @@ public partial class KitchenUI
                 ItemSlot slot = potSlots[i];
                 if (slot != null && slot.itemData != null && slot.amount > 0)
                 {
-                    ReturnItemSafely(slot.itemData, slot.amount);
+                    ReturnItemSafely(slot.itemData, slot.amount, allowWorldDrop);
                 }
             }
             potSlots.Clear();
@@ -128,7 +128,7 @@ public partial class KitchenUI
         if (refreshUI) RefreshUI();
     }
 
-    private void ReturnItemSafely(ItemData item, int amount)
+    private void ReturnItemSafely(ItemData item, int amount, bool allowWorldDrop = true)
     {
         if (item == null || amount <= 0) return;
 
@@ -147,11 +147,17 @@ public partial class KitchenUI
             return;
         }
 
-        // Drop on ground
+        // Drop on ground only when scene is active; otherwise keep in backpackContainer if possible
+        if (!allowWorldDrop || !gameObject.scene.isLoaded)
+        {
+            if (backpackContainer != null) backpackContainer.AddItem(item, amount);
+            return;
+        }
+
         Vector3 dropPos = currentStation != null ? currentStation.transform.position : transform.position;
         if (PlayerStats.Instance != null) dropPos = PlayerStats.Instance.transform.position;
 
-        if (item.dropPrefab != null && gameObject.scene.isLoaded)
+        if (item.dropPrefab != null)
         {
             for (int i = 0; i < amount; i++)
             {
@@ -168,7 +174,7 @@ public partial class KitchenUI
             }
             ShowToast($"Balo đầy! <color=#A61C1C>{item.itemName}</color> đã rơi xuống đất.");
         }
-        else if (gameObject.scene.isLoaded)
+        else
         {
             for (int i = 0; i < amount; i++)
             {
@@ -176,10 +182,6 @@ public partial class KitchenUI
                 ItemDrop.SpawnRuntimeDrop(item, 1, dropPos + offset, backpackContainer);
             }
             ShowToast($"Balo đầy! <color=#A61C1C>{item.itemName}</color> đã rơi xuống đất.");
-        }
-        else if (backpackContainer != null)
-        {
-            backpackContainer.AddItem(item, amount);
         }
     }
     #endregion

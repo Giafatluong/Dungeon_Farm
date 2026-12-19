@@ -142,6 +142,7 @@ public partial class KitchenUI
         if (totalRequired > MAX_POT_SLOTS)
         {
             ShowToast($"Công thức cần {totalRequired} nguyên liệu, vượt quá {MAX_POT_SLOTS} ô nồi nấu!");
+            if (hadPotItems) RefreshUI();
             return;
         }
 

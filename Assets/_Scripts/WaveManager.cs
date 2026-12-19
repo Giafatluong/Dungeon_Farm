@@ -707,6 +707,7 @@ public partial class WaveManager : MonoBehaviour
 
     public void ProceedToNextFloor(int nextFloorNum)
     {
+        StopAllCoroutines();
         isTransitioning = false;
         GetPlayerVisual()?.StopMoveTransition();
         Debug.Log($"[WaveManager] Transitioning directly to next floor: Floor {nextFloorNum}");

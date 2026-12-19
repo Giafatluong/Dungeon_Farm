@@ -139,7 +139,8 @@ public class DayTransitionUI : MonoBehaviour
                 if (startNewDayButton != null)
                 {
                     if (_cachedStartNewDayBtnRT == null) _cachedStartNewDayBtnRT = startNewDayButton.GetComponent<RectTransform>();
-                    if (_cachedStartNewDayBtnRT != null && RectTransformUtility.RectangleContainsScreenPoint(_cachedStartNewDayBtnRT, Input.mousePosition, null))
+                    Camera uiCam = (targetCanvas != null && targetCanvas.renderMode != RenderMode.ScreenSpaceOverlay) ? targetCanvas.worldCamera : null;
+                    if (_cachedStartNewDayBtnRT != null && RectTransformUtility.RectangleContainsScreenPoint(_cachedStartNewDayBtnRT, Input.mousePosition, uiCam))
                     {
                         OnStartNewDayClicked();
                         return;
@@ -189,6 +190,8 @@ public class DayTransitionUI : MonoBehaviour
     {
         if (isTransitionActive) return;
 
+        isTransitionActive = true;
+        isWaitingForPlayerConfirm = false;
         UIEscapeManager.CloseAllModals(includeInventory: true);
         UIEscapeManager.NotifyModalOpened("DayTransition");
 
@@ -196,6 +199,7 @@ public class DayTransitionUI : MonoBehaviour
 
         if (!isActiveAndEnabled)
         {
+            isTransitionActive = false;
             onDayAdvancedCallback?.Invoke();
             UIEscapeManager.NotifyModalClosed("DayTransition");
             return;
