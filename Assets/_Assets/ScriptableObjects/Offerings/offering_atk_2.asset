@@ -19,9 +19,9 @@ MonoBehaviour:
   prerequisiteOfferingKey: offering_atk_1
   requiredItems:
   - item: {fileID: 11400000, guid: bebc2ac43f68ce44d89cca458fd002c8, type: 2}
-    amount: 6
+    amount: 5
   - item: {fileID: 11400000, guid: 87d1b2164c734434682f1fc6e72fba3a, type: 2}
-    amount: 4
+    amount: 2
   rewardStat: 0
   rewardAmount: 1
   completed: 0

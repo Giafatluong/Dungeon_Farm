@@ -1,4 +1,4 @@
-﻿%YAML 1.1
+%YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
 --- !u!114 &11400000
 MonoBehaviour:
@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: Slime
   m_EditorClassIdentifier: Assembly-CSharp::EnemyData
   enemyName: "Qu\u00E1i Ch\u1EA5t Nh\u1EA7y"
-  maxHealth: 38
-  ATK: 8
+  maxHealth: 26
+  ATK: 7
   DEF: 1
   speed: 8
   possibleIntents: 000000000200000003000000
@@ -31,24 +31,24 @@ MonoBehaviour:
     durationType: 0
   lootDrops:
   - item: {fileID: 11400000, guid: c1100001417244a47895e7b4112e4f01, type: 2}
-    dropChance: 0.7
-    minAmount: 1
-    maxAmount: 2
-    requireUnlock: 0
-  - item: {fileID: 11400000, guid: 42b4889df87d85948a0ccdcad13f6420, type: 2}
     dropChance: 0.5
     minAmount: 1
-    maxAmount: 2
+    maxAmount: 1
+    requireUnlock: 0
+  - item: {fileID: 11400000, guid: 42b4889df87d85948a0ccdcad13f6420, type: 2}
+    dropChance: 0.22
+    minAmount: 1
+    maxAmount: 1
     requireUnlock: 0
   - item: {fileID: 11400000, guid: 7051582e83d39b94f9bb70c1a5bb259d, type: 2}
-    dropChance: 0.4
+    dropChance: 0.18
     minAmount: 1
-    maxAmount: 2
+    maxAmount: 1
     requireUnlock: 0
-  - item: {fileID: 11400000, guid: 7718d5e23f0c1a04fa69901ef774b762, type: 2}
-    dropChance: 0.35
+  - item: {fileID: 11400000, guid: f19d79014c20725448aa9f587e9a9650, type: 2}
+    dropChance: 0.22
     minAmount: 1
     maxAmount: 1
     requireUnlock: 0
   dropUnlockedSeeds: 1
-  seedDropChance: 0.5
+  seedDropChance: 0.18

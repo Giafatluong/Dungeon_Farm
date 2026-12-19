@@ -13,20 +13,19 @@ MonoBehaviour:
   m_Name: offering_hp_10
   m_EditorClassIdentifier: Assembly-CSharp::Offering
   offeringKey: offering_hp_10
-  offeringName: "L\u1EC5 V\u1EADt Sinh M\u1EC7nh - B\u1EADc 10 (\u0110\u1ED3 Boss
-    2)"
+  offeringName: "L\u1EC5 V\u1EADt Sinh M\u1EC7nh - B\u1EADc 10 (\u0110\u1ED3 Boss 3)"
   categoryName: "Sinh M\u1EC7nh"
   tier: 10
   prerequisiteOfferingKey: offering_hp_9
   requiredItems:
   - item: {fileID: 11400000, guid: f19d79014c20725448aa9f587e9a9650, type: 2}
-    amount: 35
+    amount: 12
   - item: {fileID: 11400000, guid: 5aac5a38adcb69d4d8122b9760c16186, type: 2}
-    amount: 20
+    amount: 15
   - item: {fileID: 11400000, guid: 44e0ea967df46ab40801462a3092738b, type: 2}
-    amount: 4
-  - item: {fileID: 11400000, guid: b0550002417244a47895e7b4112e4f02, type: 2}
+    amount: 3
+  - item: {fileID: 11400000, guid: b0550003417244a47895e7b4112e4f03, type: 2}
     amount: 1
   rewardStat: 3
-  rewardAmount: 10
+  rewardAmount: 22
   completed: 0

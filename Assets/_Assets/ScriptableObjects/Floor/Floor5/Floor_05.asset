@@ -1,4 +1,4 @@
-﻿%YAML 1.1
+%YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
 --- !u!114 &11400000
 MonoBehaviour:
@@ -26,20 +26,19 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 3b93201edabb6ff2148d0c4191b961e1, type: 2}
   - {fileID: 11400000, guid: 718e83b1dcd32280f8b2b2550728d989, type: 2}
   - {fileID: 11400000, guid: 7a4a9548a2c51c146700da67b947ab27, type: 2}
-  - {fileID: 11400000, guid: ca35e93dddb871a6adc52ecdf4685e14, type: 2}
   - {fileID: 11400000, guid: c7dbba441a47e72f5a8ed18be13b1dcf, type: 2}
   - {fileID: 11400000, guid: bed232e5c8e77c3219ceda35fca854b6, type: 2}
-  bossName: "T\u01B0\u1EDBng B\u0103ng X\u01B0\u01A1ng"
+  bossName: "Ch\u00FAa T\u1EC3 \u0110\u1EA7m L\u1EA7y \u0110\u1ED9c"
   clearRewardItems:
   - itemData: {fileID: 11400000, guid: 226d6c665818df0448ab7c09266b0818, type: 2}
-    amount: 5
-  - itemData: {fileID: 11400000, guid: f60f6a8d1006791458c801e045769b06, type: 2}
-    amount: 6
+    amount: 3
+  - itemData: {fileID: 11400000, guid: 3df971529d87e11458e9cca160be2dad, type: 2}
+    amount: 4
   - itemData: {fileID: 11400000, guid: 201e1a44e5f1a8f4fbd2ca66d074144b, type: 2}
-    amount: 2
-  bonusPermanentATK: 0
+    amount: 1
+  bonusPermanentATK: 2
   bonusPermanentDEF: 2
   bonusPermanentMaxHP: 15
-  bonusPermanentSpeed: 0
+  bonusPermanentSpeed: 1
   victoryTitle: "PH\u00C1 TAN H\u1EA6M M\u1ED8 B\u0102NG GI\u00C1!"
   victoryDescription: "L\u1EDBp gi\u00E1p b\u0103ng v\u0129nh c\u1EEDu c\u1EE7a T\u01B0\u1EDBng B\u0103ng X\u01B0\u01A1ng \u0111\u00E3 s\u1EE5p \u0111\u1ED5 tr\u01B0\u1EDBc l\u00F2ng qu\u1EA3 c\u1EA3m c\u1EE7a b\u1EA1n!"

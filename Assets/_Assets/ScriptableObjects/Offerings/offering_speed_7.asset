@@ -13,17 +13,17 @@ MonoBehaviour:
   m_Name: offering_speed_7
   m_EditorClassIdentifier: Assembly-CSharp::Offering
   offeringKey: offering_speed_7
-  offeringName: "Lễ Vật Nhanh Nhẹn - Bậc 7"
+  offeringName: "L\u1EC5 V\u1EADt Nhanh Nh\u1EB9n - B\u1EADc 7"
   categoryName: "Nhanh Nhẹn"
   tier: 7
-  prerequisiteOfferingKey: 'offering_speed_6'
+  prerequisiteOfferingKey: offering_speed_6
   requiredItems:
   - item: {fileID: 11400000, guid: aaf3001eed98e2443b500d28635dfb36, type: 2}
-    amount: 12
+    amount: 10
   - item: {fileID: 11400000, guid: c1100006417244a47895e7b4112e4f06, type: 2}
     amount: 2
   - item: {fileID: 11400000, guid: 87d1b2164c734434682f1fc6e72fba3a, type: 2}
-    amount: 6
+    amount: 4
   rewardStat: 2
   rewardAmount: 1
   completed: 0

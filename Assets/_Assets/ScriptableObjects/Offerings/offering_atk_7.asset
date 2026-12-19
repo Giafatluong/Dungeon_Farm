@@ -13,17 +13,17 @@ MonoBehaviour:
   m_Name: offering_atk_7
   m_EditorClassIdentifier: Assembly-CSharp::Offering
   offeringKey: offering_atk_7
-  offeringName: "Lễ Vật Chiến Binh - Bậc 7"
+  offeringName: "L\u1EC5 V\u1EADt Chi\u1EBFn Binh - B\u1EADc 7"
   categoryName: "Chiến Binh"
   tier: 7
-  prerequisiteOfferingKey: 'offering_atk_6'
+  prerequisiteOfferingKey: offering_atk_6
   requiredItems:
   - item: {fileID: 11400000, guid: 6f0551175f3de074a948a8c67a7e7dce, type: 2}
-    amount: 14
+    amount: 10
   - item: {fileID: 11400000, guid: c1100005417244a47895e7b4112e4f05, type: 2}
     amount: 3
   - item: {fileID: 11400000, guid: 87d1b2164c734434682f1fc6e72fba3a, type: 2}
-    amount: 6
+    amount: 3
   rewardStat: 0
   rewardAmount: 1
   completed: 0

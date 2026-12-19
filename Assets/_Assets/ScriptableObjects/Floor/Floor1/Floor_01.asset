@@ -26,11 +26,11 @@ MonoBehaviour:
   bossName: "Vua X\u01B0\u01A1ng Kh\u00F4"
   clearRewardItems:
   - itemData: {fileID: 11400000, guid: 7051582e83d39b94f9bb70c1a5bb259d, type: 2}
-    amount: 5
-  - itemData: {fileID: 11400000, guid: 96b10b9a95c45c84484c4737865e12cb, type: 2}
-    amount: 5
+    amount: 3
+  - itemData: {fileID: 11400000, guid: bebc2ac43f68ce44d89cca458fd002c8, type: 2}
+    amount: 3
   bonusPermanentATK: 1
-  bonusPermanentDEF: 0
+  bonusPermanentDEF: 1
   bonusPermanentMaxHP: 10
   bonusPermanentSpeed: 0
   victoryTitle: "CHINH PH\u1EE4C T\u1EA6NG 1 TH\u00C0NH C\u00D4NG!"

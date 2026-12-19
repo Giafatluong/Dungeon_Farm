@@ -18,8 +18,8 @@ MonoBehaviour:
   isRandom: 0
   enemyPrefabs:
   - {fileID: 2261546679470287668, guid: aee7fc5c9897e0f4489b4d5b40769134, type: 3}
-  - {fileID: 4987285170588008260, guid: 179f49385895e2f408fa7c392e228b9d, type: 3}
-  - {fileID: 1854480689127479545, guid: 66c671a5fdb003143aae2d78fe0f4156, type: 3}
+  - {fileID: 2261546679470287668, guid: aee7fc5c9897e0f4489b4d5b40769134, type: 3}
+  - {fileID: 5325663785080477089, guid: aaecd038ba082a2438c7ba36be67afca, type: 3}
   randomEnemyPool: []
   minRandomEnemies: 1
   maxRandomEnemies: 3

@@ -19,11 +19,11 @@ MonoBehaviour:
   prerequisiteOfferingKey: offering_hp_3
   requiredItems:
   - item: {fileID: 11400000, guid: f19d79014c20725448aa9f587e9a9650, type: 2}
-    amount: 12
-  - item: {fileID: 11400000, guid: 87d1b2164c734434682f1fc6e72fba3a, type: 2}
     amount: 6
-  - item: {fileID: 11400000, guid: dc74547fa89c38848bb7b0475edefbcf, type: 2}
+  - item: {fileID: 11400000, guid: 87d1b2164c734434682f1fc6e72fba3a, type: 2}
     amount: 3
+  - item: {fileID: 11400000, guid: dc74547fa89c38848bb7b0475edefbcf, type: 2}
+    amount: 2
   rewardStat: 3
-  rewardAmount: 10
+  rewardAmount: 12
   completed: 0

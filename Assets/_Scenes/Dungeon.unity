@@ -30162,9 +30162,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Camp
   encounterChance: 0
-  eatRisk: 0.15
-  cookRisk: 0.2
-  exerciseRisk: 0.35
+  eatRisk: 0.12
+  cookRisk: 0.18
+  exerciseRisk: 0.25
   restRisk: 0.1
   exerciseHungerReduction: 25
   restHealAmount: 25
@@ -39917,14 +39917,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9e5b181a54582e94293eb76413ee3c6a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerStats
-  maxHealth: 45
-  currentHealth: 45
-  ATK: 8
-  DEF: 1
+  maxHealth: 50
+  currentHealth: 50
+  ATK: 9
+  DEF: 2
   speed: 14
   defendCount: 0
   currentShield: 0
-  defendValue: 6
+  defendValue: 8
   maxAP: 3
   currentAP: 3
   maxHunger: 100
@@ -43847,23 +43847,28 @@ MonoBehaviour:
   seedTrades:
   - tradeName: Wheat Seed -> Tomato Seed
     inputSeed: {fileID: 11400000, guid: 42b4889df87d85948a0ccdcad13f6420, type: 2}
-    inputAmount: 3
+    inputAmount: 2
     outputSeed: {fileID: 11400000, guid: 226d6c665818df0448ab7c09266b0818, type: 2}
-    outputAmount: 1
-  - tradeName: Carrot Seed -> Chilli Seed
+    outputAmount: 2
+  - tradeName: Carrot Seed -> Corn Seed
     inputSeed: {fileID: 11400000, guid: 7051582e83d39b94f9bb70c1a5bb259d, type: 2}
-    inputAmount: 3
-    outputSeed: {fileID: 11400000, guid: 41793996d132dee4f8836e96838a9ecc, type: 2}
-    outputAmount: 1
-  - tradeName: Cabbage Seed -> Corn Seed
-    inputSeed: {fileID: 11400000, guid: 7fbf6b6fc33a6a24aa6ccfb21298e0fd, type: 2}
-    inputAmount: 3
+    inputAmount: 2
     outputSeed: {fileID: 11400000, guid: b07ecb6fb3c79964e84b9f894a2372d9, type: 2}
     outputAmount: 1
-  - tradeName: Corn Seed -> Cucumber Seed
+  - tradeName: Corn Seed -> Cabbage Seed
     inputSeed: {fileID: 11400000, guid: b07ecb6fb3c79964e84b9f894a2372d9, type: 2}
     inputAmount: 2
+    outputSeed: {fileID: 11400000, guid: 7fbf6b6fc33a6a24aa6ccfb21298e0fd, type: 2}
+    outputAmount: 1
+  - tradeName: Cabbage Seed -> Cucumber Seed
+    inputSeed: {fileID: 11400000, guid: 7fbf6b6fc33a6a24aa6ccfb21298e0fd, type: 2}
+    inputAmount: 2
     outputSeed: {fileID: 11400000, guid: ea2db54ad97c8e94e968dd42f17c610f, type: 2}
+    outputAmount: 1
+  - tradeName: Cucumber Seed -> Chilli Seed
+    inputSeed: {fileID: 11400000, guid: ea2db54ad97c8e94e968dd42f17c610f, type: 2}
+    inputAmount: 2
+    outputSeed: {fileID: 11400000, guid: 41793996d132dee4f8836e96838a9ecc, type: 2}
     outputAmount: 1
   rationTrades: []
 --- !u!4 &1718459989

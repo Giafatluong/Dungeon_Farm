@@ -1,4 +1,4 @@
-﻿%YAML 1.1
+%YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
 --- !u!114 &11400000
 MonoBehaviour:
@@ -20,32 +20,24 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 994de4e9c675be0247a062f8b1772127, type: 2}
   - {fileID: 11400000, guid: 9ecd3bcc68126ca12ff40750df6b4fd2, type: 2}
   - {fileID: 11400000, guid: 469944009f48e9d7bbbf357b581beaa5, type: 2}
-  - {fileID: 11400000, guid: 717cd14e9e3c9415829c80bc49fd2b07, type: 2}
-  - {fileID: 11400000, guid: 195a7352fa73c54aeb91527f5023a2ba, type: 2}
   - {fileID: 11400000, guid: 22939dca345c1d43a50903342544043c, type: 2}
-  - {fileID: 11400000, guid: 0fc7bcc3f78e8de3eff3662dc0e9fc7a, type: 2}
-  - {fileID: 11400000, guid: 0e016bcaeaa92d0dc797c525852d519e, type: 2}
-  - {fileID: 11400000, guid: baf834d48dde2dd2f37df403141d483b, type: 2}
-  - {fileID: 11400000, guid: e353f63a1ed5ce3a84332adb0c1418b1, type: 2}
-  - {fileID: 11400000, guid: e56453db1a3646bb6d6ebcb2d31f86ba, type: 2}
+  - {fileID: 11400000, guid: 717cd14e9e3c9415829c80bc49fd2b07, type: 2}
   - {fileID: 11400000, guid: 9e0ea82002eab79926eca9cc0e87dbf7, type: 2}
   - {fileID: 11400000, guid: d98d33549aad94f2677671eec611d5f4, type: 2}
   - {fileID: 11400000, guid: 4ff651bb1e8facfe53032b57ae4848a3, type: 2}
   bossName: "Slime Ch\u00FAa Kh\u1ED5ng L\u1ED3"
   clearRewardItems:
   - itemData: {fileID: 11400000, guid: 226d6c665818df0448ab7c09266b0818, type: 2}
-    amount: 6
-  - itemData: {fileID: 11400000, guid: 7fbf6b6fc33a6a24aa6ccfb21298e0fd, type: 2}
-    amount: 6
-  - itemData: {fileID: 11400000, guid: b07ecb6fb3c79964e84b9f894a2372d9, type: 2}
-    amount: 4
-  - itemData: {fileID: 11400000, guid: ea2db54ad97c8e94e968dd42f17c610f, type: 2}
     amount: 3
-  - itemData: {fileID: 11400000, guid: 071dfcdc261b2524f8a7a2e8938beda0, type: 2}
+  - itemData: {fileID: 11400000, guid: 7fbf6b6fc33a6a24aa6ccfb21298e0fd, type: 2}
+    amount: 3
+  - itemData: {fileID: 11400000, guid: b07ecb6fb3c79964e84b9f894a2372d9, type: 2}
     amount: 2
-  bonusPermanentATK: 0
+  - itemData: {fileID: 11400000, guid: 071dfcdc261b2524f8a7a2e8938beda0, type: 2}
+    amount: 1
+  bonusPermanentATK: 1
   bonusPermanentDEF: 1
   bonusPermanentMaxHP: 10
-  bonusPermanentSpeed: 0
+  bonusPermanentSpeed: 1
   victoryTitle: "CHINH PH\u1EE4C T\u1EA6NG 2 TH\u00C0NH C\u00D4NG!"
-  victoryDescription: "Slime Ch\u00FAa \u0111\u00E3 tan r\u00E3! B\u1EA1n \u0111\u00E3 v\u01B0\u1EE3t qua 16 ph\u00F2ng \u0111\u1EA7m l\u1EA7y kh\u1EAFc nghi\u1EC7t, mang v\u1EC1 h\u1EA1t gi\u1ED1ng Ng\u00F4, B\u1EAFp C\u1EA3i, C\u00E0 Chua \u0111\u1EC3 n\u1EA5u c\u00E1c m\u00F3n ph\u00F2ng th\u1EE7 ki\u00EAn c\u1ED1."
+  victoryDescription: "Slime Ch\u00FAa \u0111\u00E3 tan r\u00E3! B\u1EA1n \u0111\u00E3 v\u01B0\u1EE3t qua 10 ph\u00F2ng \u0111\u1EA7m l\u1EA7y kh\u1EAFc nghi\u1EC7t, mang v\u1EC1 h\u1EA1t gi\u1ED1ng Ng\u00F4, B\u1EAFp C\u1EA3i, C\u00E0 Chua \u0111\u1EC3 n\u1EA5u c\u00E1c m\u00F3n ph\u00F2ng th\u1EE7 ki\u00EAn c\u1ED1."

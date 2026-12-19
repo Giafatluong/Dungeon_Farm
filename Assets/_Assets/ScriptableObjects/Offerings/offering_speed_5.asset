@@ -13,18 +13,17 @@ MonoBehaviour:
   m_Name: offering_speed_5
   m_EditorClassIdentifier: Assembly-CSharp::Offering
   offeringKey: offering_speed_5
-  offeringName: "L\u1EC5 V\u1EADt Nhanh Nh\u1EB9n - B\u1EADc 5 (\u0110\u1ED3 Boss
-    1)"
+  offeringName: "L\u1EC5 V\u1EADt Nhanh Nh\u1EB9n - B\u1EADc 5 (\u0110\u1ED3 Boss 2)"
   categoryName: "Nhanh Nh\u1EB9n"
   tier: 5
   prerequisiteOfferingKey: offering_speed_4
   requiredItems:
   - item: {fileID: 11400000, guid: 87d1b2164c734434682f1fc6e72fba3a, type: 2}
-    amount: 14
+    amount: 5
   - item: {fileID: 11400000, guid: 90c8846f9ae7d4a4fb3425fb40027a06, type: 2}
-    amount: 4
-  - item: {fileID: 11400000, guid: b0550001417244a47895e7b4112e4f01, type: 2}
+    amount: 2
+  - item: {fileID: 11400000, guid: b0550002417244a47895e7b4112e4f02, type: 2}
     amount: 1
   rewardStat: 2
-  rewardAmount: 1
+  rewardAmount: 2
   completed: 0

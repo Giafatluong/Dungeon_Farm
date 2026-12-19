@@ -1,4 +1,4 @@
-﻿%YAML 1.1
+%YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
 --- !u!114 &11400000
 MonoBehaviour:
@@ -27,17 +27,17 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 213086d8b64f790fe9bc12151a6f6b78, type: 2}
   - {fileID: 11400000, guid: 3f749c1a3822f7a79d30befab4088c84, type: 2}
   - {fileID: 11400000, guid: dc19e1f1b93a40c36a6aac8b59e084e0, type: 2}
-  bossName: "H\u1ECFa D\u01A1i Ma V\u01B0\u01A1ng"
+  bossName: "Vua X\u01B0\u01A1ng Ph\u1EE5c H\u1EADn"
   clearRewardItems:
   - itemData: {fileID: 11400000, guid: 41793996d132dee4f8836e96838a9ecc, type: 2}
+    amount: 3
+  - itemData: {fileID: 11400000, guid: 6f0551175f3de074a948a8c67a7e7dce, type: 2}
     amount: 4
-  - itemData: {fileID: 11400000, guid: 1e020026f91a85541b11bd8e9a9d5221, type: 2}
-    amount: 6
   - itemData: {fileID: 11400000, guid: dc74547fa89c38848bb7b0475edefbcf, type: 2}
-    amount: 2
-  bonusPermanentATK: 1
-  bonusPermanentDEF: 0
-  bonusPermanentMaxHP: 10
-  bonusPermanentSpeed: 2
+    amount: 1
+  bonusPermanentATK: 2
+  bonusPermanentDEF: 1
+  bonusPermanentMaxHP: 12
+  bonusPermanentSpeed: 1
   victoryTitle: "CHINH PH\u1EE4C HANG \u0110\u1ED8NG NHAM TH\u1EA0CH!"
   victoryDescription: "B\u1EA1n \u0111\u00E3 d\u1EADp t\u1EAFt c\u01A1n gi\u1EADn d\u1EEF c\u1EE7a H\u1ECFa D\u01A1i Ma V\u01B0\u01A1ng v\u00E0 l\u00E0m ch\u1EE7 ngu\u1ED3n \u0111\u1ECBa nhi\u1EC7t ng\u1EA7m!"

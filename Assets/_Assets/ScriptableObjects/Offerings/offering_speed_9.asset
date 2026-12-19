@@ -19,9 +19,9 @@ MonoBehaviour:
   prerequisiteOfferingKey: offering_speed_8
   requiredItems:
   - item: {fileID: 11400000, guid: aaf3001eed98e2443b500d28635dfb36, type: 2}
-    amount: 22
-  - item: {fileID: 11400000, guid: 87d1b2164c734434682f1fc6e72fba3a, type: 2}
     amount: 15
+  - item: {fileID: 11400000, guid: 87d1b2164c734434682f1fc6e72fba3a, type: 2}
+    amount: 6
   - item: {fileID: 11400000, guid: 44e0ea967df46ab40801462a3092738b, type: 2}
     amount: 2
   rewardStat: 2

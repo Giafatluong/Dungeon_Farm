@@ -19,7 +19,7 @@ MonoBehaviour:
   prerequisiteOfferingKey: offering_def_2
   requiredItems:
   - item: {fileID: 11400000, guid: f19d79014c20725448aa9f587e9a9650, type: 2}
-    amount: 8
+    amount: 5
   - item: {fileID: 11400000, guid: dc74547fa89c38848bb7b0475edefbcf, type: 2}
     amount: 2
   rewardStat: 1

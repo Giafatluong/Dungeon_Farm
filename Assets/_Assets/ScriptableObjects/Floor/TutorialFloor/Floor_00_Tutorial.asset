@@ -23,12 +23,12 @@ MonoBehaviour:
   bossName: "\u1EA2i H\u01B0\u1EDBng D\u1EABn"
   clearRewardItems:
   - itemData: {fileID: 11400000, guid: 7051582e83d39b94f9bb70c1a5bb259d, type: 2}
-    amount: 5
-  - itemData: {fileID: 11400000, guid: 96b10b9a95c45c84484c4737865e12cb, type: 2}
-    amount: 5
+    amount: 3
+  - itemData: {fileID: 11400000, guid: bebc2ac43f68ce44d89cca458fd002c8, type: 2}
+    amount: 3
   bonusPermanentATK: 0
   bonusPermanentDEF: 0
-  bonusPermanentMaxHP: 0
+  bonusPermanentMaxHP: 5
   bonusPermanentSpeed: 0
   victoryTitle: "HO\xC0N TH\xC0NH H\u01AF\u1EDA NG D\u1EAA N H\u1EA6M NG\u1EE4C!"
   victoryDescription: "Ch\xFAc m\u1EEBng! B\u1EA1n \u0111\xE3 n\u1EAFm v\u1EEFng to\xE0n b\u1ED9 c\u01A1 ch\u1EBF H\u1EA7m Ng\u1EE5c: Chi\u1EBFn \u0111\u1EA5u 3 AP, R\u01B0\u01A1ng kho b\xE1u, S\u1EF1 ki\u1EC7n b\u1EA5t ng\u1EDD, Th\u01B0\u01A1ng nh\xE2n v\xE0 Tr\u1EA1i ngh\u1EC9 ch\xE2n!"

@@ -13,17 +13,17 @@ MonoBehaviour:
   m_Name: offering_hp_7
   m_EditorClassIdentifier: Assembly-CSharp::Offering
   offeringKey: offering_hp_7
-  offeringName: "Lễ Vật Sinh Mệnh - Bậc 7"
+  offeringName: "L\u1EC5 V\u1EADt Sinh M\u1EC7nh - B\u1EADc 7"
   categoryName: "Sinh Mệnh"
   tier: 7
-  prerequisiteOfferingKey: 'offering_hp_6'
+  prerequisiteOfferingKey: offering_hp_6
   requiredItems:
   - item: {fileID: 11400000, guid: f19d79014c20725448aa9f587e9a9650, type: 2}
-    amount: 16
+    amount: 8
   - item: {fileID: 11400000, guid: c1100002417244a47895e7b4112e4f02, type: 2}
     amount: 3
   - item: {fileID: 11400000, guid: 6f0551175f3de074a948a8c67a7e7dce, type: 2}
-    amount: 8
+    amount: 6
   rewardStat: 3
-  rewardAmount: 10
+  rewardAmount: 12
   completed: 0

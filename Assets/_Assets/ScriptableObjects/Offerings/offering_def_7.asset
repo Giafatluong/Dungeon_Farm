@@ -13,13 +13,13 @@ MonoBehaviour:
   m_Name: offering_def_7
   m_EditorClassIdentifier: Assembly-CSharp::Offering
   offeringKey: offering_def_7
-  offeringName: "Lễ Vật Hộ Vệ - Bậc 7"
+  offeringName: "L\u1EC5 V\u1EADt H\u1ED9 V\u1EC7 - B\u1EADc 7"
   categoryName: "Hộ Vệ"
   tier: 7
-  prerequisiteOfferingKey: 'offering_def_6'
+  prerequisiteOfferingKey: offering_def_6
   requiredItems:
   - item: {fileID: 11400000, guid: 5aac5a38adcb69d4d8122b9760c16186, type: 2}
-    amount: 14
+    amount: 12
   - item: {fileID: 11400000, guid: c1100003417244a47895e7b4112e4f03, type: 2}
     amount: 3
   - item: {fileID: 11400000, guid: 6f0551175f3de074a948a8c67a7e7dce, type: 2}
