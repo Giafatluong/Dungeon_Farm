@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 /// <summary>
 /// Central manager for Escape key handling across all game UIs.
@@ -76,13 +77,29 @@ public static class UIEscapeManager
     private static GameObject _cachedMiddleBar;
     private static CurrentItemPanel _cachedHotbar;
 
+    private static bool _sceneHookRegistered = false;
+
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStaticHooks()
+    {
+        _sceneHookRegistered = false;
+        ResetSceneCache();
+    }
+
     public static void ResetSceneCache()
     {
         _lastConsumedFrame = -1;
         _cachedHealthBarCanvas = null;
         _cachedMiddleBar = null;
         _cachedHotbar = null;
+    }
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    private static void RegisterSceneLoadHook()
+    {
+        if (_sceneHookRegistered) return;
+        _sceneHookRegistered = true;
+        SceneManager.sceneLoaded += (_, __) => ResetSceneCache();
     }
 
     /// <summary>

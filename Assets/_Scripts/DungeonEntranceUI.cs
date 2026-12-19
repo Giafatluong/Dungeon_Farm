@@ -354,10 +354,12 @@ public class DungeonEntranceUI : MonoBehaviour
     public void EnterSelectedFloor()
     {
         // First-time dungeon check: If player has not completed Dungeon Tutorial, force Tutorial Floor (Floor 0)
+        // unless debugUnlockAllFloors is enabled and a specific floor (> 1) was chosen for testing
         bool isDungeonTutorialCompleted = PlayerPrefs.GetInt(TutorialManager.DungeonTutorialDoneKey, 0) == 1;
+        bool bypassTutorialRedirect = ProgressionManager.Instance != null && ProgressionManager.Instance.debugUnlockAllFloors && selectedFloor > 1;
         int floorToEnter = selectedFloor;
 
-        if (!isDungeonTutorialCompleted)
+        if (!isDungeonTutorialCompleted && !bypassTutorialRedirect)
         {
             floorToEnter = 0; // Route directly into Tutorial Floor
             Debug.Log("[DungeonEntranceUI] First time entering Dungeon: routing to Tutorial Floor (Floor 0).");
@@ -452,11 +454,6 @@ public class DungeonEntranceUI : MonoBehaviour
         }
 
         selectedFloor = floor;
-        if (ProgressionManager.Instance != null)
-        {
-            ProgressionManager.Instance.currentFloor = selectedFloor;
-        }
-
         RefreshUI();
     }
 
@@ -488,6 +485,7 @@ public class DungeonEntranceUI : MonoBehaviour
         {
             int floorNum = kvp.Key;
             FloorCardUI card = kvp.Value;
+            if (card == null) continue;
             bool isUnlocked = IsFloorUnlocked(floorNum);
             bool isDefeated = IsBossDefeated(floorNum);
             bool isSelected = (floorNum == selectedFloor);
@@ -495,15 +493,18 @@ public class DungeonEntranceUI : MonoBehaviour
                 (card.backgroundImage.sprite.name.StartsWith("Comp_") || card.backgroundImage.sprite.name.StartsWith("Panel_WoodDark"));
 
             // Card background tint (preserve warm dark-wood gradient when using GOTY sprite)
-            if (usesGotyCard)
+            if (card.backgroundImage != null)
             {
-                card.backgroundImage.color = isSelected
-                    ? Color.white
-                    : (isUnlocked ? new Color(0.88f, 0.86f, 0.84f, 1f) : new Color(0.55f, 0.52f, 0.52f, 0.85f));
-            }
-            else
-            {
-                card.backgroundImage.color = isSelected ? ColorCardSelected : (isUnlocked ? ColorCardUnlocked : ColorCardLocked);
+                if (usesGotyCard)
+                {
+                    card.backgroundImage.color = isSelected
+                        ? Color.white
+                        : (isUnlocked ? new Color(0.88f, 0.86f, 0.84f, 1f) : new Color(0.55f, 0.52f, 0.52f, 0.85f));
+                }
+                else
+                {
+                    card.backgroundImage.color = isSelected ? ColorCardSelected : (isUnlocked ? ColorCardUnlocked : ColorCardLocked);
+                }
             }
 
             if (card.floorBadgeBg != null && card.floorBadgeBg.sprite != null && card.floorBadgeBg.sprite.name.StartsWith("Comp_"))
@@ -514,9 +515,12 @@ public class DungeonEntranceUI : MonoBehaviour
             }
 
             // Text colors
-            card.floorBadgeText.color = isSelected ? ColorBadgeSelected : (isUnlocked ? ColorBadgeUnlocked : ColorBadgeLocked);
-            card.floorNameText.color = isSelected ? new Color(1f, 0.92f, 0.55f) : (isUnlocked ? ColorNameUnlocked : ColorNameLocked);
-            card.bossInfoText.color = isSelected ? ColorBossSelected : (isUnlocked ? ColorBossUnlocked : ColorBossLocked);
+            if (card.floorBadgeText != null)
+                card.floorBadgeText.color = isSelected ? ColorBadgeSelected : (isUnlocked ? ColorBadgeUnlocked : ColorBadgeLocked);
+            if (card.floorNameText != null)
+                card.floorNameText.color = isSelected ? new Color(1f, 0.92f, 0.55f) : (isUnlocked ? ColorNameUnlocked : ColorNameLocked);
+            if (card.bossInfoText != null)
+                card.bossInfoText.color = isSelected ? ColorBossSelected : (isUnlocked ? ColorBossUnlocked : ColorBossLocked);
             if (card.subInfoText != null)
             {
                 card.subInfoText.color = isSelected ? new Color(0.92f, 0.88f, 0.78f) : (isUnlocked ? new Color(0.75f, 0.78f, 0.82f) : new Color(0.52f, 0.50f, 0.52f));
@@ -528,35 +532,50 @@ public class DungeonEntranceUI : MonoBehaviour
                 bool bossAvailable = ProgressionManager.Instance == null || ProgressionManager.Instance.IsBossAvailable(floorNum);
                 if (bossAvailable)
                 {
-                    card.statusBadgeText.text = "BOSS XUẤT HIỆN";
-                    card.statusBadgeText.color = new Color(1f, 0.88f, 0.35f);
-                    card.statusBadgeBg.color = new Color(0.35f, 0.25f, 0.08f, 0.9f);
+                    if (card.statusBadgeText != null)
+                    {
+                        card.statusBadgeText.text = "BOSS XUẤT HIỆN";
+                        card.statusBadgeText.color = new Color(1f, 0.88f, 0.35f);
+                    }
+                    if (card.statusBadgeBg != null) card.statusBadgeBg.color = new Color(0.35f, 0.25f, 0.08f, 0.9f);
                 }
                 else
                 {
                     int cd = ProgressionManager.Instance != null ? ProgressionManager.Instance.GetDaysUntilBossReset(floorNum) : 0;
-                    card.statusBadgeText.text = $"ĐÃ VƯỢT ({cd}N)";
-                    card.statusBadgeText.color = new Color(0.90f, 1f, 0.90f);
-                    card.statusBadgeBg.color = ColorStatusDefeatedBg;
+                    if (card.statusBadgeText != null)
+                    {
+                        card.statusBadgeText.text = $"ĐÃ VƯỢT ({cd}N)";
+                        card.statusBadgeText.color = new Color(0.90f, 1f, 0.90f);
+                    }
+                    if (card.statusBadgeBg != null) card.statusBadgeBg.color = ColorStatusDefeatedBg;
                 }
             }
             else if (isSelected)
             {
-                card.statusBadgeText.text = "ĐANG CHỌN";
-                card.statusBadgeText.color = Color.white;
-                card.statusBadgeBg.color = ColorStatusSelectedBg;
+                if (card.statusBadgeText != null)
+                {
+                    card.statusBadgeText.text = "ĐANG CHỌN";
+                    card.statusBadgeText.color = Color.white;
+                }
+                if (card.statusBadgeBg != null) card.statusBadgeBg.color = ColorStatusSelectedBg;
             }
             else if (isUnlocked)
             {
-                card.statusBadgeText.text = "SẴN SÀNG";
-                card.statusBadgeText.color = new Color(1f, 0.88f, 0.51f);
-                card.statusBadgeBg.color = ColorStatusUnlockedBg;
+                if (card.statusBadgeText != null)
+                {
+                    card.statusBadgeText.text = "SẴN SÀNG";
+                    card.statusBadgeText.color = new Color(1f, 0.88f, 0.51f);
+                }
+                if (card.statusBadgeBg != null) card.statusBadgeBg.color = ColorStatusUnlockedBg;
             }
             else
             {
-                card.statusBadgeText.text = "ĐANG KHÓA";
-                card.statusBadgeText.color = ColorStatusLockedText;
-                card.statusBadgeBg.color = ColorStatusLockedBg;
+                if (card.statusBadgeText != null)
+                {
+                    card.statusBadgeText.text = "ĐANG KHÓA";
+                    card.statusBadgeText.color = ColorStatusLockedText;
+                }
+                if (card.statusBadgeBg != null) card.statusBadgeBg.color = ColorStatusLockedBg;
             }
         }
 

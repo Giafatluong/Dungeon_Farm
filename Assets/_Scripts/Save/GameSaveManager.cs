@@ -366,6 +366,10 @@ public class GameSaveManager : MonoBehaviour
         Debug.Log("[GameSaveManager] Resetting ALL game data for a completely fresh New Game...");
         IsResettingGameData = true;
         SuppressPositionSaveUntilSceneLoad = true;
+        _prefsFlushPending = false;
+        _cachedPlayerTransform = null;
+        _cachedBackpackContainer = null;
+        _cachedChestContainer = null;
         try
         {
 

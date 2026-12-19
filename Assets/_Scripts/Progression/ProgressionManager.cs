@@ -75,7 +75,11 @@ public class ProgressionManager : MonoBehaviour
     public List<int> defeatedBossFloors = new List<int>();
     public int selectedFloor = 1;
     [Tooltip("Days required for Boss to respawn after defeat")]
-    public int defaultBossResetDays = 3;
+    public int defaultBossResetDays = 2;
+
+    [Header("Debug / Testing")]
+    [Tooltip("Unlock all 10 dungeon floors for checking/testing.")]
+    public bool debugUnlockAllFloors = false;
 
     public event System.Action OnProgressionChanged;
     public event System.Action<bool> OnRunEnded; // true: victory, false: defeat
@@ -98,10 +102,14 @@ public class ProgressionManager : MonoBehaviour
         LoadFloorProgression();
         LoadDiscoveredRecipes();
         LoadUnlockedRecipes();
-        LoadUnlockedBlessings();
         LoadPermanentStats();
+        LoadUnlockedBlessings();
         InitializeDefaultUnlocks();
         CheckAllBlessingUnlocks();
+        if (activeBlessing != BlessingType.None && !IsBlessingUnlocked(activeBlessing))
+        {
+            activeBlessing = BlessingType.None;
+        }
     }
 
     private void InitializeDefaultUnlocks()
@@ -168,6 +176,8 @@ public class ProgressionManager : MonoBehaviour
         if (unlockedItems != null) unlockedItems.Clear();
         if (unlockedRecipes != null) unlockedRecipes.Clear();
 
+        PlayerPrefs.DeleteKey("Unlocked_Blessings");
+        PlayerPrefs.SetInt("Blessings_UnlockFix_v1", 1);
         PlayerPrefs.DeleteKey("Unlocked_Recipes");
         PlayerPrefs.DeleteKey("Discovered_Recipes");
         PlayerPrefs.DeleteKey("Dungeon_HighestUnlockedFloor");
@@ -527,6 +537,7 @@ public class ProgressionManager : MonoBehaviour
     /// </summary>
     public bool IsStarterProtectionActive()
     {
+        if (runActive && currentFloor > 1) return false;
         return highestUnlockedFloor <= 1 && !IsBossDefeated(1);
     }
 
@@ -669,6 +680,14 @@ public class ProgressionManager : MonoBehaviour
         if (unlockedBlessings == null) unlockedBlessings = new HashSet<BlessingType>();
         unlockedBlessings.Clear();
         unlockedBlessings.Add(BlessingType.KeepLootOnDefeat); // Always unlock basic protection by default
+
+        // One-time cleanup of blessings previously auto-unlocked by debugUnlockAllFloors forcing highestUnlockedFloor = 10
+        if (PlayerPrefs.GetInt("Blessings_UnlockFix_v1", 0) == 0)
+        {
+            PlayerPrefs.SetInt("Blessings_UnlockFix_v1", 1);
+            SaveUnlockedBlessings();
+            return;
+        }
 
         string saved = PlayerPrefs.GetString("Unlocked_Blessings", "");
         if (!string.IsNullOrEmpty(saved))
@@ -870,7 +889,7 @@ public class ProgressionManager : MonoBehaviour
     #region Floor Progression Management
     public bool IsFloorUnlocked(int floor)
     {
-        if (floor <= 1) return true;
+        if (floor <= 1 || debugUnlockAllFloors) return true;
         // Floor N requires defeating the boss of floor N - 1
         return (defeatedBossFloors != null && defeatedBossFloors.Contains(floor - 1)) || highestUnlockedFloor >= floor;
     }
@@ -1035,20 +1054,34 @@ public class ProgressionManager : MonoBehaviour
             }
         }
 
-        // Repair any legacy save state where Tutorial Floor (Floor 0) mistakenly marked Floor 1 cleared and unlocked Floor 2
-        if (!HasClaimedFirstClearStats(1) && PlayerPrefs.GetInt("Floor_1_LegitimateDefeat", 0) == 0)
+        // Repair any legacy/debug save state where Tutorial Floor (Floor 0) or debugUnlockAllFloors raised highestUnlockedFloor without legitimate boss defeats
+        if (highestUnlockedFloor > 1
+            && (defeatedBossFloors == null || !defeatedBossFloors.Contains(highestUnlockedFloor - 1) || PlayerPrefs.GetInt($"Floor_{highestUnlockedFloor - 1}_LegitimateDefeat", 0) == 0))
         {
+            int maxLegitimateFloor = 1;
+            if (defeatedBossFloors != null)
+            {
+                for (int i = 0; i < defeatedBossFloors.Count; i++)
+                {
+                    int bossFloor = defeatedBossFloors[i];
+                    if (bossFloor >= 1 && PlayerPrefs.GetInt($"Floor_{bossFloor}_LegitimateDefeat", 0) == 1)
+                    {
+                        maxLegitimateFloor = Mathf.Max(maxLegitimateFloor, bossFloor + 1);
+                    }
+                }
+            }
+
             bool repaired = false;
-            if (defeatedBossFloors.Contains(1))
+            if (!HasClaimedFirstClearStats(1) && PlayerPrefs.GetInt("Floor_1_LegitimateDefeat", 0) == 0 && defeatedBossFloors != null && defeatedBossFloors.Contains(1))
             {
                 defeatedBossFloors.Remove(1);
                 PlayerPrefs.DeleteKey("Boss_Floor_1_DefeatedDay");
                 PlayerPrefs.DeleteKey("Boss_Floor_1_NextAvailableDay");
                 repaired = true;
             }
-            if (highestUnlockedFloor == 2)
+            if (highestUnlockedFloor > maxLegitimateFloor)
             {
-                highestUnlockedFloor = 1;
+                highestUnlockedFloor = maxLegitimateFloor;
                 repaired = true;
             }
             if (repaired)
@@ -1150,7 +1183,7 @@ public static class BlessingDatabase
             new BlessingInfo(
                 BlessingType.SwiftMomentum,
                 "Xung Kích Thần Tốc",
-                "Tăng +4 Tốc Độ trong suốt chuyến đi. Nếu nhanh hơn quái vật, đòn đánh gây thêm sát thương dựa trên chênh lệch tốc độ.",
+                "Tăng +4 Tốc Độ trong suốt chuyến đi. Nếu nhanh hơn quái vật, đòn đánh gây thêm sát thương dựa trên chênh lệch tốc độ (tối đa theo tầng).",
                 "[THẦN TỐC]",
                 new Color(0.2f, 1f, 0.5f),
                 "Vượt Tầng 1 Hầm Ngục HOẶC hoàn thành Lễ Vật Tốc Độ tại Tượng Thần."
@@ -1161,7 +1194,7 @@ public static class BlessingDatabase
             new BlessingInfo(
                 BlessingType.StarvingFury,
                 "Cơn Thịnh Nộ Kẻ Đói",
-                "Khi Độ No dưới 35%, nhận thêm +6 Sức Đánh và đòn tấn công có 35% tỉ lệ chí mạng gây 150% sát thương.",
+                "Khi Độ No từ 40% trở xuống, xóa phạt giảm Công do đói, nhận thêm +(5 + 20% Công gốc) Sức Đánh và 35% tỉ lệ chí mạng gây 150% sát thương.",
                 "[THỊNH NỘ]",
                 new Color(1f, 0.3f, 0.3f),
                 "Vượt Tầng 1 Hầm Ngục HOẶC hoàn thành Lễ Vật Tấn Công tại Tượng Thần."
@@ -1172,7 +1205,7 @@ public static class BlessingDatabase
             new BlessingInfo(
                 BlessingType.GluttonousAegis,
                 "Khiên No Nê",
-                "Khi Độ No trên 70%, nhận thêm +8 Phòng Thủ và phản lại 40% sát thương nhận vào về phía kẻ địch.",
+                "Khi Độ No từ 70% trở lên, nhận thêm +(4 + 20% Thủ gốc) Phòng Thủ và phản lại 35% sát thương nhận vào về phía kẻ địch.",
                 "[PHẢN ĐÒN]",
                 new Color(0.9f, 0.8f, 0.2f),
                 "Hạ gục Boss và vượt Tầng 2 Hầm Ngục."
@@ -1194,7 +1227,7 @@ public static class BlessingDatabase
             new BlessingInfo(
                 BlessingType.BitterDecay,
                 "Hủ Bại Ăn Mòn",
-                "Mọi đòn đánh thường đều kèm độc ăn mòn: giảm vĩnh viễn 2 Phòng Thủ của mục tiêu trong trận và gây 4 sát thương độc.",
+                "Mọi đòn đánh thường đều kèm độc ăn mòn: giảm vĩnh viễn 1 Phòng Thủ của mục tiêu trong trận và gây 3-6 sát thương độc chuẩn theo tầng.",
                 "[ĂN MÒN]",
                 new Color(0.6f, 0.3f, 0.9f),
                 "Hạ gục Boss và vượt Tầng 2 Hầm Ngục."
@@ -1205,7 +1238,7 @@ public static class BlessingDatabase
             new BlessingInfo(
                 BlessingType.RawVitality,
                 "Sức Sống Tươi Nguyên",
-                "Cho phép ăn trực tiếp nông sản tươi (lúa mì, cà rốt, ngô...) trong Hầm Ngục để hồi phục +12 Máu và +20 Độ No.",
+                "Ăn trực tiếp nông sản tươi trong Hầm Ngục hồi phục +(12 + 8% Máu tối đa) Máu và +22 Độ No.",
                 "[SINH LỰC]",
                 new Color(0.4f, 0.9f, 0.3f),
                 "Hoàn thành bất kỳ Lễ Vật nông sản nào tại Tượng Thần."
