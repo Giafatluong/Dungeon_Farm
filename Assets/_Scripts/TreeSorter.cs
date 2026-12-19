@@ -188,7 +188,7 @@ public class TreeSorter : MonoBehaviour
             {
                 sr.sortingOrder = 4;
                 ResetVisual(sr);
-                list.Add(CreateObstacleData(sr, 40.5f, 10.88f, 1.6f, 14.0f));
+                list.Add(CreateObstacleData(sr, 40.5f, 10.88f, 1.05f, 14.0f));
             }
         }
 
@@ -448,67 +448,63 @@ public class TreeSorter : MonoBehaviour
         for (int i = 0; i < sceneObstacles.Length; i++)
         {
             ref ObstacleData obs = ref sceneObstacles[i];
-            if (obs.renderer == null) continue;
+            if (obs.renderer == null || (obs.spriteRenderer == null && obs.tilemap == null)) continue;
 
             int targetOrder = 4;
             float targetAlpha = 1.0f;
             bool isBehind = false;
 
-            if (obs.spriteRenderer != null)
+            if (Mathf.Abs(pX - obs.baseX) <= obs.halfWidth && feetY >= obs.baseY && pY <= obs.topY + 0.5f)
             {
-                if (Mathf.Abs(pX - obs.baseX) <= obs.halfWidth && feetY >= obs.baseY && pY <= obs.topY + 0.5f)
-                {
-                    isBehind = true;
-                    targetOrder = 14;
-                    targetAlpha = 0.45f;
-                }
-
-                // Optimization: if already settled at target alpha and target order, skip completely!
-                if (!isBehind && obs.currentOrder == 4 && obs.currentAlpha >= 0.999f)
-                {
-                    continue;
-                }
-
-                anyAnimatingOrBehind = true;
-                UpdateSpriteObstacleVisual(ref obs, targetOrder, targetAlpha, isBehind);
+                isBehind = true;
+                targetOrder = 14;
+                targetAlpha = 0.45f;
             }
-            else if (obs.tilemap != null)
+
+            // Optimization: if already settled at target alpha and target order, skip completely!
+            if (!isBehind && obs.currentOrder == 4 && obs.currentAlpha >= 0.999f)
             {
-                if (obs.currentOrder != targetOrder)
-                {
-                    obs.renderer.sortingOrder = targetOrder;
-                    obs.currentOrder = targetOrder;
-                }
+                continue;
             }
+
+            anyAnimatingOrBehind = true;
+            UpdateObstacleVisual(ref obs, targetOrder, targetAlpha);
         }
         obstaclesAnimatingOrActive = anyAnimatingOrBehind;
     }
 
-    private static void UpdateSpriteObstacleVisual(ref ObstacleData obs, int targetOrder, float targetAlpha, bool isBehind)
+    private static void UpdateObstacleVisual(ref ObstacleData obs, int targetOrder, float targetAlpha)
     {
-        SpriteRenderer sr = obs.spriteRenderer;
-        if (sr == null) return;
-
         float curA = obs.currentAlpha;
+        float nextA = curA;
         if (Mathf.Abs(curA - targetAlpha) > 0.01f)
         {
-            float newA = Mathf.MoveTowards(curA, targetAlpha, Time.deltaTime * 6f);
-            Color c = sr.color;
-            sr.color = new Color(c.r, c.g, c.b, newA);
-            obs.currentAlpha = newA;
+            nextA = Mathf.MoveTowards(curA, targetAlpha, Time.deltaTime * 6f);
         }
         else if (curA != targetAlpha)
         {
-            Color c = sr.color;
-            sr.color = new Color(c.r, c.g, c.b, targetAlpha);
-            obs.currentAlpha = targetAlpha;
+            nextA = targetAlpha;
         }
 
-        int desiredOrder = targetOrder;
-        if (obs.currentOrder != desiredOrder)
+        if (!Mathf.Approximately(nextA, curA))
         {
-            obs.renderer.sortingOrder = desiredOrder;
-            obs.currentOrder = desiredOrder;
+            if (obs.spriteRenderer != null)
+            {
+                Color c = obs.spriteRenderer.color;
+                obs.spriteRenderer.color = new Color(c.r, c.g, c.b, nextA);
+            }
+            else if (obs.tilemap != null)
+            {
+                Color c = obs.tilemap.color;
+                obs.tilemap.color = new Color(c.r, c.g, c.b, nextA);
+            }
+            obs.currentAlpha = nextA;
+        }
+
+        if (obs.currentOrder != targetOrder)
+        {
+            obs.renderer.sortingOrder = targetOrder;
+            obs.currentOrder = targetOrder;
         }
     }
 }
