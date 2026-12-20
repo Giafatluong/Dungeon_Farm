@@ -81,6 +81,7 @@ public class ItemTooltipUI : MonoBehaviour
     private int currentPlotStage = -1;
     private FarmPlot.State currentPlotState;
     private int currentPlotDaysInStage = -1;
+    private bool currentPlotIsWatered = false;
     private string currentBuffTitle;
     private string currentBuffDesc;
     private string currentBuffDuration;
@@ -407,11 +408,12 @@ public class ItemTooltipUI : MonoBehaviour
             return;
         }
 
-        // Optimization: If already displaying this plot with identical stage/growth, skip heavy rebuild
+        // Optimization: If already displaying this plot with identical stage/growth/watered state, skip heavy rebuild
         if (isVisible && isShowingCrop && currentPlot == plot &&
             currentPlotStage == plot.currentStage &&
             currentPlotState == plot.currentState &&
             currentPlotDaysInStage == plot.daysInCurrentStage &&
+            currentPlotIsWatered == plot.isWatered &&
             tooltipRoot != null && tooltipRoot.activeSelf)
         {
             return;
@@ -421,6 +423,7 @@ public class ItemTooltipUI : MonoBehaviour
         currentPlotStage = plot.currentStage;
         currentPlotState = plot.currentState;
         currentPlotDaysInStage = plot.daysInCurrentStage;
+        currentPlotIsWatered = plot.isWatered;
 
         EnsureUIReady();
 
@@ -632,7 +635,11 @@ public class ItemTooltipUI : MonoBehaviour
         {
             int maxStage = totalStages - 1;
             int daysRemaining = Mathf.Max(1, (maxStage - plot.currentStage) * Mathf.Max(1, crop.growthTime) - plot.daysInCurrentStage);
-            sb.AppendLine($"<color=#CBD5E1>Còn lại:</color>  <color=#77CCFF><b>~{daysRemaining} ngày (lần ngủ)</b></color>");
+            sb.AppendLine($"<color=#CBD5E1>Còn lại:</color>  <color=#77CCFF><b>~{daysRemaining} ngày (nếu tưới đủ)</b></color>");
+            string waterStatus = plot.isWatered
+                ? "<color=#38BDF8><b>Đã tưới (sẵn sàng lớn qua ngày)</b></color>"
+                : "<color=#FBBF24><b>Chưa tưới (cần Bình tưới)</b></color>";
+            sb.AppendLine($"<color=#CBD5E1>Tưới nước:</color>  {waterStatus}");
         }
 
         string dots = "";
@@ -718,6 +725,7 @@ public class ItemTooltipUI : MonoBehaviour
                 ItemData.ItemType.Produce => "NÔNG SẢN",
                 ItemData.ItemType.Food => "MÓN ĂN",
                 ItemData.ItemType.Seed => "HẠT GIỐNG",
+                ItemData.ItemType.Tool => "CÔNG CỤ",
                 _ => (rarity == ItemData.ItemRarity.Epic ? "BẢO VẬT" : (item.name.Contains("Monster") || item.name.Contains("Slime") || item.name.Contains("Bone") || item.name.Contains("Wing") || item.name.Contains("Spore") || item.name.Contains("Talon") ? "NGUYÊN LIỆU QUÁI" : "VẬT PHẨM"))
             };
             itemTypeBadge.text = string.IsNullOrEmpty(typeLabel) ? "" : $"• {typeLabel}";
@@ -732,6 +740,8 @@ public class ItemTooltipUI : MonoBehaviour
                 sb.AppendLine($"<color=#CBD5E1>Hồi phục Máu:</color>  <color=#FF6B6B><b>+{food.healthValue} Máu</b></color>");
             if (food.hungerValue > 0)
                 sb.AppendLine($"<color=#CBD5E1>Hồi phục Độ No:</color>  <color=#FFD043><b>+{food.hungerValue} Độ No</b></color>");
+            int estStamina = Mathf.Max(10, (food.hungerValue + food.healthValue) / 2);
+            sb.AppendLine($"<color=#CBD5E1>Hồi Thể Lực:</color>  <color=#38BDF8><b>+{estStamina} Stamina</b></color>");
 
             if (food.foodBuff != null && food.foodBuff.Length > 0)
             {
@@ -755,12 +765,30 @@ public class ItemTooltipUI : MonoBehaviour
         }
         else if (item.itemType == ItemData.ItemType.Produce)
         {
-            sb.AppendLine("<color=#CBD5E1>Hồi phục ăn thô:</color>  <color=#FF6B6B><b>+6 Máu</b></color> <color=#94A3B8>|</color> <color=#FFD043><b>+15 Độ No</b></color>");
+            sb.AppendLine("<color=#CBD5E1>Hồi phục ăn thô:</color>  <color=#FF6B6B><b>+6 Máu</b></color> <color=#94A3B8>|</color> <color=#FFD043><b>+15 Độ No</b></color> <color=#94A3B8>|</color> <color=#38BDF8><b>+7 Thể Lực</b></color>");
             sb.AppendLine("<color=#CBD5E1>Công dụng chính:</color>  <color=#F1F5F9>Nấu ăn & Dâng lễ Tượng</color>");
+        }
+        else if (item.itemType == ItemData.ItemType.Tool)
+        {
+            string toolLabel = item.toolType switch
+            {
+                ItemData.ToolType.Hoe => "Cuốc (Xới đất)",
+                ItemData.ToolType.WateringCan => "Bình Tưới (Múc & tưới nước)",
+                ItemData.ToolType.Axe => "Rìu (Chặt cây)",
+                ItemData.ToolType.Pickaxe => "Cuốc Chim (Đào quặng)",
+                ItemData.ToolType.FishingRod => "Cần Câu (Câu cá)",
+                _ => "Công cụ"
+            };
+            sb.AppendLine($"<color=#CBD5E1>Loại công cụ:</color>  <color=#FCD34D><b>{toolLabel}</b></color>");
+            sb.AppendLine($"<color=#CBD5E1>Cấp công cụ:</color>  <color=#4ADE80><b>Cấp {Mathf.Max(1, item.toolTier)}</b></color> <color=#94A3B8>|</color> <color=#38BDF8><b>-{Mathf.Max(1, item.staminaCost)} Thể Lực</b></color>");
+            if (item.toolType == ItemData.ToolType.WateringCan && PlayerStats.Instance != null)
+            {
+                sb.AppendLine($"<color=#CBD5E1>Nước hiện có:</color>  <color=#38BDF8><b>{PlayerStats.Instance.currentWater}/{PlayerStats.Instance.maxWater}</b></color>");
+            }
         }
         else if (item.itemType == ItemData.ItemType.Seed)
         {
-            sb.AppendLine("<color=#CBD5E1>Loại hạt giống:</color>  <color=#38BDF8><b>Trồng tại Nông Trại</b></color>");
+            sb.AppendLine("<color=#CBD5E1>Loại hạt giống:</color>  <color=#38BDF8><b>Trồng tại Nông Trại (cần xới & tưới)</b></color>");
             CropData crop = FindCropForSeed(item);
             if (crop != null)
             {
@@ -769,7 +797,7 @@ public class ItemTooltipUI : MonoBehaviour
                 int totalStages = (crop.growthStages != null && crop.growthStages.Length > 0) ? crop.growthStages.Length : 1;
                 int totalDays = Mathf.Max(1, (totalStages - 1) * Mathf.Max(1, crop.growthTime));
                 sb.AppendLine($"<color=#CBD5E1>Nông sản cho ra:</color>  <color=#4ADE80><b>+{harvestAmt} {prodName}</b></color>");
-                sb.AppendLine($"<color=#CBD5E1>Thời gian chín:</color>  <color=#FDE047><b>~{totalDays} ngày (ngủ/chuyến đi)</b></color>");
+                sb.AppendLine($"<color=#CBD5E1>Thời gian chín:</color>  <color=#FDE047><b>~{totalDays} ngày (nếu tưới đủ)</b></color>");
             }
             else
             {
@@ -800,12 +828,19 @@ public class ItemTooltipUI : MonoBehaviour
             }
             else
             {
-                descriptionText.text = rarity switch
+                if (item.itemType == ItemData.ItemType.Tool)
                 {
-                    ItemData.ItemRarity.Epic => "Bảo vật thần thánh thu thập từ hầm ngục. Bắt buộc phải có để dâng lễ phá vỡ phong ấn Tượng Nữ Thần.",
-                    ItemData.ItemRarity.Rare => "Món ăn/nông sản giàu dinh dưỡng, mang lại sức mạnh vượt trội cho chuyến đi hầm ngục.",
-                    _ => "Nông sản khởi đầu được thu hoạch từ vụ mùa nông trại. Dùng để sinh tồn và chế biến các món súp bổ dưỡng."
-                };
+                    descriptionText.text = "Công cụ thiết yếu dùng để canh tác và thu thập tài nguyên.";
+                }
+                else
+                {
+                    descriptionText.text = rarity switch
+                    {
+                        ItemData.ItemRarity.Epic => "Bảo vật thần thánh thu thập từ hầm ngục. Bắt buộc phải có để dâng lễ phá vỡ phong ấn Tượng Nữ Thần.",
+                        ItemData.ItemRarity.Rare => "Món ăn/nông sản giàu dinh dưỡng, mang lại sức mạnh vượt trội cho chuyến đi hầm ngục.",
+                        _ => "Nông sản khởi đầu được thu hoạch từ vụ mùa nông trại. Dùng để sinh tồn và chế biến các món súp bổ dưỡng."
+                    };
+                }
             }
         }
     }

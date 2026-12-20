@@ -55,9 +55,18 @@ public class RuntimeAssetRegistry : ScriptableObject
     public Sprite[] playerAttackSprites = Array.Empty<Sprite>();
     public Sprite[] playerWeaponSprites = Array.Empty<Sprite>();
     public Sprite playerIdleRightSprite;
+    public Sprite[] playerActionSprites = Array.Empty<Sprite>();
+    public Sprite[] playerFishingSprites = Array.Empty<Sprite>();
 
     [Header("UI, Blessing & Background Sprites")]
     public Sprite[] uiAndBackgroundSprites = Array.Empty<Sprite>();
+
+    [Header("Farming & Tool Sprites")]
+    public Sprite[] farmLandSprites = Array.Empty<Sprite>();
+    public Sprite pathMiddleSprite;
+    public Sprite[] kenmiToolSprites = Array.Empty<Sprite>();
+    public Sprite[] kenmiResourceSprites = Array.Empty<Sprite>();
+    public Sprite[] kenmiFoodSprites = Array.Empty<Sprite>();
 
     private Dictionary<string, Sprite> _spriteMap;
 

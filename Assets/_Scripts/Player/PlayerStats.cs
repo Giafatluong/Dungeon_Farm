@@ -23,6 +23,17 @@ public class PlayerStats : MonoBehaviour
     public int maxHunger = 100;
     public int currentHunger = 100;
 
+    [Header("Stamina")]
+    public int maxStamina = 100;
+    public int currentStamina = 100;
+
+    [Header("Watering Can")]
+    public int maxWater = 20;
+    public int currentWater = 0;
+
+    public event System.Action<int, int> OnStaminaChanged;
+    public event System.Action<int, int> OnWaterChanged;
+
     [Header("Buffs")]
     public List<ActiveBuff> activeBuffs = new List<ActiveBuff>();
 
@@ -64,6 +75,11 @@ public class PlayerStats : MonoBehaviour
         baseATK = ATK;
         baseDEF = DEF;
         baseSpeed = speed;
+
+        maxStamina = Mathf.Max(1, PlayerPrefs.GetInt("Player_MaxStamina", maxStamina));
+        currentStamina = Mathf.Clamp(PlayerPrefs.GetInt("Player_CurrentStamina", maxStamina), 0, maxStamina);
+        maxWater = Mathf.Max(1, PlayerPrefs.GetInt("Player_MaxWater", maxWater));
+        currentWater = Mathf.Clamp(PlayerPrefs.GetInt("Player_CurrentWater", currentWater), 0, maxWater);
 
         ResolveItemContainer();
     }
@@ -173,10 +189,12 @@ public class PlayerStats : MonoBehaviour
     public void LoadBackpack()
     {
         ResolveItemContainer();
+        StarterToolsBootstrap.EnsureStarterToolsRegistered();
         if (itemContainer != null && ItemContainerPersistence.HasSavedContainer(ItemContainerPersistence.BackpackKeyPrefix))
         {
             ItemContainerPersistence.LoadContainer(itemContainer, ItemContainerPersistence.BackpackKeyPrefix);
         }
+        StarterToolsBootstrap.EnsureStarterToolsInBackpack();
     }
     #endregion
 
@@ -204,23 +222,25 @@ public class PlayerStats : MonoBehaviour
                     return false;
                 }
 
-                if (!isTutorialActive && currentHunger >= maxHunger && currentHealth >= maxHealth)
+                if (!isTutorialActive && currentHunger >= maxHunger && currentHealth >= maxHealth && currentStamina >= maxStamina)
                 {
-                    Debug.Log("Both hunger and health are full, cannot eat more");
+                    Debug.Log("Hunger, health, and stamina are full, cannot eat more");
                     return false;
                 }
 
                 int hungerGain = hasRawVitality ? 22 : 15;
                 int healGain = hasRawVitality ? (12 + Mathf.RoundToInt(maxHealth * 0.08f)) : 6;
+                int staminaGain = Mathf.Max(5, hungerGain / 2);
 
                 AddHunger(hungerGain);
                 Heal(healGain);
+                RestoreStamina(staminaGain);
                 if (itemContainer != null)
                 {
                     itemContainer.RemoveItem(item, 1);
                     SaveBackpack(false);
                 }
-                string bonusMsg = hasRawVitality ? $"Nông Sản Tươi! +{healGain} Máu, +{hungerGain} Độ No" : $"+{healGain} Máu, +{hungerGain} Độ No";
+                string bonusMsg = hasRawVitality ? $"Nông Sản Tươi! +{healGain} Máu, +{hungerGain} Độ No, +{staminaGain} Thể Lực" : $"+{healGain} Máu, +{hungerGain} Độ No, +{staminaGain} Thể Lực";
                 DamagePopupManager.ShowText(transform.position + Vector3.up * 1.1f, bonusMsg, new Color(0.4f, 0.9f, 0.3f), 4.5f);
                 Debug.Log($"Ate produce/item {item.itemName} (+{healGain} HP, +{hungerGain} Hunger)!");
                 return true;
@@ -237,9 +257,9 @@ public class PlayerStats : MonoBehaviour
         }
 
         bool hasBuffs = (food.foodBuff != null && food.foodBuff.Length > 0);
-        if (!isTutorialActive && currentHunger >= maxHunger && currentHealth >= maxHealth && !hasBuffs)
+        if (!isTutorialActive && currentHunger >= maxHunger && currentHealth >= maxHealth && currentStamina >= maxStamina && !hasBuffs)
         {
-            Debug.Log("Both hunger and health are full, and food has no buffs");
+            Debug.Log("Hunger, health, and stamina are full, and food has no buffs");
             return false;
         }
 
@@ -267,6 +287,8 @@ public class PlayerStats : MonoBehaviour
 
         AddHunger(food.hungerValue);
         Heal(food.healthValue);
+        int foodStaminaGain = Mathf.Max(10, (food.hungerValue + food.healthValue) / 2);
+        RestoreStamina(foodStaminaGain);
         if (itemContainer != null)
         {
             itemContainer.RemoveItem(food, 1);
@@ -728,6 +750,106 @@ public class PlayerStats : MonoBehaviour
 
         CheckFullnessTierTransition(notify: true);
     }
+
+    #region Stamina
+    public int GetEffectiveStaminaCost(int baseCost)
+    {
+        if (baseCost <= 0) return 0;
+        if (DayManager.Instance != null && DayManager.Instance.IsSleepDeprived())
+        {
+            return Mathf.CeilToInt(baseCost * 1.5f);
+        }
+        return baseCost;
+    }
+
+    public bool HasStamina(int baseCost)
+    {
+        return currentStamina >= GetEffectiveStaminaCost(baseCost);
+    }
+
+    public bool ConsumeStamina(int baseCost, bool showPopupIfEmpty = true)
+    {
+        int effectiveCost = GetEffectiveStaminaCost(baseCost);
+        if (effectiveCost <= 0) return true;
+
+        if (currentStamina < effectiveCost)
+        {
+            if (showPopupIfEmpty)
+            {
+                DamagePopupManager.ShowText(
+                    transform.position + Vector3.up * 1.0f,
+                    "Hết Thể Lực! Hãy ăn đồ ăn hoặc đi ngủ.",
+                    new Color(1f, 0.55f, 0.25f),
+                    2.5f
+                );
+            }
+            return false;
+        }
+
+        currentStamina = Mathf.Max(0, currentStamina - effectiveCost);
+        SaveStamina();
+        OnStaminaChanged?.Invoke(currentStamina, maxStamina);
+        return true;
+    }
+
+    public void RestoreStamina(int amount, bool showPopup = false)
+    {
+        if (amount <= 0) return;
+        int oldStamina = currentStamina;
+        currentStamina = Mathf.Clamp(currentStamina + amount, 0, maxStamina);
+        int gained = currentStamina - oldStamina;
+        SaveStamina();
+        OnStaminaChanged?.Invoke(currentStamina, maxStamina);
+
+        if (showPopup && gained > 0)
+        {
+            DamagePopupManager.ShowText(
+                transform.position + Vector3.up * 1.2f,
+                $"+{gained} Thể Lực",
+                new Color(0.35f, 0.9f, 1f),
+                2.0f
+            );
+        }
+    }
+
+    public void RestoreFullStamina()
+    {
+        currentStamina = maxStamina;
+        SaveStamina();
+        OnStaminaChanged?.Invoke(currentStamina, maxStamina);
+    }
+
+    public void SaveStamina()
+    {
+        PlayerPrefs.SetInt("Player_MaxStamina", maxStamina);
+        PlayerPrefs.SetInt("Player_CurrentStamina", currentStamina);
+    }
+
+    public bool HasWater(int amount = 1) => currentWater >= amount;
+
+    public bool UseWater(int amount = 1)
+    {
+        if (currentWater < amount) return false;
+        currentWater = Mathf.Max(0, currentWater - amount);
+        SaveWater();
+        OnWaterChanged?.Invoke(currentWater, maxWater);
+        return true;
+    }
+
+    public void RefillWater(int newMaxWater = -1)
+    {
+        if (newMaxWater > 0) maxWater = newMaxWater;
+        currentWater = maxWater;
+        SaveWater();
+        OnWaterChanged?.Invoke(currentWater, maxWater);
+    }
+
+    public void SaveWater()
+    {
+        PlayerPrefs.SetInt("Player_MaxWater", maxWater);
+        PlayerPrefs.SetInt("Player_CurrentWater", currentWater);
+    }
+    #endregion
 
     public void Heal(int amount)
     {

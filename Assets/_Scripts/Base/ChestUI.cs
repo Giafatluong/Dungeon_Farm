@@ -560,6 +560,7 @@ public class ChestUI : MonoBehaviour
             ItemData.ItemType.Seed => "Hạt giống",
             ItemData.ItemType.Produce => "Nông sản",
             ItemData.ItemType.Food => "Thức ăn",
+            ItemData.ItemType.Tool => "Công cụ",
             _ => "Vật phẩm"
         };
     }

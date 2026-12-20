@@ -37,11 +37,15 @@ public class TutorialManager : MonoBehaviour
         BedSleep
     }
 
+    [Header("Rebuild Toggle")]
+    [Tooltip("When true, old tutorial flow is bypassed so new mechanics are never blocked.")]
+    public bool disableTutorial = true;
+
     [Header("Current Progress")]
     [SerializeField] private TutorialStep currentStep = TutorialStep.None;
     private bool? _cachedTutorialDone;
-    public TutorialStep CurrentStep => currentStep;
-    public bool IsTutorialCompleted => currentStep == TutorialStep.Completed || (_cachedTutorialDone ??= PlayerPrefs.GetInt(TutorialDoneKey, 0) == 1);
+    public TutorialStep CurrentStep => disableTutorial ? TutorialStep.Completed : currentStep;
+    public bool IsTutorialCompleted => disableTutorial || currentStep == TutorialStep.Completed || (_cachedTutorialDone ??= PlayerPrefs.GetInt(TutorialDoneKey, 0) == 1);
 
     /// <summary>
     /// True when input/interaction must be completely suspended (e.g. during cinematic cutscenes).
@@ -50,6 +54,7 @@ public class TutorialManager : MonoBehaviour
     {
         get
         {
+            if (disableTutorial) return false;
             if (IntroCutsceneController.Instance != null && IntroCutsceneController.Instance.IsPlaying) return true;
             return false;
         }
@@ -57,7 +62,7 @@ public class TutorialManager : MonoBehaviour
 
     public bool IsInteractionAllowed(TutorialInteraction interaction)
     {
-        if (IsTutorialCompleted || currentStep == TutorialStep.Completed)
+        if (disableTutorial || IsTutorialCompleted || currentStep == TutorialStep.Completed)
             return true;
 
         if (IsInputBlocked)
@@ -157,8 +162,9 @@ public class TutorialManager : MonoBehaviour
         Instance = this;
         if (Application.isPlaying) DontDestroyOnLoad(gameObject);
 
-        // If player already marked tutorial completed OR has ongoing game progression, complete tutorial immediately
-        bool isAlreadyCompleted = PlayerPrefs.GetInt(TutorialDoneKey, 0) == 1
+        // If tutorial is disabled or player already has progression, complete tutorial immediately
+        bool isAlreadyCompleted = disableTutorial
+                               || PlayerPrefs.GetInt(TutorialDoneKey, 0) == 1
                                || PlayerPrefs.GetInt("Farm_CurrentDay", 1) > 1
                                || PlayerPrefs.GetInt("Dungeon_HighestUnlockedFloor", 1) > 1;
 

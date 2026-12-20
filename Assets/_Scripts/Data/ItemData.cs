@@ -11,9 +11,25 @@ public class ItemData : ScriptableObject
         Seed,
         Produce,
         Food,
+        Tool,
         Other
     }
     public ItemType itemType;
+
+    public enum ToolType
+    {
+        None,
+        Hoe,
+        WateringCan,
+        Axe,
+        Pickaxe,
+        FishingRod
+    }
+
+    [Header("Tool Settings (if ItemType == Tool)")]
+    public ToolType toolType = ToolType.None;
+    public int toolTier = 1;
+    public int staminaCost = 4;
 
     public bool isStackable;
     public bool isRare; // Rare seed / item (only drops from Bosses)

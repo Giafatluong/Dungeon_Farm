@@ -34,6 +34,7 @@ public class FarmCursorHighlight : MonoBehaviour
     private int _lastShownTooltipStage = -1;
     private int _lastShownTooltipDaysInStage = -1;
     private FarmPlot.State _lastShownTooltipState;
+    private bool _lastShownTooltipIsWatered;
 
     private void Awake()
     {
@@ -144,21 +145,47 @@ public class FarmCursorHighlight : MonoBehaviour
         }
         else if (plot.currentState == FarmPlot.State.Empty)
         {
-            bool hasSeedSelected = InventoryButton.selectedItem != null &&
-                                  (InventoryButton.selectedItem.itemType == ItemData.ItemType.Seed ||
-                                   (!string.IsNullOrEmpty(InventoryButton.selectedItem.itemName) && InventoryButton.selectedItem.itemName.IndexOf("seed", System.StringComparison.OrdinalIgnoreCase) >= 0));
-            if (hasSeedSelected)
+            bool hasHoeSelected = InventoryButton.selectedItem != null &&
+                                  InventoryButton.selectedItem.itemType == ItemData.ItemType.Tool &&
+                                  InventoryButton.selectedItem.toolType == ItemData.ToolType.Hoe;
+            if (hasHoeSelected)
             {
-                targetColor = new Color(0.32f, 0.98f, 0.48f, 0.88f); // Emerald Planting Green
+                targetColor = new Color(0.95f, 0.78f, 0.30f, 0.88f); // Warm Tilling Amber
             }
             else
             {
                 targetColor = new Color(1f, 1f, 1f, 0.45f); // Neutral Translucent White
             }
         }
+        else if (plot.currentState == FarmPlot.State.Tilled)
+        {
+            bool hasSeedSelected = InventoryButton.selectedItem != null &&
+                                  (InventoryButton.selectedItem.itemType == ItemData.ItemType.Seed ||
+                                   (!string.IsNullOrEmpty(InventoryButton.selectedItem.itemName) && InventoryButton.selectedItem.itemName.IndexOf("seed", System.StringComparison.OrdinalIgnoreCase) >= 0));
+            bool hasWaterCan = InventoryButton.selectedItem != null &&
+                               InventoryButton.selectedItem.itemType == ItemData.ItemType.Tool &&
+                               InventoryButton.selectedItem.toolType == ItemData.ToolType.WateringCan;
+            if (hasSeedSelected)
+            {
+                targetColor = new Color(0.32f, 0.98f, 0.48f, 0.88f); // Emerald Planting Green
+            }
+            else if (hasWaterCan && !plot.isWatered)
+            {
+                targetColor = new Color(0.30f, 0.85f, 1f, 0.88f); // Watering Cyan
+            }
+            else
+            {
+                targetColor = new Color(1f, 1f, 1f, 0.45f);
+            }
+        }
         else // Planted (Growing)
         {
-            targetColor = new Color(0.55f, 0.85f, 1f, 0.78f); // Soft Sky Cyan
+            bool hasWaterCan = InventoryButton.selectedItem != null &&
+                               InventoryButton.selectedItem.itemType == ItemData.ItemType.Tool &&
+                               InventoryButton.selectedItem.toolType == ItemData.ToolType.WateringCan;
+            targetColor = (hasWaterCan && !plot.isWatered)
+                ? new Color(0.30f, 0.85f, 1f, 0.92f)
+                : new Color(0.55f, 0.85f, 1f, 0.78f);
         }
 
         currentHighlightAlpha = Mathf.MoveTowards(currentHighlightAlpha, targetColor.a, Time.deltaTime * 10f);
@@ -180,6 +207,7 @@ public class FarmCursorHighlight : MonoBehaviour
                 _lastShownTooltipStage != plot.currentStage ||
                 _lastShownTooltipDaysInStage != plot.daysInCurrentStage ||
                 _lastShownTooltipState != plot.currentState ||
+                _lastShownTooltipIsWatered != plot.isWatered ||
                 ItemTooltipUI.Instance == null ||
                 !ItemTooltipUI.Instance.IsShowingCrop)
             {
@@ -187,6 +215,7 @@ public class FarmCursorHighlight : MonoBehaviour
                 _lastShownTooltipStage = plot.currentStage;
                 _lastShownTooltipDaysInStage = plot.daysInCurrentStage;
                 _lastShownTooltipState = plot.currentState;
+                _lastShownTooltipIsWatered = plot.isWatered;
                 ItemTooltipUI.EnsureInstance()?.ShowCrop(plot);
             }
         }

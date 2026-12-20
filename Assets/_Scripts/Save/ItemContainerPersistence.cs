@@ -11,11 +11,23 @@ public static class ItemContainerPersistence
     public const string BackpackKeyPrefix = "PlayerBackpack";
 
     private static Dictionary<string, ItemData> _cachedItemMap;
+    private static readonly Dictionary<string, ItemData> _runtimeItems = new Dictionary<string, ItemData>(System.StringComparer.OrdinalIgnoreCase);
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetStatics()
     {
         _cachedItemMap = null;
+        _runtimeItems.Clear();
+    }
+
+    public static void RegisterRuntimeItem(ItemData item)
+    {
+        if (item == null || string.IsNullOrEmpty(item.name)) return;
+        _runtimeItems[item.name] = item;
+        if (_cachedItemMap != null)
+        {
+            _cachedItemMap[item.name] = item;
+        }
     }
 
     // Pre-allocated static cache for slot key strings to avoid GC string allocations on Save/Load
@@ -198,6 +210,15 @@ public static class ItemContainerPersistence
             if (!_cachedItemMap.ContainsKey(item.itemName))
             {
                 _cachedItemMap[item.itemName] = item;
+            }
+        }
+
+        // Pass 3: Register runtime-created items (e.g. starter tools without .asset files)
+        foreach (var kvp in _runtimeItems)
+        {
+            if (kvp.Value != null && !_cachedItemMap.ContainsKey(kvp.Key))
+            {
+                _cachedItemMap[kvp.Key] = kvp.Value;
             }
         }
 

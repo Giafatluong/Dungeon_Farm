@@ -61,6 +61,13 @@ public class RuntimeAssetRegistryBuilder : IPreprocessBuildWithReport
 
         registry.playerAttackSprites = LoadSpritesWithPrefix("Assets/Kenmi/Cute Fantasy RPG - 16x16 top down pixel art asset pack/Sprites/Player/Player_Attack_NoWeapon.png", "");
         registry.playerWeaponSprites = LoadSpritesWithPrefix("Assets/Kenmi/Cute Fantasy RPG - 16x16 top down pixel art asset pack/Sprites/Player/Player_Attack_OnlyWeapon.png", "");
+        registry.playerActionSprites = LoadSpritesWithPrefix("Assets/Kenmi/Cute Fantasy RPG - 16x16 top down pixel art asset pack/Sprites/Player/Player_Actions.png", "Player_Actions_");
+        registry.playerFishingSprites = LoadSpritesWithPrefix("Assets/Kenmi/Cute Fantasy RPG - 16x16 top down pixel art asset pack/Sprites/Player/Player_Fishing.png", "Player_Fishing_");
+        registry.farmLandSprites = LoadSpritesWithPrefix("Assets/Kenmi/Cute Fantasy RPG - 16x16 top down pixel art asset pack/Sprites/Tiles/FarmLand/FarmLand_Tile.png", "FarmLand_Tile_");
+        registry.pathMiddleSprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Kenmi/Cute Fantasy RPG - 16x16 top down pixel art asset pack/Sprites/Tiles/Grass/Path_Middle.png");
+        registry.kenmiToolSprites = LoadSpritesWithPrefix("Assets/Kenmi/Cute Fantasy RPG - 16x16 top down pixel art asset pack/Sprites/Icons/Outline/Tool_Icons_Outline.png", "Tool_Icons_Outline_");
+        registry.kenmiResourceSprites = LoadSpritesWithPrefix("Assets/Kenmi/Cute Fantasy RPG - 16x16 top down pixel art asset pack/Sprites/Icons/Outline/Resources_Icons_Outline.png", "Resources_Icons_Outline_");
+        registry.kenmiFoodSprites = LoadSpritesWithPrefix("Assets/Kenmi/Cute Fantasy RPG - 16x16 top down pixel art asset pack/Sprites/Icons/Outline/Food_Icons_Outline.png", "Food_Icons_Outline_");
 
         Sprite[] playerIdleSprites = LoadSpritesWithPrefix("Assets/Kenmi/Cute Fantasy RPG - 16x16 top down pixel art asset pack/Sprites/Player/Player.png", "Player_6");
         registry.playerIdleRightSprite = playerIdleSprites.Length > 0 ? playerIdleSprites[0] : null;

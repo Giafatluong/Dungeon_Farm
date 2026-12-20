@@ -62,6 +62,7 @@ public class PlayerInteraction : MonoBehaviour
     /// </summary>
     public bool CanInteractNow()
     {
+        if (FishingMiniUI.IsActive) return false;
         if (LoadingScreenUI.Instance != null && LoadingScreenUI.Instance.IsActuallyVisible()) return false;
         if (IsAnyUIOpen()) return false;
         if (inventoryController != null && (!inventoryController.isInteractable || inventoryController.IsInventoryOpen)) return false;
@@ -74,6 +75,7 @@ public class PlayerInteraction : MonoBehaviour
 
     private void Update()
     {
+        if (FishingMiniUI.IsActive) return;
         if (LoadingScreenUI.Instance != null && LoadingScreenUI.Instance.IsActuallyVisible()) return;
         if (IsAnyUIOpen()) return;
         if (inventoryController != null && (!inventoryController.isInteractable || inventoryController.IsInventoryOpen)) return;
@@ -87,6 +89,51 @@ public class PlayerInteraction : MonoBehaviour
         {
             if (Input.GetMouseButtonDown(0))
             {
+                if (mainCam == null) mainCam = Camera.main;
+                Vector3 mouseWorldPos = mainCam != null ? mainCam.ScreenToWorldPoint(Input.mousePosition) : Vector3.zero;
+                mouseWorldPos.z = 0f;
+
+                ResourceNode resourceNode = GetHoveredResourceNode(mouseWorldPos);
+                if (resourceNode != null && resourceNode.IsPlayerInRange(transform.position))
+                {
+                    resourceNode.TryHit();
+                    return;
+                }
+
+                ItemData sel = InventoryButton.selectedItem;
+                bool holdingFishingRod = sel != null && sel.itemType == ItemData.ItemType.Tool && sel.toolType == ItemData.ToolType.FishingRod;
+                if (holdingFishingRod)
+                {
+                    FishingSpot fishingSpot = GetHoveredFishingSpot(mouseWorldPos);
+                    if (fishingSpot != null)
+                    {
+                        if (fishingSpot.IsPlayerInRange(transform.position, mouseWorldPos))
+                        {
+                            fishingSpot.TryStartFishing(mouseWorldPos);
+                        }
+                        else
+                        {
+                            DamagePopupManager.ShowText(mouseWorldPos + Vector3.up * 0.6f, "Hãy lại gần bờ nước hơn để câu!", Color.yellow, 2.0f);
+                        }
+                        return;
+                    }
+                }
+
+                bool holdingWaterCan = sel != null && sel.itemType == ItemData.ItemType.Tool && sel.toolType == ItemData.ToolType.WateringCan;
+                WaterSource waterSource = GetHoveredWaterSource(mouseWorldPos);
+                if (waterSource != null && (holdingWaterCan || waterSource.gameObject.name.Contains("Well")))
+                {
+                    if (waterSource.IsPlayerInRange(transform.position, mouseWorldPos))
+                    {
+                        waterSource.TryRefillWater(mouseWorldPos);
+                    }
+                    else
+                    {
+                        DamagePopupManager.ShowText(mouseWorldPos + Vector3.up * 0.6f, "Hãy lại gần nguồn nước hơn!", Color.yellow, 2.0f);
+                    }
+                    return;
+                }
+
                 FarmPlot plot = GetHoveredFarmPlot(out bool isNear);
                 if (plot != null && isNear)
                 {
@@ -103,8 +150,11 @@ public class PlayerInteraction : MonoBehaviour
                     FarmPlot plot = GetHoveredFarmPlot(out bool isNear);
                     if (plot != null && isNear && plot != _lastSweptPlot)
                     {
-                        // Only sweep actionable plots (Ready to harvest or Empty to plant)
-                        if (plot.currentState == FarmPlot.State.Ready || plot.currentState == FarmPlot.State.Empty)
+                        // Sweep actionable plots (Ready, Empty, Tilled, or Planted needing water)
+                        if (plot.currentState == FarmPlot.State.Ready ||
+                            plot.currentState == FarmPlot.State.Empty ||
+                            plot.currentState == FarmPlot.State.Tilled ||
+                            (plot.currentState == FarmPlot.State.Planted && !plot.isWatered))
                         {
                             _lastSweptPlot = plot;
                             _sweepCooldownTimer = 0.08f;
@@ -142,6 +192,36 @@ public class PlayerInteraction : MonoBehaviour
             // Prioritize dungeon entrance when in range
             if (DungeonEntrance.Instance != null && DungeonEntrance.Instance.playerInRange)
                 return;
+
+            // Fishing or refilling water with E when standing near water
+            ItemData selE = InventoryButton.selectedItem;
+            if (selE != null && selE.itemType == ItemData.ItemType.Tool)
+            {
+                if (selE.toolType == ItemData.ToolType.FishingRod)
+                {
+                    FishingSpot[] spots = FindObjectsByType<FishingSpot>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
+                    for (int i = 0; i < spots.Length; i++)
+                    {
+                        if (spots[i] != null && TryGetNearbyWaterPoint(spots[i].gameObject, spots[i].interactRange, out Vector3 nearPos))
+                        {
+                            spots[i].TryStartFishing(nearPos);
+                            return;
+                        }
+                    }
+                }
+                else if (selE.toolType == ItemData.ToolType.WateringCan)
+                {
+                    WaterSource[] sources = FindObjectsByType<WaterSource>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
+                    for (int i = 0; i < sources.Length; i++)
+                    {
+                        if (sources[i] != null && TryGetNearbyWaterPoint(sources[i].gameObject, sources[i].interactRange, out Vector3 nearPos))
+                        {
+                            sources[i].TryRefillWater(nearPos);
+                            return;
+                        }
+                    }
+                }
+            }
 
             // Harvest ready crop if standing in range
             if (currentFarmPlots != null && currentFarmPlots.Count > 0)
@@ -242,8 +322,21 @@ public class PlayerInteraction : MonoBehaviour
     {
         if (farmPlot == null) return false;
 
+        ItemData selectedItem = InventoryButton.selectedItem;
+        bool holdingWaterCan = selectedItem != null &&
+                               selectedItem.itemType == ItemData.ItemType.Tool &&
+                               selectedItem.toolType == ItemData.ToolType.WateringCan;
+
         if (farmPlot.currentState == FarmPlot.State.Empty)
         {
+            return farmPlot.Till();
+        }
+        else if (farmPlot.currentState == FarmPlot.State.Tilled)
+        {
+            if (holdingWaterCan)
+            {
+                return farmPlot.Water();
+            }
             if (TutorialManager.Instance != null && !TutorialManager.Instance.IsInteractionAllowed(TutorialManager.TutorialInteraction.PlantSeed))
             {
                 DamagePopupManager.ShowText(farmPlot.transform.position + Vector3.up * 0.8f, "Chưa đến lúc gieo hạt!", Color.yellow, 1.5f);
@@ -263,11 +356,116 @@ public class PlayerInteraction : MonoBehaviour
         }
         else if (farmPlot.currentState == FarmPlot.State.Planted && farmPlot.currentCrop != null)
         {
-            // Không hiển thị popup chữ bay nữa; thông tin cây trồng được hiển thị trực tiếp qua bảng tooltip khi rê chuột vào
+            if (holdingWaterCan)
+            {
+                return farmPlot.Water();
+            }
             return true;
         }
 
         return false;
+    }
+
+    private T GetHoveredComponent<T>(Vector3 mouseWorldPos) where T : Component
+    {
+        int hitCount = Physics2D.OverlapPoint(mouseWorldPos, ContactFilter2D.noFilter, overlapBuffer);
+        for (int i = 0; i < hitCount; i++)
+        {
+            if (overlapBuffer[i] != null && overlapBuffer[i].TryGetComponent(out T comp))
+            {
+                return comp;
+            }
+        }
+        return null;
+    }
+
+    private ResourceNode GetHoveredResourceNode(Vector3 mouseWorldPos)
+    {
+        ResourceNode direct = GetHoveredComponent<ResourceNode>(mouseWorldPos);
+        if (direct != null) return direct;
+
+        ResourceNode[] allNodes = FindObjectsByType<ResourceNode>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
+        for (int i = 0; i < allNodes.Length; i++)
+        {
+            var node = allNodes[i];
+            if (node == null || node.isDepleted || node.spriteRenderer == null) continue;
+            if (node.spriteRenderer.bounds.Contains(mouseWorldPos))
+            {
+                return node;
+            }
+        }
+        return null;
+    }
+
+    private FishingSpot GetHoveredFishingSpot(Vector3 mouseWorldPos)
+    {
+        FishingSpot[] allSpots = FindObjectsByType<FishingSpot>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
+        for (int i = 0; i < allSpots.Length; i++)
+        {
+            if (allSpots[i] != null && allSpots[i].ContainsWorldPoint(mouseWorldPos))
+            {
+                return allSpots[i];
+            }
+        }
+        return GetHoveredComponent<FishingSpot>(mouseWorldPos);
+    }
+
+    private bool TryGetNearbyWaterPoint(GameObject waterObj, float range, out Vector3 nearPoint)
+    {
+        nearPoint = transform.position;
+        if (waterObj == null) return false;
+
+        Collider2D col = waterObj.GetComponent<Collider2D>();
+        if (col != null)
+        {
+            Vector2 closest = col.ClosestPoint(transform.position);
+            if (Vector2.Distance(transform.position, closest) <= range)
+            {
+                nearPoint = closest;
+                return true;
+            }
+        }
+
+        var tm = waterObj.GetComponent<UnityEngine.Tilemaps.Tilemap>();
+        if (tm != null)
+        {
+            Vector3Int centerCell = tm.WorldToCell(transform.position);
+            int cellRadius = Mathf.CeilToInt(range);
+            float bestSqr = range * range;
+            bool found = false;
+            for (int dx = -cellRadius; dx <= cellRadius; dx++)
+            {
+                for (int dy = -cellRadius; dy <= cellRadius; dy++)
+                {
+                    Vector3Int c = new Vector3Int(centerCell.x + dx, centerCell.y + dy, centerCell.z);
+                    if (!tm.HasTile(c)) continue;
+                    Vector3 worldCenter = tm.GetCellCenterWorld(c);
+                    float sqr = ((Vector2)transform.position - (Vector2)worldCenter).sqrMagnitude;
+                    if (sqr <= bestSqr)
+                    {
+                        bestSqr = sqr;
+                        nearPoint = worldCenter;
+                        found = true;
+                    }
+                }
+            }
+            if (found) return true;
+        }
+
+        return false;
+    }
+
+    private WaterSource GetHoveredWaterSource(Vector3 mouseWorldPos)
+    {
+        WaterSource[] allSources = FindObjectsByType<WaterSource>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
+        for (int i = 0; i < allSources.Length; i++)
+        {
+            if (allSources[i] != null && allSources[i].ContainsWorldPoint(mouseWorldPos))
+            {
+                return allSources[i];
+            }
+        }
+        return GetHoveredComponent<WaterSource>(mouseWorldPos);
     }
 
         private void InteractBed()

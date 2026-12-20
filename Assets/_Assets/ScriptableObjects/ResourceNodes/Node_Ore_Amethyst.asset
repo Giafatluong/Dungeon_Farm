@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3fe65a995f6ff524b9bbf299492aebdb, type: 3}
+  m_Name: Node_Ore_Amethyst
+  m_EditorClassIdentifier: Assembly-CSharp::ResourceNodeData
+  resourceName: "M\u1ECF T\u1EED Tinh"
+  category: 1
+  requiredTool: 4
+  requiredToolTier: 4
+  maxHealth: 7
+  staminaCostPerHit: 10
+  respawnDays: 4
+  drops:
+  - item: {fileID: 11400000, guid: 2a3b3a34639442941bf30ed3eca74a29, type: 2}
+    minAmount: 1
+    maxAmount: 2
+    dropChance: 1

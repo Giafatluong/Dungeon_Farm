@@ -148,7 +148,7 @@ public class PlayerMovement : MonoBehaviour
     {
         bool isTutorialBlocked = TutorialManager.Instance != null && TutorialManager.Instance.IsInputBlocked;
 
-        if (IsInCombat() || IsAnyUIOpen() || isTutorialBlocked)
+        if (IsInCombat() || IsAnyUIOpen() || isTutorialBlocked || FishingMiniUI.IsActive)
         {
             movement = Vector2.zero;
             isSprinting = false;
@@ -184,7 +184,7 @@ public class PlayerMovement : MonoBehaviour
             }
         }
 
-        if (spriteRenderer != null)
+        if (spriteRenderer != null && !PlayerActionAnimator.IsPlayingAction)
         {
             if (movement.x > 0)
             {
@@ -205,7 +205,12 @@ public class PlayerMovement : MonoBehaviour
             bonus += ProgressionManager.Instance.permanentSpeed * 0.4f;
         }
         float baseAndBonus = speed + bonus;
-        return isSprinting ? baseAndBonus * sprintMultiplier : baseAndBonus;
+        float finalSpeed = isSprinting ? baseAndBonus * sprintMultiplier : baseAndBonus;
+        if (DayManager.Instance != null && DayManager.Instance.IsSleepDeprived())
+        {
+            finalSpeed *= 0.85f;
+        }
+        return finalSpeed;
     }
 
     private void FixedUpdate()

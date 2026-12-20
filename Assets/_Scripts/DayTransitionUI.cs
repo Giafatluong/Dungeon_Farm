@@ -371,17 +371,18 @@ public class DayTransitionUI : MonoBehaviour
         {
             if (plantedDetails.Count > 0 && plantedDetails.Count <= 3)
             {
-                farmSb.AppendLine($"* <color=#FCD34D><b>{plantedCount} ô đang lớn</b></color>: {string.Join(", ", plantedDetails)}.");
+                farmSb.AppendLine($"* <color=#FCD34D><b>{plantedCount} ô đang trồng</b></color>: {string.Join(", ", plantedDetails)}.");
             }
             else
             {
-                farmSb.AppendLine($"* <color=#FCD34D><b>{plantedCount} ô đang lớn</b></color> đang phát triển thuận lợi qua các giai đoạn.");
+                farmSb.AppendLine($"* <color=#FCD34D><b>{plantedCount} ô đang trồng</b></color> cần tưới nước mỗi ngày để tiếp tục lớn.");
             }
+            farmSb.AppendLine("* <color=#7DD3FC>Lưu ý: Hãy tưới nước đều mỗi ngày để cây tiếp tục phát triển.</color>");
         }
 
         if (emptyCount > 0)
         {
-            farmSb.AppendLine($"* <color=#FDE68A><b>{emptyCount} ô đất trống</b></color> đã cày xới. Hãy gieo thêm hạt giống mới để mở rộng vụ mùa.");
+            farmSb.AppendLine($"* <color=#FDE68A><b>{emptyCount} ô đất trống</b></color> có thể xới đất và gieo thêm hạt giống mới.");
         }
 
         if (plots.Length == 0)

@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9d1715c0574daa742a21d66538d09e89, type: 3}
+  m_Name: Ingot_Gold
+  m_EditorClassIdentifier: Assembly-CSharp::ItemData
+  itemName: "Th\u1ECFi V\xE0ng"
+  itemIcon: {fileID: 1049332450, guid: 572bb35294ab715449c4c06f31b1fa55, type: 3}
+  dropPrefab: {fileID: 0}
+  itemType: 4
+  toolType: 0
+  toolTier: 1
+  staminaCost: 4
+  isStackable: 1
+  isRare: 0
+  description: "V\xE0ng tinh luy\u1EC7n d\xF9ng ch\u1EBF t\u1EA1o trang b\u1ECB cao
+    c\u1EA5p v\xE0 trao \u0111\u1ED5i th\u01B0\u01A1ng nh\xE2n."
+  rarity: 1

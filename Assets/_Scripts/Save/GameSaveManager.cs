@@ -184,10 +184,10 @@ public class GameSaveManager : MonoBehaviour
             // 1. Mark that a save file exists
             PlayerPrefs.SetInt(SaveExistsKey, 1);
 
-            // 2. Save Day counter
+            // 2. Save Day counter & Time state
             if (DayManager.Instance != null)
             {
-                PlayerPrefs.SetInt("Farm_CurrentDay", DayManager.Instance.currentDay);
+                DayManager.Instance.SaveTimeState(flush: false);
             }
 
             // 3. Save Farm Plots, Kitchen State & Player Position (only active in Base scene)
@@ -428,7 +428,7 @@ public class GameSaveManager : MonoBehaviour
         // 4. Reset DayManager to Day 1
         if (DayManager.Instance != null)
         {
-            DayManager.Instance.currentDay = 1;
+            DayManager.Instance.ResetForNewGame();
         }
 
         // 5. Reset all Statue Offerings
@@ -465,6 +465,7 @@ public class GameSaveManager : MonoBehaviour
                     }
                 }
             }
+            ResourceNode.ClearAllSavedNodes();
         }
         catch (System.Exception ex)
         {
@@ -488,9 +489,13 @@ public class GameSaveManager : MonoBehaviour
             PlayerStats.Instance.RefreshStatsFromProgression();
             PlayerStats.Instance.currentHealth = PlayerStats.Instance.maxHealth;
             PlayerStats.Instance.currentHunger = PlayerStats.Instance.maxHunger;
+            PlayerStats.Instance.RestoreFullStamina();
+            PlayerStats.Instance.currentWater = 0;
+            PlayerStats.Instance.SaveWater();
             PlayerStats.Instance.currentAP = PlayerStats.Instance.maxAP;
             PlayerStats.Instance.currentShield = 0;
             PlayerStats.Instance.defendCount = 0;
+            StarterToolsBootstrap.EnsureStarterToolsInBackpack();
         }
 
         PlayerPrefs.Save();

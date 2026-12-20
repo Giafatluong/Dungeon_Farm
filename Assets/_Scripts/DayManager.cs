@@ -46,8 +46,32 @@ public class DayManager : MonoBehaviour
         }
     }
 
+    public enum TimeOfDayPhase
+    {
+        Morning,    // 06:00 - 11:59
+        Afternoon,  // 12:00 - 17:59
+        Evening,    // 18:00 - 20:59
+        Night       // 21:00 - 05:59
+    }
+
+    private const string PrefCurrentTimeMinutes = "Farm_CurrentTimeMinutes";
+    private const string PrefIsSleepDeprived = "Farm_IsSleepDeprived";
+    public const float MinutesPerDay = 1440f;
+
     [Header("Day Settings")]
     public int currentDay = 1;
+
+    [Header("Real-Time Clock Settings")]
+    [Tooltip("Real-world seconds for a full 24-hour in-game day (1440 = 1 real second per game minute).")]
+    public float realSecondsPerGameDay = 1440f;
+    [Range(0, 23)]
+    public int startOfDayHour = 6;
+    public bool pauseTimeInCombat = true;
+    public bool isTimePaused = false;
+
+    [SerializeField] private float currentTimeInMinutes = 360f;
+    [SerializeField] private bool isSleepDeprived = false;
+    private TimeOfDayPhase currentPhase = TimeOfDayPhase.Morning;
 
     [Header("References")]
     public PlayerStats playerStats;
@@ -55,6 +79,9 @@ public class DayManager : MonoBehaviour
     public event System.Action OnNewDay;
     public event System.Action<int> OnDayChanged;
     public event System.Action OnDaySleep;
+    public event System.Action<float> OnTimeUpdated;
+    public event System.Action<TimeOfDayPhase> OnPhaseChanged;
+    public event System.Action<bool> OnSleepDeprivedChanged;
 
     private void Awake()
     {
@@ -68,11 +95,93 @@ public class DayManager : MonoBehaviour
         DontDestroyOnLoad(gameObject);
 
         currentDay = PlayerPrefs.GetInt("Farm_CurrentDay", currentDay);
+        currentTimeInMinutes = PlayerPrefs.GetFloat(PrefCurrentTimeMinutes, startOfDayHour * 60f);
+        if (currentTimeInMinutes < 0f || currentTimeInMinutes >= MinutesPerDay)
+        {
+            currentTimeInMinutes = startOfDayHour * 60f;
+        }
+        isSleepDeprived = PlayerPrefs.GetInt(PrefIsSleepDeprived, 0) == 1;
+        currentPhase = CalculatePhase(currentTimeInMinutes);
     }
 
     private void Start()
     {
         DayTransitionUI.EnsureInstance();
+        OnTimeUpdated?.Invoke(currentTimeInMinutes);
+        OnPhaseChanged?.Invoke(currentPhase);
+        OnSleepDeprivedChanged?.Invoke(isSleepDeprived);
+    }
+
+    private void Update()
+    {
+        if (ShouldPauseTime()) return;
+
+        float safeDaySeconds = Mathf.Max(10f, realSecondsPerGameDay);
+        float gameMinutesPerRealSecond = MinutesPerDay / safeDaySeconds;
+        currentTimeInMinutes += Time.deltaTime * gameMinutesPerRealSecond;
+
+        if (currentTimeInMinutes >= MinutesPerDay)
+        {
+            currentTimeInMinutes -= MinutesPerDay;
+            SetSleepDeprived(true);
+            AdvanceDay(1, fromSleep: false);
+        }
+
+        TimeOfDayPhase newPhase = CalculatePhase(currentTimeInMinutes);
+        if (newPhase != currentPhase)
+        {
+            currentPhase = newPhase;
+            OnPhaseChanged?.Invoke(currentPhase);
+        }
+
+        OnTimeUpdated?.Invoke(currentTimeInMinutes);
+    }
+
+    private bool ShouldPauseTime()
+    {
+        if (isTimePaused) return true;
+        if (LoadingScreenUI.Instance != null && LoadingScreenUI.Instance.IsActuallyVisible()) return true;
+        if (MainMenuUI.Instance != null && MainMenuUI.Instance.IsOpen) return true;
+        if (DayTransitionUI.Instance != null && DayTransitionUI.Instance.IsOpen) return true;
+        if (pauseTimeInCombat && CombatManager.Instance != null && CombatManager.Instance.isCombatActive) return true;
+        return false;
+    }
+
+    private static TimeOfDayPhase CalculatePhase(float timeMinutes)
+    {
+        int hour = Mathf.FloorToInt(timeMinutes / 60f) % 24;
+        if (hour >= 6 && hour < 12) return TimeOfDayPhase.Morning;
+        if (hour >= 12 && hour < 18) return TimeOfDayPhase.Afternoon;
+        if (hour >= 18 && hour < 21) return TimeOfDayPhase.Evening;
+        return TimeOfDayPhase.Night;
+    }
+
+    public void SetSleepDeprived(bool value)
+    {
+        if (isSleepDeprived == value) return;
+        isSleepDeprived = value;
+        PlayerPrefs.SetInt(PrefIsSleepDeprived, isSleepDeprived ? 1 : 0);
+        OnSleepDeprivedChanged?.Invoke(isSleepDeprived);
+    }
+
+    public void ResetForNewGame()
+    {
+        currentDay = 1;
+        currentTimeInMinutes = startOfDayHour * 60f;
+        isSleepDeprived = false;
+        currentPhase = CalculatePhase(currentTimeInMinutes);
+        SaveTimeState(flush: false);
+        OnTimeUpdated?.Invoke(currentTimeInMinutes);
+        OnPhaseChanged?.Invoke(currentPhase);
+        OnSleepDeprivedChanged?.Invoke(false);
+    }
+
+    public void SaveTimeState(bool flush = false)
+    {
+        PlayerPrefs.SetInt("Farm_CurrentDay", currentDay);
+        PlayerPrefs.SetFloat(PrefCurrentTimeMinutes, currentTimeInMinutes);
+        PlayerPrefs.SetInt(PrefIsSleepDeprived, isSleepDeprived ? 1 : 0);
+        if (flush) PlayerPrefs.Save();
     }
 
     /// <summary>
@@ -109,19 +218,38 @@ public class DayManager : MonoBehaviour
 
         if (transitionUI != null)
         {
-            transitionUI.PlayTransition(currentDay, () => AdvanceDay());
+            transitionUI.PlayTransition(currentDay, () => AdvanceDay(1, fromSleep: true));
         }
         else
         {
-            AdvanceDay();
+            AdvanceDay(1, fromSleep: true);
         }
     }
 
     public void AdvanceDay(int days = 1)
     {
+        AdvanceDay(days, fromSleep: true);
+    }
+
+    public void AdvanceDay(int days, bool fromSleep)
+    {
         if (days < 1) days = 1;
         currentDay += days;
-        PlayerPrefs.SetInt("Farm_CurrentDay", currentDay);
+
+        if (fromSleep)
+        {
+            currentTimeInMinutes = startOfDayHour * 60f;
+            SetSleepDeprived(false);
+            TimeOfDayPhase wakePhase = CalculatePhase(currentTimeInMinutes);
+            if (wakePhase != currentPhase)
+            {
+                currentPhase = wakePhase;
+                OnPhaseChanged?.Invoke(currentPhase);
+            }
+            OnTimeUpdated?.Invoke(currentTimeInMinutes);
+        }
+
+        SaveTimeState(flush: false);
         AudioManager.Instance?.PlayNewDayJingle();
 
         // 1. Reset temporary run blessings and food buffs when day advances
@@ -132,16 +260,20 @@ public class DayManager : MonoBehaviour
         if (PlayerStats.Instance != null)
         {
             PlayerStats.Instance.ClearTemporaryBuffs();
-            if (PlayerStats.Instance.currentHealth <= 0)
+            if (fromSleep)
             {
-                PlayerStats.Instance.currentHealth = PlayerStats.Instance.maxHealth;
-                PlayerStats.Instance.healthBar?.SetHealthBar(PlayerStats.Instance.currentHealth, PlayerStats.Instance.maxHealth);
+                if (PlayerStats.Instance.currentHealth <= 0)
+                {
+                    PlayerStats.Instance.currentHealth = PlayerStats.Instance.maxHealth;
+                    PlayerStats.Instance.healthBar?.SetHealthBar(PlayerStats.Instance.currentHealth, PlayerStats.Instance.maxHealth);
+                }
+                else
+                {
+                    PlayerStats.Instance.Heal(PlayerStats.Instance.maxHealth);
+                }
+                PlayerStats.Instance.currentAP = PlayerStats.Instance.maxAP;
+                PlayerStats.Instance.RestoreFullStamina();
             }
-            else
-            {
-                PlayerStats.Instance.Heal(PlayerStats.Instance.maxHealth);
-            }
-            PlayerStats.Instance.currentAP = PlayerStats.Instance.maxAP;
         }
 
         // 2. Direct notification to all active FarmPlots in the current scene to advance them by full day count
@@ -188,4 +320,12 @@ public class DayManager : MonoBehaviour
     }
 
     public int GetCurrentDay() => currentDay;
+    public float GetCurrentTimeInMinutes() => currentTimeInMinutes;
+    public int GetHour() => Mathf.FloorToInt(currentTimeInMinutes / 60f) % 24;
+    public int GetMinute() => Mathf.FloorToInt(currentTimeInMinutes) % 60;
+    public string GetFormattedTime() => $"{GetHour():00}:{GetMinute():00}";
+    public TimeOfDayPhase GetCurrentPhase() => currentPhase;
+    public bool IsNight() => currentPhase == TimeOfDayPhase.Night;
+    public bool IsSleepDeprived() => isSleepDeprived;
+    public float GetDayProgress01() => Mathf.Clamp01(currentTimeInMinutes / MinutesPerDay);
 }
