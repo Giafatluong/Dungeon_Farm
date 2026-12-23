@@ -302,56 +302,11 @@ public class InteractionPromptUI : MonoBehaviour
             return null;
 
         Vector2 playerPos = playerInteraction != null ? (Vector2)playerInteraction.transform.position : (Vector2)playerRoot.position;
-        float bestSqr = float.MaxValue;
-        string best = null;
+        var candidate = WorldInteractionRouter.FindBestCandidate(playerPos, playerInteraction);
+        if (candidate.kind == WorldInteractionRouter.TargetKind.None)
+            return null;
 
-        HomeChest chest = HomeChest.Instance;
-        if (chest != null && chest.playerInRange && !chest.isOpen)
-            Consider(chest.transform, chestLabel, playerPos, ref bestSqr, ref best);
-
-        KitchenStation kitchen = KitchenStation.Instance;
-        if (kitchen != null && kitchen.playerInRange && !kitchen.isOpen)
-        {
-            string kLabel;
-            if (kitchen.hasCompletedFood && kitchen.completedRecipe != null)
-            {
-                if (_cachedCompletedRecipe != kitchen.completedRecipe)
-                {
-                    _cachedCompletedRecipe = kitchen.completedRecipe;
-                    _cachedFoodClaimLabel = $"Nhận: {kitchen.completedRecipe.DisplayName}";
-                }
-                kLabel = _cachedFoodClaimLabel;
-            }
-            else if (kitchen.hasCompletedFood)
-            {
-                kLabel = "Nhận món ăn";
-            }
-            else
-            {
-                kLabel = kitchen.isCooking ? "Đang nấu..." : kitchenLabel;
-            }
-            Consider(kitchen.transform, kLabel, playerPos, ref bestSqr, ref best);
-        }
-
-        Statue statue = Statue.Instance;
-        if (statue != null && statue.playerInRange)
-            Consider(statue.transform, statueLabel, playerPos, ref bestSqr, ref best, statue.GetStatueCenter());
-
-        DungeonEntrance entrance = DungeonEntrance.Instance;
-        if (entrance != null && entrance.playerInRange)
-            Consider(entrance.transform, dungeonLabel, playerPos, ref bestSqr, ref best);
-
-        if (best != null) return best;
-
-        // Bed only triggers when nothing else is in range (see PlayerInteraction.Update)
-        if (playerInteraction != null && playerInteraction.currentBeds.Count > 0)
-        {
-            BedInteraction bed = playerInteraction.GetNearestBed();
-            if (bed != null && bed.IsPlayerInRange(playerPos))
-                return bedLabel;
-        }
-
-        return null;
+        return candidate.promptLabel;
     }
 
     private static void Consider(Transform target, string label, Vector2 playerPos, ref float bestSqr, ref string best, Vector3? overridePos = null)

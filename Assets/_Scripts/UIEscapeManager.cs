@@ -49,6 +49,8 @@ public static class UIEscapeManager
         if (HomeChest.Instance != null && HomeChest.Instance.isOpen) return true;
         if (KitchenUI.Instance != null && KitchenUI.Instance.IsOpen) return true;
         if (KitchenStation.Instance != null && KitchenStation.Instance.isOpen) return true;
+        if (CraftingUI.Instance != null && CraftingUI.Instance.IsOpen) return true;
+        if (ExplorationStatusHUD.IsControlsGuideOpen) return true;
         if (StatueUI.Instance != null && StatueUI.Instance.IsOpen) return true;
         if (DungeonEntranceUI.Instance != null && DungeonEntranceUI.Instance.IsOpen) return true;
         if (includeInventory && InventoryController.Instance != null && InventoryController.Instance.IsInventoryOpen) return true;
@@ -60,6 +62,7 @@ public static class UIEscapeManager
         if (LootUI.Instance != null && LootUI.Instance.IsOpen) return true;
         if (FloorVictoryUI.Instance != null && FloorVictoryUI.Instance.IsOpen) return true;
         if (DungeonEventUI.Instance != null && DungeonEventUI.Instance.IsOpen) return true;
+        if (DungeonOfferingUI.Instance != null && DungeonOfferingUI.Instance.IsOpen) return true;
         if (DungeonSummaryUI.Instance != null && DungeonSummaryUI.Instance.IsOpen) return true;
         if (CampUI.Instance != null && CampUI.Instance.IsOpen) return true;
         if (CombatUI.Instance != null)
@@ -127,6 +130,21 @@ public static class UIEscapeManager
         if (exceptModal != "DungeonEntrance")
         {
             if (DungeonEntranceUI.Instance != null && DungeonEntranceUI.Instance.IsOpen) DungeonEntranceUI.Instance.Close();
+        }
+
+        if (exceptModal != "Crafting")
+        {
+            if (CraftingUI.Instance != null && CraftingUI.Instance.IsOpen) CraftingUI.Instance.Close();
+        }
+
+        if (exceptModal != "ControlsGuide")
+        {
+            if (ExplorationStatusHUD.IsControlsGuideOpen) ExplorationStatusHUD.EnsureInstance()?.CloseControlsGuide();
+        }
+
+        if (exceptModal != "DungeonOffering")
+        {
+            if (DungeonOfferingUI.Instance != null && DungeonOfferingUI.Instance.IsOpen) DungeonOfferingUI.Instance.Close();
         }
 
         if (includeInventory && exceptModal != "Inventory")

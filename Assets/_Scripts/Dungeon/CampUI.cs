@@ -121,7 +121,6 @@ public partial class CampUI : MonoBehaviour
     {
         bool foodOpen = foodModal != null && foodModal.activeSelf;
         bool cookOpen = cookModal != null && cookModal.activeSelf;
-        if (!foodOpen && !cookOpen) return;
 
         if (Input.GetKeyDown(KeyCode.Escape))
         {
@@ -135,6 +134,12 @@ public partial class CampUI : MonoBehaviour
             {
                 UIEscapeManager.ConsumeEscape();
                 cookModal.SetActive(false);
+                return;
+            }
+            if (IsOpen && camp != null && camp.isSafeHubCamp && !camp.mustContinue && !camp.ambushState)
+            {
+                UIEscapeManager.ConsumeEscape();
+                OnContinueButtonClicked();
                 return;
             }
         }
@@ -285,7 +290,10 @@ public partial class CampUI : MonoBehaviour
 
         if (campDescText != null)
         {
-            campDescText.text = "Nghỉ ngơi, ăn uống hoặc nấu ăn để hồi phục.\n<color=#FFAA55>Cảnh báo: Mỗi hành động sẽ tăng nguy cơ bị quái phục kích!</color>";
+            bool isSafe = camp != null && camp.isSafeHubCamp;
+            campDescText.text = isSafe
+                ? "Khu vực lửa trại an toàn: Nghỉ ngơi hồi Máu & Thể lực, ăn uống hoặc nấu ăn.\n<color=#68D391>Không có nguy cơ bị quái vật phục kích.</color>"
+                : "Nghỉ ngơi, ăn uống hoặc nấu ăn để hồi phục.\n<color=#FFAA55>Cảnh báo: Mỗi hành động sẽ tăng nguy cơ bị quái phục kích!</color>";
             campDescText.color = new Color(0.85f, 0.88f, 0.95f);
         }
 
@@ -294,11 +302,14 @@ public partial class CampUI : MonoBehaviour
             TextMeshProUGUI continueTxt = continueButton.GetComponentInChildren<TextMeshProUGUI>();
             if (continueTxt != null)
             {
-                continueTxt.text = "TIẾP TỤC TIẾN LÊN\n(Chặng Tiếp Theo)";
+                bool isSafe = camp != null && camp.isSafeHubCamp;
+                continueTxt.text = isSafe
+                    ? "RỜI LỬA TRẠI [ESC]\n(Quay Lại Bản Đồ)"
+                    : "TIẾP TỤC TIẾN LÊN\n(Chặng Tiếp Theo)";
             }
         }
 
-        if (CombatUI.Instance != null)
+        if (CombatUI.Instance != null && CombatUI.Instance.isActiveAndEnabled)
         {
             if (CombatUI.Instance.targetInfoPanel != null) CombatUI.Instance.targetInfoPanel.SetActive(false);
             if (CombatUI.Instance.turnBannerText != null)
@@ -552,19 +563,20 @@ public partial class CampUI : MonoBehaviour
     {
         if (camp == null) return;
 
-        if (playerStats != null && playerStats.currentHealth >= playerStats.maxHealth)
+        if (playerStats != null && playerStats.currentHealth >= playerStats.maxHealth && playerStats.currentStamina >= playerStats.maxStamina)
         {
-            if (CombatUI.Instance != null)
-            {
-                CombatUI.Instance.LogMessage("Máu đã đầy, không cần nghỉ ngơi!");
-            }
+            DamagePopupManager.ShowText(playerStats.transform.position + Vector3.up, "Máu và Thể lực đều đã đầy!", new Color(0.65f, 0.95f, 0.75f), 2f);
             return;
         }
 
         bool success = camp.PerformAction(Camp.ActionType.Rest);
-        if (success && CombatUI.Instance != null)
+        if (success && playerStats != null)
         {
-            CombatUI.Instance.LogMessage($"Đã nghỉ ngơi bên lửa trại! Hồi phục {camp.lastRestHealedAmount} Máu.");
+            DamagePopupManager.ShowText(
+                playerStats.transform.position + Vector3.up,
+                $"Nghỉ ngơi: +{camp.lastRestHealedAmount} HP, +{camp.lastRestStaminaAmount} Thể lực!",
+                new Color(0.45f, 1f, 0.65f),
+                2.2f);
         }
     }
 
@@ -675,7 +687,7 @@ public partial class CampUI : MonoBehaviour
                 {
                     PlayerStats.FullnessTier.Hungry => " <color=#FF6644>[Đói: -2 Công, -3 Tốc]</color>",
                     PlayerStats.FullnessTier.Satiated => " <color=#55FF55>[No: +2 Công, +1 Thủ, +2 Tốc]</color>",
-                    PlayerStats.FullnessTier.Overstuffed => " <color=#FFCC00>[Bội Thực: +3 Thủ, -4 Tốc, -1 Công, Hồi Máu]</color>",
+                    PlayerStats.FullnessTier.Overstuffed => " <color=#FFCC00>[No Căng: +1 Công, +3 Thủ, +1 Tốc, Hồi Máu]</color>",
                     _ => ""
                 };
                 playerStatusText.text = $"Máu: <color=#66FF66>{playerStats.currentHealth}/{playerStats.maxHealth}</color>   |   Độ No: <color=#FFAA33>{playerStats.currentHunger}/{playerStats.maxHunger}</color>{tierTag}";

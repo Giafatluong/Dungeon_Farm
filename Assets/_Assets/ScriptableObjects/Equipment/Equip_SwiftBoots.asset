@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e34fc3ff6a5647419ed423ed980e745, type: 3}
+  m_Name: Equip_SwiftBoots
+  m_EditorClassIdentifier: Assembly-CSharp::EquipmentData
+  itemName: "Gi\xE0y Gi\xF3 Tho\xE1t Hi\u1EC3m"
+  itemIcon: {fileID: -516192905, guid: 357b5a702fa0c1041af8504a4bf52131, type: 3}
+  dropPrefab: {fileID: 0}
+  itemType: 6
+  toolType: 0
+  toolTier: 1
+  staminaCost: 4
+  isStackable: 0
+  isRare: 0
+  description: "T\u0103ng T\u1ED1c \u0111\u1ED9 \u0111i l\u01B0\u1EE3t tr\u01B0\u1EDBc,
+    Th\u1EC3 l\u1EF1c v\xE0 Kh\xE1ng hi\u1EC7u \u1EE9ng."
+  rarity: 1
+  slotType: 1
+  equipmentTier: 2
+  maxHpBonus: 10
+  defBonus: 1
+  atkBonus: 0
+  speedBonus: 4
+  maxStaminaBonus: 25
+  oreDropBonusPercent: 0
+  statusResistPercent: 15

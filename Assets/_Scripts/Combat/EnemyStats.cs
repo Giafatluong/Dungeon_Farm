@@ -19,6 +19,11 @@ public class EnemyStats : MonoBehaviour
     public bool isDefending = false;
     public int defendBonus = 5;
     public int defenseReduction = 0;
+    public int stunTurns = 0;
+    public int bleedTurns = 0;
+    public int bleedDamage = 0;
+    public int poisonTurns = 0;
+    public int poisonDamage = 0;
     public List<ActiveBuff> activeBuffs = new List<ActiveBuff>();
 
     public int MaxHealth => maxHealthScaled > 0 ? maxHealthScaled : (enemyData != null ? enemyData.maxHealth : 1);
@@ -140,7 +145,75 @@ public class EnemyStats : MonoBehaviour
     {
         if (amount <= 0) return;
         defenseReduction += amount;
-        DamagePopupManager.ShowText(transform.position + Vector3.up * 1.5f, $"-{amount} Thủ", new Color(0.8f, 0.4f, 0.9f), 4.2f);
+    }
+
+    public void ApplySkillStatus(WeaponSkillEffect effectType, int value, int duration)
+    {
+        if (currentHealth <= 0) return;
+        Vector3 popPos = transform.position + Vector3.up * 1.25f;
+        int dur = Mathf.Max(1, duration);
+        int val = Mathf.Max(1, value);
+
+        switch (effectType)
+        {
+            case WeaponSkillEffect.ArmorBreak:
+                ReduceDEF(val);
+                DamagePopupManager.ShowText(popPos, $"PHÁ GIÁP -{val} DEF", new Color(1f, 0.65f, 0.25f), 4.0f);
+                break;
+
+            case WeaponSkillEffect.Stun:
+                stunTurns = Mathf.Max(stunTurns, dur);
+                DamagePopupManager.ShowText(popPos, "CHOÁNG!", new Color(1f, 0.92f, 0.30f), 4.5f);
+                break;
+
+            case WeaponSkillEffect.Bleed:
+                bleedTurns = Mathf.Max(bleedTurns, dur);
+                bleedDamage = Mathf.Max(bleedDamage, val);
+                DamagePopupManager.ShowText(popPos, $"CHẢY MÁU ({bleedDamage}/lượt)", new Color(1f, 0.32f, 0.32f), 3.8f);
+                break;
+
+            case WeaponSkillEffect.Poison:
+                poisonTurns = Mathf.Max(poisonTurns, dur);
+                poisonDamage = Mathf.Max(poisonDamage, val);
+                DamagePopupManager.ShowText(popPos, $"TRÚNG ĐỘC ({poisonDamage}/lượt)", new Color(0.55f, 1f, 0.45f), 3.8f);
+                break;
+        }
+    }
+
+    /// <summary>
+    /// Processes start-of-turn DoTs (Bleed, Poison) and Stun.
+    /// Returns true if enemy is stunned and must skip its action this turn.
+    /// </summary>
+    public bool ProcessTurnStartStatuses()
+    {
+        if (currentHealth <= 0) return true;
+
+        if (bleedTurns > 0)
+        {
+            bleedTurns--;
+            int dmg = TakeDamage(Mathf.Max(1, bleedDamage), showFeedback: true, ignoreDefense: true);
+            DamagePopupManager.ShowText(transform.position + Vector3.up * 1.4f, $"Chảy Máu -{dmg}", new Color(0.95f, 0.28f, 0.28f), 3.8f);
+            if (currentHealth <= 0) return true;
+        }
+
+        if (poisonTurns > 0)
+        {
+            poisonTurns--;
+            int dmg = TakeDamage(Mathf.Max(1, poisonDamage), showFeedback: true, ignoreDefense: true);
+            DamagePopupManager.ShowText(transform.position + Vector3.up * 1.4f, $"Độc -{dmg}", new Color(0.45f, 0.95f, 0.38f), 3.8f);
+            if (currentHealth <= 0) return true;
+        }
+
+        if (stunTurns > 0)
+        {
+            stunTurns--;
+            DamagePopupManager.ShowText(transform.position + Vector3.up * 1.35f, "BỊ CHOÁNG (MẤT LƯỢT)", new Color(1f, 0.92f, 0.30f), 4.2f);
+            hasActedThisRound = true;
+            SelectNextIntent();
+            return true;
+        }
+
+        return false;
     }
 
     public int GetCurrentSpeed()
@@ -368,11 +441,6 @@ public class EnemyStats : MonoBehaviour
                 playerStats.currentShield -= absorbed;
                 int dmg = netDmg - absorbed;
 
-                if (absorbed > 0)
-                {
-                    DamagePopupManager.ShowText(playerStats.transform.position + Vector3.up * 1.5f, $"Chặn {absorbed}!", new Color(0.4f, 0.85f, 1f), 4.2f);
-                }
-
                 Debug.Log($"[EnemyStats] {enemyData?.enemyName} attacks for {dmg} damage (Absorbed: {absorbed}, Shield Left: {playerStats.currentShield})!");
 
                 if (visual != null)
@@ -389,7 +457,6 @@ public class EnemyStats : MonoBehaviour
                 int defVal = Mathf.Max(3, (GetCurrentDEF() / 2) + 3);
                 defendBonus = defVal;
                 isDefending = true;
-                DamagePopupManager.ShowText(transform.position + Vector3.up * 1.2f, $"+{defVal} Thủ", new Color(0.4f, 0.75f, 1f), 4.6f);
                 Debug.Log($"[EnemyStats] {enemyData?.enemyName} defends (+{defVal} DEF this turn).");
 
                 if (visual != null) visual.PlayDefendAnimation();
@@ -427,16 +494,12 @@ public class EnemyStats : MonoBehaviour
             if (intent == EnemyData.EnemyIntent.Debuff && effect.target != EnemyData.EffectTarget.Player)
                 continue;
 
-            string bName = !string.IsNullOrEmpty(effect.effect.buffName) ? effect.effect.buffName : effect.effect.buffType.ToString();
             int finalValue = (effect.effect.IsDebuff && effect.value > 0) ? -effect.value : effect.value;
-            string sign = finalValue > 0 ? "+" : "";
 
             switch (effect.target)
             {
                 case EnemyData.EffectTarget.Self:
                     self.AddBuff(effect.effect, finalValue, effect.duration, effect.durationType);
-                    Color selfColor = finalValue >= 0 ? new Color(1f, 0.85f, 0.2f) : new Color(0.9f, 0.4f, 0.9f);
-                    DamagePopupManager.ShowText(self.transform.position + Vector3.up * 1.2f, $"{sign}{finalValue} {bName}", selfColor, 4.5f);
                     break;
 
                 case EnemyData.EffectTarget.Ally:
@@ -448,8 +511,6 @@ public class EnemyStats : MonoBehaviour
                             if (ally != null && ally.currentHealth > 0)
                             {
                                 ally.AddBuff(effect.effect, finalValue, effect.duration, effect.durationType);
-                                Color allyColor = finalValue >= 0 ? new Color(1f, 0.85f, 0.2f) : new Color(0.9f, 0.4f, 0.9f);
-                                DamagePopupManager.ShowText(ally.transform.position + Vector3.up * 1.2f, $"{sign}{finalValue} {bName}", allyColor, 4.5f);
                             }
                         }
                     }

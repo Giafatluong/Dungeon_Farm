@@ -19,8 +19,12 @@ public class PlayerActionAnimator : MonoBehaviour
     private SpriteRenderer sr;
     private Coroutine activeRoutine;
     private bool isFishingLoopActive;
+    private float actionCooldownRemaining;
+    private float movementLockRemaining;
 
     public static bool IsPlayingAction => _instance != null && _instance.activeRoutine != null;
+    public static bool IsActionOnCooldown => _instance != null && _instance.actionCooldownRemaining > 0f;
+    public static bool IsBlockingMovement => _instance != null && _instance.movementLockRemaining > 0f;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetStatics()
@@ -56,6 +60,18 @@ public class PlayerActionAnimator : MonoBehaviour
         EnsureSpritesLoaded();
     }
 
+    private void Update()
+    {
+        if (actionCooldownRemaining > 0f)
+        {
+            actionCooldownRemaining -= Time.deltaTime;
+        }
+        if (movementLockRemaining > 0f)
+        {
+            movementLockRemaining -= Time.deltaTime;
+        }
+    }
+
     private void OnDestroy()
     {
         if (_instance == this) _instance = null;
@@ -67,6 +83,13 @@ public class PlayerActionAnimator : MonoBehaviour
         PlayerActionAnimator inst = EnsureOnPlayer();
         if (inst == null) return;
         inst.PlayToolSequence(toolType, targetWorldPos);
+    }
+
+    public static void PlayRefillWaterAction(Vector3 targetWorldPos)
+    {
+        PlayerActionAnimator inst = EnsureOnPlayer();
+        if (inst == null) return;
+        inst.PlayRefillWaterSequence(targetWorldPos);
     }
 
     public static void PlayInteractPulse(Vector3 targetWorldPos)
@@ -99,7 +122,34 @@ public class PlayerActionAnimator : MonoBehaviour
         if (startIdx < 0) return;
 
         StopActiveRoutine();
-        activeRoutine = StartCoroutine(PlayFramesRoutine(_actionSprites, startIdx, 6, 0.045f, flipX));
+        actionCooldownRemaining = 0.54f;
+        movementLockRemaining = 0.36f;
+        activeRoutine = StartCoroutine(PlayFramesRoutine(_actionSprites, startIdx, 6, 0.085f, flipX));
+    }
+
+    private void PlayRefillWaterSequence(Vector3 targetWorldPos)
+    {
+        EnsureSpritesLoaded();
+        if (_actionSprites == null || _actionSprites.Length < 72 || sr == null) return;
+
+        int dir = ResolveFacing(targetWorldPos, out bool flipX);
+        int startIdx = GetActionStartIndex(ItemData.ToolType.WateringCan, dir);
+        if (startIdx < 0) return;
+
+        // Scoop sequence: hold upright (0) -> dip into water (1, hold) -> lift back up (0), avoiding pouring-out frames (2..5)
+        int[] scoopSequence =
+        {
+            startIdx + 0,
+            startIdx + 1,
+            startIdx + 1,
+            startIdx + 1,
+            startIdx + 0
+        };
+
+        StopActiveRoutine();
+        actionCooldownRemaining = 0.48f;
+        movementLockRemaining = 0.32f;
+        activeRoutine = StartCoroutine(PlayIndexedSequenceRoutine(_actionSprites, scoopSequence, 0.09f, flipX));
     }
 
     private void StartInteractPulse(Vector3 targetWorldPos)
@@ -108,6 +158,8 @@ public class PlayerActionAnimator : MonoBehaviour
         ResolveFacing(targetWorldPos, out bool flipX);
         sr.flipX = flipX;
         StopActiveRoutine();
+        actionCooldownRemaining = 0.26f;
+        movementLockRemaining = 0.14f;
         activeRoutine = StartCoroutine(PlaySquashPulseRoutine());
     }
 
@@ -116,8 +168,9 @@ public class PlayerActionAnimator : MonoBehaviour
         EnsureSpritesLoaded();
         if (_fishingSprites == null || _fishingSprites.Length < 21 || sr == null) return;
 
-        ResolveFacing(targetWorldPos, out bool flipX);
+        bool flipX = ResolveFishingFlip(targetWorldPos);
         StopActiveRoutine();
+        actionCooldownRemaining = 0.50f;
         isFishingLoopActive = true;
         activeRoutine = StartCoroutine(FishingLoopRoutine(flipX));
     }
@@ -131,12 +184,26 @@ public class PlayerActionAnimator : MonoBehaviour
             return;
         }
 
-        ResolveFacing(targetWorldPos, out bool flipX);
+        bool flipX = ResolveFishingFlip(targetWorldPos);
         StopActiveRoutine();
         if (caught)
         {
-            activeRoutine = StartCoroutine(PlayFramesRoutine(_fishingSprites, 13, 8, 0.04f, flipX));
+            actionCooldownRemaining = 0.62f;
+            movementLockRemaining = 0.45f;
+            activeRoutine = StartCoroutine(PlayFramesRoutine(_fishingSprites, 13, 8, 0.075f, flipX));
         }
+    }
+
+    private bool ResolveFishingFlip(Vector3 targetWorldPos)
+    {
+        Vector2 delta = (Vector2)targetWorldPos - (Vector2)transform.position;
+        if (Mathf.Abs(delta.x) >= 0.15f)
+        {
+            bool flip = delta.x < 0f;
+            UpdateAnimatorFacing(flip ? -1f : 1f, 0f);
+            return flip;
+        }
+        return sr != null && sr.flipX;
     }
 
     private IEnumerator PlayFramesRoutine(Sprite[] sheet, int startIdx, int count, float frameTime, bool flipX)
@@ -158,12 +225,31 @@ public class PlayerActionAnimator : MonoBehaviour
         activeRoutine = null;
     }
 
+    private IEnumerator PlayIndexedSequenceRoutine(Sprite[] sheet, int[] indices, float frameTime, bool flipX)
+    {
+        if (anim != null) anim.enabled = false;
+        sr.flipX = flipX;
+
+        for (int i = 0; i < indices.Length; i++)
+        {
+            int idx = indices[i];
+            if (idx >= 0 && idx < sheet.Length && sheet[idx] != null)
+            {
+                sr.sprite = sheet[idx];
+            }
+            yield return new WaitForSeconds(frameTime);
+        }
+
+        RestoreAnimator();
+        activeRoutine = null;
+    }
+
     private IEnumerator PlaySquashPulseRoutine()
     {
         Transform t = sr.transform;
         Vector3 baseScale = Vector3.one;
         t.localScale = new Vector3(1.12f, 0.88f, 1f);
-        yield return new WaitForSeconds(0.08f);
+        yield return new WaitForSeconds(0.18f);
         t.localScale = baseScale;
         activeRoutine = null;
     }
@@ -181,7 +267,7 @@ public class PlayerActionAnimator : MonoBehaviour
             {
                 sr.sprite = _fishingSprites[i];
             }
-            yield return new WaitForSeconds(0.05f);
+            yield return new WaitForSeconds(0.075f);
         }
 
         // Bobber waiting loop (frames 9..12)
@@ -194,7 +280,7 @@ public class PlayerActionAnimator : MonoBehaviour
             }
             idleFrame++;
             if (idleFrame > 12) idleFrame = 9;
-            yield return new WaitForSeconds(0.16f);
+            yield return new WaitForSeconds(0.22f);
         }
 
         RestoreAnimator();
@@ -225,7 +311,27 @@ public class PlayerActionAnimator : MonoBehaviour
     private int ResolveFacing(Vector3 targetWorldPos, out bool flipX)
     {
         Vector2 delta = (Vector2)targetWorldPos - (Vector2)transform.position;
-        if (Mathf.Abs(delta.x) >= Mathf.Abs(delta.y))
+
+        // If target is essentially under the player's feet, keep current facing direction
+        if (delta.sqrMagnitude < 0.04f && anim != null)
+        {
+            float lastX = anim.GetFloat("LastHorizontal");
+            float lastY = anim.GetFloat("LastVertical");
+            if (Mathf.Abs(lastY) > Mathf.Abs(lastX))
+            {
+                flipX = false;
+                return lastY >= 0f ? 2 : 1;
+            }
+            if (Mathf.Abs(lastX) > 0.01f)
+            {
+                flipX = lastX < 0f;
+                return 0;
+            }
+            flipX = sr != null && sr.flipX;
+            return 0;
+        }
+
+        if (Mathf.Abs(delta.x) > Mathf.Abs(delta.y))
         {
             flipX = delta.x < 0f;
             UpdateAnimatorFacing(delta.x >= 0f ? 1f : -1f, 0f);

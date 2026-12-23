@@ -19,10 +19,28 @@ public class DayTransitionUI : MonoBehaviour
         if (found != null)
         {
             Instance = found;
+            Instance.EnsureUIConstructed();
             return Instance;
         }
 
-        return null;
+        if (Application.isPlaying)
+        {
+            GameObject canvasGO = new GameObject("DayTransitionCanvas");
+            Canvas c = canvasGO.AddComponent<Canvas>();
+            c.renderMode = RenderMode.ScreenSpaceOverlay;
+            c.sortingOrder = 9000;
+            CanvasScaler cs = canvasGO.AddComponent<CanvasScaler>();
+            cs.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            cs.referenceResolution = new Vector2(1920f, 1080f);
+            cs.matchWidthOrHeight = 0.5f;
+            canvasGO.AddComponent<GraphicRaycaster>();
+            Instance = canvasGO.AddComponent<DayTransitionUI>();
+            Instance.targetCanvas = c;
+            Instance.EnsureUIConstructed();
+            Instance.ResetToHiddenState();
+        }
+
+        return Instance;
     }
     public static DayTransitionUI Instance { get; private set; }
 
@@ -520,6 +538,85 @@ public class DayTransitionUI : MonoBehaviour
     public void EnsureUIConstructed()
     {
         AutoBindSceneReferences();
+        if (targetCanvas != null && (fadeCanvasGroup == null || morningReportModal == null))
+        {
+            BuildRuntimeFallbackUI();
+        }
+    }
+
+    private void BuildRuntimeFallbackUI()
+    {
+        if (fadeCanvasGroup == null)
+        {
+            GameObject fadeGO = new GameObject("DayTransition_FadeOverlay");
+            fadeGO.transform.SetParent(targetCanvas.transform, false);
+            RectTransform fRT = fadeGO.AddComponent<RectTransform>();
+            fRT.anchorMin = Vector2.zero;
+            fRT.anchorMax = Vector2.one;
+            fRT.offsetMin = Vector2.zero;
+            fRT.offsetMax = Vector2.zero;
+            fadeOverlayImage = fadeGO.AddComponent<Image>();
+            fadeOverlayImage.color = new Color(0.03f, 0.04f, 0.06f, 1f);
+            fadeCanvasGroup = fadeGO.AddComponent<CanvasGroup>();
+            fadeCanvasGroup.alpha = 0f;
+            fadeCanvasGroup.blocksRaycasts = false;
+        }
+
+        if (morningReportModal == null)
+        {
+            morningReportModal = new GameObject("MorningReportModal");
+            morningReportModal.transform.SetParent(targetCanvas.transform, false);
+            RectTransform mRT = morningReportModal.AddComponent<RectTransform>();
+            mRT.anchorMin = new Vector2(0.5f, 0.5f);
+            mRT.anchorMax = new Vector2(0.5f, 0.5f);
+            mRT.pivot = new Vector2(0.5f, 0.5f);
+            mRT.sizeDelta = new Vector2(680f, 440f);
+            Image bg = morningReportModal.AddComponent<Image>();
+            if (!DungeonUIAssetHelper.ApplyCompSprite(bg, "Panel_WoodDark_9Slice", sliced: true, tint: new Color(0.95f, 0.95f, 0.95f, 0.98f)))
+            {
+                bg.color = new Color(0.14f, 0.10f, 0.08f, 0.96f);
+            }
+            modalCanvasGroup = morningReportModal.AddComponent<CanvasGroup>();
+
+            headerTitleText = CreateFallbackTMP(morningReportModal.transform, "TitleText", new Vector2(0f, 165f), new Vector2(620f, 42f), 26f, FontStyles.Bold, new Color(1f, 0.88f, 0.45f));
+            headerSubtitleText = CreateFallbackTMP(morningReportModal.transform, "SubtitleText", new Vector2(0f, 125f), new Vector2(620f, 28f), 15f, FontStyles.Normal, new Color(0.84f, 0.90f, 0.95f));
+            farmSectionTitleText = CreateFallbackTMP(morningReportModal.transform, "FarmTitle", new Vector2(0f, 75f), new Vector2(600f, 26f), 17f, FontStyles.Bold, new Color(0.55f, 0.95f, 0.65f));
+            farmContentText = CreateFallbackTMP(morningReportModal.transform, "FarmBody", new Vector2(0f, 25f), new Vector2(600f, 70f), 14f, FontStyles.Normal, Color.white);
+            worldSectionTitleText = CreateFallbackTMP(morningReportModal.transform, "WorldTitle", new Vector2(0f, -38f), new Vector2(600f, 26f), 17f, FontStyles.Bold, new Color(0.60f, 0.85f, 1f));
+            worldContentText = CreateFallbackTMP(morningReportModal.transform, "WorldBody", new Vector2(0f, -88f), new Vector2(600f, 70f), 14f, FontStyles.Normal, Color.white);
+
+            GameObject btnGO = new GameObject("StartNewDayButton");
+            btnGO.transform.SetParent(morningReportModal.transform, false);
+            RectTransform bRT = btnGO.AddComponent<RectTransform>();
+            bRT.anchoredPosition = new Vector2(0f, -162f);
+            bRT.sizeDelta = new Vector2(260f, 48f);
+            Image btnImg = btnGO.AddComponent<Image>();
+            startNewDayButton = btnGO.AddComponent<Button>();
+            DungeonUIAssetHelper.StyleButton(startNewDayButton, btnImg, new Color(0.24f, 0.48f, 0.25f, 1f));
+            startNewDayButtonText = CreateFallbackTMP(btnGO.transform, "BtnText", Vector2.zero, new Vector2(240f, 40f), 18f, FontStyles.Bold, Color.white);
+            startNewDayButtonText.text = "BẮT ĐẦU NGÀY MỚI";
+            _cachedStartNewDayBtnRT = bRT;
+            startNewDayButton.onClick.RemoveListener(OnStartNewDayClicked);
+            startNewDayButton.onClick.AddListener(OnStartNewDayClicked);
+
+            morningReportModal.SetActive(false);
+        }
+    }
+
+    private static TextMeshProUGUI CreateFallbackTMP(Transform parent, string name, Vector2 pos, Vector2 size, float fontSize, FontStyles style, Color color)
+    {
+        GameObject go = new GameObject(name);
+        go.transform.SetParent(parent, false);
+        RectTransform rt = go.AddComponent<RectTransform>();
+        rt.anchoredPosition = pos;
+        rt.sizeDelta = size;
+        TextMeshProUGUI tmp = go.AddComponent<TextMeshProUGUI>();
+        tmp.fontSize = fontSize;
+        tmp.fontStyle = style;
+        tmp.color = color;
+        tmp.alignment = TextAlignmentOptions.Center;
+        tmp.textWrappingMode = TextWrappingModes.Normal;
+        return tmp;
     }
 
     private void AutoBindSceneReferences()

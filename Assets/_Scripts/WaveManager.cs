@@ -183,12 +183,17 @@ public partial class WaveManager : MonoBehaviour
     [Tooltip("Whether the player is currently in the safe entrance antechamber before wave 1.")]
     [SerializeField] private bool _isAtEntrance = false;
     public bool isAtEntrance => _isAtEntrance;
+    [Tooltip("When true, Dungeon.unity runs as free Top-Down Map exploration instead of linear waves.")]
+    public bool useTopDownDungeonMode = true;
 
     private void Awake()
     {
         Instance = this;
         cachedActiveFloor = null;
-        DungeonTutorialController.EnsureInstance();
+        if (!useTopDownDungeonMode)
+        {
+            DungeonTutorialController.EnsureInstance();
+        }
         if (combatManager == null) combatManager = GetComponent<CombatManager>();
         if (healthBarManager == null) healthBarManager = GetComponent<HealthBarManager>();
         if (targetSelector == null) targetSelector = GetComponent<EnemyTargetSelector>();
@@ -226,6 +231,17 @@ public partial class WaveManager : MonoBehaviour
 
     private void Start()
     {
+        if (useTopDownDungeonMode)
+        {
+            if (ProgressionManager.Instance != null && !ProgressionManager.Instance.runActive)
+            {
+                int floorToRun = ProgressionManager.Instance.currentFloor > 0 ? ProgressionManager.Instance.currentFloor : 1;
+                ProgressionManager.Instance.StartRun(floorToRun);
+            }
+            DungeonTopDownManager.EnsureInstance();
+            return;
+        }
+
         DungeonTutorialController.EnsureInstance();
 
         if (ProgressionManager.Instance != null && !ProgressionManager.Instance.runActive)

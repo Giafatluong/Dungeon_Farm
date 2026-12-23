@@ -67,7 +67,7 @@ public class RecipeCardUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
         }
     }
 
-    public void Setup(RecipeData recipe, ItemContainer backpack, bool isCurrentlySelected, System.Action onAutoFill, ItemContainer chest = null)
+    public void Setup(RecipeData recipe, ItemContainer backpack, bool isCurrentlySelected, System.Action onAutoFill, ItemContainer chest = null, System.Action onQuickCook = null)
     {
         currentRecipe = recipe;
         if (recipe == null) return;
@@ -199,13 +199,7 @@ public class RecipeCardUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
                         if (fb != null && fb.buffs != null)
                         {
                             string sign = fb.buffValue > 0 ? "+" : "";
-                            string statShort = fb.buffs.buffType switch
-                            {
-                                StatEffectData.BuffType.Attack => "Công",
-                                StatEffectData.BuffType.Defense => "Thủ",
-                                StatEffectData.BuffType.Speed => "Tốc",
-                                _ => fb.buffs.buffName
-                            };
+                            string statShort = CombatUI.GetBuffStatLabel(fb.buffs);
                             string durShort = fb.buffDurationType switch
                             {
                                 FoodData.BuffDurationType.Floor => $"{fb.buffDuration} Tầng",
@@ -259,8 +253,8 @@ public class RecipeCardUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
             {
                 if (actionButtonText != null)
                 {
-                    actionButtonText.text = "ĐANG CHỌN";
-                    actionButtonText.color = new Color(0.22f, 0.13f, 0.06f, 1f);
+                    actionButtonText.text = onQuickCook != null ? "NẤU NGAY" : "ĐANG CHỌN";
+                    actionButtonText.color = onQuickCook != null ? new Color(0.08f, 0.35f, 0.14f, 1f) : new Color(0.22f, 0.13f, 0.06f, 1f);
                 }
                 DungeonUIAssetHelper.ConfigureButtonSpriteStates(
                     actionButton,
@@ -269,8 +263,17 @@ public class RecipeCardUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
                     "Btn_Parchment_Hover",
                     "Btn_Parchment_Pressed",
                     "Btn_Parchment_Disabled");
-                if (actionButtonBackground != null) actionButtonBackground.color = new Color(1.0f, 0.88f, 0.56f, 1f);
-                actionButton.interactable = false;
+                if (actionButtonBackground != null)
+                {
+                    actionButtonBackground.color = onQuickCook != null
+                        ? new Color(0.84f, 0.98f, 0.80f, 1f)
+                        : new Color(1.0f, 0.88f, 0.56f, 1f);
+                }
+                actionButton.interactable = onQuickCook != null;
+                if (onQuickCook != null)
+                {
+                    actionButton.onClick.AddListener(() => onQuickCook.Invoke());
+                }
             }
             else if (canCook)
             {

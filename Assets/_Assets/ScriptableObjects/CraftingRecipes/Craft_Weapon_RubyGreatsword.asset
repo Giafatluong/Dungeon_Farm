@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8392d566cc2ef0643bf975cea60cb425, type: 3}
+  m_Name: Craft_Weapon_RubyGreatsword
+  m_EditorClassIdentifier: Assembly-CSharp::CraftingRecipeData
+  recipeId: Craft_Weapon_RubyGreatsword
+  recipeName: "R\xE8n Tr\u1ECDng Ki\u1EBFm H\u1ED3ng Ng\u1ECDc"
+  category: 2
+  description: "V\u0169 kh\xED t\u1ED1i th\u01B0\u1EE3ng s\xE1t th\u01B0\u01A1ng
+    di\u1EC7n r\u1ED9ng c\u1EF1c m\u1EA1nh."
+  ingredients:
+  - item: {fileID: 11400000, guid: 8971b03533a4c2245ac6d96517707887, type: 2}
+    amount: 3
+  - item: {fileID: 11400000, guid: 6512cfc4215d3b541baa5bef6494be81, type: 2}
+    amount: 2
+  - item: {fileID: 11400000, guid: bbfa610baa6ed0b43a60ee1a01de98a1, type: 2}
+    amount: 2
+  resultItem: {fileID: 11400000, guid: 7d1a0958e58379c4994d34698ca237ba, type: 2}
+  resultAmount: 1
+  isDefaultUnlocked: 1
+  sortOrder: 5

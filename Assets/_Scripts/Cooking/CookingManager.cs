@@ -183,9 +183,19 @@ public class CookingManager : MonoBehaviour
                ContainsIgnoreCase(n, "slime") || ContainsIgnoreCase(d, "slime");
     }
 
+    public static bool IsFishIngredient(ItemData item)
+    {
+        if (item == null) return false;
+        string n = item.name;
+        string d = item.itemName;
+        return (!string.IsNullOrEmpty(n) && n.StartsWith("Fish_", System.StringComparison.OrdinalIgnoreCase)) ||
+               ContainsIgnoreCase(n, "fish") || ContainsIgnoreCase(n, "perch") ||
+               ContainsIgnoreCase(n, "carp") || ContainsIgnoreCase(d, "cá ");
+    }
+
     public static bool IsVeggieIngredient(ItemData item)
     {
-        if (item == null || IsMeatIngredient(item)) return false;
+        if (item == null || IsMeatIngredient(item) || IsFishIngredient(item)) return false;
         string n = item.name;
         string d = item.itemName;
         return ContainsIgnoreCase(n, "carrot") || ContainsIgnoreCase(d, "cà rốt") ||

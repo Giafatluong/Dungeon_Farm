@@ -51,6 +51,7 @@ public partial class CombatUI : MonoBehaviour
     private GameObject speedButtonGO;
     private TextMeshProUGUI speedButtonText;
     private EnemyStats cachedTarget;
+    private WeaponData cachedEquippedWeapon;
 
     [Header("Target Info HUD")]
     public GameObject targetInfoPanel;
@@ -97,6 +98,8 @@ public partial class CombatUI : MonoBehaviour
     #endregion
 
     #region Unity Lifecycle
+    private bool _isInitialized = false;
+
     private void Awake()
     {
         if (Instance != null && Instance != this)
@@ -109,6 +112,14 @@ public partial class CombatUI : MonoBehaviour
 
     private void Start()
     {
+        EnsureInitialized();
+    }
+
+    public void EnsureInitialized()
+    {
+        if (_isInitialized) return;
+        _isInitialized = true;
+
         FindReferences();
         BindButtons();
         SubscribeEvents();
@@ -131,6 +142,8 @@ public partial class CombatUI : MonoBehaviour
         }
 
         EnsureSpeedButtonConstructed();
+        EnsureExtraCombatControlsConstructed();
+        ApplyModernCombatLayout();
         RefreshAll();
 
         CombatTutorialGuide.EnsureInitialized(this);
@@ -261,11 +274,17 @@ public partial class CombatUI : MonoBehaviour
             panelRT.anchorMin = new Vector2(1f, 1f);
             panelRT.anchorMax = new Vector2(1f, 1f);
             panelRT.pivot = new Vector2(1f, 1f);
-            panelRT.anchoredPosition = new Vector2(-25f, -25f);
-            panelRT.sizeDelta = new Vector2(360f, 145f);
+            panelRT.anchoredPosition = new Vector2(-18f, -14f);
+            panelRT.sizeDelta = new Vector2(336f, 134f);
         }
 
-        // Row 1: Target Name & Speed (y = -10, Height = 26)
+        Image panelImg = targetInfoPanel.GetComponent<Image>();
+        if (panelImg != null)
+        {
+            DungeonUIAssetHelper.ApplyCompSprite(panelImg, "Panel_WoodDark_9Slice", sliced: true, tint: Color.white);
+        }
+
+        // Row 1: Target Name & Speed (18px horizontal & 14px top wood-frame margin)
         if (targetNameText != null)
         {
             RectTransform nameRT = targetNameText.GetComponent<RectTransform>();
@@ -274,16 +293,19 @@ public partial class CombatUI : MonoBehaviour
                 nameRT.anchorMin = new Vector2(0f, 1f);
                 nameRT.anchorMax = new Vector2(1f, 1f);
                 nameRT.pivot = new Vector2(0.5f, 1f);
-                nameRT.anchoredPosition = new Vector2(0f, -10f);
-                nameRT.sizeDelta = new Vector2(-28f, 26f);
+                nameRT.anchoredPosition = new Vector2(0f, -14f);
+                nameRT.sizeDelta = new Vector2(-36f, 22f);
             }
-            targetNameText.fontSize = 15f;
+            targetNameText.fontSize = 14.5f;
+            targetNameText.enableAutoSizing = true;
+            targetNameText.fontSizeMin = 11f;
+            targetNameText.fontSizeMax = 14.5f;
             targetNameText.alignment = TextAlignmentOptions.MidlineLeft;
             targetNameText.textWrappingMode = TextWrappingModes.NoWrap;
             targetNameText.overflowMode = TextOverflowModes.Ellipsis;
         }
 
-        // Row 2: Target HP Bar (y = -42, Height = 22)
+        // Row 2: Target HP Bar (clean inset track with RectMask2D so fill never bleeds)
         Transform hpBarTr = targetHpFill != null && targetHpFill.transform.parent != null && targetHpFill.transform.parent != targetInfoPanel.transform
             ? targetHpFill.transform.parent
             : (targetHpText != null && targetHpText.transform.parent != null && targetHpText.transform.parent != targetInfoPanel.transform ? targetHpText.transform.parent : null);
@@ -296,9 +318,10 @@ public partial class CombatUI : MonoBehaviour
                 hpBarRT.anchorMin = new Vector2(0f, 1f);
                 hpBarRT.anchorMax = new Vector2(1f, 1f);
                 hpBarRT.pivot = new Vector2(0.5f, 1f);
-                hpBarRT.anchoredPosition = new Vector2(0f, -42f);
-                hpBarRT.sizeDelta = new Vector2(-28f, 22f);
+                hpBarRT.anchoredPosition = new Vector2(0f, -40f);
+                hpBarRT.sizeDelta = new Vector2(-36f, 22f);
             }
+            SanitizeBarTrackAndFill(hpBarTr, targetHpFill);
         }
 
         if (targetHpText != null)
@@ -309,15 +332,19 @@ public partial class CombatUI : MonoBehaviour
                 hpTextRT.anchorMin = Vector2.zero;
                 hpTextRT.anchorMax = Vector2.one;
                 hpTextRT.pivot = new Vector2(0.5f, 0.5f);
-                hpTextRT.anchoredPosition = Vector2.zero;
-                hpTextRT.sizeDelta = Vector2.zero;
+                hpTextRT.offsetMin = new Vector2(8f, 0f);
+                hpTextRT.offsetMax = new Vector2(-8f, 0f);
             }
-            targetHpText.fontSize = 13f;
+            targetHpText.fontSize = 12.5f;
+            targetHpText.enableAutoSizing = true;
+            targetHpText.fontSizeMin = 10f;
+            targetHpText.fontSizeMax = 12.5f;
             targetHpText.alignment = TextAlignmentOptions.Center;
             targetHpText.textWrappingMode = TextWrappingModes.NoWrap;
+            targetHpText.overflowMode = TextOverflowModes.Ellipsis;
         }
 
-        // Row 3: Target Intent (y = -72, Height = 24)
+        // Row 3: Target Intent
         if (targetIntentText != null)
         {
             RectTransform intentRT = targetIntentText.GetComponent<RectTransform>();
@@ -326,16 +353,19 @@ public partial class CombatUI : MonoBehaviour
                 intentRT.anchorMin = new Vector2(0f, 1f);
                 intentRT.anchorMax = new Vector2(1f, 1f);
                 intentRT.pivot = new Vector2(0.5f, 1f);
-                intentRT.anchoredPosition = new Vector2(0f, -72f);
-                intentRT.sizeDelta = new Vector2(-28f, 24f);
+                intentRT.anchoredPosition = new Vector2(0f, -66f);
+                intentRT.sizeDelta = new Vector2(-36f, 22f);
             }
-            targetIntentText.fontSize = 14f;
+            targetIntentText.fontSize = 13.5f;
+            targetIntentText.enableAutoSizing = true;
+            targetIntentText.fontSizeMin = 10.5f;
+            targetIntentText.fontSizeMax = 13.5f;
             targetIntentText.alignment = TextAlignmentOptions.MidlineLeft;
             targetIntentText.textWrappingMode = TextWrappingModes.NoWrap;
             targetIntentText.overflowMode = TextOverflowModes.Ellipsis;
         }
 
-        // Row 4: Target Buff Bar (y = -104, Height = 26)
+        // Row 4: Target Buff Bar
         if (targetBuffBar != null)
         {
             RectTransform buffRT = targetBuffBar.GetComponent<RectTransform>();
@@ -344,8 +374,8 @@ public partial class CombatUI : MonoBehaviour
                 buffRT.anchorMin = new Vector2(0f, 1f);
                 buffRT.anchorMax = new Vector2(1f, 1f);
                 buffRT.pivot = new Vector2(0.5f, 1f);
-                buffRT.anchoredPosition = new Vector2(0f, -104f);
-                buffRT.sizeDelta = new Vector2(-28f, 26f);
+                buffRT.anchoredPosition = new Vector2(0f, -92f);
+                buffRT.sizeDelta = new Vector2(-36f, 26f);
             }
 
             var hlg = targetBuffBar.GetComponent<HorizontalLayoutGroup>();
@@ -358,6 +388,33 @@ public partial class CombatUI : MonoBehaviour
                 hlg.childForceExpandWidth = false;
                 hlg.childForceExpandHeight = false;
             }
+        }
+    }
+
+    public static void SanitizeBarTrackAndFill(Transform barTr, Image fillImg)
+    {
+        if (barTr == null) return;
+        Image trackImg = barTr.GetComponent<Image>();
+        if (trackImg != null)
+        {
+            // Replace thick ornamental Bar_Track caps on thin 20-22px bars with a clean dark inset track
+            trackImg.sprite = null;
+            trackImg.type = Image.Type.Simple;
+            trackImg.color = new Color(0.10f, 0.08f, 0.07f, 0.96f);
+            trackImg.raycastTarget = false;
+        }
+        if (barTr.GetComponent<RectMask2D>() == null)
+        {
+            barTr.gameObject.AddComponent<RectMask2D>();
+        }
+        if (fillImg != null && fillImg.transform.parent == barTr)
+        {
+            RectTransform fRT = fillImg.GetComponent<RectTransform>();
+            fRT.anchorMin = Vector2.zero;
+            fRT.anchorMax = Vector2.one;
+            fRT.offsetMin = new Vector2(2f, 2f);
+            fRT.offsetMax = new Vector2(-2f, -2f);
+            fillImg.raycastTarget = false;
         }
     }
 

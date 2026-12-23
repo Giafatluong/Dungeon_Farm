@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 284236d205486aa4c8e049821338417f, type: 3}
+  m_Name: Support_MinerPotion
+  m_EditorClassIdentifier: Assembly-CSharp::FoodData
+  itemName: "Thu\u1ED1c Th\u1EE3 M\u1ECF"
+  itemIcon: {fileID: -1912846513, guid: 8280fb0419376c24c976a2cbf27ac05d, type: 3}
+  dropPrefab: {fileID: 0}
+  itemType: 2
+  toolType: 0
+  toolTier: 1
+  staminaCost: 4
+  isStackable: 1
+  isRare: 0
+  description: "T\u0103ng +35% R\u01A1i Qu\u1EB7ng trong 3 T\u1EA7ng v\xE0 h\u1ED3i
+    +30 Th\u1EC3 L\u1EF1c."
+  rarity: 1
+  hungerValue: 15
+  healthValue: 10
+  staminaValue: 30
+  foodBuff:
+  - buffs: {fileID: 11400000, guid: 508906d6e18e6d0479d6f2841b06af87, type: 2}
+    buffDurationType: 2
+    buffDuration: 3
+    buffValue: 35

@@ -140,12 +140,17 @@ public class CurrentItemPanel : MonoBehaviour
         }
     }
 
+    private int currentHotbarIndex = 0;
+
     private void Update()
     {
         if (LoadingScreenUI.Instance != null && LoadingScreenUI.Instance.IsTransitioning)
             return;
 
-        // Number keys 1-9 to select items on hotbar when outside combat and no modal/bag is open
+        if (FishingMiniUI.IsActive)
+            return;
+
+        // Number keys 1-9, 0 (slot 10), - (slot 11) and Mouse Wheel to select items on hotbar
         if (CombatManager.Instance != null && (CombatManager.Instance.isCombatActive || CombatManager.Instance.isPreparingCombat))
             return;
 
@@ -157,16 +162,53 @@ public class CurrentItemPanel : MonoBehaviour
 
         if (inventoryButtons == null || inventoryButtons.Count == 0) return;
 
-        for (int i = 0; i < Mathf.Min(inventoryButtons.Count, 9); i++)
+        int slotCount = Mathf.Min(inventoryButtons.Count, 11);
+
+        // 1-9
+        for (int i = 0; i < Mathf.Min(slotCount, 9); i++)
         {
             if (Input.GetKeyDown(KeyCode.Alpha1 + i) || Input.GetKeyDown(KeyCode.Keypad1 + i))
             {
-                if (inventoryButtons[i] != null)
-                {
-                    inventoryButtons[i].SelectItem();
-                }
-                break;
+                SelectHotbarSlot(i);
+                return;
             }
+        }
+
+        // 0 -> Slot 10 (index 9)
+        if (slotCount >= 10 && (Input.GetKeyDown(KeyCode.Alpha0) || Input.GetKeyDown(KeyCode.Keypad0)))
+        {
+            SelectHotbarSlot(9);
+            return;
+        }
+
+        // - -> Slot 11 (index 10)
+        if (slotCount >= 11 && (Input.GetKeyDown(KeyCode.Minus) || Input.GetKeyDown(KeyCode.KeypadMinus)))
+        {
+            SelectHotbarSlot(10);
+            return;
+        }
+
+        // Mouse Scroll Wheel cycling across hotbar slots
+        float scroll = Input.mouseScrollDelta.y;
+        if (Mathf.Abs(scroll) > 0.01f && slotCount > 0)
+        {
+            if (InventoryButton.selectedSlotIndex >= 0 && InventoryButton.selectedSlotIndex < slotCount)
+            {
+                currentHotbarIndex = InventoryButton.selectedSlotIndex;
+            }
+            int dir = scroll > 0f ? -1 : 1;
+            currentHotbarIndex = (currentHotbarIndex + dir + slotCount) % slotCount;
+            SelectHotbarSlot(currentHotbarIndex);
+        }
+    }
+
+    private void SelectHotbarSlot(int index)
+    {
+        if (inventoryButtons == null || index < 0 || index >= inventoryButtons.Count) return;
+        currentHotbarIndex = index;
+        if (inventoryButtons[index] != null)
+        {
+            inventoryButtons[index].SelectItem();
         }
     }
 

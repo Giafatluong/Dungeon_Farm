@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 26de130a7299ff44e99b093c94a07da4, type: 3}
+  m_Name: Tool_Axe_Tier3
+  m_EditorClassIdentifier: Assembly-CSharp::ToolData
+  itemName: "R\xECu S\u1EAFt R\xE8n (C\u1EA5p 3)"
+  itemIcon: {fileID: 1296402442, guid: d96238aedd3f22c43a162b8f78ebc1e3, type: 3}
+  dropPrefab: {fileID: 0}
+  itemType: 3
+  toolType: 3
+  toolTier: 3
+  staminaCost: 3
+  isStackable: 0
+  isRare: 0
+  description: "H\u1EA1 g\u1EE5c c\xE2y c\u1ED5 th\u1EE5 c\u1EF1c nhanh, +35% c\u01A1
+    h\u1ED9i th\xEAm g\u1ED7."
+  rarity: 2
+  waterCapacityOverride: 0
+  bonusYieldChance: 0.35
+  staminaSaveChance: 0.25

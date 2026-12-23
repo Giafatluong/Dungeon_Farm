@@ -145,9 +145,7 @@ public class FarmCursorHighlight : MonoBehaviour
         }
         else if (plot.currentState == FarmPlot.State.Empty)
         {
-            bool hasHoeSelected = InventoryButton.selectedItem != null &&
-                                  InventoryButton.selectedItem.itemType == ItemData.ItemType.Tool &&
-                                  InventoryButton.selectedItem.toolType == ItemData.ToolType.Hoe;
+            bool hasHoeSelected = PlayerEquipmentManager.ResolveUsableTool(ItemData.ToolType.Hoe, includeBackpack: false) != null;
             if (hasHoeSelected)
             {
                 targetColor = new Color(0.95f, 0.78f, 0.30f, 0.88f); // Warm Tilling Amber
@@ -162,16 +160,9 @@ public class FarmCursorHighlight : MonoBehaviour
             bool hasSeedSelected = InventoryButton.selectedItem != null &&
                                   (InventoryButton.selectedItem.itemType == ItemData.ItemType.Seed ||
                                    (!string.IsNullOrEmpty(InventoryButton.selectedItem.itemName) && InventoryButton.selectedItem.itemName.IndexOf("seed", System.StringComparison.OrdinalIgnoreCase) >= 0));
-            bool hasWaterCan = InventoryButton.selectedItem != null &&
-                               InventoryButton.selectedItem.itemType == ItemData.ItemType.Tool &&
-                               InventoryButton.selectedItem.toolType == ItemData.ToolType.WateringCan;
             if (hasSeedSelected)
             {
                 targetColor = new Color(0.32f, 0.98f, 0.48f, 0.88f); // Emerald Planting Green
-            }
-            else if (hasWaterCan && !plot.isWatered)
-            {
-                targetColor = new Color(0.30f, 0.85f, 1f, 0.88f); // Watering Cyan
             }
             else
             {
@@ -180,9 +171,7 @@ public class FarmCursorHighlight : MonoBehaviour
         }
         else // Planted (Growing)
         {
-            bool hasWaterCan = InventoryButton.selectedItem != null &&
-                               InventoryButton.selectedItem.itemType == ItemData.ItemType.Tool &&
-                               InventoryButton.selectedItem.toolType == ItemData.ToolType.WateringCan;
+            bool hasWaterCan = PlayerEquipmentManager.ResolveUsableTool(ItemData.ToolType.WateringCan, includeBackpack: false) != null;
             targetColor = (hasWaterCan && !plot.isWatered)
                 ? new Color(0.30f, 0.85f, 1f, 0.92f)
                 : new Color(0.55f, 0.85f, 1f, 0.78f);

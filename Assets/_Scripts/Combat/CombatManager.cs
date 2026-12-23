@@ -19,6 +19,7 @@ public class CombatManager : MonoBehaviour
     public bool isCombatActive = false;
     public bool isPreparingCombat = false;
     public bool isAmbushCurrent = false;
+    public bool isTopDownMapCombat = false;
     public float preparationTimeRemaining = 0f;
     public Turn currentTurn = Turn.Player;
     public EnemyStats[] enemies = new EnemyStats[0];
@@ -38,6 +39,8 @@ public class CombatManager : MonoBehaviour
     public event System.Action<float> OnCombatPreparationCountdown;
     public event System.Action OnCombatStarted;
     public event System.Action OnCombatEnded;
+    public event System.Action<bool> OnTopDownCombatResolved;
+    public event System.Action OnTopDownCombatFled;
     public event System.Action<EnemyStats, int> OnPlayerAttackAction;
     public event System.Action OnPlayerDefendAction;
     public event System.Action<ItemData> OnPlayerEatAction;
@@ -47,6 +50,7 @@ public class CombatManager : MonoBehaviour
 
     public bool isPlayerActing { get; private set; } = false;
     public bool isVictoryPending => victoryCoroutine != null;
+    private readonly Dictionary<string, int> skillCooldowns = new Dictionary<string, int>();
 
     private Coroutine preparationCoroutine;
     private Coroutine enemyTurnCoroutine;
@@ -170,6 +174,11 @@ public class CombatManager : MonoBehaviour
                 e.OnEnemyDeath -= HandleEnemyDeath;
                 e.OnEnemyDeath += HandleEnemyDeath;
                 e.defenseReduction = 0;
+                e.stunTurns = 0;
+                e.bleedTurns = 0;
+                e.bleedDamage = 0;
+                e.poisonTurns = 0;
+                e.poisonDamage = 0;
                 e.hasActedThisRound = false;
                 e.SelectNextIntent();
             }
@@ -214,6 +223,7 @@ public class CombatManager : MonoBehaviour
         isCombatActive = false;
         preparationTimeRemaining = isAmbush ? Mathf.Min(preparationTime, 1.0f) : preparationTime;
         currentWaveLoot.Clear();
+        skillCooldowns.Clear();
 
         if (playerStats != null)
         {
@@ -298,6 +308,7 @@ public class CombatManager : MonoBehaviour
         currentActingEnemy = null;
         hasEatenThisTurn = false;
         hasDefendedThisTurn = false;
+        TickWeaponSkillCooldowns();
 
         if (playerStats != null)
         {
@@ -311,7 +322,7 @@ public class CombatManager : MonoBehaviour
                 int overHeal = playerStats.GetOverstuffedHealAmount();
                 playerStats.Heal(overHeal);
                 DamagePopupManager.ShowText(playerStats.transform.position + Vector3.up * 1.3f, $"+{overHeal} Máu", new Color(0.35f, 1f, 0.45f), 4.2f);
-                LogMessage($"[Độ No: Bội Thực] Quá trình tiêu hóa hồi phục +{overHeal} Máu!");
+                LogMessage($"[Độ No: No Căng] Quá trình tiêu hóa hồi phục +{overHeal} Máu!");
             }
         }
 
@@ -351,7 +362,8 @@ public class CombatManager : MonoBehaviour
         yield return GetCachedWait(enemyTurnDelay);
 
         EnemyData.EnemyIntent actionTaken = EnemyData.EnemyIntent.Attack;
-        if (enemy != null && enemy.currentHealth > 0 && playerStats != null && playerStats.currentHealth > 0)
+        bool stunnedOrDead = enemy != null && enemy.ProcessTurnStartStatuses();
+        if (!stunnedOrDead && enemy != null && enemy.currentHealth > 0 && playerStats != null && playerStats.currentHealth > 0)
         {
             actionTaken = enemy.currentIntent;
             enemy.PerformIntentAction(playerStats);
@@ -364,6 +376,10 @@ public class CombatManager : MonoBehaviour
                 _ => actionTaken.ToString()
             };
             LogMessage($"{enemy.enemyData?.enemyName ?? "Kẻ địch"} sử dụng {intentName}!");
+        }
+        else if (enemy != null && enemy.currentHealth <= 0)
+        {
+            CheckAllEnemiesDead();
         }
 
         // Allow enemy action animation to complete before advancing turn
@@ -449,6 +465,195 @@ public class CombatManager : MonoBehaviour
 
     #region Player Actions
 
+    private int ComputePlayerAttackDamage(EnemyStats target, float multiplier, out bool isCrit)
+    {
+        int baseAtk = playerStats != null ? playerStats.GetCurrentATK() : 1;
+        int curFloor = ProgressionManager.Instance != null ? Mathf.Max(1, ProgressionManager.Instance.currentFloor) : 1;
+
+        if (target != null && ProgressionManager.Instance != null && ProgressionManager.Instance.HasBlessing(BlessingType.SwiftMomentum))
+        {
+            int speedDiff = Mathf.Clamp(playerStats.GetCurrentSpeed() - target.GetCurrentSpeed(), 0, 6 + (curFloor / 2));
+            if (speedDiff > 0) baseAtk += speedDiff;
+        }
+
+        int scaledAtk = Mathf.Max(1, Mathf.RoundToInt(baseAtk * Mathf.Max(0.1f, multiplier)));
+
+        isCrit = false;
+        int critPct = playerStats != null ? playerStats.GetCritChancePercent() : 0;
+        bool hasStarvingCrit = playerStats != null && ProgressionManager.Instance != null
+            && ProgressionManager.Instance.HasBlessing(BlessingType.StarvingFury)
+            && playerStats.maxHunger > 0 && playerStats.currentHunger <= playerStats.maxHunger * 0.40f;
+        int effectiveCrit = hasStarvingCrit ? Mathf.Clamp(critPct + 30, 35, 100) : critPct;
+        if (effectiveCrit > 0 && Random.Range(0, 100) < effectiveCrit)
+        {
+            scaledAtk = Mathf.RoundToInt(scaledAtk * 1.5f);
+            isCrit = true;
+        }
+
+        return scaledAtk;
+    }
+
+    public int GetWeaponSkillCooldown(string skillId)
+    {
+        if (string.IsNullOrEmpty(skillId)) return 0;
+        return skillCooldowns.TryGetValue(skillId, out int cd) ? Mathf.Max(0, cd) : 0;
+    }
+
+    private void TickWeaponSkillCooldowns()
+    {
+        if (skillCooldowns.Count == 0) return;
+        var keys = new List<string>(skillCooldowns.Keys);
+        for (int i = 0; i < keys.Count; i++)
+        {
+            string k = keys[i];
+            if (skillCooldowns[k] > 1) skillCooldowns[k]--;
+            else skillCooldowns.Remove(k);
+        }
+    }
+
+    public bool IsBossEncounter()
+    {
+        if (DungeonTopDownManager.Instance != null && DungeonTopDownManager.Instance.ActiveCombatIsBoss)
+            return true;
+        if (enemies != null)
+        {
+            for (int i = 0; i < enemies.Length; i++)
+            {
+                if (enemies[i] != null && enemies[i].currentHealth > 0 && enemies[i] is Boss)
+                    return true;
+            }
+        }
+        return false;
+    }
+
+    public bool CanUseWeaponSkill(WeaponSkillDefinition skill)
+    {
+        if (skill == null || !isCombatActive || currentTurn != Turn.Player || isPlayerActing || isVictoryPending)
+            return false;
+        if (playerStats == null || playerStats.currentHealth <= 0) return false;
+        if (playerStats.currentAP < Mathf.Max(1, skill.apCost)) return false;
+        return GetWeaponSkillCooldown(skill.skillId) == 0;
+    }
+
+    public void PlayerUseWeaponSkill(int skillIndex)
+    {
+        if (!isCombatActive || currentTurn != Turn.Player || isPlayerActing || isVictoryPending) return;
+        WeaponData weapon = PlayerEquipmentManager.GetEquippedWeapon();
+        if (weapon == null || weapon.skills == null || skillIndex < 0 || skillIndex >= weapon.skills.Length) return;
+
+        WeaponSkillDefinition skill = weapon.skills[skillIndex];
+        if (!CanUseWeaponSkill(skill)) return;
+
+        bool isAoE = skill.effectType == WeaponSkillEffect.AreaOfEffect;
+        EnemyStats primaryTarget = null;
+        if (!isAoE)
+        {
+            if (targetSelector == null || targetSelector.selectedEnemy == null || targetSelector.selectedEnemy.currentHealth <= 0)
+            {
+                targetSelector?.AutoSelectTarget(enemies);
+            }
+            primaryTarget = targetSelector != null ? targetSelector.selectedEnemy : null;
+            if (primaryTarget == null || primaryTarget.currentHealth <= 0)
+            {
+                LogMessage("Chưa chọn mục tiêu!");
+                return;
+            }
+        }
+
+        StartPlayerActionCooldown(0.55f);
+        playerStats.currentAP -= Mathf.Max(1, skill.apCost);
+        if (!string.IsNullOrEmpty(skill.skillId) && skill.cooldownTurns > 0)
+        {
+            skillCooldowns[skill.skillId] = skill.cooldownTurns;
+        }
+
+        int totalDealt = 0;
+        bool anyCrit = false;
+
+        if (isAoE && enemies != null)
+        {
+            for (int i = 0; i < enemies.Length; i++)
+            {
+                EnemyStats enemy = enemies[i];
+                if (enemy == null || enemy.currentHealth <= 0) continue;
+                int raw = ComputePlayerAttackDamage(enemy, skill.damageMultiplier, out bool crit);
+                if (crit) anyCrit = true;
+                int dealt = enemy.TakeDamage(raw, showFeedback: true);
+                totalDealt += dealt;
+                if (enemy.currentHealth > 0 && skill.effectType != WeaponSkillEffect.AreaOfEffect)
+                {
+                    enemy.ApplySkillStatus(skill.effectType, skill.effectValue, skill.effectDuration);
+                }
+            }
+            if (primaryTarget == null && targetSelector != null) primaryTarget = targetSelector.selectedEnemy;
+            OnPlayerAttackAction?.Invoke(primaryTarget, totalDealt);
+        }
+        else if (primaryTarget != null)
+        {
+            int raw = ComputePlayerAttackDamage(primaryTarget, skill.damageMultiplier, out anyCrit);
+            int dealt = primaryTarget.TakeDamage(raw, showFeedback: false);
+            totalDealt = dealt;
+            OnPlayerAttackAction?.Invoke(primaryTarget, dealt);
+
+            if (primaryTarget.currentHealth > 0)
+            {
+                primaryTarget.ApplySkillStatus(skill.effectType, skill.effectValue, skill.effectDuration);
+            }
+            else
+            {
+                targetSelector?.SelectNextLivingEnemy(primaryTarget);
+            }
+        }
+
+        if (skill.effectType == WeaponSkillEffect.Lifesteal && totalDealt > 0 && playerStats != null)
+        {
+            int healAmt = Mathf.Max(1, Mathf.RoundToInt(totalDealt * (Mathf.Max(1, skill.effectValue) / 100f)));
+            playerStats.Heal(healAmt);
+            LogMessage($"[{skill.skillName}] Hồi {healAmt} Máu!");
+        }
+
+        AudioManager.Instance?.PlayAttackSFX(anyCrit || totalDealt >= 20);
+        LogMessage($"Dùng kỹ năng [{skill.skillName}], gây tổng {totalDealt} sát thương{(anyCrit ? " (CHÍ MẠNG!)" : "")}!");
+        CheckAllEnemiesDead();
+    }
+
+    public void PlayerFlee()
+    {
+        if (!isCombatActive || currentTurn != Turn.Player || isPlayerActing || isVictoryPending) return;
+        if (IsBossEncounter())
+        {
+            if (playerStats != null)
+            {
+                DamagePopupManager.ShowText(playerStats.transform.position + Vector3.up * 1.4f, "Không thể rút lui trước Thủ Lĩnh!", new Color(1f, 0.45f, 0.35f), 4.2f);
+            }
+            LogMessage("Không thể rút lui khỏi trận đánh Thủ Lĩnh!");
+            return;
+        }
+
+        Time.timeScale = 1.0f;
+        isCombatActive = false;
+        isPreparingCombat = false;
+        if (preparationCoroutine != null) { StopCoroutine(preparationCoroutine); preparationCoroutine = null; }
+        if (enemyTurnCoroutine != null) { StopCoroutine(enemyTurnCoroutine); enemyTurnCoroutine = null; }
+        if (playerActionDelayCoroutine != null) { StopCoroutine(playerActionDelayCoroutine); playerActionDelayCoroutine = null; }
+        if (victoryCoroutine != null) { StopCoroutine(victoryCoroutine); victoryCoroutine = null; }
+        SetPlayerActing(false);
+        currentWaveLoot.Clear();
+        skillCooldowns.Clear();
+
+        playerStats?.OnCombatComplete();
+        OnCombatEnded?.Invoke();
+
+        if (isTopDownMapCombat)
+        {
+            OnTopDownCombatFled?.Invoke();
+        }
+        else
+        {
+            ProgressionManager.Instance?.RetreatRun();
+        }
+    }
+
     public void PlayerAttack()
     {
         if (!isCombatActive || currentTurn != Turn.Player || isPlayerActing || isVictoryPending) return;
@@ -478,39 +683,16 @@ public class CombatManager : MonoBehaviour
 
         StartPlayerActionCooldown(0.48f);
 
-        int atk = playerStats.GetCurrentATK();
         int curFloor = ProgressionManager.Instance != null ? Mathf.Max(1, ProgressionManager.Instance.currentFloor) : 1;
-
-        // Blessing: Swift Momentum - Deals extra damage when speed is higher than enemy (capped cleanly per floor)
-        if (ProgressionManager.Instance != null && ProgressionManager.Instance.HasBlessing(BlessingType.SwiftMomentum))
-        {
-            int speedDiff = Mathf.Clamp(playerStats.GetCurrentSpeed() - target.GetCurrentSpeed(), 0, 6 + (curFloor / 2));
-            if (speedDiff > 0)
-            {
-                atk += speedDiff;
-                DamagePopupManager.ShowText(target.transform.position + Vector3.up * 1.5f, $"+{speedDiff} Xung Kích!", new Color(0.2f, 1f, 0.5f), 4.5f);
-            }
-        }
-
-        // Blessing: Starving Fury - 1.5x crit damage when hunger <= 40%
-        bool isHungerCrit = false;
-        if (ProgressionManager.Instance != null && ProgressionManager.Instance.HasBlessing(BlessingType.StarvingFury)
-            && playerStats.maxHunger > 0 && playerStats.currentHunger <= playerStats.maxHunger * 0.40f)
-        {
-            if (Random.value < 0.35f)
-            {
-                atk = Mathf.RoundToInt(atk * 1.5f);
-                isHungerCrit = true;
-                DamagePopupManager.ShowText(target.transform.position + Vector3.up * 1.6f, "CHÍ MẠNG ĐÓI KHÁT!", Color.red, 5f);
-            }
-        }
+        int atk = ComputePlayerAttackDamage(target, 1f, out bool isCrit);
 
         int dealtDamage = target.TakeDamage(atk, showFeedback: false);
         playerStats.currentAP--;
         OnPlayerAttackAction?.Invoke(target, dealtDamage);
-        AudioManager.Instance?.PlayAttackSFX(isHungerCrit || atk >= 20);
+        AudioManager.Instance?.PlayAttackSFX(isCrit || atk >= 20);
 
-        LogMessage($"Bạn đã tấn công {target.enemyData?.enemyName ?? "kẻ địch"}, gây {dealtDamage} sát thương!");
+        string critLabel = isCrit ? " (CHÍ MẠNG!)" : "";
+        LogMessage($"Bạn đã tấn công {target.enemyData?.enemyName ?? "kẻ địch"}, gây {dealtDamage} sát thương{critLabel}!");
 
         // Blessing: Bitter Decay - Reduces 1 DEF and inflicts floor-scaled direct poison damage
         if (ProgressionManager.Instance != null && ProgressionManager.Instance.HasBlessing(BlessingType.BitterDecay) && target.currentHealth > 0)
@@ -518,7 +700,6 @@ public class CombatManager : MonoBehaviour
             target.ReduceDEF(1);
             int basePoison = 3 + (curFloor / 3);
             int poisonDmg = target.TakeDamage(basePoison, showFeedback: true, ignoreDefense: true);
-            DamagePopupManager.ShowText(target.transform.position + Vector3.up * 1.2f, $"Độc Ăn Mòn! -{poisonDmg} Máu", new Color(0.6f, 0.3f, 0.9f), 4.5f);
             LogMessage($"[Phước Lành: Rữa Mục] Giảm 1 Thủ và gây {poisonDmg} sát thương độc lên {target.enemyData?.enemyName ?? "quái vật"}!");
             if (VFXManager.Instance != null)
             {
@@ -552,12 +733,10 @@ public class CombatManager : MonoBehaviour
         if (hasBastion && isFirstDefend)
         {
             playerStats.currentAP = Mathf.Min(playerStats.maxAP, playerStats.currentAP + 1);
-            DamagePopupManager.ShowText(playerStats.transform.position + Vector3.up * 1.5f, "+1 Thể Lực", new Color(1f, 0.8f, 0.2f), 4.5f);
-            LogMessage("[Phước Lành: Pháo Đài] Lần thủ đầu tiên hồi lại +1 Thể lực!");
+            LogMessage("[Phước Lành: Pháo Đài] Lần thủ đầu tiên hồi lại +1 AP!");
         }
 
         int shieldGain = playerStats.GetEffectiveDefendShield();
-        DamagePopupManager.ShowText(playerStats.transform.position + Vector3.up * 1.1f, $"+{shieldGain} Giáp", new Color(0.4f, 0.75f, 1f), 4.6f);
         LogMessage($"Bạn vào thế phòng thủ! (+{shieldGain} giáp mỗi cộng dồn, hiện có {playerStats.currentShield} giáp)");
         OnPlayerDefendAction?.Invoke();
         AudioManager.Instance?.PlayDefendSFX();
@@ -589,7 +768,6 @@ public class CombatManager : MonoBehaviour
             else if (playerStats.currentHunger >= playerStats.maxHunger && playerStats.currentHealth >= playerStats.maxHealth)
             {
                 LogMessage("Máu và độ no đều đã đầy, không cần ăn!");
-                DamagePopupManager.ShowText(playerStats.transform.position + Vector3.up * 1.3f, "ĐẦY MÁU & ĐỘ NO!", Color.yellow, 4.5f);
             }
             return;
         }
@@ -601,7 +779,6 @@ public class CombatManager : MonoBehaviour
 
         if (isFreeEat)
         {
-            DamagePopupManager.ShowText(playerStats.transform.position + Vector3.up * 1.4f, "Đại Tiệc: 0 AP!", new Color(1f, 0.5f, 0.8f), 4.5f);
             LogMessage($"[Phước Lành: Tiệc Vô Tận] Ăn {food.itemName} mà không tốn AP!");
         }
         else if (!isAtEntrance)
@@ -658,7 +835,6 @@ public class CombatManager : MonoBehaviour
         if (target != null)
         {
             int reflectDmg = target.TakeDamage(reflectedDamage);
-            DamagePopupManager.ShowText(target.transform.position + Vector3.up * 1.3f, $"Phản Đòn {reflectDmg} ST!", new Color(0.9f, 0.8f, 0.2f), 4.5f);
             LogMessage($"[Phước Lành: Khiên Phàm Ăn] Phản lại {reflectDmg} sát thương lên {target.enemyData?.enemyName ?? "kẻ địch"}!");
             CheckAllEnemiesDead();
         }
@@ -866,6 +1042,12 @@ public class CombatManager : MonoBehaviour
             {
                 if (currentWaveLoot != null) currentWaveLoot.Clear();
 
+                if (isTopDownMapCombat)
+                {
+                    OnTopDownCombatResolved?.Invoke(true);
+                    return;
+                }
+
                 if (waveManager != null && wasAmbush)
                 {
                     waveManager.HandlePostAmbushCamp();
@@ -893,6 +1075,12 @@ public class CombatManager : MonoBehaviour
             {
                 if (currentWaveLoot != null) currentWaveLoot.Clear();
 
+                if (isTopDownMapCombat)
+                {
+                    OnTopDownCombatResolved?.Invoke(true);
+                    return;
+                }
+
                 if (waveManager != null && wasAmbush)
                 {
                     waveManager.HandlePostAmbushCamp();
@@ -910,6 +1098,10 @@ public class CombatManager : MonoBehaviour
         else
         {
             LogMessage("Thất bại...");
+            if (isTopDownMapCombat)
+            {
+                OnTopDownCombatResolved?.Invoke(false);
+            }
         }
     }
 

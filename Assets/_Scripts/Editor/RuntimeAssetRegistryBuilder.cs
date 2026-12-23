@@ -47,11 +47,22 @@ public class RuntimeAssetRegistryBuilder : IPreprocessBuildWithReport
         registry.statEffects = LoadAllByType<StatEffectData>(soFolder);
         registry.containers = LoadAllByType<ItemContainer>(soFolder);
         registry.offerings = LoadAllByType<Offering>(soFolder);
+        registry.craftingRecipes = LoadAllByType<CraftingRecipeData>(soFolder);
 
         registry.healthBarPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Assets/_Prefabs/HealthBar.prefab");
         registry.slotPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Assets/_Prefabs/inventorySlot.prefab");
+        registry.chestCanvasPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Assets/_Prefabs/ChestCanvas.prefab");
+        registry.itemTooltipPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Assets/_Prefabs/UI/ItemTooltipCanvas.prefab");
+        registry.lootUIPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Assets/_Prefabs/UI/LootUI.prefab");
+        registry.damageNormalPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Assets/_Prefabs/Damage/normalDame.prefab");
+        registry.damageCritPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Assets/_Prefabs/Damage/heavyDamege.prefab");
+        registry.damageHealPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Assets/_Prefabs/Damage/heal.prefab");
+        registry.damageTextPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Assets/_Prefabs/Damage/text.prefab");
         registry.tutorialFloorData = AssetDatabase.LoadAssetAtPath<FloorData>("Assets/_Assets/ScriptableObjects/Floor/TutorialFloor/Floor_00_Tutorial.asset");
         registry.tutorialCarrotSoup = AssetDatabase.LoadAssetAtPath<FoodData>("Assets/_Assets/ScriptableObjects/Food/Data/Combo/Carrot soup.asset");
+        registry.dungeonMapLayouts = LoadAllPrefabsInFolder("Assets/_Assets/_Prefabs/DungeonMaps");
+        registry.orePrefabs = LoadAllPrefabsInFolder("Assets/_Assets/_Prefabs/Resources");
+        registry.enemyPrefabs = LoadAllPrefabsInFolder("Assets/_Assets/_Prefabs/Enemy");
 
         registry.p1VfxSprites = LoadSpritesWithPrefix("Assets/Fantasy Adventure Pack/Sprites/Player Sprites/Player1/P1_VFX.png", "P1_VFX_");
         registry.p2VfxSprites = LoadSpritesWithPrefix("Assets/Fantasy Adventure Pack/Sprites/Player Sprites/Player2/P2_VFX.png", "P2_VFX_");
@@ -68,6 +79,28 @@ public class RuntimeAssetRegistryBuilder : IPreprocessBuildWithReport
         registry.kenmiToolSprites = LoadSpritesWithPrefix("Assets/Kenmi/Cute Fantasy RPG - 16x16 top down pixel art asset pack/Sprites/Icons/Outline/Tool_Icons_Outline.png", "Tool_Icons_Outline_");
         registry.kenmiResourceSprites = LoadSpritesWithPrefix("Assets/Kenmi/Cute Fantasy RPG - 16x16 top down pixel art asset pack/Sprites/Icons/Outline/Resources_Icons_Outline.png", "Resources_Icons_Outline_");
         registry.kenmiFoodSprites = LoadSpritesWithPrefix("Assets/Kenmi/Cute Fantasy RPG - 16x16 top down pixel art asset pack/Sprites/Icons/Outline/Food_Icons_Outline.png", "Food_Icons_Outline_");
+
+        List<Sprite> treeSprites = new List<Sprite>();
+        string[] treeSheets = new[]
+        {
+            "Assets/Kenmi/Cute Fantasy RPG - 16x16 top down pixel art asset pack/Sprites/Crops/Fruit_Tree_Stages.png",
+            "Assets/Kenmi/Cute Fantasy RPG - 16x16 top down pixel art asset pack/Sprites/Trees/Oak_Tree_Small.png",
+            "Assets/Kenmi/Cute Fantasy RPG - 16x16 top down pixel art asset pack/Sprites/Trees/Oak_Tree.png",
+            "Assets/Kenmi/Cute Fantasy RPG - 16x16 top down pixel art asset pack/Sprites/Trees/Birch_Tree_Small.png",
+            "Assets/Kenmi/Cute Fantasy RPG - 16x16 top down pixel art asset pack/Sprites/Trees/Birch_Tree.png",
+            "Assets/Kenmi/Cute Fantasy RPG - 16x16 top down pixel art asset pack/Sprites/Trees/Spruce_Tree_Small.png",
+            "Assets/Kenmi/Cute Fantasy RPG - 16x16 top down pixel art asset pack/Sprites/Trees/Spruce_tree.png"
+        };
+        for (int i = 0; i < treeSheets.Length; i++)
+        {
+            UnityEngine.Object[] subs = AssetDatabase.LoadAllAssetRepresentationsAtPath(treeSheets[i]);
+            if (subs == null) continue;
+            for (int s = 0; s < subs.Length; s++)
+            {
+                if (subs[s] is Sprite sp && sp != null) treeSprites.Add(sp);
+            }
+        }
+        registry.kenmiTreeSprites = treeSprites.ToArray();
 
         Sprite[] playerIdleSprites = LoadSpritesWithPrefix("Assets/Kenmi/Cute Fantasy RPG - 16x16 top down pixel art asset pack/Sprites/Player/Player.png", "Player_6");
         registry.playerIdleRightSprite = playerIdleSprites.Length > 0 ? playerIdleSprites[0] : null;
@@ -106,6 +139,7 @@ public class RuntimeAssetRegistryBuilder : IPreprocessBuildWithReport
 
         AddSpritesInFolders(new[]
         {
+            "Assets/_Assets/GeneratedSprites/Dungeon",
             "Assets/_Assets/UI_New/02_Production_Ready",
             "Assets/_Assets/Assets",
             "Assets/_Assets/Ui_Inventory",
@@ -115,16 +149,39 @@ public class RuntimeAssetRegistryBuilder : IPreprocessBuildWithReport
             "Assets/Fantasy Adventure Pack/Sprites/Environment Sprites"
         });
 
+        string[] singleSpriteAssets = new[]
+        {
+            "Assets/Kenmi/Cute Fantasy RPG - 16x16 top down pixel art asset pack/Sprites/House/Buildings/Tent/Tent_Big.png",
+            "Assets/Kenmi/Cute Fantasy RPG - 16x16 top down pixel art asset pack/Sprites/House/Buildings/Tent/Tent_Small.png",
+            "Assets/Kenmi/Cute Fantasy RPG - 16x16 top down pixel art asset pack/Sprites/Tiles/Cave/Cave_Floor_Middle.png",
+            "Assets/Kenmi/Cute Fantasy RPG - 16x16 top down pixel art asset pack/Sprites/Tiles/Grass/Grass_1_Middle.png",
+            "Assets/Kenmi/Cute Fantasy RPG - 16x16 top down pixel art asset pack/Sprites/Tiles/Water/Water_Middle.png",
+            "Assets/Kenmi/Cute Fantasy RPG - 16x16 top down pixel art asset pack/Sprites/House/Walls/Stone_Floor_1.png",
+            "Assets/Kenmi/Cute Fantasy RPG - 16x16 top down pixel art asset pack/Sprites/House/Walls/Stone_Floor_2.png"
+        };
+        for (int i = 0; i < singleSpriteAssets.Length; i++)
+        {
+            Sprite sp = AssetDatabase.LoadAssetAtPath<Sprite>(singleSpriteAssets[i]);
+            if (sp != null && seen.Add(sp)) extraSprites.Add(sp);
+        }
+
         string[] multiSpriteSheets = new[]
         {
+            "Assets/Kenmi/Cute Fantasy RPG - 16x16 top down pixel art asset pack/Sprites/House/Objects/Anvil_Anim.png",
+            "Assets/Kenmi/Cute Fantasy RPG - 16x16 top down pixel art asset pack/Sprites/House/Objects/Chest_Anim.png",
+            "Assets/Kenmi/Cute Fantasy RPG - 16x16 top down pixel art asset pack/Sprites/House/Objects/Metal_Chest_Anim.png",
             "Assets/Kenmi/Cute Fantasy RPG - 16x16 top down pixel art asset pack/Sprites/House/Objects/Golden_Chest_Anim.png",
             "Assets/Cainos/Pixel Art Top Down - Basic/Texture/TX Props.png",
             "Assets/Fantasy Adventure Pack/Sprites/Boss Sprites/Boss_Idle.png",
             "Assets/Fantasy Adventure Pack/Sprites/Boss Sprites/Boss_Roar.png",
             "Assets/Fantasy Adventure Pack/Sprites/Enemy Sprites/Flying Enemy/FE_Idle.png",
-            "Assets/Kenmi/Cute Fantasy RPG - 16x16 top down pixel art asset pack/Sprites/House/Buildings/Tent/Tent_Big.png",
-            "Assets/Kenmi/Cute Fantasy RPG - 16x16 top down pixel art asset pack/Sprites/House/Buildings/Tent/Tent_Small.png",
-            "Assets/Kenmi/Cute Fantasy RPG - 16x16 top down pixel art asset pack/Sprites/Outdoor decoration/Campfire_Anim.png"
+            "Assets/Kenmi/Cute Fantasy RPG - 16x16 top down pixel art asset pack/Sprites/Outdoor decoration/Campfire_Anim.png",
+            "Assets/Kenmi/Cute Fantasy RPG - 16x16 top down pixel art asset pack/Sprites/Outdoor decoration/Torch_Anim.png",
+            "Assets/Kenmi/Cute Fantasy RPG - 16x16 top down pixel art asset pack/Sprites/Outdoor decoration/Cave_Decorations.png",
+            "Assets/Kenmi/Cute Fantasy RPG - 16x16 top down pixel art asset pack/Sprites/Tiles/Cave/Cave_Door.png",
+            "Assets/Kenmi/Cute Fantasy RPG - 16x16 top down pixel art asset pack/Sprites/Tiles/Cave/Cave_Floor_Decoration.png",
+            "Assets/Kenmi/Cute Fantasy RPG - 16x16 top down pixel art asset pack/Sprites/Tiles/Cave/Cave_Walls.png",
+            "Assets/Kenmi/Cute Fantasy RPG - 16x16 top down pixel art asset pack/Sprites/Tiles/Cliff/Cave_Entrance.png"
         };
         for (int i = 0; i < multiSpriteSheets.Length; i++)
         {
@@ -141,6 +198,21 @@ public class RuntimeAssetRegistryBuilder : IPreprocessBuildWithReport
         EditorUtility.SetDirty(registry);
         AssetDatabase.SaveAssets();
         Debug.Log($"[RuntimeAssetRegistry] Synced standalone registry ({registry.items.Length} items, {registry.crops.Length} crops, {registry.recipes.Length} recipes, {registry.floors.Length} floors, {registry.uiAndBackgroundSprites.Length} UI/env sprites).");
+    }
+
+    private static GameObject[] LoadAllPrefabsInFolder(string folder)
+    {
+        if (!AssetDatabase.IsValidFolder(folder)) return Array.Empty<GameObject>();
+        string[] guids = AssetDatabase.FindAssets("t:Prefab", new[] { folder });
+        var list = new List<GameObject>(guids.Length);
+        var seen = new HashSet<GameObject>();
+        for (int i = 0; i < guids.Length; i++)
+        {
+            string path = AssetDatabase.GUIDToAssetPath(guids[i]);
+            GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+            if (prefab != null && seen.Add(prefab)) list.Add(prefab);
+        }
+        return list.ToArray();
     }
 
     private static T[] LoadAllByType<T>(string[] folders) where T : UnityEngine.Object

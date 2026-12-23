@@ -46,9 +46,35 @@ public class DamagePopupManager : MonoBehaviour
         if (found != null)
         {
             Instance = found;
+            Instance.ResolveMissingPrefabs();
             return Instance;
         }
-        return null;
+
+        if (Application.isPlaying)
+        {
+            GameObject go = new GameObject("DamagePopupManager");
+            DontDestroyOnLoad(go);
+            Instance = go.AddComponent<DamagePopupManager>();
+            Instance.ResolveMissingPrefabs();
+        }
+        return Instance;
+    }
+
+    private void ResolveMissingPrefabs()
+    {
+        if (RuntimeAssetRegistry.Instance != null)
+        {
+            if (normalDamagePrefab == null) normalDamagePrefab = RuntimeAssetRegistry.Instance.damageNormalPrefab;
+            if (critDamagePrefab == null) critDamagePrefab = RuntimeAssetRegistry.Instance.damageCritPrefab;
+            if (healPrefab == null) healPrefab = RuntimeAssetRegistry.Instance.damageHealPrefab;
+            if (statusTextPrefab == null) statusTextPrefab = RuntimeAssetRegistry.Instance.damageTextPrefab;
+        }
+#if UNITY_EDITOR
+        if (normalDamagePrefab == null) normalDamagePrefab = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Assets/_Prefabs/Damage/normalDame.prefab");
+        if (critDamagePrefab == null) critDamagePrefab = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Assets/_Prefabs/Damage/heavyDamege.prefab");
+        if (healPrefab == null) healPrefab = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Assets/_Prefabs/Damage/heal.prefab");
+        if (statusTextPrefab == null) statusTextPrefab = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Assets/_Prefabs/Damage/text.prefab");
+#endif
     }
 
     private void Awake()
@@ -59,6 +85,7 @@ public class DamagePopupManager : MonoBehaviour
             return;
         }
         Instance = this;
+        ResolveMissingPrefabs();
     }
 
     private void OnDestroy()
@@ -198,11 +225,9 @@ public class DamagePopupManager : MonoBehaviour
 
     private static void SpawnPopup(GameObject prefab, Vector3 worldPos, string content, Color customColor = default, float customSize = 0f)
     {
-        if (prefab == null) return;
-
         // Add slight random offset to prevent multiple damage numbers from overlapping
         Vector3 spawnPos = worldPos + new Vector3(Random.Range(-0.25f, 0.25f), Random.Range(-0.1f, 0.15f), 0f);
-        PooledPopup item = AcquirePopup(prefab, spawnPos);
+        PooledPopup item = prefab != null ? AcquirePopup(prefab, spawnPos) : CreateFallbackPopup(spawnPos);
         if (item == null || item.gameObject == null) return;
 
         TMP_Text tmp = item.tmp;
@@ -222,6 +247,27 @@ public class DamagePopupManager : MonoBehaviour
         {
             Destroy(item.gameObject, 0.8f);
         }
+    }
+
+    private static PooledPopup CreateFallbackPopup(Vector3 spawnPos)
+    {
+        GameObject go = new GameObject("FallbackDamagePopup");
+        go.transform.position = spawnPos;
+        TextMeshPro tmp = go.AddComponent<TextMeshPro>();
+        tmp.alignment = TextAlignmentOptions.Center;
+        tmp.fontSize = 3.6f;
+        tmp.sortingOrder = 55;
+        tmp.fontStyle = FontStyles.Bold;
+        return new PooledPopup
+        {
+            gameObject = go,
+            transform = go.transform,
+            tmp = tmp,
+            baseScale = Vector3.one,
+            baseFontSize = 3.6f,
+            baseColor = Color.white,
+            sourcePrefab = null
+        };
     }
 
     private static System.Collections.IEnumerator AnimatePopupRoutine(PooledPopup item)

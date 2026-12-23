@@ -325,6 +325,14 @@ public class DayManager : MonoBehaviour
     public int GetMinute() => Mathf.FloorToInt(currentTimeInMinutes) % 60;
     public string GetFormattedTime() => $"{GetHour():00}:{GetMinute():00}";
     public TimeOfDayPhase GetCurrentPhase() => currentPhase;
+    public string GetPhaseDisplayName() => currentPhase switch
+    {
+        TimeOfDayPhase.Morning => "Sáng",
+        TimeOfDayPhase.Afternoon => "Chiều",
+        TimeOfDayPhase.Evening => "Tối",
+        TimeOfDayPhase.Night => "Đêm",
+        _ => ""
+    };
     public bool IsNight() => currentPhase == TimeOfDayPhase.Night;
     public bool IsSleepDeprived() => isSleepDeprived;
     public float GetDayProgress01() => Mathf.Clamp01(currentTimeInMinutes / MinutesPerDay);

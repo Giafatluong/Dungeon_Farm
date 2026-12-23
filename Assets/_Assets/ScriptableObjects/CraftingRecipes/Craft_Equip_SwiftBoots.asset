@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8392d566cc2ef0643bf975cea60cb425, type: 3}
+  m_Name: Craft_Equip_SwiftBoots
+  m_EditorClassIdentifier: Assembly-CSharp::CraftingRecipeData
+  recipeId: Craft_Equip_SwiftBoots
+  recipeName: "Ch\u1EBF T\u1EA1o Gi\xE0y Gi\xF3"
+  category: 3
+  description: "Ph\u1EE5 ki\u1EC7n +4 T\u1ED1c \u0111\u1ED9 v\xE0 +25 Th\u1EC3 l\u1EF1c."
+  ingredients:
+  - item: {fileID: 11400000, guid: 805de5f7f236cbb4b9e87f9a87283353, type: 2}
+    amount: 3
+  - item: {fileID: 11400000, guid: c6378aff8f617aa40b92ded03600eaca, type: 2}
+    amount: 1
+  resultItem: {fileID: 11400000, guid: 557161301d1e9c44a88d774085a0958f, type: 2}
+  resultAmount: 1
+  isDefaultUnlocked: 1
+  sortOrder: 5

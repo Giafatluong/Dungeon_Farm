@@ -178,6 +178,18 @@ public static class ItemContainerPersistence
         PlayerPrefs.Save();
     }
 
+    public static void InvalidateItemCache()
+    {
+        _cachedItemMap = null;
+    }
+
+    public static ItemData FindItemByName(string itemName)
+    {
+        if (string.IsNullOrEmpty(itemName)) return null;
+        var map = GetItemMap();
+        return map.TryGetValue(itemName, out ItemData data) ? data : null;
+    }
+
     private static Dictionary<string, ItemData> GetItemMap()
     {
         if (_cachedItemMap != null && _cachedItemMap.Count > 0)

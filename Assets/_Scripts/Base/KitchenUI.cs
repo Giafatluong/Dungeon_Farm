@@ -248,7 +248,7 @@ public partial class KitchenUI : MonoBehaviour
                 _wasCookingUIApplied = true;
                 if (stoveSubtitleText != null)
                 {
-                    stoveSubtitleText.text = "Bếp Đang Nấu Sôi Sùng Sục - Bạn Có Thể Đóng Cửa Sổ Đi Làm Việc Khác...";
+                    stoveSubtitleText.text = "Đang nấu...";
                 }
                 if (cookButtonText != null) cookButtonText.text = "ĐANG NẤU...";
                 if (cookButton != null) cookButton.interactable = false;
@@ -336,6 +336,7 @@ public partial class KitchenUI : MonoBehaviour
         SubscribeContainerEvents();
 
         currentFilter = RecipeFilter.All;
+        if (backpackSubtitleText != null) backpackSubtitleText.text = "Nhấp để bỏ vào nồi";
         RefreshUI();
 
         if (toastObject != null) toastObject.SetActive(false);

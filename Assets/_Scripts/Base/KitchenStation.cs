@@ -370,16 +370,15 @@ public class KitchenStation : MonoBehaviour, IInteractable
 
         if (playerInRange && Input.GetKeyDown(KeyCode.E))
         {
-            if (!isOpen && UIEscapeManager.IsAnyModalUIOpen()) return;
-
-            if (playerTransform != null && HomeChest.Instance != null && HomeChest.Instance.playerInRange)
+            if (isOpen)
             {
-                float distToKitchen = ((Vector2)(transform.position - playerTransform.position)).sqrMagnitude;
-                float distToChest = ((Vector2)(HomeChest.Instance.transform.position - playerTransform.position)).sqrMagnitude;
-                if (distToChest < distToKitchen) return;
+                WorldInteractionRouter.ConsumeInteractFrame();
+                CloseKitchen();
             }
-
-            Interact();
+            else if (WorldInteractionRouter.TryConsumeForTarget(this))
+            {
+                Interact();
+            }
         }
 
         if (isOpen && Input.GetKeyDown(KeyCode.Escape))

@@ -74,12 +74,14 @@ public class ProgressionManager : MonoBehaviour
     [Header("Floor Progression")]
     public int highestUnlockedFloor = 1;
     public List<int> defeatedBossFloors = new List<int>();
+    public HashSet<int> unlockedExitFloors = new HashSet<int>();
+    public HashSet<int> shortcutUnlockedFloors = new HashSet<int>();
     public int selectedFloor = 1;
     [Tooltip("Days required for Boss to respawn after defeat")]
     public int defaultBossResetDays = 2;
 
     [Header("Debug / Testing")]
-    [Tooltip("Unlock all 10 dungeon floors for checking/testing.")]
+    [Tooltip("Unlock all 100 dungeon floors for checking/testing.")]
     public bool debugUnlockAllFloors = false;
 
     public event System.Action OnProgressionChanged;
@@ -167,6 +169,8 @@ public class ProgressionManager : MonoBehaviour
         runActive = false;
 
         if (defeatedBossFloors != null) defeatedBossFloors.Clear();
+        if (unlockedExitFloors != null) unlockedExitFloors.Clear();
+        if (shortcutUnlockedFloors != null) shortcutUnlockedFloors.Clear();
         if (completedOfferings != null) completedOfferings.Clear();
         if (offeringContributions != null) offeringContributions.Clear();
         if (discoveredRecipes != null) discoveredRecipes.Clear();
@@ -183,7 +187,9 @@ public class ProgressionManager : MonoBehaviour
         PlayerPrefs.DeleteKey("Discovered_Recipes");
         PlayerPrefs.DeleteKey("Dungeon_HighestUnlockedFloor");
         PlayerPrefs.DeleteKey("Dungeon_DefeatedBossFloors");
-        for (int f = 0; f <= 10; f++)
+        PlayerPrefs.DeleteKey("Dungeon_UnlockedExitFloors");
+        PlayerPrefs.DeleteKey("Dungeon_ShortcutUnlockedFloors");
+        for (int f = 0; f <= DungeonFloorCatalog.MaxFloor; f++)
         {
             PlayerPrefs.DeleteKey($"Floor_{f}_FirstClearStatsClaimed");
             PlayerPrefs.DeleteKey($"Floor_{f}_LegitimateDefeat");
@@ -200,6 +206,8 @@ public class ProgressionManager : MonoBehaviour
         SaveUnlockedRecipes();
         SaveUnlockedBlessings();
 
+        PlayerEquipmentManager.ClearAllEquipment();
+        CraftingManager.Instance?.ResetUnlockedRecipes();
         OnProgressionChanged?.Invoke();
         OnBlessingChanged?.Invoke(BlessingType.None);
         Debug.Log("[ProgressionManager] All progression data has been completely reset to New Game defaults.");
@@ -765,6 +773,7 @@ public class ProgressionManager : MonoBehaviour
             if (keepLoot)
             {
                 LastLostItems.Clear();
+                ItemContainerPersistence.SaveContainer(inventory, ItemContainerPersistence.BackpackKeyPrefix, flush: true);
                 Debug.Log("[ProgressionManager] 'Divine Protection' blessing triggered! Retaining all items in inventory upon defeat.");
             }
             else
@@ -802,9 +811,16 @@ public class ProgressionManager : MonoBehaviour
             OnProgressionChanged?.Invoke();
         }
 
-        // On dungeon completion, clear temporary buffs
+        // On dungeon completion, clear temporary buffs and persist backpack/stamina/water
         ClearRunBlessing();
-        PlayerStats.Instance?.ClearTemporaryBuffs();
+        if (PlayerStats.Instance != null)
+        {
+            PlayerStats.Instance.ClearTemporaryBuffs();
+            PlayerStats.Instance.SaveBackpack(false);
+            PlayerStats.Instance.SaveStamina();
+            PlayerStats.Instance.SaveWater();
+            PlayerPrefs.Save();
+        }
 
         OnRunEnded?.Invoke(true);
 
@@ -853,10 +869,17 @@ public class ProgressionManager : MonoBehaviour
             SaveFloorProgression();
         }
 
-        // On safe retreat: preserve 100% of loot in inventory
+        // On safe retreat: preserve 100% of loot in inventory and persist stamina/water
         // Clear temporary run blessings
         ClearRunBlessing();
-        PlayerStats.Instance?.ClearTemporaryBuffs();
+        if (PlayerStats.Instance != null)
+        {
+            PlayerStats.Instance.ClearTemporaryBuffs();
+            PlayerStats.Instance.SaveBackpack(false);
+            PlayerStats.Instance.SaveStamina();
+            PlayerStats.Instance.SaveWater();
+            PlayerPrefs.Save();
+        }
 
         if (!DungeonSummaryUI.HasConfirmedReturn)
         {
@@ -889,11 +912,48 @@ public class ProgressionManager : MonoBehaviour
     }
 
     #region Floor Progression Management
+    public bool IsMineHubUnlocked()
+    {
+        if (debugUnlockAllFloors) return true;
+        // Mine Hub (Floor 10) unlocks early right after clearing Floor 1 so players can mine ores early
+        return highestUnlockedFloor >= 2 || IsFloorExitUnlocked(1) || IsBossDefeated(1) || highestUnlockedFloor >= DungeonFloorCatalog.MineHubFloor;
+    }
+
+    public bool IsFloorExitUnlocked(int floor)
+    {
+        if (floor <= 0) return true;
+        if (DungeonFloorCatalog.IsSafeHubFloor(floor)) return true;
+        return unlockedExitFloors != null && unlockedExitFloors.Contains(floor);
+    }
+
+    public bool UnlockFloorExit(int floor, bool autoUnlockNextFloor = true)
+    {
+        if (floor <= 0) return false;
+        if (unlockedExitFloors == null) unlockedExitFloors = new HashSet<int>();
+
+        bool firstTime = unlockedExitFloors.Add(floor);
+        if (autoUnlockNextFloor && floor < DungeonFloorCatalog.MaxFloor && floor + 1 > highestUnlockedFloor)
+        {
+            highestUnlockedFloor = floor + 1;
+        }
+        SaveFloorProgression();
+        if (firstTime)
+        {
+            CheckAllBlessingUnlocks();
+            OnProgressionChanged?.Invoke();
+        }
+        return firstTime;
+    }
+
     public bool IsFloorUnlocked(int floor)
     {
         if (floor <= 1 || debugUnlockAllFloors) return true;
-        // Floor N requires defeating the boss of floor N - 1
-        return (defeatedBossFloors != null && defeatedBossFloors.Contains(floor - 1)) || highestUnlockedFloor >= floor;
+        if (floor > DungeonFloorCatalog.MaxFloor) return false;
+        if (floor == DungeonFloorCatalog.MineHubFloor && IsMineHubUnlocked()) return true;
+        if (shortcutUnlockedFloors != null && shortcutUnlockedFloors.Contains(floor)) return true;
+        return (defeatedBossFloors != null && defeatedBossFloors.Contains(floor - 1))
+            || IsFloorExitUnlocked(floor - 1)
+            || highestUnlockedFloor >= floor;
     }
 
     public bool IsBossDefeated(int floor)
@@ -953,12 +1013,14 @@ public class ProgressionManager : MonoBehaviour
         }
 
         if (defeatedBossFloors == null) defeatedBossFloors = new List<int>();
+        if (unlockedExitFloors == null) unlockedExitFloors = new HashSet<int>();
 
         bool isFirstTime = !defeatedBossFloors.Contains(floor);
         if (isFirstTime)
         {
             defeatedBossFloors.Add(floor);
         }
+        unlockedExitFloors.Add(floor);
 
         // Set next respawn day for the Boss
         int currentDay = DayManager.Instance != null ? DayManager.Instance.currentDay : PlayerPrefs.GetInt("Farm_CurrentDay", 1);
@@ -968,7 +1030,7 @@ public class ProgressionManager : MonoBehaviour
         PlayerPrefs.SetInt($"Floor_{floor}_LegitimateDefeat", 1);
 
         bool changed = isFirstTime;
-        if (floor + 1 > highestUnlockedFloor)
+        if (floor < DungeonFloorCatalog.MaxFloor && floor + 1 > highestUnlockedFloor)
         {
             highestUnlockedFloor = floor + 1;
             changed = true;
@@ -1007,18 +1069,30 @@ public class ProgressionManager : MonoBehaviour
         OnProgressionChanged?.Invoke();
     }
 
-    [ContextMenu("Unlock All 10 Floors")]
+    [ContextMenu("Unlock All 100 Floors")]
     public void UnlockAllFloors()
     {
-        UnlockFloor(10);
-        Debug.Log("[ProgressionManager] DEBUG: All 10 Floors unlocked!");
+        UnlockFloor(DungeonFloorCatalog.MaxFloor);
+        Debug.Log("[ProgressionManager] DEBUG: All 100 Floors unlocked!");
+    }
+
+    public void UnlockShortcutFloor(int floor)
+    {
+        int clamped = Mathf.Clamp(floor, 1, DungeonFloorCatalog.MaxFloor);
+        if (shortcutUnlockedFloors == null) shortcutUnlockedFloors = new HashSet<int>();
+        if (shortcutUnlockedFloors.Add(clamped))
+        {
+            SaveFloorProgression();
+            OnProgressionChanged?.Invoke();
+        }
     }
 
     public void UnlockFloor(int floor)
     {
-        if (floor > highestUnlockedFloor)
+        int clamped = Mathf.Clamp(floor, 1, DungeonFloorCatalog.MaxFloor);
+        if (clamped > highestUnlockedFloor)
         {
-            highestUnlockedFloor = floor;
+            highestUnlockedFloor = clamped;
             SaveFloorProgression();
             CheckAllBlessingUnlocks();
             OnProgressionChanged?.Invoke();
@@ -1031,6 +1105,14 @@ public class ProgressionManager : MonoBehaviour
         if (defeatedBossFloors != null)
         {
             PlayerPrefs.SetString("Dungeon_DefeatedBossFloors", string.Join(",", defeatedBossFloors));
+        }
+        if (unlockedExitFloors != null)
+        {
+            PlayerPrefs.SetString("Dungeon_UnlockedExitFloors", string.Join(",", unlockedExitFloors));
+        }
+        if (shortcutUnlockedFloors != null)
+        {
+            PlayerPrefs.SetString("Dungeon_ShortcutUnlockedFloors", string.Join(",", shortcutUnlockedFloors));
         }
         PlayerPrefs.Save();
     }
@@ -1056,8 +1138,44 @@ public class ProgressionManager : MonoBehaviour
             }
         }
 
-        // Repair any legacy/debug save state where Tutorial Floor (Floor 0) or debugUnlockAllFloors raised highestUnlockedFloor without legitimate boss defeats
+        if (unlockedExitFloors == null) unlockedExitFloors = new HashSet<int>();
+        unlockedExitFloors.Clear();
+        string savedExits = PlayerPrefs.GetString("Dungeon_UnlockedExitFloors", "");
+        if (!string.IsNullOrEmpty(savedExits))
+        {
+            string[] parts = savedExits.Split(',');
+            for (int i = 0; i < parts.Length; i++)
+            {
+                if (int.TryParse(parts[i].Trim(), out int f) && f >= 1)
+                {
+                    unlockedExitFloors.Add(f);
+                }
+            }
+        }
+        for (int i = 0; i < defeatedBossFloors.Count; i++)
+        {
+            unlockedExitFloors.Add(defeatedBossFloors[i]);
+        }
+
+        if (shortcutUnlockedFloors == null) shortcutUnlockedFloors = new HashSet<int>();
+        shortcutUnlockedFloors.Clear();
+        string savedShortcuts = PlayerPrefs.GetString("Dungeon_ShortcutUnlockedFloors", "");
+        if (!string.IsNullOrEmpty(savedShortcuts))
+        {
+            string[] parts = savedShortcuts.Split(',');
+            for (int i = 0; i < parts.Length; i++)
+            {
+                if (int.TryParse(parts[i].Trim(), out int f) && f >= 1 && f <= DungeonFloorCatalog.MaxFloor)
+                {
+                    shortcutUnlockedFloors.Add(f);
+                }
+            }
+        }
+
+        // Repair any legacy/debug save state where Tutorial Floor (Floor 0) or debugUnlockAllFloors raised highestUnlockedFloor without legitimate clears
+        bool prevExitUnlocked = unlockedExitFloors.Contains(highestUnlockedFloor - 1);
         if (highestUnlockedFloor > 1
+            && !prevExitUnlocked
             && (defeatedBossFloors == null || !defeatedBossFloors.Contains(highestUnlockedFloor - 1) || PlayerPrefs.GetInt($"Floor_{highestUnlockedFloor - 1}_LegitimateDefeat", 0) == 0))
         {
             int maxLegitimateFloor = 1;
@@ -1072,11 +1190,19 @@ public class ProgressionManager : MonoBehaviour
                     }
                 }
             }
+            foreach (int exitFloor in unlockedExitFloors)
+            {
+                if (exitFloor >= 1)
+                {
+                    maxLegitimateFloor = Mathf.Max(maxLegitimateFloor, Mathf.Min(DungeonFloorCatalog.MaxFloor, exitFloor + 1));
+                }
+            }
 
             bool repaired = false;
             if (!HasClaimedFirstClearStats(1) && PlayerPrefs.GetInt("Floor_1_LegitimateDefeat", 0) == 0 && defeatedBossFloors != null && defeatedBossFloors.Contains(1))
             {
                 defeatedBossFloors.Remove(1);
+                unlockedExitFloors.Remove(1);
                 PlayerPrefs.DeleteKey("Boss_Floor_1_DefeatedDay");
                 PlayerPrefs.DeleteKey("Boss_Floor_1_NextAvailableDay");
                 repaired = true;
@@ -1101,20 +1227,57 @@ public class ProgressionManager : MonoBehaviour
     {
         LastLostItems.Clear();
         if (inventory == null || inventory.itemSlots == null) return;
+
+        bool selectedCleared = false;
+        bool dropSingleAlternator = false;
         for (int i = 0; i < inventory.itemSlots.Length; i++)
         {
-            if (inventory.itemSlots[i] != null && inventory.itemSlots[i].itemData != null && inventory.itemSlots[i].amount > 0)
+            ItemSlot slot = inventory.itemSlots[i];
+            if (slot == null || slot.itemData == null || slot.amount <= 0) continue;
+
+            // Always protect Tools, Weapons, Equipment, Placeables, and Cooked Food
+            ItemData.ItemType t = slot.itemData.itemType;
+            bool isProtectedType = t == ItemData.ItemType.Tool ||
+                                   t == ItemData.ItemType.Weapon ||
+                                   t == ItemData.ItemType.Equipment ||
+                                   t == ItemData.ItemType.Placeable ||
+                                   t == ItemData.ItemType.Food ||
+                                   slot.itemData is ToolData ||
+                                   slot.itemData is WeaponData ||
+                                   slot.itemData is EquipmentData ||
+                                   slot.itemData is PlaceableItemData ||
+                                   slot.itemData is FoodData;
+            if (isProtectedType) continue;
+
+            int loseAmount = 0;
+            if (slot.amount >= 2)
             {
-                LastLostItems.Add(new ItemSlot
-                {
-                    itemData = inventory.itemSlots[i].itemData,
-                    amount = inventory.itemSlots[i].amount
-                });
-                inventory.itemSlots[i].itemData = null;
-                inventory.itemSlots[i].amount = 0;
+                loseAmount = Mathf.Clamp(Mathf.RoundToInt(slot.amount * 0.35f), 1, slot.amount - 1);
+            }
+            else
+            {
+                dropSingleAlternator = !dropSingleAlternator;
+                loseAmount = dropSingleAlternator ? 1 : 0;
+            }
+
+            if (loseAmount <= 0) continue;
+
+            LastLostItems.Add(new ItemSlot
+            {
+                itemData = slot.itemData,
+                amount = loseAmount
+            });
+
+            slot.amount -= loseAmount;
+            if (slot.amount <= 0)
+            {
+                if (InventoryButton.selectedItem == slot.itemData) selectedCleared = true;
+                slot.itemData = null;
+                slot.amount = 0;
             }
         }
-        InventoryButton.selectedItem = null;
+
+        if (selectedCleared) InventoryButton.selectedItem = null;
         inventory.NotifyChange();
         ItemContainerPersistence.SaveContainer(inventory, ItemContainerPersistence.BackpackKeyPrefix, flush: true);
     }

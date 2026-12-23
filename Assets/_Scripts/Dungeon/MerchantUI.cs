@@ -58,7 +58,7 @@ public class MerchantUI : MonoBehaviour
     private readonly List<InventoryButton> backpackSlots = new List<InventoryButton>();
 
     private bool isExplicitlyOpened = false;
-    public bool IsOpen => isExplicitlyOpened && merchantPanel != null && merchantPanel.activeSelf;
+    public bool IsOpen => isExplicitlyOpened && merchantPanel != null && merchantPanel.activeInHierarchy;
 
     private void Awake()
     {
@@ -176,6 +176,8 @@ public class MerchantUI : MonoBehaviour
 
         if (merchantPanel != null)
         {
+            DungeonUIAssetHelper.EnsureParentCanvasActive(merchantPanel);
+            if (!gameObject.activeSelf) gameObject.SetActive(true);
             merchantPanel.SetActive(true);
             merchantPanel.transform.SetAsLastSibling();
         }
@@ -307,6 +309,37 @@ public class MerchantUI : MonoBehaviour
                     if (trade != null)
                     {
                         CreateSeedTradeCard(trade, ref currentY);
+                    }
+                }
+            }
+
+            // 1b. Blueprint Section (Special Event Merchant)
+            if (currentMerchant.blueprintTrades != null && currentMerchant.blueprintTrades.Length > 0)
+            {
+                CreateSectionHeader("BẢN VẼ CHẾ TẠO ĐỘC QUYỀN", new Color(1f, 0.78f, 0.35f), ref currentY);
+                for (int i = 0; i < currentMerchant.blueprintTrades.Length; i++)
+                {
+                    BlueprintTrade bp = currentMerchant.blueprintTrades[i];
+                    if (bp != null && bp.recipe != null)
+                    {
+                        CreateBlueprintTradeCard(bp, ref currentY);
+                    }
+                }
+            }
+
+            // 1c. General / Ecosystem Seed / Sell Excess Section
+            if (currentMerchant.generalTrades != null && currentMerchant.generalTrades.Length > 0)
+            {
+                string secTitle = currentMerchant.currentMode == MerchantEvent.MerchantMode.FixedHub
+                    ? "MUA HẠT GIỐNG CƠ BẢN & BÁN NÔNG SẢN DƯ"
+                    : "HẠT GIỐNG HIẾM & VẬT PHẨM ĐẶC BIỆT";
+                CreateSectionHeader(secTitle, new Color(0.55f, 0.95f, 0.75f), ref currentY);
+                for (int i = 0; i < currentMerchant.generalTrades.Length; i++)
+                {
+                    GeneralBarterTrade gt = currentMerchant.generalTrades[i];
+                    if (gt != null)
+                    {
+                        CreateGeneralTradeCard(gt, ref currentY);
                     }
                 }
             }
@@ -634,6 +667,59 @@ public class MerchantUI : MonoBehaviour
                     AudioManager.Instance?.PlayTradeSFX();
                     string outName = trade.outputFood != null ? trade.outputFood.itemName : "Lương thực";
                     SetFeedback($"<color=#77CCFF>Đổi thành công {trade.outputAmount}x {outName}!</color>");
+                }
+            },
+            ref currentY
+        );
+    }
+
+    private void CreateGeneralTradeCard(GeneralBarterTrade trade, ref float currentY)
+    {
+        bool canAfford = currentMerchant.CanTradeGeneral(trade, backpackContainer);
+        CreateTradeRow(
+            trade.tradeName,
+            trade.outputItem,
+            trade.outputAmount,
+            trade.categoryLabel,
+            trade.inputItem,
+            trade.inputAmount,
+            canAfford,
+            () =>
+            {
+                if (currentMerchant.TradeGeneral(trade, backpackContainer))
+                {
+                    AudioManager.Instance?.PlayTradeSFX();
+                    string outName = trade.outputItem != null ? trade.outputItem.itemName : "Vật phẩm";
+                    SetFeedback($"<color=#55FF88>Giao dịch thành công: {trade.outputAmount}x {outName}!</color>");
+                    RefreshBackpackSlots();
+                    BuildWaresList();
+                }
+            },
+            ref currentY
+        );
+    }
+
+    private void CreateBlueprintTradeCard(BlueprintTrade trade, ref float currentY)
+    {
+        bool alreadyUnlocked = CraftingManager.Instance != null && CraftingManager.Instance.IsRecipeUnlocked(trade.recipe);
+        bool canAfford = !alreadyUnlocked && currentMerchant.CanTradeBlueprint(trade, backpackContainer);
+        string label = alreadyUnlocked ? "ĐÃ MỞ KHÓA" : "Bản vẽ Chế tạo";
+        CreateTradeRow(
+            "BP_" + trade.recipe.EffectiveId,
+            trade.recipe.resultItem,
+            1,
+            label,
+            trade.inputItem,
+            trade.inputAmount,
+            canAfford,
+            () =>
+            {
+                if (currentMerchant.TradeBlueprint(trade, backpackContainer))
+                {
+                    AudioManager.Instance?.PlayTradeSFX();
+                    SetFeedback($"<color=#FFD700>Đã học Bản Vẽ: {trade.recipe.DisplayName}!</color>");
+                    RefreshBackpackSlots();
+                    BuildWaresList();
                 }
             },
             ref currentY

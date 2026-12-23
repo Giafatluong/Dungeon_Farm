@@ -205,16 +205,35 @@ public class GameSaveManager : MonoBehaviour
 
                 KitchenStation.Instance?.SaveCookingState();
                 FarmPlot.SaveAllPlots();
+                WildTreeManager.Instance?.SaveState(flush: false);
+                PlaceableChestManager.SaveAllPlacedChestsInActiveScene(flush: false);
                 SavePlayerPosition();
             }
 
-            // 4. Save Player Backpack & Home Chest (skip overwriting mid-dungeon so quitting mid-run cleanly restarts from dungeon start)
+            // 4. Save Player Backpack, Home Chest & Placed Chests
             bool inDungeonScene = activeSceneName.Equals("Dungeon", System.StringComparison.OrdinalIgnoreCase);
             if (inDungeonScene)
             {
+                FarmPlot.SaveAllPlots();
+                PlaceableChestManager.SaveAllPlacedChestsInActiveScene(flush: false);
                 if (ProgressionManager.Instance != null && ProgressionManager.Instance.runActive)
                 {
                     PlayerPrefs.SetInt(ActiveDungeonFloorKey, ProgressionManager.Instance.currentFloor);
+                }
+
+                bool playerAlive = PlayerStats.Instance == null || PlayerStats.Instance.currentHealth > 0;
+                if (playerAlive)
+                {
+                    ItemContainer backpack = GetBackpackContainer();
+                    if (backpack != null)
+                    {
+                        ItemContainerPersistence.SaveContainer(backpack, ItemContainerPersistence.BackpackKeyPrefix, flush: false);
+                    }
+                    ItemContainer chest = GetChestContainer();
+                    if (chest != null)
+                    {
+                        ItemContainerPersistence.SaveContainer(chest, ItemContainerPersistence.ChestKeyPrefix, flush: false);
+                    }
                 }
             }
             else
@@ -230,6 +249,15 @@ public class GameSaveManager : MonoBehaviour
                 {
                     ItemContainerPersistence.SaveContainer(chest, ItemContainerPersistence.ChestKeyPrefix, flush: false);
                 }
+            }
+
+            // 5. Save Equipment, Stamina, Water, Floor Buffs & Crafting Unlocks
+            PlayerEquipmentManager.SaveEquipment(flush: false);
+            if (PlayerStats.Instance != null)
+            {
+                PlayerStats.Instance.SaveStamina();
+                PlayerStats.Instance.SaveWater();
+                PlayerStats.Instance.SavePersistedFloorBuffs();
             }
 
             // 6. Save Progression (Floors, Bosses, Blessings, Permanent stats, Discovered recipes)
@@ -466,6 +494,9 @@ public class GameSaveManager : MonoBehaviour
                 }
             }
             ResourceNode.ClearAllSavedNodes();
+            WildTreeManager.ClearAllSavedState();
+            PlaceableChestManager.ClearAllPlacedChests();
+            FarmPlot.ClearAllSavedEcosystemPlots();
         }
         catch (System.Exception ex)
         {
@@ -478,7 +509,9 @@ public class GameSaveManager : MonoBehaviour
             TutorialManager.Instance.ResetTutorial();
         }
 
-        // 8. Reset player combat stats and saved position
+        // 8. Reset player combat stats, equipment, crafting unlocks and saved position
+        PlayerEquipmentManager.ClearAllEquipment();
+        CraftingManager.Instance?.ResetUnlockedRecipes();
         PlayerPrefs.DeleteKey(PlayerHasSavedPosKey);
         PlayerPrefs.DeleteKey(PlayerSavedPosXKey);
         PlayerPrefs.DeleteKey(PlayerSavedPosYKey);

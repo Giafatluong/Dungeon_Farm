@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e34fc3ff6a5647419ed423ed980e745, type: 3}
+  m_Name: Equip_IronArmor
+  m_EditorClassIdentifier: Assembly-CSharp::EquipmentData
+  itemName: "Gi\xE1p S\u1EAFt Ki\xEAn C\u1ED1"
+  itemIcon: {fileID: 688636416, guid: d96238aedd3f22c43a162b8f78ebc1e3, type: 3}
+  dropPrefab: {fileID: 0}
+  itemType: 6
+  toolType: 0
+  toolTier: 1
+  staminaCost: 4
+  isStackable: 0
+  isRare: 0
+  description: "B\u1ED9 gi\xE1p s\u1EAFt n\u1EB7ng b\u1EA3o v\u1EC7 t\u1ED1i \u0111a
+    trong h\u1EA7m ng\u1EE5c s\xE2u."
+  rarity: 2
+  slotType: 0
+  equipmentTier: 3
+  maxHpBonus: 55
+  defBonus: 7
+  atkBonus: 1
+  speedBonus: 0
+  maxStaminaBonus: 20
+  oreDropBonusPercent: 0
+  statusResistPercent: 25

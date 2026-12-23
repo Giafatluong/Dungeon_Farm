@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 284236d205486aa4c8e049821338417f, type: 3}
+  m_Name: Food_GoldfishSpicyPot
+  m_EditorClassIdentifier: Assembly-CSharp::FoodData
+  itemName: "L\u1EA9u C\xE1 V\xE0ng Cay N\u1ED3ng"
+  itemIcon: {fileID: 2014370181, guid: 8280fb0419376c24c976a2cbf27ac05d, type: 3}
+  dropPrefab: {fileID: 0}
+  itemType: 2
+  toolType: 0
+  toolTier: 1
+  staminaCost: 4
+  isStackable: 1
+  isRare: 0
+  description: "H\u01B0\u01A1ng v\u1ECB b\xF9ng n\u1ED5 t\u0103ng C\xF4ng v\xE0 t\u1EC9
+    l\u1EC7 Ch\xED M\u1EA1ng trong Combat."
+  rarity: 2
+  hungerValue: 45
+  healthValue: 35
+  staminaValue: 0
+  foodBuff:
+  - buffs: {fileID: 11400000, guid: 6fbdc716dfd5399429b38f2c719b3694, type: 2}
+    buffDurationType: 1
+    buffDuration: 2
+    buffValue: 5
+  - buffs: {fileID: 11400000, guid: 3187c2aa30ff526419223b0edf4bc745, type: 2}
+    buffDurationType: 1
+    buffDuration: 2
+    buffValue: 20

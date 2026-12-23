@@ -1,0 +1,51 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bf1c9ab03e8905e478469fc14be12732, type: 3}
+  m_Name: Weapon_IronCleaver
+  m_EditorClassIdentifier: Assembly-CSharp::WeaponData
+  itemName: "\u0110\u1EA1i \u0110ao S\u1EAFt Ph\xE1 Gi\xE1p"
+  itemIcon: {fileID: 1296402442, guid: d96238aedd3f22c43a162b8f78ebc1e3, type: 3}
+  dropPrefab: {fileID: 0}
+  itemType: 5
+  toolType: 0
+  toolTier: 1
+  staminaCost: 4
+  isStackable: 0
+  isRare: 0
+  description: "L\u01B0\u1EE1i \u0111ao n\u1EB7ng xuy\xEAn th\u1EE7ng l\u1EDBp gi\xE1p
+    \u0111\xE1 c\u1EE7a qu\xE1i v\u1EADt."
+  rarity: 1
+  weaponCategory: 1
+  weaponTier: 2
+  attackBonus: 9
+  speedBonus: 2
+  critChanceBonus: 10
+  skills:
+  - skillId: armor_break
+    skillName: "Ph\xE1 Gi\xE1p"
+    description: "G\xE2y 1.3x s\xE1t th\u01B0\u01A1ng v\xE0 gi\u1EA3m 3 Th\u1EE7
+      m\u1EE5c ti\xEAu."
+    apCost: 1
+    cooldownTurns: 2
+    damageMultiplier: 1.3
+    effectType: 1
+    effectValue: 3
+    effectDuration: 3
+  - skillId: heavy_cleave
+    skillName: "B\u1ED5 N\u1EB7ng"
+    description: "\u0110\xF2n ch\xE9m uy l\u1EF1c g\xE2y 1.6x s\xE1t th\u01B0\u01A1ng."
+    apCost: 2
+    cooldownTurns: 3
+    damageMultiplier: 1.6
+    effectType: 0
+    effectValue: 0
+    effectDuration: 0

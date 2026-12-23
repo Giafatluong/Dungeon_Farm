@@ -21,6 +21,8 @@ public class InventoryController : MonoBehaviour
         if (Instance == null)
         {
             Instance = this;
+            transform.SetParent(null, false);
+            DontDestroyOnLoad(gameObject);
         }
         else if (Instance != this)
         {
@@ -56,6 +58,18 @@ public class InventoryController : MonoBehaviour
         if (LoadingScreenUI.Instance != null && LoadingScreenUI.Instance.IsTransitioning)
             return;
 
+        bool inCombat = CombatManager.Instance != null && (CombatManager.Instance.isCombatActive || CombatManager.Instance.isPreparingCombat);
+        if (currentItemPanel != null)
+        {
+            bool shouldShowHotbar = !inCombat && !IsInventoryOpen && !UIEscapeManager.IsAnyModalUIOpen(includeInventory: true, includeMainMenu: true);
+            if (currentItemPanel.gameObject.activeSelf != shouldShowHotbar)
+            {
+                currentItemPanel.gameObject.SetActive(shouldShowHotbar);
+                if (shouldShowHotbar) currentItemPanel.SetCurrentItem();
+            }
+        }
+        if (inCombat) return;
+
         // Close inventory on Escape if it is open
         if (IsInventoryOpen && Input.GetKeyDown(KeyCode.Escape))
         {
@@ -84,6 +98,29 @@ public class InventoryController : MonoBehaviour
                 return;
 
             SwapInventoryPanel();
+        }
+
+        // Toggle Crafting UI with C (when not blocked by modal/combat/tutorial)
+        if (Input.GetKeyDown(KeyCode.C))
+        {
+            if (TutorialManager.Instance != null && TutorialManager.Instance.IsInputBlocked)
+                return;
+            if (CombatManager.Instance != null && (CombatManager.Instance.isCombatActive || CombatManager.Instance.isPreparingCombat))
+                return;
+
+            if (CraftingUI.Instance != null && CraftingUI.Instance.IsOpen)
+            {
+                CraftingUI.Instance.Close();
+                return;
+            }
+
+            if (IsAnyModalOpen())
+                return;
+
+            if (IsInventoryOpen)
+                CloseInventoryPanel();
+
+            CraftingUI.EnsureInstance()?.Open();
         }
     }
 

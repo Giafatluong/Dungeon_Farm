@@ -151,6 +151,18 @@ public partial class CombatUI
                 OnDefendClicked();
             }
         }
+        else if (Input.GetKeyDown(KeyCode.Q))
+        {
+            OnWeaponSkillClicked(0);
+        }
+        else if (Input.GetKeyDown(KeyCode.R))
+        {
+            OnWeaponSkillClicked(1);
+        }
+        else if (Input.GetKeyDown(KeyCode.F))
+        {
+            OnFleeClicked();
+        }
         else if (Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.Return))
         {
             if (CombatTutorialGuide.Instance == null || !CombatTutorialGuide.Instance.IsTutorialActive || CombatTutorialGuide.Instance.IsActionAllowed(CombatTutorialGuide.CombatAction.EndTurn))

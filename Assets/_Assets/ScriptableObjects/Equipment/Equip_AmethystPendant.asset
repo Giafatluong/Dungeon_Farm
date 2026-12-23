@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e34fc3ff6a5647419ed423ed980e745, type: 3}
+  m_Name: Equip_AmethystPendant
+  m_EditorClassIdentifier: Assembly-CSharp::EquipmentData
+  itemName: "M\u1EB7t D\xE2y T\u1EED Tinh"
+  itemIcon: {fileID: -192042698, guid: 357b5a702fa0c1041af8504a4bf52131, type: 3}
+  dropPrefab: {fileID: 0}
+  itemType: 6
+  toolType: 0
+  toolTier: 1
+  staminaCost: 4
+  isStackable: 0
+  isRare: 0
+  description: "B\u1EA3o v\u1EADt qu\xFD t\u0103ng C\xF4ng, M\xE1u, R\u01A1i qu\u1EB7ng
+    v\xE0 Kh\xE1ng hi\u1EC7u \u1EE9ng."
+  rarity: 2
+  slotType: 1
+  equipmentTier: 3
+  maxHpBonus: 25
+  defBonus: 2
+  atkBonus: 4
+  speedBonus: 2
+  maxStaminaBonus: 30
+  oreDropBonusPercent: 40
+  statusResistPercent: 30

@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 284236d205486aa4c8e049821338417f, type: 3}
+  m_Name: Food_CarpMinerChowder
+  m_EditorClassIdentifier: Assembly-CSharp::FoodData
+  itemName: "Ch\xE1o C\xE1 Ch\xE9p Th\u1EE3 M\u1ECF"
+  itemIcon: {fileID: -1037245668, guid: 8280fb0419376c24c976a2cbf27ac05d, type: 3}
+  dropPrefab: {fileID: 0}
+  itemType: 2
+  toolType: 0
+  toolTier: 1
+  staminaCost: 4
+  isStackable: 1
+  isRare: 0
+  description: "B\u1EEFa \u0103n ti\u1EBFp s\u1EE9c cho th\u1EE3 m\u1ECF: t\u0103ng
+    m\u1EA1nh t\u1EC9 l\u1EC7 r\u01A1i qu\u1EB7ng v\xE0 ti\u1EBFt ki\u1EC7m th\u1EC3
+    l\u1EF1c."
+  rarity: 1
+  hungerValue: 40
+  healthValue: 20
+  staminaValue: 0
+  foodBuff:
+  - buffs: {fileID: 11400000, guid: 508906d6e18e6d0479d6f2841b06af87, type: 2}
+    buffDurationType: 2
+    buffDuration: 3
+    buffValue: 40
+  - buffs: {fileID: 11400000, guid: 78126ea295ceaf34eb6cf5a35a6f5388, type: 2}
+    buffDurationType: 2
+    buffDuration: 3
+    buffValue: 20

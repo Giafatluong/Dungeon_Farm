@@ -117,6 +117,12 @@ public class PlayerMovement : MonoBehaviour
             return true;
         }
 
+        // Top-Down Dungeon mode allows free movement unless CombatManager is actively running
+        if (DungeonTopDownManager.Instance != null)
+        {
+            return false;
+        }
+
         return cachedIsDungeonScene;
     }
 
@@ -148,17 +154,22 @@ public class PlayerMovement : MonoBehaviour
     {
         bool isTutorialBlocked = TutorialManager.Instance != null && TutorialManager.Instance.IsInputBlocked;
 
-        if (IsInCombat() || IsAnyUIOpen() || isTutorialBlocked || FishingMiniUI.IsActive)
+        if (IsInCombat() || IsAnyUIOpen() || isTutorialBlocked || FishingMiniUI.IsActive || PlayerActionAnimator.IsBlockingMovement)
         {
             movement = Vector2.zero;
             isSprinting = false;
-            if (!isIdleAnimLocked && anim != null)
+            if (!isIdleAnimLocked && anim != null && !PlayerActionAnimator.IsPlayingAction)
             {
                 anim.SetFloat(HorizontalHash, 0f);
                 anim.SetFloat(VerticalHash, 0f);
                 anim.SetFloat(SpeedHash, 0f);
-                anim.SetFloat(LastHorizontalHash, 1f);
-                anim.SetFloat(LastVerticalHash, 0f);
+                // Only initialize default facing once if Animator has no direction yet; preserve action/movement facing
+                if (Mathf.Approximately(anim.GetFloat(LastHorizontalHash), 0f) &&
+                    Mathf.Approximately(anim.GetFloat(LastVerticalHash), 0f))
+                {
+                    anim.SetFloat(LastHorizontalHash, 1f);
+                    anim.SetFloat(LastVerticalHash, 0f);
+                }
                 isIdleAnimLocked = true;
             }
             return;
@@ -215,7 +226,7 @@ public class PlayerMovement : MonoBehaviour
 
     private void FixedUpdate()
     {
-        if (IsInCombat() || IsAnyUIOpen() || (LoadingScreenUI.Instance != null && LoadingScreenUI.Instance.IsActuallyVisible()))
+        if (IsInCombat() || IsAnyUIOpen() || PlayerActionAnimator.IsBlockingMovement || (LoadingScreenUI.Instance != null && LoadingScreenUI.Instance.IsActuallyVisible()))
         {
             if (rb != null) rb.linearVelocity = Vector2.zero;
             return;

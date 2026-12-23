@@ -14,6 +14,8 @@ public class FarmPlot : MonoBehaviour
     public State currentState;
     public bool isWatered = false;
     public CropData currentCrop;
+    [Tooltip("0 = Base Farm; 20/40/60/80 = Ecosystem Farm Floor")]
+    public int ecosystemFloor = 0;
 
     public int currentGrowthDay;
     public int daysInCurrentStage;
@@ -21,6 +23,7 @@ public class FarmPlot : MonoBehaviour
 
     public SpriteRenderer soilRenderer;
     public SpriteRenderer cropRenderer;
+    private SpriteRenderer waterOverlayRenderer;
     [SerializeField] private Sprite defaultSoilSprite;
     [SerializeField] private Sprite tilledSoilSprite;
     [SerializeField] private Sprite wateredSoilSprite;
@@ -33,6 +36,7 @@ public class FarmPlot : MonoBehaviour
     private const string PathMiddlePath = "Assets/Kenmi/Cute Fantasy RPG - 16x16 top down pixel art asset pack/Sprites/Tiles/Grass/Path_Middle.png";
     private static Sprite _cachedUntilledSprite;
     private static Sprite[] _cachedFarmLandMaskSprites; // 16-entry bitmask (N=1, E=2, S=4, W=8)
+    private static Sprite[] _cachedWaterMaskSprites;    // 16-entry watered moisture overlay (inset inside tilled earth)
     private static readonly Dictionary<Vector2Int, FarmPlot> _plotGrid = new Dictionary<Vector2Int, FarmPlot>();
 
     private static readonly int[] MaskToFarmLandIndex = new int[16]
@@ -91,6 +95,25 @@ public class FarmPlot : MonoBehaviour
         return _plotGrid.TryGetValue(coords, out FarmPlot neighbor) &&
                neighbor != null &&
                neighbor.currentState != State.Empty;
+    }
+
+    private int GetConnectedWateredMask()
+    {
+        Vector2Int key = GetGridCoords();
+        int mask = 0;
+        if (IsNeighborWatered(key + Vector2Int.up)) mask |= 1;
+        if (IsNeighborWatered(key + Vector2Int.right)) mask |= 2;
+        if (IsNeighborWatered(key + Vector2Int.down)) mask |= 4;
+        if (IsNeighborWatered(key + Vector2Int.left)) mask |= 8;
+        return mask;
+    }
+
+    private static bool IsNeighborWatered(Vector2Int coords)
+    {
+        return _plotGrid.TryGetValue(coords, out FarmPlot neighbor) &&
+               neighbor != null &&
+               neighbor.currentState != State.Empty &&
+               neighbor.isWatered;
     }
 
     private void RefreshSelfAndNeighborsSoil()
@@ -152,13 +175,38 @@ public class FarmPlot : MonoBehaviour
             if (cropRenderer != null)
             {
                 soilRenderer.sortingLayerID = cropRenderer.sortingLayerID;
-                soilRenderer.sortingOrder = Mathf.Min(3, cropRenderer.sortingOrder - 1);
+                soilRenderer.sortingOrder = Mathf.Min(2, cropRenderer.sortingOrder - 2);
             }
             else
             {
-                soilRenderer.sortingOrder = 3;
+                soilRenderer.sortingOrder = 2;
             }
         }
+
+        if (waterOverlayRenderer == null)
+        {
+            Transform existingWater = transform.Find("WaterOverlay");
+            if (existingWater != null)
+            {
+                waterOverlayRenderer = existingWater.GetComponent<SpriteRenderer>();
+            }
+
+            if (waterOverlayRenderer == null)
+            {
+                GameObject waterGO = new GameObject("WaterOverlay");
+                waterGO.transform.SetParent(transform, false);
+                waterGO.transform.localPosition = Vector3.zero;
+                waterOverlayRenderer = waterGO.AddComponent<SpriteRenderer>();
+            }
+        }
+
+        if (waterOverlayRenderer != null && soilRenderer != null)
+        {
+            waterOverlayRenderer.sortingLayerID = soilRenderer.sortingLayerID;
+            waterOverlayRenderer.sortingOrder = soilRenderer.sortingOrder + 1;
+        }
+
+        EnsureWaterOverlaySpritesLoaded();
 
         if (defaultSoilSprite == null || tilledSoilSprite == null || wateredSoilSprite == null)
         {
@@ -223,23 +271,136 @@ public class FarmPlot : MonoBehaviour
         }
     }
 
-    public bool Till()
+    private static void EnsureWaterOverlaySpritesLoaded()
+    {
+        if (_cachedWaterMaskSprites != null) return;
+
+        _cachedWaterMaskSprites = new Sprite[16];
+        Color wetFill = new Color(0.24f, 0.13f, 0.08f, 0.36f);
+        Color wetEdge = new Color(0.24f, 0.13f, 0.08f, 0.20f);
+        Color wetGlint = new Color(0.74f, 0.90f, 1.0f, 0.24f);
+
+        for (int mask = 0; mask < 16; mask++)
+        {
+            bool hasN = (mask & 1) != 0;
+            bool hasE = (mask & 2) != 0;
+            bool hasS = (mask & 4) != 0;
+            bool hasW = (mask & 8) != 0;
+
+            int minX = hasW ? 0 : 3;
+            int maxX = hasE ? 15 : 12;
+            int minY = hasS ? 0 : 3;
+            int maxY = hasN ? 15 : 12;
+
+            Texture2D tex = new Texture2D(16, 16, TextureFormat.RGBA32, false);
+            for (int y = 0; y < 16; y++)
+            {
+                for (int x = 0; x < 16; x++)
+                {
+                    if (x < minX || x > maxX || y < minY || y > maxY)
+                    {
+                        tex.SetPixel(x, y, Color.clear);
+                        continue;
+                    }
+
+                    // Round off outer corners when two adjacent sides are unwatered
+                    bool cornerNW = !hasN && !hasW && x == minX && y == maxY;
+                    bool cornerNE = !hasN && !hasE && x == maxX && y == maxY;
+                    bool cornerSW = !hasS && !hasW && x == minX && y == minY;
+                    bool cornerSE = !hasS && !hasE && x == maxX && y == minY;
+                    if (cornerNW || cornerNE || cornerSW || cornerSE)
+                    {
+                        tex.SetPixel(x, y, Color.clear);
+                        continue;
+                    }
+
+                    bool isBorder = (!hasW && x == minX) || (!hasE && x == maxX) || (!hasS && y == minY) || (!hasN && y == maxY);
+                    if ((x == 5 && y == 10) || (x == 10 && y == 6))
+                    {
+                        tex.SetPixel(x, y, wetGlint);
+                    }
+                    else
+                    {
+                        tex.SetPixel(x, y, isBorder ? wetEdge : wetFill);
+                    }
+                }
+            }
+            tex.Apply();
+            tex.filterMode = FilterMode.Point;
+            tex.wrapMode = TextureWrapMode.Clamp;
+            _cachedWaterMaskSprites[mask] = Sprite.Create(tex, new Rect(0, 0, 16, 16), new Vector2(0.5f, 0.5f), 16f);
+        }
+    }
+
+    public List<FarmPlot> GetToolAreaPlots(int toolTier, Vector3 playerPos)
+    {
+        var results = new List<FarmPlot>(9) { this };
+        if (toolTier <= 1) return results;
+
+        Vector2Int center = GetGridCoords();
+        Vector2 delta = (Vector2)transform.position - (Vector2)playerPos;
+        Vector2Int forward = Mathf.Abs(delta.x) >= Mathf.Abs(delta.y)
+            ? new Vector2Int(delta.x >= 0f ? 1 : -1, 0)
+            : new Vector2Int(0, delta.y >= 0f ? 1 : -1);
+        Vector2Int side = new Vector2Int(-forward.y, forward.x);
+
+        void TryAddOffset(Vector2Int offset)
+        {
+            if (offset == Vector2Int.zero) return;
+            if (_plotGrid.TryGetValue(center + offset, out FarmPlot p) && p != null && !results.Contains(p))
+            {
+                results.Add(p);
+            }
+        }
+
+        if (toolTier == 2)
+        {
+            // 1x3 row perpendicular to facing
+            TryAddOffset(-side);
+            TryAddOffset(side);
+        }
+        else if (toolTier == 3)
+        {
+            // 3x2 forward rectangle
+            TryAddOffset(-side);
+            TryAddOffset(side);
+            TryAddOffset(forward - side);
+            TryAddOffset(forward);
+            TryAddOffset(forward + side);
+        }
+        else
+        {
+            // Tier 4+: 3x3 centered area
+            for (int dy = -1; dy <= 1; dy++)
+            {
+                for (int dx = -1; dx <= 1; dx++)
+                {
+                    TryAddOffset(new Vector2Int(dx, dy));
+                }
+            }
+        }
+
+        return results;
+    }
+
+    public bool Till(ItemData toolOverride = null, bool skipStamina = false, bool playEffects = true)
     {
         if (currentState != State.Empty)
             return false;
 
-        ItemData selectedItem = InventoryButton.selectedItem;
+        ItemData selectedItem = toolOverride ?? PlayerEquipmentManager.ResolveUsableTool(ItemData.ToolType.Hoe, includeBackpack: false);
         if (selectedItem == null || selectedItem.itemType != ItemData.ItemType.Tool || selectedItem.toolType != ItemData.ToolType.Hoe)
         {
-            DamagePopupManager.ShowText(transform.position + Vector3.up * 0.8f, "Hãy chọn Cuốc để xới đất!", Color.yellow, 2.5f);
             return false;
         }
 
-        PlayerStats ps = GetCachedPlayerStats();
-        int staminaCost = Mathf.Max(1, selectedItem.staminaCost);
-        if (ps != null && !ps.ConsumeStamina(staminaCost))
+        if (!skipStamina)
         {
-            return false;
+            PlayerStats ps = GetCachedPlayerStats();
+            if (ps != null && !ps.ConsumeToolStamina(selectedItem, 4))
+            {
+                return false;
+            }
         }
 
         currentState = State.Tilled;
@@ -249,42 +410,42 @@ public class FarmPlot : MonoBehaviour
         SavePlotData(flush: false);
         GameSaveManager.RequestDeferredPrefsFlush();
 
-        if (VFXManager.Instance != null)
+        if (playEffects)
         {
-            VFXManager.Instance.PlayPlantingDust(transform.position);
+            if (VFXManager.Instance != null)
+            {
+                VFXManager.Instance.PlayPlantingDust(transform.position);
+            }
+            AudioManager.Instance?.PlayPlantSFX();
+            PlayerActionAnimator.PlayToolAction(ItemData.ToolType.Hoe, transform.position);
         }
-        AudioManager.Instance?.PlayPlantSFX();
-        PlayerActionAnimator.PlayToolAction(ItemData.ToolType.Hoe, transform.position);
         return true;
     }
 
-    public bool Water()
+    public bool Water(ItemData toolOverride = null, bool skipStamina = false, bool playEffects = true)
     {
-        if (currentState != State.Tilled && currentState != State.Planted)
+        if (currentState != State.Planted && currentState != State.Tilled)
             return false;
 
         if (isWatered)
         {
-            DamagePopupManager.ShowText(transform.position + Vector3.up * 0.8f, "Đất đã được tưới nước rồi!", new Color(0.5f, 0.85f, 1f), 2.0f);
             return false;
         }
 
-        ItemData selectedItem = InventoryButton.selectedItem;
+        ItemData selectedItem = toolOverride ?? PlayerEquipmentManager.ResolveUsableTool(ItemData.ToolType.WateringCan, includeBackpack: true);
         if (selectedItem == null || selectedItem.itemType != ItemData.ItemType.Tool || selectedItem.toolType != ItemData.ToolType.WateringCan)
         {
-            DamagePopupManager.ShowText(transform.position + Vector3.up * 0.8f, "Hãy chọn Bình tưới!", Color.yellow, 2.5f);
             return false;
         }
 
         PlayerStats ps = GetCachedPlayerStats();
         if (ps != null && !ps.HasWater(1))
         {
-            DamagePopupManager.ShowText(transform.position + Vector3.up * 0.8f, "Bình tưới hết nước! Hãy ra nguồn nước để múc.", new Color(0.4f, 0.8f, 1f), 2.5f);
+            DamagePopupManager.ShowText(transform.position + Vector3.up * 0.8f, "Hết nước! Hãy múc thêm ở Giếng/Sông.", new Color(0.4f, 0.8f, 1f), 2.0f);
             return false;
         }
 
-        int staminaCost = Mathf.Max(1, selectedItem.staminaCost);
-        if (ps != null && !ps.ConsumeStamina(staminaCost))
+        if (!skipStamina && ps != null && !ps.ConsumeToolStamina(selectedItem, 3))
         {
             return false;
         }
@@ -299,25 +460,54 @@ public class FarmPlot : MonoBehaviour
         RefreshSelfAndNeighborsSoil();
         SavePlotData(flush: false);
         GameSaveManager.RequestDeferredPrefsFlush();
-        PlayerActionAnimator.PlayToolAction(ItemData.ToolType.WateringCan, transform.position);
+        if (playEffects)
+        {
+            PlayerActionAnimator.PlayToolAction(ItemData.ToolType.WateringCan, transform.position);
+        }
+        return true;
+    }
+
+    /// <summary>
+    /// Destroys a growing planted crop using a Hoe or Axe, returning the plot to Empty with no drops.
+    /// </summary>
+    public bool DestroyPlantedCrop()
+    {
+        if (currentState != State.Planted || currentCrop == null)
+            return false;
+
+        ItemData selectedItem = InventoryButton.selectedItem;
+        if (selectedItem == null || selectedItem.itemType != ItemData.ItemType.Tool ||
+            (selectedItem.toolType != ItemData.ToolType.Hoe && selectedItem.toolType != ItemData.ToolType.Axe))
+        {
+            return false;
+        }
+
+        PlayerStats ps = GetCachedPlayerStats();
+        int staminaCost = Mathf.Max(1, selectedItem.staminaCost);
+        if (ps != null && !ps.ConsumeStamina(staminaCost))
+        {
+            return false;
+        }
+
+        if (VFXManager.Instance != null)
+        {
+            VFXManager.Instance.PlayPlantingDust(transform.position);
+        }
+        AudioManager.Instance?.PlayPlantSFX();
+        PlayerActionAnimator.PlayToolAction(selectedItem.toolType, transform.position);
+
+        SetDefault();
         return true;
     }
 
     public bool Planted()
     {
-        if (currentState == State.Empty)
-        {
-            DamagePopupManager.ShowText(transform.position + Vector3.up * 0.8f, "Hãy dùng Cuốc xới đất trước!", Color.yellow, 2.5f);
-            return false;
-        }
-
         if (currentState != State.Tilled)
             return false;
 
         ItemData selectedItem = InventoryButton.selectedItem;
         if (selectedItem == null)
         {
-            DamagePopupManager.ShowText(transform.position + Vector3.up * 0.8f, "Hãy chọn hạt giống trước!", Color.yellow, 3.5f);
             return false;
         }
 
@@ -329,7 +519,6 @@ public class FarmPlot : MonoBehaviour
 
         if (itemContainer == null || !itemContainer.HasItem(selectedItem))
         {
-            DamagePopupManager.ShowText(transform.position + Vector3.up * 0.8f, "Đã hết hạt giống trong túi!", new Color(1f, 0.4f, 0.4f), 3.5f);
             return false;
         }
 
@@ -350,7 +539,6 @@ public class FarmPlot : MonoBehaviour
 
         if (selectedCrop == null)
         {
-            DamagePopupManager.ShowText(transform.position + Vector3.up * 0.8f, "Vật phẩm này không phải hạt giống!", new Color(1f, 0.4f, 0.4f), 3.5f);
             return false;
         }
 
@@ -362,6 +550,12 @@ public class FarmPlot : MonoBehaviour
         daysInCurrentStage = 0;
 
         currentCrop = selectedCrop;
+        if (ecosystemFloor == 20)
+        {
+            // Humid Mushroom Cavern keeps newly planted plots naturally moist
+            isWatered = true;
+            UpdateSoilVisual();
+        }
         TutorialManager.Instance?.NotifyCropPlanted();
 
         if (cropRenderer == null)
@@ -406,6 +600,7 @@ public class FarmPlot : MonoBehaviour
         _cachedPlayerStats = null;
         _cachedUntilledSprite = null;
         _cachedFarmLandMaskSprites = null;
+        _cachedWaterMaskSprites = null;
         _plotGrid.Clear();
     }
 
@@ -447,6 +642,11 @@ public class FarmPlot : MonoBehaviour
         }
 
         int harvestCount = Mathf.Max(1, currentCrop.harvestAmount);
+        if (ecosystemFloor == 80)
+        {
+            // Crystal Ancient Grove boosts yield by +1
+            harvestCount += 1;
+        }
         if (currentCrop.producedItem != null)
         {
             if (itemDropSpawner != null)
@@ -532,6 +732,7 @@ public class FarmPlot : MonoBehaviour
             NextDayInternal();
         }
         UpdateCropVisual();
+        RefreshSelfAndNeighborsSoil();
         _hasLoadedPlotData = true;
         SavePlotData(false);
     }
@@ -544,27 +745,24 @@ public class FarmPlot : MonoBehaviour
             return;
         }
 
-        if (currentState == State.Tilled)
+        if (currentState == State.Tilled || currentCrop == null)
         {
+            currentState = State.Empty;
             isWatered = false;
+            currentCrop = null;
             return;
         }
 
-        if (currentCrop == null)
-        {
-            isWatered = false;
-            return;
-        }
-
-        // 5-step rule: crop only grows if watered before day advances
+        // 5-step rule: crop only grows if watered before day advances (Floor 20 stays naturally humid)
+        if (ecosystemFloor == 20) isWatered = true;
         if (!isWatered)
         {
             return;
         }
 
-        isWatered = false;
+        isWatered = (ecosystemFloor == 20);
         currentGrowthDay++;
-        daysInCurrentStage++;
+        daysInCurrentStage += (ecosystemFloor == 40) ? 2 : 1;
 
         // growthTime is days required for EACH growth stage
         int effectiveGrowthTime = Mathf.Max(1, currentCrop.growthTime);
@@ -630,25 +828,37 @@ public class FarmPlot : MonoBehaviour
             ? _cachedFarmLandMaskSprites[mask]
             : null;
 
-        if (isWatered)
+        if (currentState == State.Tilled || currentState == State.Planted || currentState == State.Ready)
         {
             soilRenderer.enabled = true;
-            Sprite wet = (wateredSoilSprite != null && wateredSoilSprite != _cachedFarmLandMaskSprites?[0])
-                ? wateredSoilSprite
-                : (connectedSprite != null ? connectedSprite : tilledSoilSprite);
-            if (wet != null) soilRenderer.sprite = wet;
-            else if (defaultSoilSprite != null) soilRenderer.sprite = defaultSoilSprite;
-            soilRenderer.color = new Color(0.56f, 0.44f, 0.38f, 1f);
-        }
-        else if (currentState == State.Tilled || currentState == State.Planted || currentState == State.Ready)
-        {
-            soilRenderer.enabled = true;
-            Sprite dry = connectedSprite != null ? connectedSprite : (tilledSoilSprite != null ? tilledSoilSprite : defaultSoilSprite);
-            if (dry != null) soilRenderer.sprite = dry;
+            Sprite baseSoil = connectedSprite != null ? connectedSprite : (tilledSoilSprite != null ? tilledSoilSprite : defaultSoilSprite);
+            if (baseSoil != null) soilRenderer.sprite = baseSoil;
             soilRenderer.color = Color.white;
+
+            if (waterOverlayRenderer != null)
+            {
+                if (isWatered && _cachedWaterMaskSprites != null)
+                {
+                    int waterMask = GetConnectedWateredMask();
+                    waterOverlayRenderer.sprite = _cachedWaterMaskSprites[waterMask];
+                    waterOverlayRenderer.color = Color.white;
+                    waterOverlayRenderer.enabled = true;
+                }
+                else
+                {
+                    waterOverlayRenderer.sprite = null;
+                    waterOverlayRenderer.enabled = false;
+                }
+            }
         }
         else
         {
+            if (waterOverlayRenderer != null)
+            {
+                waterOverlayRenderer.sprite = null;
+                waterOverlayRenderer.enabled = false;
+            }
+
             if (defaultSoilSprite != null)
             {
                 soilRenderer.enabled = true;
@@ -749,11 +959,23 @@ public class FarmPlot : MonoBehaviour
     private string _keySavedDay;
     private string _keyIsWatered;
 
+    private const string EcoFarmKeysRegistry = "EcoFarm_AllSaveKeys";
+
+    public void ConfigureForEcosystemFloor(int floor)
+    {
+        ecosystemFloor = floor;
+        _cachedSaveKey = null;
+        _hasLoadedPlotData = false;
+        LoadPlotData();
+        RefreshSelfAndNeighborsSoil();
+    }
+
     private void EnsureCachedSaveKeys()
     {
         if (!string.IsNullOrEmpty(_cachedSaveKey)) return;
         Vector3 pos = transform.position;
-        _cachedSaveKey = $"FarmPlot_{Mathf.RoundToInt(pos.x * 100f)}_{Mathf.RoundToInt(pos.y * 100f)}";
+        string prefix = ecosystemFloor > 0 ? $"EcoFarm_F{ecosystemFloor}" : "FarmPlot";
+        _cachedSaveKey = $"{prefix}_{Mathf.RoundToInt(pos.x * 100f)}_{Mathf.RoundToInt(pos.y * 100f)}";
         _keyState = _cachedSaveKey + "_State";
         _keyCrop = _cachedSaveKey + "_Crop";
         _keyGrowthDay = _cachedSaveKey + "_GrowthDay";
@@ -761,6 +983,38 @@ public class FarmPlot : MonoBehaviour
         _keyDaysInStage = _cachedSaveKey + "_DaysInStage";
         _keySavedDay = _cachedSaveKey + "_SavedDay";
         _keyIsWatered = _cachedSaveKey + "_IsWatered";
+    }
+
+    private void RegisterEcoSaveKeyIfNeeded()
+    {
+        if (ecosystemFloor <= 0 || string.IsNullOrEmpty(_cachedSaveKey)) return;
+        string reg = PlayerPrefs.GetString(EcoFarmKeysRegistry, "");
+        if (!reg.Contains(_cachedSaveKey))
+        {
+            PlayerPrefs.SetString(EcoFarmKeysRegistry, string.IsNullOrEmpty(reg) ? _cachedSaveKey : reg + ";" + _cachedSaveKey);
+        }
+    }
+
+    public static void ClearAllSavedEcosystemPlots()
+    {
+        string reg = PlayerPrefs.GetString(EcoFarmKeysRegistry, "");
+        if (!string.IsNullOrEmpty(reg))
+        {
+            string[] keys = reg.Split(';');
+            for (int i = 0; i < keys.Length; i++)
+            {
+                string k = keys[i].Trim();
+                if (string.IsNullOrEmpty(k)) continue;
+                PlayerPrefs.DeleteKey(k + "_State");
+                PlayerPrefs.DeleteKey(k + "_Crop");
+                PlayerPrefs.DeleteKey(k + "_GrowthDay");
+                PlayerPrefs.DeleteKey(k + "_Stage");
+                PlayerPrefs.DeleteKey(k + "_DaysInStage");
+                PlayerPrefs.DeleteKey(k + "_SavedDay");
+                PlayerPrefs.DeleteKey(k + "_IsWatered");
+            }
+        }
+        PlayerPrefs.DeleteKey(EcoFarmKeysRegistry);
     }
 
     public string GetPlotSaveKey()
@@ -791,6 +1045,7 @@ public class FarmPlot : MonoBehaviour
         }
 
         int curDay = DayManager.Instance != null ? DayManager.Instance.GetCurrentDay() : (dayManager != null ? dayManager.GetCurrentDay() : PlayerPrefs.GetInt("Farm_CurrentDay", 1));
+        RegisterEcoSaveKeyIfNeeded();
         PlayerPrefs.SetInt(_keyState, (int)currentState);
         PlayerPrefs.SetString(_keyCrop, currentCrop != null ? currentCrop.name : "");
         PlayerPrefs.SetInt(_keyGrowthDay, currentGrowthDay);
@@ -829,7 +1084,21 @@ public class FarmPlot : MonoBehaviour
 
         if (stateInt == (int)State.Tilled)
         {
-            currentState = State.Tilled;
+            int curDayTilled = (DayManager.Instance != null) ? DayManager.Instance.GetCurrentDay() : (dayManager != null ? dayManager.GetCurrentDay() : PlayerPrefs.GetInt("Farm_CurrentDay", 1));
+            int savedDayTilled = PlayerPrefs.GetInt(_keySavedDay, curDayTilled);
+            _lastAdvancedDay = curDayTilled;
+
+            if (curDayTilled - savedDayTilled > 0)
+            {
+                currentState = State.Empty;
+                isWatered = false;
+                SavePlotData(false);
+            }
+            else
+            {
+                currentState = State.Tilled;
+            }
+
             currentCrop = null;
             currentGrowthDay = 0;
             currentStage = 0;

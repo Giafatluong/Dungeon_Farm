@@ -65,12 +65,34 @@ public class StarterToolsBootstrap : MonoBehaviour
         int staminaCost,
         Color iconColor)
     {
-        // 1. Check if player already has any tool of this ToolType in their container
+        // 1. Check if player already has any tool of this ToolType in their container or equipped slot
+        ItemData equippedTool = PlayerEquipmentManager.GetEquippedTool();
+        if (equippedTool != null && equippedTool.itemType == ItemData.ItemType.Tool && equippedTool.toolType == toolType)
+        {
+            return false;
+        }
+
         if (container.itemSlots != null)
         {
             for (int i = 0; i < container.itemSlots.Length; i++)
             {
                 var slot = container.itemSlots[i];
+                if (slot != null && slot.itemData != null && slot.amount > 0 &&
+                    slot.itemData.itemType == ItemData.ItemType.Tool &&
+                    slot.itemData.toolType == toolType)
+                {
+                    return false;
+                }
+            }
+        }
+
+        // Also check HomeChest so storing a tool at home does not spawn duplicate starter tools
+        ItemContainer homeChest = GameSaveManager.GetChestContainer();
+        if (homeChest != null && homeChest.itemSlots != null)
+        {
+            for (int i = 0; i < homeChest.itemSlots.Length; i++)
+            {
+                var slot = homeChest.itemSlots[i];
                 if (slot != null && slot.itemData != null && slot.amount > 0 &&
                     slot.itemData.itemType == ItemData.ItemType.Tool &&
                     slot.itemData.toolType == toolType)
@@ -100,18 +122,24 @@ public class StarterToolsBootstrap : MonoBehaviour
         int staminaCost,
         Color iconColor)
     {
-        // Try finding an existing ItemData asset for this toolType
+        // Try finding an existing Tier-1 ItemData asset for this toolType (never grant Tier 2..4 upgrades as starter!)
         if (existingItems != null)
         {
+            ItemData tier1Fallback = null;
             for (int i = 0; i < existingItems.Length; i++)
             {
-                if (existingItems[i] != null &&
-                    existingItems[i].itemType == ItemData.ItemType.Tool &&
-                    existingItems[i].toolType == toolType)
+                ItemData it = existingItems[i];
+                if (it != null &&
+                    it.itemType == ItemData.ItemType.Tool &&
+                    it.toolType == toolType &&
+                    Mathf.Max(1, it.toolTier) <= 1)
                 {
-                    return existingItems[i];
+                    if (it.name.EndsWith("_Tier1", System.StringComparison.OrdinalIgnoreCase))
+                        return it;
+                    if (tier1Fallback == null) tier1Fallback = it;
                 }
             }
+            if (tier1Fallback != null) return tier1Fallback;
         }
 
         if (!runtimeTools.TryGetValue(toolType, out ItemData toolAsset) || toolAsset == null)

@@ -59,6 +59,8 @@ public class DungeonTutorialController : MonoBehaviour
     {
         if (scene.name == "Dungeon")
         {
+            WaveManager wm = FindFirstObjectByType<WaveManager>(FindObjectsInactive.Include);
+            if (wm != null && wm.useTopDownDungeonMode) return;
             EnsureInstance();
         }
     }

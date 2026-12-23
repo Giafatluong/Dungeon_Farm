@@ -12,7 +12,10 @@ public class ItemData : ScriptableObject
         Produce,
         Food,
         Tool,
-        Other
+        Other,
+        Weapon,
+        Equipment,
+        Placeable
     }
     public ItemType itemType;
 

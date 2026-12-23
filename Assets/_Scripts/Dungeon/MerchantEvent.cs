@@ -43,7 +43,15 @@ public class MerchantEvent : MonoBehaviour
         set { }
     }
 
+    public enum MerchantMode
+    {
+        Standard,
+        FixedHub,
+        SpecialEvent
+    }
+
     [Header("Calendar Cycle Settings")]
+    public MerchantMode currentMode = MerchantMode.Standard;
     [Tooltip("How many consecutive days the merchant remains stationed in the dungeon.")]
     public int stayDurationDays = 5;
     [Tooltip("How many days the merchant is away exploring/restocking before returning.")]
@@ -55,8 +63,13 @@ public class MerchantEvent : MonoBehaviour
     [Header("Ration Supplies")]
     public RationTrade[] rationTrades;
 
+    [Header("Hub & Special Trades")]
+    public GeneralBarterTrade[] generalTrades;
+    public BlueprintTrade[] blueprintTrades;
+
     public event System.Action<SeedTrade> OnSeedTradeSuccess;
     public event System.Action<RationTrade> OnRationTradeSuccess;
+    public event System.Action OnGeneralTradeSuccess;
     public event System.Action<string> OnTradeFailed;
 
     private void Awake()
@@ -150,7 +163,7 @@ public class MerchantEvent : MonoBehaviour
 
     public static bool IsMerchantActiveForFloor(int floor)
     {
-        if (floor == 0) return true;
+        if (floor == 0 || floor == DungeonFloorCatalog.MerchantHubFloor || DungeonFloorCatalog.GetFloorType(floor) == DungeonFloorType.Event) return true;
         if (floor < 0) floor = 1;
         FloorMerchantStatus status = GetFloorMerchantStatus(floor);
         // When unmet: always available for player to discover (remaining days do not decrease)
@@ -516,6 +529,124 @@ public class MerchantEvent : MonoBehaviour
             }
             rationTrades = rTrades.ToArray();
         }
+
+        BuildModeSpecificTrades(allItems);
+    }
+
+    public void ConfigureForFloor(int floorNumber, MerchantMode mode)
+    {
+        currentMode = mode;
+        seedTrades = null;
+        rationTrades = null;
+        generalTrades = null;
+        blueprintTrades = null;
+        EnsureDefaultTrades();
+    }
+
+    private void BuildModeSpecificTrades(ItemData[] allItems)
+    {
+        ItemData wood = FindByName(allItems, "Res_Wood");
+        ItemData stone = FindByName(allItems, "Res_Stone");
+        ItemData copperOre = FindByName(allItems, "Ore_Copper");
+        ItemData ironOre = FindByName(allItems, "Ore_Iron");
+        ItemData copperIngot = FindByName(allItems, "Ingot_Copper");
+        ItemData goldOre = FindByName(allItems, "Ore_Gold");
+        ItemData wheat = FindByName(allItems, "Wheat");
+        ItemData carrot = FindByName(allItems, "Carrot");
+        ItemData corn = FindByName(allItems, "Corn");
+        ItemData tomato = FindByName(allItems, "Tomato");
+        ItemData wheatSeed = FindByName(allItems, "WheatSeed");
+        ItemData carrotSeed = FindByName(allItems, "CarrotSeed");
+        ItemData tomatoSeed = FindByName(allItems, "TomatoSeed");
+        ItemData cornSeed = FindByName(allItems, "CornSeed");
+        ItemData cabbageSeed = FindByName(allItems, "CabbageSeed");
+
+        if (currentMode == MerchantMode.FixedHub)
+        {
+            var gList = new List<GeneralBarterTrade>();
+            // Buy basic seeds with Wood/Stone
+            if (wood != null && wheatSeed != null)
+                gList.Add(new GeneralBarterTrade { tradeName = "Mua Hạt Lúa Mì", inputItem = wood, inputAmount = 2, outputItem = wheatSeed, outputAmount = 3, categoryLabel = "Hạt Giống Cơ Bản" });
+            if (wood != null && carrotSeed != null)
+                gList.Add(new GeneralBarterTrade { tradeName = "Mua Hạt Cà Rốt", inputItem = wood, inputAmount = 2, outputItem = carrotSeed, outputAmount = 3, categoryLabel = "Hạt Giống Cơ Bản" });
+            if (stone != null && tomatoSeed != null)
+                gList.Add(new GeneralBarterTrade { tradeName = "Mua Hạt Cà Chua", inputItem = stone, inputAmount = 2, outputItem = tomatoSeed, outputAmount = 2, categoryLabel = "Hạt Giống Cơ Bản" });
+            if (stone != null && cornSeed != null)
+                gList.Add(new GeneralBarterTrade { tradeName = "Mua Hạt Bắp", inputItem = stone, inputAmount = 3, outputItem = cornSeed, outputAmount = 2, categoryLabel = "Hạt Giống Cơ Bản" });
+            if (copperOre != null && cabbageSeed != null)
+                gList.Add(new GeneralBarterTrade { tradeName = "Mua Hạt Bắp Cải", inputItem = copperOre, inputAmount = 2, outputItem = cabbageSeed, outputAmount = 2, categoryLabel = "Hạt Giống Cơ Bản" });
+
+            // Sell excess produce/resources for Ores & Ingots
+            if (wheat != null && copperOre != null)
+                gList.Add(new GeneralBarterTrade { tradeName = "Bán Lúa Mì dư", inputItem = wheat, inputAmount = 3, outputItem = copperOre, outputAmount = 2, categoryLabel = "Khoáng Sản" });
+            if (carrot != null && copperOre != null)
+                gList.Add(new GeneralBarterTrade { tradeName = "Bán Cà Rốt dư", inputItem = carrot, inputAmount = 3, outputItem = copperOre, outputAmount = 2, categoryLabel = "Khoáng Sản" });
+            if (tomato != null && ironOre != null)
+                gList.Add(new GeneralBarterTrade { tradeName = "Bán Cà Chua dư", inputItem = tomato, inputAmount = 3, outputItem = ironOre, outputAmount = 2, categoryLabel = "Khoáng Sản" });
+            if (corn != null && copperIngot != null)
+                gList.Add(new GeneralBarterTrade { tradeName = "Bán Bắp dư", inputItem = corn, inputAmount = 4, outputItem = copperIngot, outputAmount = 1, categoryLabel = "Thỏi Kim Loại" });
+            if (wood != null && stone != null)
+                gList.Add(new GeneralBarterTrade { tradeName = "Đổi Gỗ lấy Đá", inputItem = wood, inputAmount = 4, outputItem = stone, outputAmount = 4, categoryLabel = "Vật Liệu" });
+
+            generalTrades = gList.ToArray();
+            blueprintTrades = System.Array.Empty<BlueprintTrade>();
+        }
+        else if (currentMode == MerchantMode.SpecialEvent)
+        {
+            // Rare ecosystem seeds & exclusive items
+            var gList = new List<GeneralBarterTrade>();
+            ItemData seedGlow = FindByName(allItems, "Seed_GlowMushroom");
+            ItemData seedEmber = FindByName(allItems, "Seed_EmberPepper");
+            ItemData seedMoon = FindByName(allItems, "Seed_MoonBlossom");
+            ItemData seedCrystal = FindByName(allItems, "Seed_CrystalBerry");
+
+            if (seedGlow != null && (copperOre ?? wood) != null)
+                gList.Add(new GeneralBarterTrade { tradeName = "Hạt Nấm Phát Sáng (Tầng 20)", inputItem = copperOre ?? wood, inputAmount = 3, outputItem = seedGlow, outputAmount = 2, categoryLabel = "Hạt Giống Hiếm" });
+            if (seedEmber != null && (ironOre ?? stone) != null)
+                gList.Add(new GeneralBarterTrade { tradeName = "Hạt Ớt Địa Nhiệt (Tầng 40)", inputItem = ironOre ?? stone, inputAmount = 3, outputItem = seedEmber, outputAmount = 2, categoryLabel = "Hạt Giống Hiếm" });
+            if (seedMoon != null && (goldOre ?? ironOre ?? wood) != null)
+                gList.Add(new GeneralBarterTrade { tradeName = "Hạt Hoa Ánh Trăng (Tầng 60)", inputItem = goldOre ?? ironOre ?? wood, inputAmount = 2, outputItem = seedMoon, outputAmount = 2, categoryLabel = "Hạt Giống Hiếm" });
+            if (seedCrystal != null && (goldOre ?? ironOre ?? wood) != null)
+                gList.Add(new GeneralBarterTrade { tradeName = "Hạt Quả Tinh Thể (Tầng 80)", inputItem = goldOre ?? ironOre ?? wood, inputAmount = 3, outputItem = seedCrystal, outputAmount = 2, categoryLabel = "Hạt Giống Hiếm" });
+            generalTrades = gList.ToArray();
+
+            // Locked Crafting Blueprints
+            var bpList = new List<BlueprintTrade>();
+            if (CraftingManager.Instance != null)
+            {
+                var allCraft = CraftingManager.Instance.GetAllRecipes();
+                for (int i = 0; i < allCraft.Count; i++)
+                {
+                    var r = allCraft[i];
+                    if (r == null || r.isDefaultUnlocked || CraftingManager.Instance.IsRecipeUnlocked(r)) continue;
+                    ItemData costItem = goldOre ?? ironOre ?? copperOre ?? wood;
+                    if (costItem == null) continue;
+                    bpList.Add(new BlueprintTrade
+                    {
+                        recipe = r,
+                        inputItem = costItem,
+                        inputAmount = 3
+                    });
+                }
+            }
+            blueprintTrades = bpList.ToArray();
+        }
+        else
+        {
+            if (generalTrades == null) generalTrades = System.Array.Empty<GeneralBarterTrade>();
+            if (blueprintTrades == null) blueprintTrades = System.Array.Empty<BlueprintTrade>();
+        }
+    }
+
+    private static ItemData FindByName(ItemData[] all, string assetName)
+    {
+        if (all == null) return null;
+        for (int i = 0; i < all.Length; i++)
+        {
+            if (all[i] != null && string.Equals(all[i].name, assetName, System.StringComparison.OrdinalIgnoreCase))
+                return all[i];
+        }
+        return null;
     }
 
     private DayManager cachedDayManager;
@@ -674,6 +805,71 @@ public class MerchantEvent : MonoBehaviour
         if (container == null || item == null) return 0;
         return container.GetItemCount(item);
     }
+
+    public bool CanTradeGeneral(GeneralBarterTrade trade, ItemContainer container)
+    {
+        if (trade == null || container == null || trade.inputItem == null || trade.outputItem == null) return false;
+        if (GetItemCount(container, trade.inputItem) < trade.inputAmount) return false;
+        return HasContainerSpaceFor(container, trade.inputItem, trade.inputAmount, trade.outputItem, trade.outputAmount);
+    }
+
+    public bool TradeGeneral(GeneralBarterTrade trade, ItemContainer container)
+    {
+        if (!CanTradeGeneral(trade, container))
+        {
+            OnTradeFailed?.Invoke("Không đủ nguyên liệu hoặc ba lô đã đầy!");
+            return false;
+        }
+        container.RemoveItem(trade.inputItem, trade.inputAmount);
+        container.AddItem(trade.outputItem, trade.outputAmount);
+        PlayerStats.Instance?.SaveBackpack(false);
+        if (trade.outputItem.itemType == ItemData.ItemType.Seed)
+        {
+            ProgressionManager.Instance?.UnlockSeed(trade.outputItem);
+        }
+        OnGeneralTradeSuccess?.Invoke();
+        return true;
+    }
+
+    public bool CanTradeBlueprint(BlueprintTrade trade, ItemContainer container)
+    {
+        if (trade == null || trade.recipe == null || container == null || trade.inputItem == null) return false;
+        if (CraftingManager.Instance != null && CraftingManager.Instance.IsRecipeUnlocked(trade.recipe)) return false;
+        return GetItemCount(container, trade.inputItem) >= trade.inputAmount;
+    }
+
+    public bool TradeBlueprint(BlueprintTrade trade, ItemContainer container)
+    {
+        if (!CanTradeBlueprint(trade, container))
+        {
+            OnTradeFailed?.Invoke("Không đủ nguyên liệu hoặc đã sở hữu bản vẽ này!");
+            return false;
+        }
+        container.RemoveItem(trade.inputItem, trade.inputAmount);
+        CraftingManager.Instance?.UnlockRecipe(trade.recipe);
+        PlayerStats.Instance?.SaveBackpack(false);
+        OnGeneralTradeSuccess?.Invoke();
+        return true;
+    }
+}
+
+[System.Serializable]
+public class GeneralBarterTrade
+{
+    public string tradeName;
+    public ItemData inputItem;
+    public int inputAmount = 2;
+    public ItemData outputItem;
+    public int outputAmount = 1;
+    public string categoryLabel = "Vật phẩm";
+}
+
+[System.Serializable]
+public class BlueprintTrade
+{
+    public CraftingRecipeData recipe;
+    public ItemData inputItem;
+    public int inputAmount = 3;
 }
 
 [System.Serializable]

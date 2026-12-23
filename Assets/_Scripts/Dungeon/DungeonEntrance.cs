@@ -146,34 +146,14 @@ public class DungeonEntrance : MonoBehaviour, IPointerClickHandler, IPointerEnte
         if (!playerInRange)
             return;
 
-        HandleMouseInteraction();
-
-        if (Input.GetKeyDown(KeyCode.E))
+        if (WorldInteractionRouter.TryConsumeForTarget(this))
         {
-            if (LoadingScreenUI.Instance != null && LoadingScreenUI.Instance.IsTransitioning) return;
-            if (TutorialManager.Instance != null && TutorialManager.Instance.IsInputBlocked) return;
             OpenDungeonUI();
         }
     }
 
     private Camera cachedMainCam;
     private int lastOpenTriggerFrame = -1;
-
-    private void HandleMouseInteraction()
-    {
-        if (!Input.GetMouseButtonDown(0)) return;
-        if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject())
-            return;
-
-        if (cachedMainCam == null) cachedMainCam = Camera.main;
-        if (cachedMainCam == null || col == null) return;
-
-        Vector2 mouseWorld = cachedMainCam.ScreenToWorldPoint(Input.mousePosition);
-        if (col.OverlapPoint(mouseWorld))
-        {
-            OpenDungeonUI();
-        }
-    }
 
     public void EnsurePromptUI()
     {
@@ -195,6 +175,8 @@ public class DungeonEntrance : MonoBehaviour, IPointerClickHandler, IPointerEnte
 
     public void OnPointerClick(PointerEventData eventData)
     {
+        if (eventData != null && EventSystem.current != null && EventSystem.current.IsPointerOverGameObject(eventData.pointerId))
+            return;
         if (playerInRange)
         {
             OpenDungeonUI();
@@ -220,6 +202,9 @@ public class DungeonEntrance : MonoBehaviour, IPointerClickHandler, IPointerEnte
     {
         if (lastOpenTriggerFrame == Time.frameCount) return;
         lastOpenTriggerFrame = Time.frameCount;
+
+        if (LoadingScreenUI.Instance != null && LoadingScreenUI.Instance.IsTransitioning) return;
+        if (TutorialManager.Instance != null && TutorialManager.Instance.IsInputBlocked) return;
 
         if (TutorialManager.Instance != null && !TutorialManager.Instance.IsInteractionAllowed(TutorialManager.TutorialInteraction.DungeonGate))
         {

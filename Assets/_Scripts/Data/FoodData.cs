@@ -5,6 +5,8 @@ public class FoodData : ItemData
 {
     public int hungerValue;
     public int healthValue;
+    [Tooltip("Explicit stamina restored when eaten (0 uses default formula from hunger+health).")]
+    public int staminaValue = 0;
 
     public Foodbuff[] foodBuff;
 

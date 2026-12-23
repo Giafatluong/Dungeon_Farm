@@ -391,6 +391,10 @@ public partial class CombatUI
             StatEffectData.BuffType.Defense => "Thủ",
             StatEffectData.BuffType.Speed => "Tốc",
             StatEffectData.BuffType.Health => "Máu Tối Đa",
+            StatEffectData.BuffType.StatusResist => "% Kháng Hiệu Ứng",
+            StatEffectData.BuffType.OreDropBonus => "% Rơi Quặng",
+            StatEffectData.BuffType.CritChance => "% Chí Mạng",
+            StatEffectData.BuffType.StaminaEfficiency => "% Tiết Kiệm Thể Lực",
             _ => buff.buffType.ToString()
         };
 

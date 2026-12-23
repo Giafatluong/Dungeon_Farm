@@ -40,12 +40,36 @@ public class ChestUI : MonoBehaviour
     {
         if (_instance != null) return _instance;
 
-        // ChestCanvas is authored directly in the scene hierarchy
+        // ChestCanvas is authored directly in Base.unity; look in active scene first.
         _instance = FindFirstObjectByType<ChestUI>(FindObjectsInactive.Include);
         if (_instance != null)
         {
             _instance.AutoBindReferences();
             return _instance;
+        }
+
+        // Cross-scene fallback (e.g. PlacedChest in Dungeon EcoFarm): instantiate ChestCanvas.prefab
+        if (Application.isPlaying)
+        {
+            GameObject prefab = RuntimeAssetRegistry.Instance != null ? RuntimeAssetRegistry.Instance.chestCanvasPrefab : null;
+#if UNITY_EDITOR
+            if (prefab == null)
+            {
+                prefab = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Assets/_Prefabs/ChestCanvas.prefab");
+            }
+#endif
+            if (prefab != null)
+            {
+                GameObject instanceGO = Instantiate(prefab);
+                instanceGO.name = "ChestCanvas";
+                _instance = instanceGO.GetComponentInChildren<ChestUI>(true);
+                if (_instance != null)
+                {
+                    _instance.AutoBindReferences();
+                    _instance.RegisterButtonEvents();
+                    return _instance;
+                }
+            }
         }
 
         return _instance;
@@ -95,6 +119,7 @@ public class ChestUI : MonoBehaviour
     private readonly List<InventoryButton> backpackSlots = new List<InventoryButton>();
 
     private bool isExplicitlyOpened = false;
+    private System.Action onClosedCallback;
     public bool IsOpen => isExplicitlyOpened && chestPanel != null && chestPanel.activeSelf;
     #endregion
 
@@ -156,9 +181,16 @@ public class ChestUI : MonoBehaviour
         {
             isExplicitlyOpened = false;
             UIEscapeManager.NotifyModalClosed("Chest");
-            if (HomeChest.Instance != null && HomeChest.Instance.isOpen && gameObject.scene.isLoaded)
+            if (gameObject.scene.isLoaded)
             {
-                HomeChest.Instance.CloseChest();
+                if (HomeChest.Instance != null && HomeChest.Instance.isOpen)
+                {
+                    HomeChest.Instance.CloseChest();
+                }
+                if (PlacedChest.ActiveOpenChest != null && PlacedChest.ActiveOpenChest.IsOpen)
+                {
+                    PlacedChest.ActiveOpenChest.CloseChest();
+                }
             }
         }
     }
@@ -357,12 +389,31 @@ public class ChestUI : MonoBehaviour
     #region Public Interface
     public void Open(ItemContainer chest, ItemContainer backpack)
     {
+        Open(chest, backpack, "RƯƠNG CHỨA ĐỒ", null);
+    }
+
+    public void Open(ItemContainer chest, ItemContainer backpack, string customTitle, System.Action onClosed)
+    {
         isExplicitlyOpened = true;
         chestContainer = chest;
         backpackContainer = backpack;
+        onClosedCallback = onClosed;
 
         AutoBindReferences();
         RegisterButtonEvents();
+
+        if (headerTitleText != null && !string.IsNullOrEmpty(customTitle))
+        {
+            headerTitleText.text = customTitle;
+        }
+        if (headerSubtitleText != null)
+        {
+            headerSubtitleText.text = "Ba lô ↔ Rương";
+        }
+        if (hintFooterText != null)
+        {
+            hintFooterText.text = "Kéo thả hoặc Chuột phải để chuyển nhanh";
+        }
 
         if (canvas != null && !canvas.gameObject.activeSelf)
         {
@@ -406,13 +457,21 @@ public class ChestUI : MonoBehaviour
 
         UIEscapeManager.NotifyModalClosed("Chest");
 
+        var cb = onClosedCallback;
+        onClosedCallback = null;
+        cb?.Invoke();
+
         if (HomeChest.Instance != null && HomeChest.Instance.isOpen)
         {
             HomeChest.Instance.CloseChest();
         }
+        else if (PlacedChest.ActiveOpenChest != null && PlacedChest.ActiveOpenChest.IsOpen)
+        {
+            PlacedChest.ActiveOpenChest.CloseChest();
+        }
         else
         {
-            HomeChest.Instance?.SaveChestData(flush: false);
+            SaveActiveChestData(flush: false);
             PlayerStats.Instance?.SaveBackpack(false);
             GameSaveManager.RequestDeferredPrefsFlush();
         }
@@ -561,6 +620,9 @@ public class ChestUI : MonoBehaviour
             ItemData.ItemType.Produce => "Nông sản",
             ItemData.ItemType.Food => "Thức ăn",
             ItemData.ItemType.Tool => "Công cụ",
+            ItemData.ItemType.Weapon => "Vũ khí",
+            ItemData.ItemType.Equipment => "Trang bị",
+            ItemData.ItemType.Placeable => "Đặt thế giới",
             _ => "Vật phẩm"
         };
     }
@@ -601,6 +663,18 @@ public class ChestUI : MonoBehaviour
         if (backpackContainer != null) SortContainer(backpackContainer);
     }
 
+    public static void SaveActiveChestData(bool flush = false)
+    {
+        if (PlacedChest.ActiveOpenChest != null &&
+            (PlacedChest.ActiveOpenChest.IsOpen || (Instance != null && Instance.chestContainer == PlacedChest.ActiveOpenChest.chestContainer)))
+        {
+            PlacedChest.ActiveOpenChest.SaveChestData(flush);
+            if (!flush) GameSaveManager.RequestDeferredPrefsFlush();
+            return;
+        }
+        HomeChest.Instance?.SaveChestData(flush);
+    }
+
     public static void QuickStackContainers(ItemContainer source, ItemContainer target)
     {
         if (source == null || target == null || source.itemSlots == null || target.itemSlots == null) return;
@@ -630,7 +704,7 @@ public class ChestUI : MonoBehaviour
         {
             source.NotifyChange();
             target.NotifyChange();
-            HomeChest.Instance?.SaveChestData();
+            SaveActiveChestData();
             PlayerStats.Instance?.SaveBackpack(false);
         }
     }
@@ -684,7 +758,7 @@ public class ChestUI : MonoBehaviour
         {
             source.NotifyChange();
             target.NotifyChange();
-            HomeChest.Instance?.SaveChestData();
+            SaveActiveChestData();
             PlayerStats.Instance?.SaveBackpack(false);
         }
     }
@@ -758,7 +832,7 @@ public class ChestUI : MonoBehaviour
         _sortBuffer.Clear();
 
         container.NotifyChange();
-        HomeChest.Instance?.SaveChestData();
+        SaveActiveChestData();
         PlayerStats.Instance?.SaveBackpack(false);
     }
     #endregion
@@ -791,7 +865,7 @@ public class ChestUI : MonoBehaviour
         if (source == target)
         {
             source.SwapSlots(sourceIndex, targetIndex);
-            HomeChest.Instance?.SaveChestData();
+            SaveActiveChestData();
             PlayerStats.Instance?.SaveBackpack(false);
             return;
         }
@@ -806,7 +880,7 @@ public class ChestUI : MonoBehaviour
 
             source.NotifyChange();
             target.NotifyChange();
-            HomeChest.Instance?.SaveChestData();
+            SaveActiveChestData();
             PlayerStats.Instance?.SaveBackpack(false);
             return;
         }
@@ -822,7 +896,7 @@ public class ChestUI : MonoBehaviour
 
         source.NotifyChange();
         target.NotifyChange();
-        HomeChest.Instance?.SaveChestData();
+        SaveActiveChestData();
         PlayerStats.Instance?.SaveBackpack(false);
     }
 
@@ -853,7 +927,7 @@ public class ChestUI : MonoBehaviour
                     sourceSlot.amount = 0;
                     source.NotifyChange();
                     target.NotifyChange();
-                    HomeChest.Instance?.SaveChestData();
+                    SaveActiveChestData();
                     PlayerStats.Instance?.SaveBackpack(false);
                     return;
                 }
@@ -873,7 +947,7 @@ public class ChestUI : MonoBehaviour
 
             source.NotifyChange();
             target.NotifyChange();
-            HomeChest.Instance?.SaveChestData();
+            SaveActiveChestData();
             PlayerStats.Instance?.SaveBackpack(false);
             return;
         }

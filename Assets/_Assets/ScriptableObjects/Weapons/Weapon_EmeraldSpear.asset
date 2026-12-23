@@ -1,0 +1,52 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bf1c9ab03e8905e478469fc14be12732, type: 3}
+  m_Name: Weapon_EmeraldSpear
+  m_EditorClassIdentifier: Assembly-CSharp::WeaponData
+  itemName: "Th\u01B0\u01A1ng L\u1EE5c B\u1EA3o"
+  itemIcon: {fileID: 896295810, guid: d96238aedd3f22c43a162b8f78ebc1e3, type: 3}
+  dropPrefab: {fileID: 0}
+  itemType: 5
+  toolType: 0
+  toolTier: 1
+  staminaCost: 4
+  isStackable: 0
+  isRare: 0
+  description: "Ng\u1ECDn th\u01B0\u01A1ng nh\u1EB9 b\xE9n th\u1EA5m \u0111\u1ED9c
+    t\u1EF1 nhi\xEAn v\xE0 h\xFAt sinh l\u1EF1c."
+  rarity: 1
+  weaponCategory: 2
+  weaponTier: 2
+  attackBonus: 8
+  speedBonus: 4
+  critChanceBonus: 12
+  skills:
+  - skillId: venom_thrust
+    skillName: "\u0110\xE2m \u0110\u1ED9c"
+    description: "G\xE2y 1.2x s\xE1t th\u01B0\u01A1ng v\xE0 nhi\u1EC5m \u0110\u1ED9c
+      3 l\u01B0\u1EE3t."
+    apCost: 1
+    cooldownTurns: 2
+    damageMultiplier: 1.2
+    effectType: 4
+    effectValue: 4
+    effectDuration: 3
+  - skillId: emerald_drain
+    skillName: "H\xFAt Sinh L\u1EF1c"
+    description: "G\xE2y 1.35x s\xE1t th\u01B0\u01A1ng v\xE0 h\u1ED3i 35% m\xE1u
+      theo s\xE1t th\u01B0\u01A1ng."
+    apCost: 1
+    cooldownTurns: 3
+    damageMultiplier: 1.35
+    effectType: 6
+    effectValue: 35
+    effectDuration: 0

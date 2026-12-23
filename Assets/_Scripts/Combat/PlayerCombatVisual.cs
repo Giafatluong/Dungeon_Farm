@@ -98,6 +98,9 @@ public class PlayerCombatVisual : MonoBehaviour
 
     private void Update()
     {
+        if (CombatManager.Instance != null && !CombatManager.Instance.isCombatActive && !CombatManager.Instance.isPreparingCombat)
+            return;
+
         // During combat (except when moving transition or attacking), keep Player strictly in Idle state without running in place
         if (!isMovingTransition && !isAttacking && animator != null && animator.isActiveAndEnabled)
         {
@@ -205,6 +208,15 @@ public class PlayerCombatVisual : MonoBehaviour
             SetIdle();
             currentVisualRoutine = null;
             onComplete?.Invoke();
+        }
+    }
+
+    public void SetOriginalPosition(Vector3 pos, bool updateTransform = true)
+    {
+        originalPosition = pos;
+        if (updateTransform)
+        {
+            transform.position = pos;
         }
     }
 

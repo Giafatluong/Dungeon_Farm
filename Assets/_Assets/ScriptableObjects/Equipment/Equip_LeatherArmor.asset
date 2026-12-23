@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e34fc3ff6a5647419ed423ed980e745, type: 3}
+  m_Name: Equip_LeatherArmor
+  m_EditorClassIdentifier: Assembly-CSharp::EquipmentData
+  itemName: "\xC1o Da Th\u1EE3 S\u0103n"
+  itemIcon: {fileID: -516192905, guid: 357b5a702fa0c1041af8504a4bf52131, type: 3}
+  dropPrefab: {fileID: 0}
+  itemType: 6
+  toolType: 0
+  toolTier: 1
+  staminaCost: 4
+  isStackable: 0
+  isRare: 0
+  description: "\xC1o gi\xE1p nh\u1EB9 gi\xFAp t\u0103ng M\xE1u v\xE0 Th\u1EE7 c\u01A1
+    b\u1EA3n."
+  rarity: 0
+  slotType: 0
+  equipmentTier: 1
+  maxHpBonus: 15
+  defBonus: 2
+  atkBonus: 0
+  speedBonus: 1
+  maxStaminaBonus: 10
+  oreDropBonusPercent: 0
+  statusResistPercent: 5

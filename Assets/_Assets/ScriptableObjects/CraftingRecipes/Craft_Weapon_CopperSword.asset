@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8392d566cc2ef0643bf975cea60cb425, type: 3}
+  m_Name: Craft_Weapon_CopperSword
+  m_EditorClassIdentifier: Assembly-CSharp::CraftingRecipeData
+  recipeId: Craft_Weapon_CopperSword
+  recipeName: "R\xE8n Ki\u1EBFm \u0110\u1ED3ng T\xE2n Binh"
+  category: 2
+  description: "V\u0169 kh\xED kh\u1EDFi \u0111\u1EA7u v\u1EEFng ch\u1EAFc cho h\u1EA7m
+    ng\u1EE5c."
+  ingredients:
+  - item: {fileID: 11400000, guid: 2f2c6315c0cfd024ea209d4228ce9dfd, type: 2}
+    amount: 3
+  - item: {fileID: 11400000, guid: 058ac884c97d2844db59f56f646cfe69, type: 2}
+    amount: 3
+  resultItem: {fileID: 11400000, guid: ce645f5b5d6769c49b2b8abe5d5d236c, type: 2}
+  resultAmount: 1
+  isDefaultUnlocked: 1
+  sortOrder: 1

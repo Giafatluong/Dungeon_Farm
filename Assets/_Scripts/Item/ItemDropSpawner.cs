@@ -44,12 +44,6 @@ public class ItemDropSpawner : MonoBehaviour
 
         if (itemData.dropPrefab == null)
         {
-            if (itemContainer != null && itemContainer.CanAddItem(itemData, amount))
-            {
-                itemContainer.AddItem(itemData, amount);
-                return;
-            }
-
             for (int i = 0; i < amount; i++)
             {
                 Vector3 offset = (Vector3)(Random.insideUnitCircle * 0.35f);
@@ -74,6 +68,46 @@ public class ItemDropSpawner : MonoBehaviour
                 itemDrop.player = player;
                 itemDrop.itemContainer = itemContainer;
                 itemDrop.PlayDropEffect();
+            }
+            else if (itemContainer != null)
+            {
+                itemContainer.AddItem(itemData, 1);
+            }
+        }
+    }
+
+    public void SpawnItemArc(ItemData itemData, int amount, Vector3 startPos, Vector3 endPos, float arcHeight = 0.95f, float duration = 0.56f)
+    {
+        if (itemData == null || amount <= 0) return;
+        EnsureReferences();
+
+        if (itemData.dropPrefab == null)
+        {
+            for (int i = 0; i < amount; i++)
+            {
+                Vector3 jitter = i == 0 ? Vector3.zero : (Vector3)(Random.insideUnitCircle * 0.25f);
+                ItemDrop.SpawnRuntimeDropArc(itemData, 1, startPos, endPos + jitter, arcHeight, duration, itemContainer, player);
+            }
+            return;
+        }
+
+        for (int i = 0; i < amount; i++)
+        {
+            Vector3 jitter = i == 0 ? Vector3.zero : (Vector3)(Random.insideUnitCircle * 0.25f);
+            GameObject dropObject = Instantiate(
+                itemData.dropPrefab,
+                startPos,
+                Quaternion.identity
+            );
+
+            ItemDrop itemDrop = dropObject.GetComponent<ItemDrop>();
+            if (itemDrop != null)
+            {
+                itemDrop.itemData = itemData;
+                itemDrop.amount = 1;
+                itemDrop.player = player;
+                itemDrop.itemContainer = itemContainer;
+                itemDrop.PlayDirectedArcDrop(startPos, endPos + jitter, arcHeight, duration);
             }
             else if (itemContainer != null)
             {

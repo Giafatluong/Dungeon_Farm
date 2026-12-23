@@ -23,6 +23,7 @@ public class Camp : MonoBehaviour
     public int exerciseHungerReduction = 25;
     public int restHealAmount = 25;
     [HideInInspector] public int lastRestHealedAmount = 25;
+    [HideInInspector] public int lastRestStaminaAmount = 40;
 
     public int GetEffectiveRestHealAmount(PlayerStats targetPlayer = null)
     {
@@ -31,8 +32,16 @@ public class Camp : MonoBehaviour
         return Mathf.Max(restHealAmount, Mathf.RoundToInt(ps.maxHealth * 0.40f));
     }
 
+    public int GetEffectiveRestStaminaAmount(PlayerStats targetPlayer = null)
+    {
+        PlayerStats ps = targetPlayer != null ? targetPlayer : playerStats;
+        if (ps == null) return 40;
+        return Mathf.Max(35, Mathf.RoundToInt(ps.maxStamina * 0.45f));
+    }
+
     [Header("Camp State")]
     public bool isCampOpen = false;
+    public bool isSafeHubCamp = false;
     public bool ambushState = false;
     public bool mustContinue = false; // After ambush, player must continue
 
@@ -114,7 +123,7 @@ public class Camp : MonoBehaviour
                     Debug.LogWarning("[Camp] No food selected to eat.");
                     return false;
                 }
-                encounterChance += eatRisk;
+                if (!isSafeHubCamp) encounterChance += eatRisk;
                 break;
 
             case ActionType.Cook:
@@ -136,7 +145,7 @@ public class Camp : MonoBehaviour
                     Debug.LogWarning("[Camp] No recipe selected to cook.");
                     return false;
                 }
-                encounterChance += cookRisk;
+                if (!isSafeHubCamp) encounterChance += cookRisk;
                 break;
 
             case ActionType.Exercise:
@@ -149,21 +158,23 @@ public class Camp : MonoBehaviour
                 playerStats.ReduceHunger(exerciseHungerReduction);
                 AudioManager.Instance?.PlayBuffSFX();
                 Debug.Log($"[Camp] Exercised! Reduced {exerciseHungerReduction} fullness.");
-                encounterChance += exerciseRisk;
+                if (!isSafeHubCamp) encounterChance += exerciseRisk;
                 break;
 
             case ActionType.Rest:
                 if (playerStats == null) return false;
-                if (playerStats.currentHealth >= playerStats.maxHealth)
+                if (playerStats.currentHealth >= playerStats.maxHealth && playerStats.currentStamina >= playerStats.maxStamina)
                 {
-                    Debug.LogWarning("[Camp] Health is already full!");
+                    Debug.LogWarning("[Camp] Health and Stamina are already full!");
                     return false;
                 }
-                lastRestHealedAmount = GetEffectiveRestHealAmount(playerStats);
-                playerStats.Heal(lastRestHealedAmount);
+                lastRestHealedAmount = playerStats.currentHealth < playerStats.maxHealth ? GetEffectiveRestHealAmount(playerStats) : 0;
+                lastRestStaminaAmount = playerStats.currentStamina < playerStats.maxStamina ? GetEffectiveRestStaminaAmount(playerStats) : 0;
+                if (lastRestHealedAmount > 0) playerStats.Heal(lastRestHealedAmount);
+                if (lastRestStaminaAmount > 0) playerStats.RestoreStamina(lastRestStaminaAmount);
                 AudioManager.Instance?.PlayCampRestSFX();
-                Debug.Log($"[Camp] Rested by campfire! Recovered {lastRestHealedAmount} HP.");
-                encounterChance += restRisk;
+                Debug.Log($"[Camp] Rested by campfire! Recovered +{lastRestHealedAmount} HP, +{lastRestStaminaAmount} Stamina.");
+                if (!isSafeHubCamp) encounterChance += restRisk;
                 break;
 
             case ActionType.Continue:
@@ -233,6 +244,7 @@ public class Camp : MonoBehaviour
 
     private void CheckAmbushRoll()
     {
+        if (isSafeHubCamp) return;
         float roll = Random.value;
         Debug.Log($"[Camp Roll] Roll: {roll:F2} vs Ambush Risk: {encounterChance:F2}");
         if (roll < encounterChance)

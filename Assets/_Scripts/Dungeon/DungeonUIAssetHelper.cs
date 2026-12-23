@@ -158,7 +158,8 @@ public static class DungeonUIAssetHelper
 
     public static Sprite GetExitPortalSprite()
     {
-        Sprite portal = Resources.Load<Sprite>("DungeonEvents/TX Props Rune Pillar X3 Glow")
+        Sprite portal = FindSprite("Dng_FloorExit_Open")
+                     ?? Resources.Load<Sprite>("DungeonEvents/TX Props Rune Pillar X3 Glow")
                      ?? FindSprite("TX Props Rune Pillar X3 Glow")
                      ?? FindSprite("TX Props Rune Pillar X2 Glow")
                      ?? FindSprite("TX Props Altar Rune 1")
@@ -188,43 +189,16 @@ public static class DungeonUIAssetHelper
     {
         if (_slotPrefab != null) return _slotPrefab;
 
-        // 1. Try Resources.Load from Resources folder
-        _slotPrefab = Resources.Load<GameObject>("inventorySlot");
+        if (_slotPrefab == null) _slotPrefab = Resources.Load<GameObject>("inventorySlot");
         if (_slotPrefab == null) _slotPrefab = Resources.Load<GameObject>("Prefabs/inventorySlot");
         if (_slotPrefab != null) return _slotPrefab;
 
-        // 2. Try finding from active or inactive scene components
-        InventoryPanel invPanel = Object.FindFirstObjectByType<InventoryPanel>(FindObjectsInactive.Include);
-        if (invPanel != null)
+        if (RuntimeAssetRegistry.Instance != null && RuntimeAssetRegistry.Instance.slotPrefab != null)
         {
-            InventoryButton btn = invPanel.GetComponentInChildren<InventoryButton>(true);
-            if (btn != null)
-            {
-                return btn.gameObject;
-            }
+            _slotPrefab = RuntimeAssetRegistry.Instance.slotPrefab;
+            return _slotPrefab;
         }
 
-        RewardUI rewardUI = Object.FindFirstObjectByType<RewardUI>(FindObjectsInactive.Include);
-        if (rewardUI != null)
-        {
-            InventoryButton btn = rewardUI.GetComponentInChildren<InventoryButton>(true);
-            if (btn != null)
-            {
-                return btn.gameObject;
-            }
-        }
-
-        LootUI lootUI = Object.FindFirstObjectByType<LootUI>(FindObjectsInactive.Include);
-        if (lootUI != null)
-        {
-            InventoryButton btn = lootUI.GetComponentInChildren<InventoryButton>(true);
-            if (btn != null)
-            {
-                return btn.gameObject;
-            }
-        }
-
-        // 3. In Unity Editor, search via AssetDatabase
 #if UNITY_EDITOR
         _slotPrefab = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Assets/_Prefabs/inventorySlot.prefab");
         if (_slotPrefab != null) return _slotPrefab;
@@ -242,10 +216,26 @@ public static class DungeonUIAssetHelper
         }
 #endif
 
-        if (RuntimeAssetRegistry.Instance != null && RuntimeAssetRegistry.Instance.slotPrefab != null)
+        // Fallback: clone from active or inactive scene components only if prefab asset wasn't found
+        InventoryPanel invPanel = Object.FindFirstObjectByType<InventoryPanel>(FindObjectsInactive.Include);
+        if (invPanel != null)
         {
-            _slotPrefab = RuntimeAssetRegistry.Instance.slotPrefab;
-            return _slotPrefab;
+            InventoryButton btn = invPanel.GetComponentInChildren<InventoryButton>(true);
+            if (btn != null) return btn.gameObject;
+        }
+
+        RewardUI rewardUI = Object.FindFirstObjectByType<RewardUI>(FindObjectsInactive.Include);
+        if (rewardUI != null)
+        {
+            InventoryButton btn = rewardUI.GetComponentInChildren<InventoryButton>(true);
+            if (btn != null) return btn.gameObject;
+        }
+
+        LootUI lootUI = Object.FindFirstObjectByType<LootUI>(FindObjectsInactive.Include);
+        if (lootUI != null)
+        {
+            InventoryButton btn = lootUI.GetComponentInChildren<InventoryButton>(true);
+            if (btn != null) return btn.gameObject;
         }
 
         // 4. Search loaded assets in memory
@@ -475,6 +465,10 @@ public static class DungeonUIAssetHelper
                 }
             }
         }
+        if (found == null && spriteName.StartsWith("Dng_", System.StringComparison.OrdinalIgnoreCase))
+        {
+            found = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>($"Assets/_Assets/GeneratedSprites/Dungeon/{spriteName}.png");
+        }
         if (found == null && spriteName.StartsWith("UI_", System.StringComparison.OrdinalIgnoreCase))
         {
             found = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>($"Assets/_Assets/Ui_Inventory/{spriteName}.png");
@@ -618,6 +612,16 @@ public static class DungeonUIAssetHelper
     /// <summary>
     /// Finds the main screen-space Canvas (Screen Space Overlay / Camera) rather than confusing it with World Space Canvases (e.g. HealthBarCanvas).
     /// </summary>
+    public static void EnsureParentCanvasActive(GameObject panel)
+    {
+        if (panel == null) return;
+        Canvas parentCanvas = panel.GetComponentInParent<Canvas>(true);
+        if (parentCanvas != null && !parentCanvas.gameObject.activeSelf)
+        {
+            parentCanvas.gameObject.SetActive(true);
+        }
+    }
+
     public static Canvas GetMainScreenCanvas()
     {
         Canvas[] allCanvases = Object.FindObjectsByType<Canvas>(FindObjectsInactive.Include, FindObjectsSortMode.None);

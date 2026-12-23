@@ -155,6 +155,7 @@ MonoBehaviour:
   currentHealth: 3
   isDepleted: 0
   depletedDay: -1
+  manageLifecycleExternally: 0
   spriteRenderer: {fileID: 7725240773707620067}
   nodeCollider: {fileID: 6777316385771443471}
   intactSprite: {fileID: 0}

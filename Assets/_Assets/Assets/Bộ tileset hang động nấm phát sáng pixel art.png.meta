@@ -1,0 +1,1495 @@
+fileFormatVersion: 2
+guid: 97e9ed2a8be9a99439ef686c2c18177c
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 6371226931433492147
+    second: "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_0"
+  - first:
+      213: 1229045766425397011
+    second: "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_1"
+  - first:
+      213: 1898319656405668210
+    second: "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_2"
+  - first:
+      213: 6150563086873034490
+    second: "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_3"
+  - first:
+      213: 5216059441428436067
+    second: "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_4"
+  - first:
+      213: 2437823927826451368
+    second: "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_5"
+  - first:
+      213: -6766740362292208476
+    second: "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_6"
+  - first:
+      213: 8347151933521135404
+    second: "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_7"
+  - first:
+      213: 2555469537560555189
+    second: "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_8"
+  - first:
+      213: -7550389452158288636
+    second: "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_9"
+  - first:
+      213: -1604764310166628902
+    second: "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_10"
+  - first:
+      213: 3000921067297017482
+    second: "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_11"
+  - first:
+      213: -8552377717277448818
+    second: "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_12"
+  - first:
+      213: -9146867869788571338
+    second: "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_13"
+  - first:
+      213: 7516617214180795951
+    second: "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_14"
+  - first:
+      213: 1319536403678776439
+    second: "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_15"
+  - first:
+      213: 79627010287082725
+    second: "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_16"
+  - first:
+      213: -194446962603427608
+    second: "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_17"
+  - first:
+      213: 7347687894857547851
+    second: "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_18"
+  - first:
+      213: -2656609881094512802
+    second: "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_19"
+  - first:
+      213: -2657198418488724871
+    second: "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_20"
+  - first:
+      213: -3156899771835043444
+    second: "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_21"
+  - first:
+      213: 9083305848806125044
+    second: "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_22"
+  - first:
+      213: -327570282639080082
+    second: "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_23"
+  - first:
+      213: -838512658152013577
+    second: "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_24"
+  - first:
+      213: -1928593672009938568
+    second: "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_25"
+  - first:
+      213: -5390216255051403659
+    second: "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_26"
+  - first:
+      213: 1450422962244695013
+    second: "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_27"
+  - first:
+      213: -6537343615908284246
+    second: "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_28"
+  - first:
+      213: 837783362187882753
+    second: "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_29"
+  - first:
+      213: -9068502646027323898
+    second: "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_30"
+  - first:
+      213: -6714107762373545097
+    second: "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_31"
+  - first:
+      213: 6739668048645007410
+    second: "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_32"
+  - first:
+      213: -4288681899286232299
+    second: "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_33"
+  - first:
+      213: 6636006630651828783
+    second: "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_34"
+  - first:
+      213: -700299365294144337
+    second: "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_35"
+  - first:
+      213: -8180365724614200306
+    second: "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_36"
+  - first:
+      213: 3301021754642264198
+    second: "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_37"
+  - first:
+      213: -6885008938342064382
+    second: "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_38"
+  - first:
+      213: 1276378498510196858
+    second: "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_39"
+  - first:
+      213: 7413874394077994018
+    second: "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_40"
+  - first:
+      213: -2407596750864463450
+    second: "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_41"
+  - first:
+      213: -3513845855517987085
+    second: "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_42"
+  - first:
+      213: 8677229309334521530
+    second: "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_43"
+  - first:
+      213: -5725121403426721225
+    second: "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_44"
+  - first:
+      213: -1957782794799966653
+    second: "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_45"
+  - first:
+      213: 7798493006891437901
+    second: "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_46"
+  - first:
+      213: -2856189060775774274
+    second: "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_47"
+  - first:
+      213: -7252398450970511647
+    second: "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_48"
+  - first:
+      213: 7396821828859898965
+    second: "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_49"
+  - first:
+      213: -4274139613495744531
+    second: "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_50"
+  - first:
+      213: 7827968737097708767
+    second: "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_51"
+  - first:
+      213: 5790102021557240282
+    second: "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_52"
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_0"
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 747
+        height: 1236
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3bece7f43252b6850800000000000000
+      internalID: 6371226931433492147
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_1"
+      rect:
+        serializedVersion: 2
+        x: 679
+        y: 1191
+        width: 11
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 317cb70ec927e0110800000000000000
+      internalID: 1229045766425397011
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_2"
+      rect:
+        serializedVersion: 2
+        x: 763
+        y: 775
+        width: 434
+        height: 457
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 27193367baf285a10800000000000000
+      internalID: 1898319656405668210
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_3"
+      rect:
+        serializedVersion: 2
+        x: 731
+        y: 795
+        width: 10
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: afe72b95a803b5550800000000000000
+      internalID: 6150563086873034490
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_4"
+      rect:
+        serializedVersion: 2
+        x: 742
+        y: 771
+        width: 13
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3641aa51d6a236840800000000000000
+      internalID: 5216059441428436067
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_5"
+      rect:
+        serializedVersion: 2
+        x: 739
+        y: 449
+        width: 12
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8ab0b0b32f3e4d120800000000000000
+      internalID: 2437823927826451368
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_6"
+      rect:
+        serializedVersion: 2
+        x: 756
+        y: 282
+        width: 455
+        height: 484
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4ac56420e75b712a0800000000000000
+      internalID: -6766740362292208476
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_7"
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 376
+        width: 22
+        height: 55
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c270ebb557a07d370800000000000000
+      internalID: 8347151933521135404
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_8"
+      rect:
+        serializedVersion: 2
+        x: 555
+        y: 419
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5bee0a4410ad67320800000000000000
+      internalID: 2555469537560555189
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_9"
+      rect:
+        serializedVersion: 2
+        x: 715
+        y: 415
+        width: 12
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 40dbf340cc0a73790800000000000000
+      internalID: -7550389452158288636
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_10"
+      rect:
+        serializedVersion: 2
+        x: 20
+        y: 361
+        width: 43
+        height: 55
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ad51b40cc5bbab9e0800000000000000
+      internalID: -1604764310166628902
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_11"
+      rect:
+        serializedVersion: 2
+        x: 124
+        y: 65
+        width: 202
+        height: 345
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a8e8937afc965a920800000000000000
+      internalID: 3000921067297017482
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_12"
+      rect:
+        serializedVersion: 2
+        x: 432
+        y: 65
+        width: 198
+        height: 343
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e8526b057c9df4980800000000000000
+      internalID: -8552377717277448818
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_13"
+      rect:
+        serializedVersion: 2
+        x: 683
+        y: 375
+        width: 25
+        height: 43
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 63971d5722ccf0180800000000000000
+      internalID: -9146867869788571338
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_14"
+      rect:
+        serializedVersion: 2
+        x: 723
+        y: 407
+        width: 8
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f2625d31883605860800000000000000
+      internalID: 7516617214180795951
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_15"
+      rect:
+        serializedVersion: 2
+        x: 55
+        y: 384
+        width: 8
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 77c48713e5fef4210800000000000000
+      internalID: 1319536403678776439
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_16"
+      rect:
+        serializedVersion: 2
+        x: 699
+        y: 365
+        width: 9
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5ec10be0854ea1100800000000000000
+      internalID: 79627010287082725
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_17"
+      rect:
+        serializedVersion: 2
+        x: 713
+        y: 375
+        width: 10
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8e87e5a848f2d4df0800000000000000
+      internalID: -194446962603427608
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_18"
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 304
+        width: 19
+        height: 69
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b400c6de53b38f560800000000000000
+      internalID: 7347687894857547851
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_19"
+      rect:
+        serializedVersion: 2
+        x: 715
+        y: 367
+        width: 10
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e5f91927363d12bd0800000000000000
+      internalID: -2656609881094512802
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_20"
+      rect:
+        serializedVersion: 2
+        x: 737
+        y: 357
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 972ff38ed1cbf1bd0800000000000000
+      internalID: -2657198418488724871
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_21"
+      rect:
+        serializedVersion: 2
+        x: 742
+        y: 357
+        width: 9
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c81b24c22607034d0800000000000000
+      internalID: -3156899771835043444
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_22"
+      rect:
+        serializedVersion: 2
+        x: 723
+        y: 339
+        width: 10
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4fd21584b826e0e70800000000000000
+      internalID: 9083305848806125044
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_23"
+      rect:
+        serializedVersion: 2
+        x: 812
+        y: 0
+        width: 427
+        height: 340
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e65c250409c347bf0800000000000000
+      internalID: -327570282639080082
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_24"
+      rect:
+        serializedVersion: 2
+        x: 709
+        y: 322
+        width: 8
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7f04e271e210d54f0800000000000000
+      internalID: -838512658152013577
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_25"
+      rect:
+        serializedVersion: 2
+        x: 723
+        y: 318
+        width: 10
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 87908cff5424c35e0800000000000000
+      internalID: -1928593672009938568
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_26"
+      rect:
+        serializedVersion: 2
+        x: 754
+        y: 304
+        width: 11
+        height: 26
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 57eef17efda1235b0800000000000000
+      internalID: -5390216255051403659
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_27"
+      rect:
+        serializedVersion: 2
+        x: 723
+        y: 312
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5e33aaedfffe02410800000000000000
+      internalID: 1450422962244695013
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_28"
+      rect:
+        serializedVersion: 2
+        x: 764
+        y: 304
+        width: 7
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: aa87e1f1e90b645a0800000000000000
+      internalID: -6537343615908284246
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_29"
+      rect:
+        serializedVersion: 2
+        x: 1204
+        y: 270
+        width: 35
+        height: 46
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 101f0f5778760ab00800000000000000
+      internalID: 837783362187882753
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_30"
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 224
+        width: 23
+        height: 73
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 606f9d2f3e4362280800000000000000
+      internalID: -9068502646027323898
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_31"
+      rect:
+        serializedVersion: 2
+        x: 713
+        y: 294
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 77338002092b2d2a0800000000000000
+      internalID: -6714107762373545097
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_32"
+      rect:
+        serializedVersion: 2
+        x: 734
+        y: 294
+        width: 9
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2382987c16c188d50800000000000000
+      internalID: 6739668048645007410
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_33"
+      rect:
+        serializedVersion: 2
+        x: 744
+        y: 284
+        width: 13
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5138566f88a8b74c0800000000000000
+      internalID: -4288681899286232299
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_34"
+      rect:
+        serializedVersion: 2
+        x: 750
+        y: 264
+        width: 37
+        height: 38
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f2a932b1fd4d71c50800000000000000
+      internalID: 6636006630651828783
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_35"
+      rect:
+        serializedVersion: 2
+        x: 776
+        y: 288
+        width: 13
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fa4063700790846f0800000000000000
+      internalID: -700299365294144337
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_36"
+      rect:
+        serializedVersion: 2
+        x: 733
+        y: 262
+        width: 8
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e04f69307b0897e80800000000000000
+      internalID: -8180365724614200306
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_37"
+      rect:
+        serializedVersion: 2
+        x: 747
+        y: 274
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 680f949dbc59fcd20800000000000000
+      internalID: 3301021754642264198
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_38"
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 173
+        width: 17
+        height: 44
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 20f5bb259d88370a0800000000000000
+      internalID: -6885008938342064382
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_39"
+      rect:
+        serializedVersion: 2
+        x: 760
+        y: 216
+        width: 13
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a7095aa5b7b96b110800000000000000
+      internalID: 1276378498510196858
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_40"
+      rect:
+        serializedVersion: 2
+        x: 30
+        y: 192
+        width: 13
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 22c12642b7f53e660800000000000000
+      internalID: 7413874394077994018
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_41"
+      rect:
+        serializedVersion: 2
+        x: 723
+        y: 130
+        width: 80
+        height: 75
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6a9c656d28f769ed0800000000000000
+      internalID: -2407596750864463450
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_42"
+      rect:
+        serializedVersion: 2
+        x: 737
+        y: 162
+        width: 20
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3fe2f52cfcf4c3fc0800000000000000
+      internalID: -3513845855517987085
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_43"
+      rect:
+        serializedVersion: 2
+        x: 750
+        y: 170
+        width: 7
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ab60e793516bb6870800000000000000
+      internalID: 8677229309334521530
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_44"
+      rect:
+        serializedVersion: 2
+        x: 14
+        y: 124
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 732b3c4aa684c80b0800000000000000
+      internalID: -5725121403426721225
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_45"
+      rect:
+        serializedVersion: 2
+        x: 14
+        y: 81
+        width: 17
+        height: 32
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3469390cbee84d4e0800000000000000
+      internalID: -1957782794799966653
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_46"
+      rect:
+        serializedVersion: 2
+        x: 24
+        y: 106
+        width: 7
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d4fc1235210d93c60800000000000000
+      internalID: 7798493006891437901
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_47"
+      rect:
+        serializedVersion: 2
+        x: 729
+        y: 93
+        width: 26
+        height: 26
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eb77a159e27cc58d0800000000000000
+      internalID: -2856189060775774274
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_48"
+      rect:
+        serializedVersion: 2
+        x: 750
+        y: 93
+        width: 31
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1e63f40a80e4a5b90800000000000000
+      internalID: -7252398450970511647
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_49"
+      rect:
+        serializedVersion: 2
+        x: 705
+        y: 69
+        width: 25
+        height: 30
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 55cac08634ac6a660800000000000000
+      internalID: 7396821828859898965
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_50"
+      rect:
+        serializedVersion: 2
+        x: 727
+        y: 79
+        width: 26
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: de72929baa43fa4c0800000000000000
+      internalID: -4274139613495744531
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_51"
+      rect:
+        serializedVersion: 2
+        x: 745
+        y: 27
+        width: 40
+        height: 64
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fd4729f871882ac60800000000000000
+      internalID: 7827968737097708767
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_52"
+      rect:
+        serializedVersion: 2
+        x: 919
+        y: 15
+        width: 21
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ad1c0308c139a5050800000000000000
+      internalID: 5790102021557240282
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_0": 6371226931433492147
+      "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_1": 1229045766425397011
+      "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_10": -1604764310166628902
+      "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_11": 3000921067297017482
+      "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_12": -8552377717277448818
+      "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_13": -9146867869788571338
+      "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_14": 7516617214180795951
+      "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_15": 1319536403678776439
+      "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_16": 79627010287082725
+      "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_17": -194446962603427608
+      "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_18": 7347687894857547851
+      "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_19": -2656609881094512802
+      "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_2": 1898319656405668210
+      "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_20": -2657198418488724871
+      "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_21": -3156899771835043444
+      "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_22": 9083305848806125044
+      "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_23": -327570282639080082
+      "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_24": -838512658152013577
+      "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_25": -1928593672009938568
+      "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_26": -5390216255051403659
+      "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_27": 1450422962244695013
+      "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_28": -6537343615908284246
+      "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_29": 837783362187882753
+      "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_3": 6150563086873034490
+      "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_30": -9068502646027323898
+      "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_31": -6714107762373545097
+      "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_32": 6739668048645007410
+      "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_33": -4288681899286232299
+      "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_34": 6636006630651828783
+      "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_35": -700299365294144337
+      "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_36": -8180365724614200306
+      "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_37": 3301021754642264198
+      "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_38": -6885008938342064382
+      "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_39": 1276378498510196858
+      "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_4": 5216059441428436067
+      "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_40": 7413874394077994018
+      "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_41": -2407596750864463450
+      "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_42": -3513845855517987085
+      "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_43": 8677229309334521530
+      "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_44": -5725121403426721225
+      "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_45": -1957782794799966653
+      "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_46": 7798493006891437901
+      "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_47": -2856189060775774274
+      "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_48": -7252398450970511647
+      "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_49": 7396821828859898965
+      "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_5": 2437823927826451368
+      "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_50": -4274139613495744531
+      "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_51": 7827968737097708767
+      "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_52": 5790102021557240282
+      "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_6": -6766740362292208476
+      "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_7": 8347151933521135404
+      "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_8": 2555469537560555189
+      "B\u1ED9 tileset hang \u0111\u1ED9ng n\u1EA5m ph\xE1t s\xE1ng pixel art_9": -7550389452158288636
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

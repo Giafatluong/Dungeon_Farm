@@ -43,6 +43,12 @@ public class BaseWorldBootstrap : MonoBehaviour
         SetupBaseWorldIfActive();
     }
 
+    public static ItemData GetWoodItem()
+    {
+        EnsureRuntimeItemsRegistered();
+        return _woodItem;
+    }
+
     public static void EnsureRuntimeItemsRegistered()
     {
         FishingSpot.RegisterDefaultFishItems();
@@ -248,6 +254,7 @@ public class BaseWorldBootstrap : MonoBehaviour
             if (renderers[i] == null) continue;
             GameObject go = renderers[i].gameObject;
             if (borderForest != null && go.transform.IsChildOf(borderForest)) continue;
+            if (go.GetComponent<WildTreeNode>() != null) continue;
 
             string n = go.name;
             bool isTree = n.IndexOf("Oak_Tree", System.StringComparison.OrdinalIgnoreCase) >= 0 ||
@@ -278,6 +285,55 @@ public class BaseWorldBootstrap : MonoBehaviour
                 }
             }
         }
+
+        // 5. Ensure Crafting Workbench (Anvil) exists in Base near the Campfire
+        EnsureCraftingStationInBase();
+    }
+
+    private static void EnsureCraftingStationInBase()
+    {
+        if (FindFirstObjectByType<CraftingStation>(FindObjectsInactive.Include) != null)
+            return;
+
+        GameObject anvilGO = new GameObject("CraftingAnvilStation");
+        Vector3 pos = new Vector3(13.0f, -2.6f, 0f);
+        GameObject campfire = GameObject.Find("Campfire_Anim_1") ?? GameObject.Find("KitchenStation");
+        if (campfire != null)
+        {
+            pos = campfire.transform.position + new Vector3(-1.35f, -0.1f, 0f);
+        }
+        else if (HomeChest.Instance != null)
+        {
+            pos = HomeChest.Instance.transform.position + new Vector3(1.45f, 0f, 0f);
+        }
+        anvilGO.transform.position = pos;
+
+        SpriteRenderer sr = anvilGO.AddComponent<SpriteRenderer>();
+        sr.sprite = LoadKenmiAnvilSprite();
+        sr.sortingOrder = 5;
+
+        BoxCollider2D col = anvilGO.AddComponent<BoxCollider2D>();
+        col.size = new Vector2(0.85f, 0.7f);
+        col.offset = new Vector2(0f, -0.05f);
+
+        anvilGO.AddComponent<CraftingStation>();
+    }
+
+    private static Sprite LoadKenmiAnvilSprite()
+    {
+        Sprite sp = DungeonUIAssetHelper.FindSprite("Anvil_Anim_0");
+        if (sp != null) return sp;
+#if UNITY_EDITOR
+        Object[] objs = UnityEditor.AssetDatabase.LoadAllAssetsAtPath("Assets/Kenmi/Cute Fantasy RPG - 16x16 top down pixel art asset pack/Sprites/House/Objects/Anvil_Anim.png");
+        if (objs != null)
+        {
+            for (int i = 0; i < objs.Length; i++)
+            {
+                if (objs[i] is Sprite s && s.name == "Anvil_Anim_0") return s;
+            }
+        }
+#endif
+        return null;
     }
 
     private static Sprite LoadKenmiResourceSprite(string spriteName)

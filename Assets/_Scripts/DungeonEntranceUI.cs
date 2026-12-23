@@ -13,7 +13,7 @@ public class DungeonEntranceUI : MonoBehaviour
     [SerializeField] public GameObject enterDungeonPanel;
 
     [Header("Floors Configuration")]
-    [SerializeField] private int totalFloors = 10;
+    [SerializeField] private int totalFloors = DungeonFloorCatalog.MaxFloor;
     [SerializeField] private FloorDisplayData[] customFloors;
 
     [System.Serializable]
@@ -27,7 +27,6 @@ public class DungeonEntranceUI : MonoBehaviour
         public string description;
     }
 
-    private readonly List<FloorDisplayData> floorList = new List<FloorDisplayData>();
     private int selectedFloor = 1;
 
     // Scene & Runtime UI references
@@ -76,7 +75,9 @@ public class DungeonEntranceUI : MonoBehaviour
         }
         Instance = this;
 
-        InitializeFloorData();
+        totalFloors = (customFloors != null && customFloors.Length > 0)
+            ? Mathf.Max(totalFloors, customFloors.Length)
+            : DungeonFloorCatalog.MaxFloor;
     }
 
     private void OnDestroy()
@@ -122,108 +123,6 @@ public class DungeonEntranceUI : MonoBehaviour
             }
 #endif
         }
-    }
-
-    private void InitializeFloorData()
-    {
-        floorList.Clear();
-
-        if (customFloors != null && customFloors.Length > 0)
-        {
-            floorList.AddRange(customFloors);
-            totalFloors = Mathf.Max(totalFloors, floorList.Count);
-            return;
-        }
-
-        floorList.Add(new FloorDisplayData
-        {
-            floorNumber = 1,
-            floorName = "TẦNG 1: HẦM NGỤC CỔ XƯA",
-            bossName = "Vua Xương",
-            subTitle = "8 Phòng Thử Thách - Nông Sản Khởi Đầu (Cà Rốt & Lúa Mì)",
-            description = "Làm quen chiến đấu theo lượt và thu thập hạt giống cơ bản (Cà Rốt, Lúa Mì). Nấu Súp Cà Rốt để tăng Tốc độ và hồi máu."
-        });
-
-        floorList.Add(new FloorDisplayData
-        {
-            floorNumber = 2,
-            floorName = "TẦNG 2: ĐẦM LẦY QUÁI VẬT",
-            bossName = "Slime Chúa Khổng Lồ",
-            subTitle = "16 Phòng Bền Bỉ - Nông Sản Phòng Thủ (Bắp, Bắp Cải, Cà Chua, Dưa Chuột)",
-            description = "16 phòng thử sức bền với quái bọc giáp (2 Thủ, 10–14 Công). Nên mang món tăng Giáp (Bắp Nướng Bơ, Salad Bắp Cải) hoặc tăng Công (Súp Cà Chua)."
-        });
-
-        floorList.Add(new FloorDisplayData
-        {
-            floorNumber = 3,
-            floorName = "TẦNG 3: THÀNH CỔ QUỶ DỮ",
-            bossName = "Kỵ Sĩ Bầu Trời Hắc Ám",
-            subTitle = "18 Phòng Tối Thượng - Sát Thương Bùng Nổ & Ớt Hiểm",
-            description = "Quái thiết giáp hạng nặng (4 Thủ, 14–17 Công). Cần món ăn cao cấp (Bắp Nướng Cay, Canh Thập Cẩm Cay) kết hợp Phước Lành."
-        });
-
-        floorList.Add(new FloorDisplayData
-        {
-            floorNumber = 4,
-            floorName = "TẦNG 4: HANG ĐỘNG NHAM THẠCH",
-            bossName = "Hỏa Dơi Ma Vương",
-            subTitle = "12 Phòng Rực Lửa - Sát Thương Tốc Độ & Nham Thạch",
-            description = "Đàn dơi lửa Tốc độ rất cao, thường giành quyền đánh trước. Ưu tiên Súp Cà Rốt hoặc Phước Lành Tốc Độ để áp đảo lượt."
-        });
-
-        floorList.Add(new FloorDisplayData
-        {
-            floorNumber = 5,
-            floorName = "TẦNG 5: HẦM MỘ BĂNG GIÁ",
-            bossName = "Tướng Băng Xương",
-            subTitle = "14 Phòng Hàn Băng - Giáp Băng Kiên Cố & Cung Thủ Bắn Tỉa",
-            description = "Hộ vệ khiên băng dày kết hợp cung thủ rỉa máu từ xa. Mang theo Canh Thập Cẩm Cay hoặc Súp Cà Chua để xuyên giáp nhanh."
-        });
-
-        floorList.Add(new FloorDisplayData
-        {
-            floorNumber = 6,
-            floorName = "TẦNG 6: RỪNG NẤM ĐỘC",
-            bossName = "Nấm Ma Độc Cổ Thụ",
-            subTitle = "14 Phòng U Ám - Bào Tử Độc Tố & Nổ Cảm Tử",
-            description = "Quái nấm có khả năng tự nổ gây sát thương lớn. Hãy dồn 3 AP dứt điểm nhanh trước khi chúng kịp phát nổ."
-        });
-
-        floorList.Add(new FloorDisplayData
-        {
-            floorNumber = 7,
-            floorName = "TẦNG 7: CẤM ĐỊA HUYẾT QUÁI",
-            bossName = "Huyết Thử Vương",
-            subTitle = "16 Phòng Đẫm Máu - Bầy Đàn Cắn Xé & Cấu Rỉa Liên Hoàn",
-            description = "Bầy chuột quỷ tẩm độc tấn công liên hoàn. Cần món tăng Giáp (Bắp Nướng Bơ, Salad Bắp Cải) để giảm sát thương dồn."
-        });
-
-        floorList.Add(new FloorDisplayData
-        {
-            floorNumber = 8,
-            floorName = "TẦNG 8: TÀN TÍCH HƯ VÔ",
-            bossName = "Thiện Xạ Hư Vô Cổ Đại",
-            subTitle = "16 Phòng Cổ Đại - Bắn Tỉa Chí Mạng & Sát Thủ Bóng Đêm",
-            description = "Xạ thủ cổ đại có tỉ lệ chí mạng rất cao. Kết hợp Giáp Ảo, đồ tăng Thủ và Phước Lành để chống sốc sát thương."
-        });
-
-        floorList.Add(new FloorDisplayData
-        {
-            floorNumber = 9,
-            floorName = "TẦNG 9: VỰC SÂU HẮC ÁM",
-            bossName = "Tà Ma Hắc Thần",
-            subTitle = "18 Phòng Vực Thẳm - Thiết Giáp Hủy Diệt & Tiêu Hao Cơn Đói",
-            description = "Quái hắc ám máu dày và hành trình 18 phòng tốn nhiều Độ No. Nhớ mang dư thức ăn hồi phục và giữ mốc No Nê."
-        });
-
-        floorList.Add(new FloorDisplayData
-        {
-            floorNumber = 10,
-            floorName = "TẦNG 10: NGAI VÀNG VĨNH CỬU",
-            bossName = "Chúa Tể Bóng Tối",
-            subTitle = "20 Phòng Quyết Đấu - Đỉnh Cao Hầm Ngục & Hắc Huyết Tinh Thể",
-            description = "Thử thách cuối cùng với quân đoàn tinh nhuệ bảo vệ Ngai Vàng. Đánh bại Chúa Tể Bóng Tối để đoạt Hắc Huyết Tinh Thể!"
-        });
     }
 
     public void Open()
@@ -319,11 +218,8 @@ public class DungeonEntranceUI : MonoBehaviour
     private static readonly Color ColorBossUnlocked = new Color(0.60f, 0.72f, 0.82f);
     private static readonly Color ColorBossLocked = new Color(0.40f, 0.42f, 0.48f);
 
-    private static readonly Color ColorStatusDefeatedText = new Color(0.40f, 1.0f, 0.45f);
     private static readonly Color ColorStatusDefeatedBg = new Color(0.10f, 0.35f, 0.15f, 0.85f);
-    private static readonly Color ColorStatusSelectedText = new Color(1.0f, 0.90f, 0.30f);
     private static readonly Color ColorStatusSelectedBg = new Color(0.40f, 0.28f, 0.05f, 0.95f);
-    private static readonly Color ColorStatusUnlockedText = new Color(0.55f, 0.85f, 1.0f);
     private static readonly Color ColorStatusUnlockedBg = new Color(0.12f, 0.25f, 0.42f, 0.85f);
     private static readonly Color ColorStatusLockedText = new Color(0.65f, 0.65f, 0.65f);
     private static readonly Color ColorStatusLockedBg = new Color(0.18f, 0.18f, 0.20f, 0.85f);
@@ -353,9 +249,9 @@ public class DungeonEntranceUI : MonoBehaviour
 
     public void EnterSelectedFloor()
     {
-        // First-time dungeon check: If player has not completed Dungeon Tutorial, force Tutorial Floor (Floor 0)
-        // unless debugUnlockAllFloors is enabled and a specific floor (> 1) was chosen for testing
-        bool isDungeonTutorialCompleted = PlayerPrefs.GetInt(TutorialManager.DungeonTutorialDoneKey, 0) == 1;
+        // First-time dungeon check: skip Floor 0 redirect when tutorial is disabled
+        bool tutorialDisabled = TutorialManager.Instance == null || TutorialManager.Instance.disableTutorial;
+        bool isDungeonTutorialCompleted = tutorialDisabled || PlayerPrefs.GetInt(TutorialManager.DungeonTutorialDoneKey, 0) == 1;
         bool bypassTutorialRedirect = ProgressionManager.Instance != null && ProgressionManager.Instance.debugUnlockAllFloors && selectedFloor > 1;
         int floorToEnter = selectedFloor;
 
@@ -366,7 +262,10 @@ public class DungeonEntranceUI : MonoBehaviour
         }
         else if (!IsFloorUnlocked(selectedFloor))
         {
-            ShowWarning($"Tầng {selectedFloor} đang bị khóa! Hãy đánh bại Thủ Lĩnh Tầng {selectedFloor - 1} trước.");
+            string req = selectedFloor == DungeonFloorCatalog.MineHubFloor
+                ? "Hãy vượt Tầng 1 để mở khóa sớm Hầm Mỏ (Tầng 10)!"
+                : $"Tầng {selectedFloor} đang bị khóa! Hãy mở Cổng Cuối Tầng {selectedFloor - 1} trước.";
+            ShowWarning(req);
             return;
         }
 
@@ -449,11 +348,21 @@ public class DungeonEntranceUI : MonoBehaviour
     {
         if (!IsFloorUnlocked(floor))
         {
-            ShowWarning($"Tầng {floor} đang bị khóa! Hãy đánh bại Thủ Lĩnh Tầng {floor - 1} trước.");
+            string req = floor == DungeonFloorCatalog.MineHubFloor
+                ? "Hãy vượt Tầng 1 để mở khóa sớm Hầm Mỏ (Tầng 10)!"
+                : $"Tầng {floor} đang bị khóa! Hãy mở Cổng Cuối Tầng {floor - 1} trước.";
+            ShowWarning(req);
             return;
         }
 
         selectedFloor = floor;
+        int maxChapter = Mathf.Max(0, (totalFloors - 1) / 10);
+        int targetChapter = Mathf.Clamp((floor - 1) / 10, 0, maxChapter);
+        if (targetChapter != currentChapterIndex)
+        {
+            SelectChapter(targetChapter);
+            return;
+        }
         RefreshUI();
     }
 
@@ -480,13 +389,14 @@ public class DungeonEntranceUI : MonoBehaviour
     {
         if (dialogPanel == null) return;
 
-        // Refresh all cards without heap allocations
+        // Refresh all cards in active chapter without heap allocations
         foreach (var kvp in floorCards)
         {
             int floorNum = kvp.Key;
             FloorCardUI card = kvp.Value;
             if (card == null) continue;
             bool isUnlocked = IsFloorUnlocked(floorNum);
+            bool isExitCleared = ProgressionManager.Instance != null && ProgressionManager.Instance.IsFloorExitUnlocked(floorNum);
             bool isDefeated = IsBossDefeated(floorNum);
             bool isSelected = (floorNum == selectedFloor);
             bool usesGotyCard = card.backgroundImage != null && card.backgroundImage.sprite != null &&
@@ -527,28 +437,37 @@ public class DungeonEntranceUI : MonoBehaviour
             }
 
             // Status Badge
+            DungeonFloorDescriptor fDesc = DungeonFloorCatalog.GetFloorDescriptor(floorNum);
             if (isDefeated)
             {
                 bool bossAvailable = ProgressionManager.Instance == null || ProgressionManager.Instance.IsBossAvailable(floorNum);
-                if (bossAvailable)
+                if (bossAvailable && fDesc.unlockCondition == FloorUnlockConditionType.DefeatBoss)
                 {
                     if (card.statusBadgeText != null)
                     {
-                        card.statusBadgeText.text = "BOSS XUẤT HIỆN";
+                        card.statusBadgeText.text = "BOSS HỒI SINH";
                         card.statusBadgeText.color = new Color(1f, 0.88f, 0.35f);
                     }
                     if (card.statusBadgeBg != null) card.statusBadgeBg.color = new Color(0.35f, 0.25f, 0.08f, 0.9f);
                 }
                 else
                 {
-                    int cd = ProgressionManager.Instance != null ? ProgressionManager.Instance.GetDaysUntilBossReset(floorNum) : 0;
                     if (card.statusBadgeText != null)
                     {
-                        card.statusBadgeText.text = $"ĐÃ VƯỢT ({cd}N)";
+                        card.statusBadgeText.text = "ĐÃ THÔNG CỔNG";
                         card.statusBadgeText.color = new Color(0.90f, 1f, 0.90f);
                     }
                     if (card.statusBadgeBg != null) card.statusBadgeBg.color = ColorStatusDefeatedBg;
                 }
+            }
+            else if (isExitCleared && !DungeonFloorCatalog.IsSafeHubFloor(floorNum))
+            {
+                if (card.statusBadgeText != null)
+                {
+                    card.statusBadgeText.text = "ĐÃ MỞ CỔNG";
+                    card.statusBadgeText.color = new Color(0.90f, 1f, 0.90f);
+                }
+                if (card.statusBadgeBg != null) card.statusBadgeBg.color = ColorStatusDefeatedBg;
             }
             else if (isSelected)
             {
@@ -563,7 +482,7 @@ public class DungeonEntranceUI : MonoBehaviour
             {
                 if (card.statusBadgeText != null)
                 {
-                    card.statusBadgeText.text = "SẴN SÀNG";
+                    card.statusBadgeText.text = DungeonFloorCatalog.IsSafeHubFloor(floorNum) ? "TRẠM AN TOÀN" : "SẴN SÀNG";
                     card.statusBadgeText.color = new Color(1f, 0.88f, 0.51f);
                 }
                 if (card.statusBadgeBg != null) card.statusBadgeBg.color = ColorStatusUnlockedBg;
@@ -579,38 +498,33 @@ public class DungeonEntranceUI : MonoBehaviour
             }
         }
 
+        RefreshQuickHubAndChapterButtons();
+
         // Details / Hint Text & Enter button text
         bool selUnlocked = IsFloorUnlocked(selectedFloor);
-        bool selDefeated = IsBossDefeated(selectedFloor);
+        DungeonFloorDescriptor selDesc = DungeonFloorCatalog.GetFloorDescriptor(selectedFloor);
 
         if (detailsText != null && feedbackFlashCoroutine == null)
         {
             if (!selUnlocked)
             {
-                detailsText.text = $"<color=#FF5252>Đang khóa: Hạ gục Boss Tầng {selectedFloor - 1} để mở khóa</color>";
-            }
-            else if (selDefeated)
-            {
-                bool bAvailable = ProgressionManager.Instance == null || ProgressionManager.Instance.IsBossAvailable(selectedFloor);
-                if (bAvailable)
-                {
-                    detailsText.text = $"<color=#FFE082>Boss Tầng {selectedFloor} đã hồi sinh! Sẵn sàng khiêu chiến lại nhận thưởng.</color>";
-                }
-                else
-                {
-                    int daysLeft = ProgressionManager.Instance != null ? ProgressionManager.Instance.GetDaysUntilBossReset(selectedFloor) : 0;
-                    detailsText.text = $"<color=#69F0AE>Đã vượt tầng (Boss hồi sinh sau {daysLeft} ngày). Phòng Boss trống, có thể đi qua tầng kế.</color>";
-                }
+                string lockMsg = selectedFloor == DungeonFloorCatalog.MineHubFloor
+                    ? "Mở Cổng Tầng 1 để mở khóa Hầm Mỏ."
+                    : $"Mở Cổng Tầng {selectedFloor - 1} để tới tầng này.";
+                detailsText.text = $"<color=#FF5252>Đang khóa: {lockMsg}</color>";
             }
             else
             {
-                detailsText.text = $"<color=#FFE082>Tầng đã sẵn sàng. Nhấn [TIẾN VÀO] hoặc bấm Enter để xuất phát</color>";
+                string extraOffering = BuildOfferingPreviewText(selectedFloor, selDesc);
+                detailsText.text = !string.IsNullOrEmpty(extraOffering)
+                    ? extraOffering
+                    : $"<color=#FFE082>{selDesc.biomeBonusDescription}</color>";
             }
         }
 
         if (enterButtonText != null)
         {
-            enterButtonText.text = selUnlocked ? $"TIẾN VÀO TẦNG {selectedFloor}" : $"TẦNG {selectedFloor} (ĐANG KHÓA)";
+            enterButtonText.text = selUnlocked ? $"VÀO TẦNG {selectedFloor}" : $"TẦNG {selectedFloor} (KHÓA)";
         }
 
         if (enterButton != null)
@@ -668,7 +582,27 @@ public class DungeonEntranceUI : MonoBehaviour
 
         if (titleText == null) titleText = dialogPanel.transform.Find("TitleText")?.GetComponent<TextMeshProUGUI>();
         if (subtitleText == null) subtitleText = dialogPanel.transform.Find("SubtitleText")?.GetComponent<TextMeshProUGUI>();
-        if (detailsText == null) detailsText = dialogPanel.transform.Find("HintText")?.GetComponent<TextMeshProUGUI>();
+        if (detailsText == null)
+        {
+            detailsText = dialogPanel.transform.Find("HintText")?.GetComponent<TextMeshProUGUI>()
+                ?? dialogPanel.transform.Find("HintBar/HintText")?.GetComponent<TextMeshProUGUI>();
+        }
+        if (detailsText != null)
+        {
+            detailsText.textWrappingMode = TextWrappingModes.NoWrap;
+            detailsText.enableAutoSizing = true;
+            detailsText.fontSizeMin = 10f;
+            detailsText.fontSizeMax = 13f;
+            detailsText.overflowMode = TextOverflowModes.Ellipsis;
+            RectTransform dRT = detailsText.GetComponent<RectTransform>();
+            if (dRT != null && detailsText.transform.parent != null && detailsText.transform.parent.name == "HintBar")
+            {
+                dRT.anchorMin = Vector2.zero;
+                dRT.anchorMax = Vector2.one;
+                dRT.offsetMin = new Vector2(16f, 4f);
+                dRT.offsetMax = new Vector2(-16f, -4f);
+            }
+        }
         if (enterButton == null) enterButton = dialogPanel.transform.Find("FooterButtons/BtnEnterDungeon")?.GetComponent<Button>();
         if (enterButtonText == null) enterButtonText = dialogPanel.transform.Find("FooterButtons/BtnEnterDungeon/Text")?.GetComponent<TextMeshProUGUI>();
         if (closeButton == null) closeButton = dialogPanel.transform.Find("FooterButtons/BtnCancel")?.GetComponent<Button>();
@@ -693,48 +627,328 @@ public class DungeonEntranceUI : MonoBehaviour
         }
     }
 
+    private int currentChapterIndex = 0;
+    private Transform floorsContainer;
+    private GameObject floorCardTemplate;
+    private readonly List<Button> chapterButtons = new List<Button>();
+    private readonly List<(int floor, Button btn, Image bg)> quickHubButtons = new List<(int, Button, Image)>();
+    private bool teleportBarsBuilt = false;
+
     public void BindFloorCards()
     {
-        if (floorCards.Count > 0) return;
         if (dialogPanel == null) return;
 
-        if (floorList.Count == 0)
+        BuildTeleportNavigationBars();
+
+        if (floorsContainer == null)
         {
-            InitializeFloorData();
+            floorsContainer = dialogPanel.transform.Find("FloorScrollView/Viewport/TowerFloorsContainer");
+        }
+        if (floorsContainer == null) return;
+
+        if (floorCardTemplate == null)
+        {
+            Transform firstCard = floorsContainer.Find("FloorCard_1");
+            if (firstCard != null)
+            {
+                floorCardTemplate = Instantiate(firstCard.gameObject, floorsContainer);
+                floorCardTemplate.name = "FloorCard_Template";
+                floorCardTemplate.SetActive(false);
+            }
+            // Hide legacy static cards 1..10 so chapter builder owns container cleanly
+            for (int i = floorsContainer.childCount - 1; i >= 0; i--)
+            {
+                Transform c = floorsContainer.GetChild(i);
+                if (c.gameObject != floorCardTemplate && c.name.StartsWith("FloorCard_"))
+                {
+                    c.gameObject.SetActive(false);
+                }
+            }
         }
 
-        int numFloors = Mathf.Max(totalFloors, floorList.Count);
-        for (int f = 1; f <= numFloors; f++)
+        if (floorCards.Count == 0)
         {
-            Transform cardT = dialogPanel.transform.Find($"FloorScrollView/Viewport/TowerFloorsContainer/FloorCard_{f}");
-            if (cardT == null) continue;
+            int maxChapter = Mathf.Max(0, (totalFloors - 1) / 10);
+            SelectChapter(Mathf.Clamp((selectedFloor - 1) / 10, 0, maxChapter));
+        }
+    }
 
-            Button btn = cardT.GetComponent<Button>();
+    private void BuildTeleportNavigationBars()
+    {
+        if (teleportBarsBuilt || dialogPanel == null) return;
+        teleportBarsBuilt = true;
+
+        if (dialogPanel.transform is RectTransform modalRT)
+        {
+            modalRT.sizeDelta = new Vector2(760f, 660f);
+        }
+
+        Transform scrollT = dialogPanel.transform.Find("FloorScrollView");
+        if (scrollT is RectTransform scrollRT)
+        {
+            scrollRT.anchorMin = Vector2.zero;
+            scrollRT.anchorMax = Vector2.one;
+            scrollRT.pivot = new Vector2(0.5f, 0.5f);
+            scrollRT.anchoredPosition = Vector2.zero;
+            scrollRT.offsetMin = new Vector2(28f, 124f);
+            scrollRT.offsetMax = new Vector2(-28f, -182f);
+        }
+
+        Transform hintBarT = dialogPanel.transform.Find("HintBar");
+        if (hintBarT is RectTransform hintBarRT)
+        {
+            hintBarRT.anchoredPosition = new Vector2(0f, 72f);
+            hintBarRT.sizeDelta = new Vector2(704f, 44f);
+        }
+
+        Transform footerT = dialogPanel.transform.Find("FooterButtons");
+        if (footerT is RectTransform footerRT)
+        {
+            footerRT.anchoredPosition = new Vector2(0f, 20f);
+            footerRT.sizeDelta = new Vector2(704f, 46f);
+        }
+
+        // Row 1: Quick Teleport Hubs
+        GameObject hubBar = CreateHorizontalBar("QuickTeleportHubsBar", new Vector2(0f, -102f), 34f, 6f);
+        (int f, string lbl)[] hubs =
+        {
+            (1, "T1 Rừng"),
+            (5, "T5 Chợ"),
+            (10, "T10 Hầm Mỏ"),
+            (15, "T15 Boss"),
+            (20, "T20 Nấm")
+        };
+        for (int i = 0; i < hubs.Length; i++)
+        {
+            if (hubs[i].f > totalFloors) continue;
+            int targetF = hubs[i].f;
+            var (btn, bg) = CreateBarButton(hubBar.transform, hubs[i].lbl, 12.5f, () => SelectFloor(targetF));
+            quickHubButtons.Add((targetF, btn, bg));
+        }
+
+        // Row 2: Chapters (10 floors per tab)
+        GameObject chapBar = CreateHorizontalBar("ChapterTabsBar", new Vector2(0f, -142f), 32f, 6f);
+        int chapterCount = Mathf.Max(1, Mathf.CeilToInt(totalFloors / 10f));
+        for (int c = 0; c < chapterCount; c++)
+        {
+            int from = c * 10 + 1;
+            int to = Mathf.Min(totalFloors, (c + 1) * 10);
+            int captured = c;
+            var (btn, _) = CreateBarButton(chapBar.transform, $"Tầng {from}–{to}", 12.5f, () => SelectChapter(captured));
+            chapterButtons.Add(btn);
+        }
+    }
+
+    private GameObject CreateHorizontalBar(string name, Vector2 anchoredTopPos, float height, float spacing)
+    {
+        GameObject bar = new GameObject(name);
+        bar.transform.SetParent(dialogPanel.transform, false);
+        RectTransform rt = bar.AddComponent<RectTransform>();
+        rt.anchorMin = new Vector2(0f, 1f);
+        rt.anchorMax = new Vector2(1f, 1f);
+        rt.pivot = new Vector2(0.5f, 1f);
+        rt.anchoredPosition = anchoredTopPos;
+        rt.sizeDelta = new Vector2(-56f, height);
+
+        HorizontalLayoutGroup hlg = bar.AddComponent<HorizontalLayoutGroup>();
+        hlg.spacing = spacing;
+        hlg.childControlWidth = true;
+        hlg.childControlHeight = true;
+        hlg.childForceExpandWidth = true;
+        hlg.childForceExpandHeight = true;
+        return bar;
+    }
+
+    private (Button btn, Image bg) CreateBarButton(Transform parent, string label, float fontSize, UnityEngine.Events.UnityAction onClick)
+    {
+        GameObject go = new GameObject("Btn_" + label);
+        go.transform.SetParent(parent, false);
+        Image img = go.AddComponent<Image>();
+        img.color = new Color(0.20f, 0.25f, 0.34f, 0.95f);
+        Button btn = go.AddComponent<Button>();
+        btn.onClick.AddListener(onClick);
+
+        GameObject txtGO = new GameObject("Text");
+        txtGO.transform.SetParent(go.transform, false);
+        RectTransform tRT = txtGO.AddComponent<RectTransform>();
+        tRT.anchorMin = Vector2.zero;
+        tRT.anchorMax = Vector2.one;
+        tRT.offsetMin = new Vector2(10f, 2f);
+        tRT.offsetMax = new Vector2(-10f, -2f);
+        TextMeshProUGUI tmp = txtGO.AddComponent<TextMeshProUGUI>();
+        tmp.text = label;
+        tmp.fontSize = fontSize;
+        tmp.enableAutoSizing = true;
+        tmp.fontSizeMin = 10f;
+        tmp.fontSizeMax = fontSize;
+        tmp.textWrappingMode = TextWrappingModes.NoWrap;
+        tmp.overflowMode = TextOverflowModes.Ellipsis;
+        tmp.fontStyle = FontStyles.Bold;
+        tmp.alignment = TextAlignmentOptions.Center;
+        tmp.color = Color.white;
+        tmp.raycastTarget = false;
+        return (btn, img);
+    }
+
+    private void SelectChapter(int chapterIndex)
+    {
+        int maxChapter = Mathf.Max(0, (totalFloors - 1) / 10);
+        currentChapterIndex = Mathf.Clamp(chapterIndex, 0, maxChapter);
+        RebuildChapterCards();
+        RefreshUI();
+    }
+
+    private void RebuildChapterCards()
+    {
+        if (floorsContainer == null || floorCardTemplate == null) return;
+
+        foreach (var kv in floorCards)
+        {
+            if (kv.Value != null && kv.Value.rootGO != null)
+            {
+                Destroy(kv.Value.rootGO);
+            }
+        }
+        floorCards.Clear();
+
+        int startFloor = currentChapterIndex * 10 + 1;
+        int endFloor = Mathf.Min(totalFloors, startFloor + 9);
+
+        // Tower visual order: highest floor at top, lowest at bottom
+        for (int f = endFloor; f >= startFloor; f--)
+        {
+            GameObject cardGO = Instantiate(floorCardTemplate, floorsContainer, false);
+            cardGO.name = $"ChapterFloorCard_{f}";
+            cardGO.SetActive(true);
+            cardGO.transform.SetAsLastSibling();
+
+            Button btn = cardGO.GetComponent<Button>();
             int capturedFloor = f;
-            if (btn != null && btn.onClick.GetPersistentEventCount() == 0)
+            if (btn != null)
             {
                 btn.onClick.RemoveAllListeners();
                 btn.onClick.AddListener(() => SelectFloor(capturedFloor));
             }
 
-            FloorCardUI cardUI = new FloorCardUI
+            DungeonFloorDescriptor desc = DungeonFloorCatalog.GetFloorDescriptor(f);
+            TextMeshProUGUI badgeTMP = cardGO.transform.Find("BadgeBox/BadgeText")?.GetComponent<TextMeshProUGUI>();
+            TextMeshProUGUI nameTMP = cardGO.transform.Find("ContentBox/FloorName")?.GetComponent<TextMeshProUGUI>();
+            TextMeshProUGUI bossTMP = cardGO.transform.Find("ContentBox/BossInfo")?.GetComponent<TextMeshProUGUI>();
+            TextMeshProUGUI subTMP = cardGO.transform.Find("ContentBox/SubInfo")?.GetComponent<TextMeshProUGUI>();
+            TextMeshProUGUI statusTMP = cardGO.transform.Find("StatusBadge/StatusText")?.GetComponent<TextMeshProUGUI>();
+
+            if (badgeTMP != null) badgeTMP.text = f.ToString();
+            if (nameTMP != null)
             {
-                rootGO = cardT.gameObject,
+                nameTMP.textWrappingMode = TextWrappingModes.NoWrap;
+                nameTMP.overflowMode = TextOverflowModes.Ellipsis;
+                nameTMP.text = desc.floorName;
+            }
+            if (bossTMP != null)
+            {
+                bossTMP.textWrappingMode = TextWrappingModes.NoWrap;
+                bossTMP.overflowMode = TextOverflowModes.Ellipsis;
+                string role = !string.IsNullOrEmpty(desc.bossName)
+                    ? $"Thủ lĩnh: {desc.bossName}"
+                    : DungeonFloorCatalog.GetFloorTypeDisplayName(desc.floorType);
+                bossTMP.text = role;
+            }
+            if (subTMP != null)
+            {
+                subTMP.textWrappingMode = TextWrappingModes.NoWrap;
+                subTMP.enableAutoSizing = true;
+                subTMP.fontSizeMin = 9.5f;
+                subTMP.fontSizeMax = 11.5f;
+                subTMP.overflowMode = TextOverflowModes.Ellipsis;
+                if (desc.unlockCondition == FloorUnlockConditionType.ResourceOffering)
+                {
+                    string offSum = DungeonOreTable.FormatOfferingSummary(DungeonOreTable.GetOfferingRequirementsForFloor(f));
+                    subTMP.text = !string.IsNullOrEmpty(offSum) ? $"Lễ vật: {offSum}" : desc.subTitle;
+                }
+                else
+                {
+                    subTMP.text = desc.subTitle;
+                }
+            }
+            if (statusTMP != null)
+            {
+                statusTMP.textWrappingMode = TextWrappingModes.NoWrap;
+                statusTMP.enableAutoSizing = true;
+                statusTMP.fontSizeMin = 9f;
+                statusTMP.fontSizeMax = 12f;
+                statusTMP.overflowMode = TextOverflowModes.Ellipsis;
+            }
+
+            floorCards[f] = new FloorCardUI
+            {
+                rootGO = cardGO,
                 button = btn,
-                backgroundImage = cardT.GetComponent<Image>(),
-                floorBadgeBg = cardT.Find("BadgeBox")?.GetComponent<Image>(),
-                floorBadgeText = cardT.Find("BadgeBox/BadgeText")?.GetComponent<TextMeshProUGUI>(),
-                floorNameText = cardT.Find("ContentBox/FloorName")?.GetComponent<TextMeshProUGUI>(),
-                bossInfoText = cardT.Find("ContentBox/BossInfo")?.GetComponent<TextMeshProUGUI>(),
-                subInfoText = cardT.Find("ContentBox/SubInfo")?.GetComponent<TextMeshProUGUI>(),
-                statusBadgeText = cardT.Find("StatusBadge/StatusText")?.GetComponent<TextMeshProUGUI>(),
-                statusBadgeBg = cardT.Find("StatusBadge")?.GetComponent<Image>(),
+                backgroundImage = cardGO.GetComponent<Image>(),
+                floorBadgeBg = cardGO.transform.Find("BadgeBox")?.GetComponent<Image>(),
+                floorBadgeText = badgeTMP,
+                floorNameText = nameTMP,
+                bossInfoText = bossTMP,
+                subInfoText = subTMP,
+                statusBadgeText = statusTMP,
+                statusBadgeBg = cardGO.transform.Find("StatusBadge")?.GetComponent<Image>(),
                 floorNumber = f
             };
+        }
 
-            // Card background and badge sprites authored directly on prefab
+        if (floorsContainer is RectTransform rt)
+        {
+            LayoutRebuilder.ForceRebuildLayoutImmediate(rt);
+        }
+    }
 
-            floorCards[f] = cardUI;
+    private static string BuildOfferingPreviewText(int floor, DungeonFloorDescriptor desc)
+    {
+        if (desc == null || desc.unlockCondition != FloorUnlockConditionType.ResourceOffering)
+            return string.Empty;
+
+        bool alreadyOpen = ProgressionManager.Instance != null && ProgressionManager.Instance.IsFloorExitUnlocked(floor);
+        if (alreadyOpen)
+            return "<color=#68D391>Cổng ra đã mở sẵn!</color>";
+
+        ItemRequirement[] reqs = DungeonOreTable.GetOfferingRequirementsForFloor(floor);
+        if (reqs == null || reqs.Length == 0) return string.Empty;
+
+        ItemContainer backpack = PlayerStats.Instance != null ? PlayerStats.Instance.itemContainer : GameSaveManager.GetBackpackContainer();
+        var parts = new List<string>(reqs.Length);
+        for (int i = 0; i < reqs.Length; i++)
+        {
+            var r = reqs[i];
+            if (r == null || r.item == null || r.amount <= 0) continue;
+            int have = backpack != null ? backpack.GetItemCount(r.item) : 0;
+            string col = have >= r.amount ? "#68D391" : "#FDBA74";
+            parts.Add($"<color={col}>{r.item.itemName} ({have}/{r.amount})</color>");
+        }
+        return parts.Count > 0 ? "<color=#FFE082>Lễ vật cần dâng:</color> " + string.Join(" • ", parts) : string.Empty;
+    }
+
+    private void RefreshQuickHubAndChapterButtons()
+    {
+        for (int i = 0; i < chapterButtons.Count; i++)
+        {
+            if (chapterButtons[i] == null) continue;
+            Image img = chapterButtons[i].GetComponent<Image>();
+            if (img != null)
+            {
+                img.color = (i == currentChapterIndex)
+                    ? new Color(0.85f, 0.62f, 0.16f, 1f)
+                    : new Color(0.18f, 0.23f, 0.32f, 0.92f);
+            }
+        }
+
+        for (int i = 0; i < quickHubButtons.Count; i++)
+        {
+            var (f, btn, bg) = quickHubButtons[i];
+            if (bg == null) continue;
+            bool unlocked = IsFloorUnlocked(f);
+            bool selected = (f == selectedFloor);
+            if (selected) bg.color = new Color(0.85f, 0.62f, 0.16f, 1f);
+            else if (unlocked) bg.color = new Color(0.16f, 0.44f, 0.36f, 0.95f);
+            else bg.color = new Color(0.18f, 0.18f, 0.22f, 0.72f);
         }
     }
     #endregion

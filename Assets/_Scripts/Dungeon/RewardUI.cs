@@ -62,7 +62,7 @@ public class RewardUI : MonoBehaviour
     private readonly List<InventoryButton> backpackSlots = new();
     private GameObject emptyNoticeGO;
 
-    public bool IsOpen => rewardPanel != null && rewardPanel.activeSelf;
+    public bool IsOpen => rewardPanel != null && rewardPanel.activeInHierarchy;
     #endregion
 
     #region Unity Lifecycle
@@ -157,6 +157,8 @@ public class RewardUI : MonoBehaviour
 
         if (rewardPanel != null)
         {
+            DungeonUIAssetHelper.EnsureParentCanvasActive(rewardPanel);
+            if (!gameObject.activeSelf) gameObject.SetActive(true);
             rewardPanel.SetActive(true);
             rewardPanel.transform.SetAsLastSibling();
 

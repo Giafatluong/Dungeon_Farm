@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8392d566cc2ef0643bf975cea60cb425, type: 3}
+  m_Name: Craft_Support_MinerPotion
+  m_EditorClassIdentifier: Assembly-CSharp::CraftingRecipeData
+  recipeId: Craft_Support_MinerPotion
+  recipeName: "Pha Thu\u1ED1c Th\u1EE3 M\u1ECF"
+  category: 5
+  description: "T\u0103ng m\u1EA1nh s\u1EA3n l\u01B0\u1EE3ng kho\xE1ng s\u1EA3n r\u01A1i
+    ra."
+  ingredients:
+  - item: {fileID: 11400000, guid: ebc9529f078527e48bf6d1b2838b4cbb, type: 2}
+    amount: 1
+  - item: {fileID: 11400000, guid: fda840781718b334383ba4496be7831e, type: 2}
+    amount: 2
+  resultItem: {fileID: 11400000, guid: d09023920c2fe1440b91aa07bd274324, type: 2}
+  resultAmount: 1
+  isDefaultUnlocked: 1
+  sortOrder: 2

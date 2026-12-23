@@ -1,0 +1,897 @@
+fileFormatVersion: 2
+guid: 944b9807cb51ce949a68d90a700c5bbc
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -8390207770241364350
+    second: "B\u1ED9 Ba C\xE1 Pixel Huy\u1EC1n \u1EA2o_0"
+  - first:
+      213: 4683227408318751810
+    second: "B\u1ED9 Ba C\xE1 Pixel Huy\u1EC1n \u1EA2o_1"
+  - first:
+      213: 5379321318477576423
+    second: "B\u1ED9 Ba C\xE1 Pixel Huy\u1EC1n \u1EA2o_2"
+  - first:
+      213: -5690855293588596759
+    second: "B\u1ED9 Ba C\xE1 Pixel Huy\u1EC1n \u1EA2o_3"
+  - first:
+      213: -494476292818450000
+    second: "B\u1ED9 Ba C\xE1 Pixel Huy\u1EC1n \u1EA2o_4"
+  - first:
+      213: 2683262387418441131
+    second: "B\u1ED9 Ba C\xE1 Pixel Huy\u1EC1n \u1EA2o_5"
+  - first:
+      213: -1236933705296009199
+    second: "B\u1ED9 Ba C\xE1 Pixel Huy\u1EC1n \u1EA2o_6"
+  - first:
+      213: -3377677324670622895
+    second: "B\u1ED9 Ba C\xE1 Pixel Huy\u1EC1n \u1EA2o_7"
+  - first:
+      213: -3510089869220232972
+    second: "B\u1ED9 Ba C\xE1 Pixel Huy\u1EC1n \u1EA2o_8"
+  - first:
+      213: 4322612678432092826
+    second: "B\u1ED9 Ba C\xE1 Pixel Huy\u1EC1n \u1EA2o_9"
+  - first:
+      213: 3795617470357640567
+    second: "B\u1ED9 Ba C\xE1 Pixel Huy\u1EC1n \u1EA2o_10"
+  - first:
+      213: 5266234686106941462
+    second: "B\u1ED9 Ba C\xE1 Pixel Huy\u1EC1n \u1EA2o_11"
+  - first:
+      213: 8076216904362817415
+    second: "B\u1ED9 Ba C\xE1 Pixel Huy\u1EC1n \u1EA2o_12"
+  - first:
+      213: 5874488750314829360
+    second: "B\u1ED9 Ba C\xE1 Pixel Huy\u1EC1n \u1EA2o_13"
+  - first:
+      213: 8177991439525117870
+    second: "B\u1ED9 Ba C\xE1 Pixel Huy\u1EC1n \u1EA2o_14"
+  - first:
+      213: 1927556138727734457
+    second: "B\u1ED9 Ba C\xE1 Pixel Huy\u1EC1n \u1EA2o_15"
+  - first:
+      213: 501750172325411036
+    second: "B\u1ED9 Ba C\xE1 Pixel Huy\u1EC1n \u1EA2o_16"
+  - first:
+      213: -4081990680284921847
+    second: "B\u1ED9 Ba C\xE1 Pixel Huy\u1EC1n \u1EA2o_17"
+  - first:
+      213: -7373553873436859993
+    second: "B\u1ED9 Ba C\xE1 Pixel Huy\u1EC1n \u1EA2o_18"
+  - first:
+      213: 4686997158373746114
+    second: "B\u1ED9 Ba C\xE1 Pixel Huy\u1EC1n \u1EA2o_19"
+  - first:
+      213: -3169907802671663743
+    second: "B\u1ED9 Ba C\xE1 Pixel Huy\u1EC1n \u1EA2o_20"
+  - first:
+      213: 6180533626300687184
+    second: "B\u1ED9 Ba C\xE1 Pixel Huy\u1EC1n \u1EA2o_21"
+  - first:
+      213: 5530617682789094813
+    second: "B\u1ED9 Ba C\xE1 Pixel Huy\u1EC1n \u1EA2o_22"
+  - first:
+      213: -4322529836097272696
+    second: "B\u1ED9 Ba C\xE1 Pixel Huy\u1EC1n \u1EA2o_23"
+  - first:
+      213: -1950080376582941520
+    second: "B\u1ED9 Ba C\xE1 Pixel Huy\u1EC1n \u1EA2o_24"
+  - first:
+      213: -4710594771300777391
+    second: "B\u1ED9 Ba C\xE1 Pixel Huy\u1EC1n \u1EA2o_25"
+  - first:
+      213: -1931073378404556685
+    second: "B\u1ED9 Ba C\xE1 Pixel Huy\u1EC1n \u1EA2o_26"
+  - first:
+      213: 3640577638593721634
+    second: "B\u1ED9 Ba C\xE1 Pixel Huy\u1EC1n \u1EA2o_27"
+  - first:
+      213: -3841391244514607461
+    second: "B\u1ED9 Ba C\xE1 Pixel Huy\u1EC1n \u1EA2o_28"
+  - first:
+      213: -176254473910005532
+    second: "B\u1ED9 Ba C\xE1 Pixel Huy\u1EC1n \u1EA2o_29"
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: "B\u1ED9 Ba C\xE1 Pixel Huy\u1EC1n \u1EA2o_0"
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 23
+        width: 738
+        height: 713
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 28e8a077c7eff8b80800000000000000
+      internalID: -8390207770241364350
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: "B\u1ED9 Ba C\xE1 Pixel Huy\u1EC1n \u1EA2o_1"
+      rect:
+        serializedVersion: 2
+        x: 755
+        y: 23
+        width: 652
+        height: 671
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 244663bd38a2ef040800000000000000
+      internalID: 4683227408318751810
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: "B\u1ED9 Ba C\xE1 Pixel Huy\u1EC1n \u1EA2o_2"
+      rect:
+        serializedVersion: 2
+        x: 978
+        y: 694
+        width: 94
+        height: 35
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7e8ba800d3037aa40800000000000000
+      internalID: 5379321318477576423
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: "B\u1ED9 Ba C\xE1 Pixel Huy\u1EC1n \u1EA2o_3"
+      rect:
+        serializedVersion: 2
+        x: 1693
+        y: 655
+        width: 232
+        height: 59
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9e7108d03450601b0800000000000000
+      internalID: -5690855293588596759
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: "B\u1ED9 Ba C\xE1 Pixel Huy\u1EC1n \u1EA2o_4"
+      rect:
+        serializedVersion: 2
+        x: 359
+        y: 641
+        width: 12
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0b944b87e644329f0800000000000000
+      internalID: -494476292818450000
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: "B\u1ED9 Ba C\xE1 Pixel Huy\u1EC1n \u1EA2o_5"
+      rect:
+        serializedVersion: 2
+        x: 1406
+        y: 25
+        width: 700
+        height: 657
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ba52e31ccecdc3520800000000000000
+      internalID: 2683262387418441131
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: "B\u1ED9 Ba C\xE1 Pixel Huy\u1EC1n \u1EA2o_6"
+      rect:
+        serializedVersion: 2
+        x: 1125
+        y: 145
+        width: 7
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 118af1d395785dee0800000000000000
+      internalID: -1236933705296009199
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: "B\u1ED9 Ba C\xE1 Pixel Huy\u1EC1n \u1EA2o_7"
+      rect:
+        serializedVersion: 2
+        x: 1141
+        y: 141
+        width: 9
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 153ad117e541021d0800000000000000
+      internalID: -3377677324670622895
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: "B\u1ED9 Ba C\xE1 Pixel Huy\u1EC1n \u1EA2o_8"
+      rect:
+        serializedVersion: 2
+        x: 1342
+        y: 151
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4f04e677cd7a94fc0800000000000000
+      internalID: -3510089869220232972
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: "B\u1ED9 Ba C\xE1 Pixel Huy\u1EC1n \u1EA2o_9"
+      rect:
+        serializedVersion: 2
+        x: 1362
+        y: 149
+        width: 13
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a927b8f24510dfb30800000000000000
+      internalID: 4322612678432092826
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: "B\u1ED9 Ba C\xE1 Pixel Huy\u1EC1n \u1EA2o_10"
+      rect:
+        serializedVersion: 2
+        x: 1109
+        y: 95
+        width: 15
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7751fefaafdbca430800000000000000
+      internalID: 3795617470357640567
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: "B\u1ED9 Ba C\xE1 Pixel Huy\u1EC1n \u1EA2o_11"
+      rect:
+        serializedVersion: 2
+        x: 1195
+        y: 98
+        width: 11
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 618be399b8c651940800000000000000
+      internalID: 5266234686106941462
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: "B\u1ED9 Ba C\xE1 Pixel Huy\u1EC1n \u1EA2o_12"
+      rect:
+        serializedVersion: 2
+        x: 1454
+        y: 111
+        width: 7
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 787fc812c7c741070800000000000000
+      internalID: 8076216904362817415
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: "B\u1ED9 Ba C\xE1 Pixel Huy\u1EC1n \u1EA2o_13"
+      rect:
+        serializedVersion: 2
+        x: 1962
+        y: 101
+        width: 13
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0363b8fd460668150800000000000000
+      internalID: 5874488750314829360
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: "B\u1ED9 Ba C\xE1 Pixel Huy\u1EC1n \u1EA2o_14"
+      rect:
+        serializedVersion: 2
+        x: 356
+        y: 96
+        width: 11
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eaf7419a2ef0e7170800000000000000
+      internalID: 8177991439525117870
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: "B\u1ED9 Ba C\xE1 Pixel Huy\u1EC1n \u1EA2o_15"
+      rect:
+        serializedVersion: 2
+        x: 1285
+        y: 89
+        width: 12
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9bc7d75781e00ca10800000000000000
+      internalID: 1927556138727734457
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: "B\u1ED9 Ba C\xE1 Pixel Huy\u1EC1n \u1EA2o_16"
+      rect:
+        serializedVersion: 2
+        x: 1972
+        y: 95
+        width: 13
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cd872739f1396f600800000000000000
+      internalID: 501750172325411036
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: "B\u1ED9 Ba C\xE1 Pixel Huy\u1EC1n \u1EA2o_17"
+      rect:
+        serializedVersion: 2
+        x: 584
+        y: 79
+        width: 14
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 90089258a1bd957c0800000000000000
+      internalID: -4081990680284921847
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: "B\u1ED9 Ba C\xE1 Pixel Huy\u1EC1n \u1EA2o_18"
+      rect:
+        serializedVersion: 2
+        x: 771
+        y: 79
+        width: 9
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7a12791a1dfdba990800000000000000
+      internalID: -7373553873436859993
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: "B\u1ED9 Ba C\xE1 Pixel Huy\u1EC1n \u1EA2o_19"
+      rect:
+        serializedVersion: 2
+        x: 868
+        y: 79
+        width: 7
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2c5e120351f8b0140800000000000000
+      internalID: 4686997158373746114
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: "B\u1ED9 Ba C\xE1 Pixel Huy\u1EC1n \u1EA2o_20"
+      rect:
+        serializedVersion: 2
+        x: 1223
+        y: 78
+        width: 13
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 185340bf5a93204d0800000000000000
+      internalID: -3169907802671663743
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: "B\u1ED9 Ba C\xE1 Pixel Huy\u1EC1n \u1EA2o_21"
+      rect:
+        serializedVersion: 2
+        x: 1293
+        y: 82
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0536206569aa5c550800000000000000
+      internalID: 6180533626300687184
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: "B\u1ED9 Ba C\xE1 Pixel Huy\u1EC1n \u1EA2o_22"
+      rect:
+        serializedVersion: 2
+        x: 809
+        y: 65
+        width: 10
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d955323ea73b0cc40800000000000000
+      internalID: 5530617682789094813
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: "B\u1ED9 Ba C\xE1 Pixel Huy\u1EC1n \u1EA2o_23"
+      rect:
+        serializedVersion: 2
+        x: 1074
+        y: 69
+        width: 12
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 884056c040a4304c0800000000000000
+      internalID: -4322529836097272696
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: "B\u1ED9 Ba C\xE1 Pixel Huy\u1EC1n \u1EA2o_24"
+      rect:
+        serializedVersion: 2
+        x: 806
+        y: 49
+        width: 17
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0b4505eba3cefe4e0800000000000000
+      internalID: -1950080376582941520
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: "B\u1ED9 Ba C\xE1 Pixel Huy\u1EC1n \u1EA2o_25"
+      rect:
+        serializedVersion: 2
+        x: 829
+        y: 49
+        width: 12
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1520ec7630b90aeb0800000000000000
+      internalID: -4710594771300777391
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: "B\u1ED9 Ba C\xE1 Pixel Huy\u1EC1n \u1EA2o_26"
+      rect:
+        serializedVersion: 2
+        x: 839
+        y: 53
+        width: 8
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 370abfc5ef27335e0800000000000000
+      internalID: -1931073378404556685
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: "B\u1ED9 Ba C\xE1 Pixel Huy\u1EC1n \u1EA2o_27"
+      rect:
+        serializedVersion: 2
+        x: 932
+        y: 31
+        width: 7
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 225fb9dd21ee58230800000000000000
+      internalID: 3640577638593721634
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: "B\u1ED9 Ba C\xE1 Pixel Huy\u1EC1n \u1EA2o_28"
+      rect:
+        serializedVersion: 2
+        x: 938
+        y: 27
+        width: 13
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b9e39630403a0bac0800000000000000
+      internalID: -3841391244514607461
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: "B\u1ED9 Ba C\xE1 Pixel Huy\u1EC1n \u1EA2o_29"
+      rect:
+        serializedVersion: 2
+        x: 956
+        y: 15
+        width: 45
+        height: 33
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4e055846d71dd8df0800000000000000
+      internalID: -176254473910005532
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      "B\u1ED9 Ba C\xE1 Pixel Huy\u1EC1n \u1EA2o_0": -8390207770241364350
+      "B\u1ED9 Ba C\xE1 Pixel Huy\u1EC1n \u1EA2o_1": 4683227408318751810
+      "B\u1ED9 Ba C\xE1 Pixel Huy\u1EC1n \u1EA2o_10": 3795617470357640567
+      "B\u1ED9 Ba C\xE1 Pixel Huy\u1EC1n \u1EA2o_11": 5266234686106941462
+      "B\u1ED9 Ba C\xE1 Pixel Huy\u1EC1n \u1EA2o_12": 8076216904362817415
+      "B\u1ED9 Ba C\xE1 Pixel Huy\u1EC1n \u1EA2o_13": 5874488750314829360
+      "B\u1ED9 Ba C\xE1 Pixel Huy\u1EC1n \u1EA2o_14": 8177991439525117870
+      "B\u1ED9 Ba C\xE1 Pixel Huy\u1EC1n \u1EA2o_15": 1927556138727734457
+      "B\u1ED9 Ba C\xE1 Pixel Huy\u1EC1n \u1EA2o_16": 501750172325411036
+      "B\u1ED9 Ba C\xE1 Pixel Huy\u1EC1n \u1EA2o_17": -4081990680284921847
+      "B\u1ED9 Ba C\xE1 Pixel Huy\u1EC1n \u1EA2o_18": -7373553873436859993
+      "B\u1ED9 Ba C\xE1 Pixel Huy\u1EC1n \u1EA2o_19": 4686997158373746114
+      "B\u1ED9 Ba C\xE1 Pixel Huy\u1EC1n \u1EA2o_2": 5379321318477576423
+      "B\u1ED9 Ba C\xE1 Pixel Huy\u1EC1n \u1EA2o_20": -3169907802671663743
+      "B\u1ED9 Ba C\xE1 Pixel Huy\u1EC1n \u1EA2o_21": 6180533626300687184
+      "B\u1ED9 Ba C\xE1 Pixel Huy\u1EC1n \u1EA2o_22": 5530617682789094813
+      "B\u1ED9 Ba C\xE1 Pixel Huy\u1EC1n \u1EA2o_23": -4322529836097272696
+      "B\u1ED9 Ba C\xE1 Pixel Huy\u1EC1n \u1EA2o_24": -1950080376582941520
+      "B\u1ED9 Ba C\xE1 Pixel Huy\u1EC1n \u1EA2o_25": -4710594771300777391
+      "B\u1ED9 Ba C\xE1 Pixel Huy\u1EC1n \u1EA2o_26": -1931073378404556685
+      "B\u1ED9 Ba C\xE1 Pixel Huy\u1EC1n \u1EA2o_27": 3640577638593721634
+      "B\u1ED9 Ba C\xE1 Pixel Huy\u1EC1n \u1EA2o_28": -3841391244514607461
+      "B\u1ED9 Ba C\xE1 Pixel Huy\u1EC1n \u1EA2o_29": -176254473910005532
+      "B\u1ED9 Ba C\xE1 Pixel Huy\u1EC1n \u1EA2o_3": -5690855293588596759
+      "B\u1ED9 Ba C\xE1 Pixel Huy\u1EC1n \u1EA2o_4": -494476292818450000
+      "B\u1ED9 Ba C\xE1 Pixel Huy\u1EC1n \u1EA2o_5": 2683262387418441131
+      "B\u1ED9 Ba C\xE1 Pixel Huy\u1EC1n \u1EA2o_6": -1236933705296009199
+      "B\u1ED9 Ba C\xE1 Pixel Huy\u1EC1n \u1EA2o_7": -3377677324670622895
+      "B\u1ED9 Ba C\xE1 Pixel Huy\u1EC1n \u1EA2o_8": -3510089869220232972
+      "B\u1ED9 Ba C\xE1 Pixel Huy\u1EC1n \u1EA2o_9": 4322612678432092826
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

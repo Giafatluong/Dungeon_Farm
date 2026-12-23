@@ -111,16 +111,16 @@ public class Statue : MonoBehaviour, IInteractable
 
         if (playerInRange && Input.GetKeyDown(KeyCode.E))
         {
-            if (LoadingScreenUI.Instance != null && LoadingScreenUI.Instance.IsTransitioning) return;
-            if (TutorialManager.Instance != null && TutorialManager.Instance.IsInputBlocked) return;
-
             if (StatueUI.Instance != null && StatueUI.Instance.IsOpen)
             {
+                WorldInteractionRouter.ConsumeInteractFrame();
                 StatueUI.Instance.Close();
                 return;
             }
-            if (UIEscapeManager.IsAnyModalUIOpen(includeInventory: true, includeMainMenu: true)) return;
-            Interact();
+            if (WorldInteractionRouter.TryConsumeForTarget(this))
+            {
+                Interact();
+            }
         }
     }
 

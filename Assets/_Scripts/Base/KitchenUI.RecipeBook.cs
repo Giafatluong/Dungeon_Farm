@@ -14,8 +14,12 @@ public partial class KitchenUI
         if (currentStation == null) currentStation = KitchenStation.Instance;
         if (currentStation != null && currentStation.hasCompletedFood)
         {
-            ShowToast("<color=#B34700>Hãy nhận món ăn đã nấu xong trước khi nấu món mới!</color>");
-            return;
+            if (!currentStation.ClaimFood(backpackContainer, out string claimFail))
+            {
+                ShowToast($"<color=#B34700>{claimFail}</color>");
+                return;
+            }
+            TutorialManager.Instance?.NotifyDishCooked();
         }
 
         if (currentStation != null && currentStation.isCooking)
@@ -338,7 +342,7 @@ public partial class KitchenUI
 
                 if (stoveSubtitleText != null)
                 {
-                    stoveSubtitleText.text = "Món Ăn Thơm Lừng Đã Hoàn Thành - Nhấp Nhận Để Bỏ Vào Balo!";
+                    stoveSubtitleText.text = "Món ăn đã sẵn sàng!";
                 }
             }
             else
@@ -394,7 +398,7 @@ public partial class KitchenUI
                     }
                     if (finishedDishHeader != null) finishedDishHeader.text = "ĐANG NẤU MÓN DỰ KIẾN...";
                     if (finishedDishTitle != null) finishedDishTitle.text = "?";
-                    if (finishedDishStats != null) finishedDishStats.text = "<color=#9A3D00>Chưa rõ món ăn — chờ nấu xong để xem kết quả...</color>";
+                    if (finishedDishStats != null) finishedDishStats.text = "<color=#9A3D00>Đang chế biến món mới...</color>";
                 }
             }
         }
@@ -472,7 +476,7 @@ public partial class KitchenUI
             }
             if (previewHeaderLabel != null) previewHeaderLabel.text = "MÓN THÀNH PHẨM DỰ KIẾN:";
             if (previewFoodTitle != null) previewFoodTitle.text = $"Đang chuẩn bị ({potSlots.Count}/{MAX_POT_SLOTS} ô)";
-            if (previewFoodStats != null) previewFoodStats.text = $"<color=#9A3D00>Cần thêm {MAX_POT_SLOTS - potSlots.Count} ô nguyên liệu nữa mới đủ điều kiện nấu!</color>";
+            if (previewFoodStats != null) previewFoodStats.text = $"<color=#9A3D00>Cần thêm {MAX_POT_SLOTS - potSlots.Count} nguyên liệu nữa.</color>";
         }
         else if (potSlots.Count >= MAX_POT_SLOTS)
         {
@@ -493,7 +497,7 @@ public partial class KitchenUI
             }
             if (previewHeaderLabel != null) previewHeaderLabel.text = "MÓN THÀNH PHẨM DỰ KIẾN:";
             if (previewFoodTitle != null) previewFoodTitle.text = "?";
-            if (previewFoodStats != null) previewFoodStats.text = "<color=#9A3D00>Chưa rõ món ăn. Bấm [Bắt Đầu Nấu] để nấu và khám phá công thức!</color>";
+            if (previewFoodStats != null) previewFoodStats.text = "<color=#9A3D00>Công thức chưa mở khóa — bấm Nấu để thử.</color>";
         }
         else
         {
@@ -502,7 +506,7 @@ public partial class KitchenUI
             if (previewFoodIcon != null) previewFoodIcon.gameObject.SetActive(false);
             if (previewHeaderLabel != null) previewHeaderLabel.text = "MÓN THÀNH PHẨM DỰ KIẾN:";
             if (previewFoodTitle != null) previewFoodTitle.text = "(Chưa có nguyên liệu)";
-            if (previewFoodStats != null) previewFoodStats.text = "<color=#6B3A18>Bỏ đủ 4 nguyên liệu từ Balo hoặc chọn Sổ Công Thức để xem trước.</color>";
+            if (previewFoodStats != null) previewFoodStats.text = "<color=#6B3A18>Chọn đủ 4 nguyên liệu hoặc Sổ công thức.</color>";
         }
     }
 
@@ -602,7 +606,7 @@ public partial class KitchenUI
             RecipeCardUI cardUI = cardGO.GetComponent<RecipeCardUI>();
             if (cardUI != null)
             {
-                cardUI.Setup(recipe, backpackContainer, currentPotRecipe == recipe, () => AutoFillRecipe(recipe), chestContainer);
+                cardUI.Setup(recipe, backpackContainer, currentPotRecipe == recipe, () => AutoFillRecipe(recipe), chestContainer, OnCookButtonClicked);
             }
             else
             {
@@ -783,8 +787,8 @@ public partial class KitchenUI
             {
                 if (actionText != null)
                 {
-                    actionText.text = "ĐANG CHỌN";
-                    actionText.color = new Color(0.22f, 0.13f, 0.06f, 1f);
+                    actionText.text = "NẤU NGAY";
+                    actionText.color = new Color(0.08f, 0.35f, 0.14f, 1f);
                 }
                 DungeonUIAssetHelper.ConfigureButtonSpriteStates(
                     actionBtn,
@@ -793,8 +797,9 @@ public partial class KitchenUI
                     "Btn_Parchment_Hover",
                     "Btn_Parchment_Pressed",
                     "Btn_Parchment_Disabled");
-                if (actionBg != null) actionBg.color = new Color(1.0f, 0.88f, 0.56f, 1f);
-                actionBtn.interactable = false;
+                if (actionBg != null) actionBg.color = new Color(0.84f, 0.98f, 0.80f, 1f);
+                actionBtn.interactable = true;
+                actionBtn.onClick.AddListener(OnCookButtonClicked);
             }
             else if (canCook)
             {
@@ -974,14 +979,64 @@ public partial class KitchenUI
         isInternalUpdating = true;
         try
         {
-            ChestUI.SortContainer(backpackContainer);
+            // Preserve Hotbar (0..10) and sort only backpack storage (11..end)
+            int start = Mathf.Min(11, backpackContainer.itemSlots.Length);
+            var items = new List<(ItemData item, int amount)>();
+            for (int i = start; i < backpackContainer.itemSlots.Length; i++)
+            {
+                ItemSlot s = backpackContainer.itemSlots[i];
+                if (s == null || s.itemData == null || s.amount <= 0) continue;
+
+                if (s.itemData.isStackable)
+                {
+                    bool merged = false;
+                    for (int k = 0; k < items.Count; k++)
+                    {
+                        if (ItemContainer.IsItemMatch(items[k].item, s.itemData))
+                        {
+                            items[k] = (items[k].item, items[k].amount + s.amount);
+                            merged = true;
+                            break;
+                        }
+                    }
+                    if (merged) continue;
+                }
+                items.Add((s.itemData, s.amount));
+            }
+
+            items.Sort((a, b) =>
+            {
+                int t = a.item.itemType.CompareTo(b.item.itemType);
+                if (t != 0) return t;
+                int nameCmp = string.Compare(a.item.itemName, b.item.itemName, System.StringComparison.OrdinalIgnoreCase);
+                if (nameCmp != 0) return nameCmp;
+                return b.amount.CompareTo(a.amount);
+            });
+
+            for (int i = start; i < backpackContainer.itemSlots.Length; i++)
+            {
+                if (backpackContainer.itemSlots[i] == null) backpackContainer.itemSlots[i] = new ItemSlot();
+                int idx = i - start;
+                if (idx < items.Count)
+                {
+                    backpackContainer.itemSlots[i].itemData = items[idx].item;
+                    backpackContainer.itemSlots[i].amount = items[idx].amount;
+                }
+                else
+                {
+                    backpackContainer.itemSlots[i].itemData = null;
+                    backpackContainer.itemSlots[i].amount = 0;
+                }
+            }
+            backpackContainer.NotifyChange();
+            PlayerStats.Instance?.SaveBackpack(false);
         }
         finally
         {
             isInternalUpdating = false;
         }
 
-        ShowToast("Đã sắp xếp và gộp gọn Balo nguyên liệu!");
+        ShowToast("Đã sắp xếp Balo (giữ nguyên Hotbar 1-11)!");
         RefreshBackpackGrid();
     }
     #endregion

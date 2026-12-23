@@ -9,7 +9,11 @@ public class StatEffectData : ScriptableObject
         Attack,
         Defense,
         Speed,
-        Health
+        Health,
+        StatusResist,
+        OreDropBonus,
+        CritChance,
+        StaminaEfficiency
     }
 
     public BuffType buffType;

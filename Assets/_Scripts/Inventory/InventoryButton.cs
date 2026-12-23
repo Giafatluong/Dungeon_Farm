@@ -63,6 +63,10 @@ public class InventoryButton : MonoBehaviour,
     private bool defaultColorSaved = false;
     private Outline slotOutline;
 
+    private GameObject waterBarRoot;
+    private RectTransform waterFillRT;
+    private Image waterFillImg;
+
     private static float lastGlobalSelectTime = -1f;
 
     // Accessible externally (ChestUI uses container/index for cross-container drops)
@@ -114,12 +118,15 @@ public class InventoryButton : MonoBehaviour,
     {
         EnsureComponents();
         OnItemSelected += HandleItemSelected;
+        PlayerStats.OnAnyWaterChanged += HandleWaterChanged;
         UpdateHighlight();
+        UpdateWaterBar();
     }
 
     private void OnDisable()
     {
         OnItemSelected -= HandleItemSelected;
+        PlayerStats.OnAnyWaterChanged -= HandleWaterChanged;
         isHovered = false;
         transform.localScale = Vector3.one;
         if (slotOutline != null)
@@ -362,6 +369,7 @@ public class InventoryButton : MonoBehaviour,
             _selectedItem = itemData;
         }
 
+        UpdateWaterBar();
         UpdateHighlight();
     }
 
@@ -374,6 +382,7 @@ public class InventoryButton : MonoBehaviour,
 
         currentItem = null;
         ItemTooltipUI.Instance?.Hide();
+        UpdateWaterBar();
 
         EnsureIcon();
         if (itemAmount == null)
@@ -393,6 +402,100 @@ public class InventoryButton : MonoBehaviour,
         }
 
         UpdateHighlight();
+    }
+
+    private void HandleWaterChanged(int _, int __)
+    {
+        UpdateWaterBar();
+    }
+
+    public void UpdateWaterBar()
+    {
+        UpdateWaterMeter(transform, ref waterBarRoot, ref waterFillRT, ref waterFillImg, currentItem, yOffset: 8f, height: 5.5f, horizontalMarginPercent: 0.14f);
+    }
+
+    /// <summary>
+    /// Shared helper rendering a crisp slim blue water meter bar beneath a WateringCan icon.
+    /// Lazily instantiates the UI bar only on slots holding a WateringCan.
+    /// </summary>
+    public static void UpdateWaterMeter(
+        Transform parent,
+        ref GameObject barRoot,
+        ref RectTransform fillRT,
+        ref Image fillImg,
+        ItemData item,
+        float yOffset = 8f,
+        float height = 5.5f,
+        float horizontalMarginPercent = 0.14f)
+    {
+        bool isWateringCan = item != null && item.itemType == ItemData.ItemType.Tool && item.toolType == ItemData.ToolType.WateringCan;
+        if (!isWateringCan)
+        {
+            if (barRoot != null && barRoot.activeSelf) barRoot.SetActive(false);
+            return;
+        }
+
+        if (barRoot == null && parent != null)
+        {
+            barRoot = new GameObject("WaterMeterBar", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+            barRoot.layer = parent.gameObject.layer;
+            barRoot.transform.SetParent(parent, false);
+
+            RectTransform barRT = barRoot.GetComponent<RectTransform>();
+            barRT.anchorMin = new Vector2(horizontalMarginPercent, 0f);
+            barRT.anchorMax = new Vector2(1f - horizontalMarginPercent, 0f);
+            barRT.pivot = new Vector2(0.5f, 0f);
+            barRT.anchoredPosition = new Vector2(0f, yOffset);
+            barRT.sizeDelta = new Vector2(0f, height);
+
+            Image trackImg = barRoot.GetComponent<Image>();
+            trackImg.color = new Color(0.06f, 0.10f, 0.18f, 0.92f);
+            trackImg.raycastTarget = false;
+
+            GameObject fillArea = new GameObject("FillArea", typeof(RectTransform));
+            fillArea.layer = parent.gameObject.layer;
+            fillArea.transform.SetParent(barRoot.transform, false);
+            RectTransform areaRT = fillArea.GetComponent<RectTransform>();
+            areaRT.anchorMin = Vector2.zero;
+            areaRT.anchorMax = Vector2.one;
+            areaRT.offsetMin = new Vector2(1f, 1f);
+            areaRT.offsetMax = new Vector2(-1f, -1f);
+
+            GameObject fillGO = new GameObject("Fill", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+            fillGO.layer = parent.gameObject.layer;
+            fillGO.transform.SetParent(fillArea.transform, false);
+            fillRT = fillGO.GetComponent<RectTransform>();
+            fillRT.anchorMin = Vector2.zero;
+            fillRT.anchorMax = Vector2.one;
+            fillRT.offsetMin = Vector2.zero;
+            fillRT.offsetMax = Vector2.zero;
+
+            fillImg = fillGO.GetComponent<Image>();
+            fillImg.raycastTarget = false;
+        }
+
+        if (barRoot == null) return;
+        barRoot.SetActive(true);
+        barRoot.transform.SetAsLastSibling();
+
+        PlayerStats ps = PlayerStats.Instance;
+        int cur = ps != null ? ps.currentWater : 0;
+        int cap = item is ToolData td
+            ? td.GetEffectiveWaterCapacity()
+            : (ps != null ? Mathf.Max(1, ps.maxWater) : Mathf.Max(20, 20 * Mathf.Max(1, item.toolTier)));
+        float ratio = cap > 0 ? Mathf.Clamp01((float)cur / cap) : 0f;
+
+        if (fillRT != null)
+        {
+            fillRT.anchorMax = new Vector2(ratio, 1f);
+            fillRT.gameObject.SetActive(ratio > 0.001f);
+        }
+        if (fillImg != null)
+        {
+            fillImg.color = ratio <= 0.25f
+                ? new Color(0.20f, 0.58f, 0.96f, 1f)
+                : new Color(0.22f, 0.80f, 1.0f, 1f);
+        }
     }
 
     public static void ClearSelection()
@@ -466,6 +569,45 @@ public class InventoryButton : MonoBehaviour,
             else if (LootUI.Instance != null && LootUI.Instance.IsOpen && itemContainer != null)
             {
                 LootUI.QuickTransfer(itemContainer, slotIndex);
+            }
+            else if (InventoryPanel.Instance != null && InventoryPanel.Instance.gameObject.activeInHierarchy && itemContainer != null && currentItem != null)
+            {
+                if (PlayerEquipmentManager.CanEquip(currentItem, out _))
+                {
+                    bool ok = PlayerEquipmentManager.TryEquipFromContainer(itemContainer, slotIndex, out string msg);
+                    InventoryPanel.Instance.ShowCharacterSheetFeedback(msg, !ok);
+                    InventoryPanel.Instance.RefreshCharacterSheet();
+                }
+                else if (currentItem is FoodData || currentItem.itemType == ItemData.ItemType.Food || currentItem.itemType == ItemData.ItemType.Produce)
+                {
+                    if (PlayerStats.Instance != null && PlayerStats.Instance.Eat(currentItem))
+                    {
+                        InventoryPanel.Instance.ShowCharacterSheetFeedback($"Đã ăn: {currentItem.itemName}");
+                        InventoryPanel.Instance.RefreshCharacterSheet();
+                    }
+                    else
+                    {
+                        InventoryPanel.Instance.ShowCharacterSheetFeedback("Đã no & đầy máu/thể lực!", isError: true);
+                    }
+                }
+            }
+            else if (!InventoryController.IsAnyModalOpen() && itemContainer != null && currentItem != null)
+            {
+                // Quick-equip or quick-eat directly from Hotbar outside combat/modals
+                if (PlayerEquipmentManager.CanEquip(currentItem, out _))
+                {
+                    if (PlayerEquipmentManager.TryEquipFromContainer(itemContainer, slotIndex, out string msg) && PlayerStats.Instance != null)
+                    {
+                        DamagePopupManager.ShowText(PlayerStats.Instance.transform.position + Vector3.up * 1.1f, msg, new Color(0.55f, 0.95f, 0.65f), 1.8f);
+                    }
+                }
+                else if (currentItem is FoodData || currentItem.itemType == ItemData.ItemType.Food)
+                {
+                    if (PlayerStats.Instance != null && PlayerStats.Instance.Eat(currentItem))
+                    {
+                        DamagePopupManager.ShowText(PlayerStats.Instance.transform.position + Vector3.up * 1.1f, $"Đã ăn: {currentItem.itemName}", new Color(0.45f, 0.95f, 0.60f), 1.8f);
+                    }
+                }
             }
         }
     }
@@ -674,6 +816,10 @@ public class InventoryButton : MonoBehaviour,
             if (HomeChest.Instance != null && itemContainer == HomeChest.Instance.chestContainer)
             {
                 HomeChest.Instance.SaveChestData();
+            }
+            else if (PlacedChest.ActiveOpenChest != null && itemContainer == PlacedChest.ActiveOpenChest.chestContainer)
+            {
+                PlacedChest.ActiveOpenChest.SaveChestData();
             }
             else
             {

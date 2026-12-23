@@ -33,6 +33,7 @@ public class PlayerStats : MonoBehaviour
 
     public event System.Action<int, int> OnStaminaChanged;
     public event System.Action<int, int> OnWaterChanged;
+    public static event System.Action<int, int> OnAnyWaterChanged;
 
     [Header("Buffs")]
     public List<ActiveBuff> activeBuffs = new List<ActiveBuff>();
@@ -40,8 +41,8 @@ public class PlayerStats : MonoBehaviour
     public enum FullnessTier
     {
         Hungry,      // Mốc 1 (< 30%): Debuff thuần (-2 ATK, -3 Speed)
-        Satiated,    // Mốc 2 (30% - 79%): Buff thuần (+2 ATK, +1 DEF, +2 Speed)
-        Overstuffed  // Mốc 3 (>= 80%): Vừa Buff (+3 DEF, +2 HP hồi phục) vừa Debuff (-2 Speed, -1 ATK)
+        Satiated,    // Mốc 2 (30% - 79%): Buff cân bằng (+2 ATK, +1 DEF, +2 Speed)
+        Overstuffed  // Mốc 3 (>= 80%): No Căng (+1 ATK, +3 DEF, +1 Speed, +Hồi máu mỗi lượt)
     }
 
     public event System.Action<FullnessTier> OnFullnessTierChanged;
@@ -59,6 +60,7 @@ public class PlayerStats : MonoBehaviour
     private int baseATK;
     private int baseDEF;
     private int baseSpeed;
+    private int baseMaxStamina = 100;
 
     public static PlayerStats Instance { get; private set; }
 
@@ -66,6 +68,7 @@ public class PlayerStats : MonoBehaviour
     private static void ResetStatics()
     {
         Instance = null;
+        OnAnyWaterChanged = null;
     }
 
     private void Awake()
@@ -75,12 +78,14 @@ public class PlayerStats : MonoBehaviour
         baseATK = ATK;
         baseDEF = DEF;
         baseSpeed = speed;
+        baseMaxStamina = Mathf.Max(1, maxStamina);
 
         maxStamina = Mathf.Max(1, PlayerPrefs.GetInt("Player_MaxStamina", maxStamina));
         currentStamina = Mathf.Clamp(PlayerPrefs.GetInt("Player_CurrentStamina", maxStamina), 0, maxStamina);
         maxWater = Mathf.Max(1, PlayerPrefs.GetInt("Player_MaxWater", maxWater));
         currentWater = Mathf.Clamp(PlayerPrefs.GetInt("Player_CurrentWater", currentWater), 0, maxWater);
 
+        PlayerEquipmentManager.EnsureLoaded();
         ResolveItemContainer();
     }
 
@@ -126,16 +131,32 @@ public class PlayerStats : MonoBehaviour
         if (baseATK <= 0 && ATK > 0) baseATK = ATK;
         if (baseDEF <= 0 && DEF > 0) baseDEF = DEF;
         if (baseSpeed <= 0 && speed > 0) baseSpeed = speed;
+        if (baseMaxStamina <= 0) baseMaxStamina = 100;
 
         int permHP = ProgressionManager.Instance != null ? ProgressionManager.Instance.permanentMaxHP : 0;
         int permATK = ProgressionManager.Instance != null ? ProgressionManager.Instance.permanentATK : 0;
         int permDEF = ProgressionManager.Instance != null ? ProgressionManager.Instance.permanentDEF : 0;
         int permSpeed = ProgressionManager.Instance != null ? ProgressionManager.Instance.permanentSpeed : 0;
 
-        maxHealth = baseMaxHealth + permHP;
-        ATK = baseATK + permATK;
-        DEF = baseDEF + permDEF;
-        speed = baseSpeed + permSpeed;
+        int oldMaxHp = maxHealth;
+        maxHealth = baseMaxHealth + permHP + PlayerEquipmentManager.GetTotalMaxHpBonus();
+        bool inDungeonRun = ProgressionManager.Instance != null && ProgressionManager.Instance.runActive;
+        if (!inDungeonRun && oldMaxHp > 0 && maxHealth > oldMaxHp && currentHealth >= oldMaxHp)
+        {
+            currentHealth = maxHealth;
+        }
+        else
+        {
+            currentHealth = Mathf.Clamp(currentHealth, 0, maxHealth);
+        }
+
+        ATK = baseATK + permATK + PlayerEquipmentManager.GetTotalAttackBonus();
+        DEF = baseDEF + permDEF + PlayerEquipmentManager.GetTotalDefenseBonus();
+        speed = baseSpeed + permSpeed + PlayerEquipmentManager.GetTotalSpeedBonus();
+
+        maxStamina = Mathf.Max(1, baseMaxStamina + PlayerEquipmentManager.GetTotalMaxStaminaBonus());
+        currentStamina = Mathf.Clamp(currentStamina, 0, maxStamina);
+        OnStaminaChanged?.Invoke(currentStamina, maxStamina);
 
         if (healthBar != null)
         {
@@ -150,19 +171,19 @@ public class PlayerStats : MonoBehaviour
         currentHealth = maxHealth;
         currentAP = maxAP;
 
-        // When at Base or outside Dungeon, clear all temporary buffs and keep full hunger;
-        // inside Dungeon, start at 78% Hunger (prime Satiated tier) to avoid accidental Overstuffed debuff on Stage 1
+        // Keep full hunger at Base; inside Dungeon start at 78% Hunger (prime Satiated tier).
+        // Restore any persisted Floor-duration food buffs eaten before entering Dungeon or earlier today.
         UnityEngine.SceneManagement.Scene activeScene = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
         bool isBaseScene = activeScene.IsValid() && (activeScene.name == "Base" || activeScene.name.Contains("Base"));
         if (isBaseScene)
         {
             currentHunger = maxHunger;
-            ClearTemporaryBuffs();
         }
         else
         {
             currentHunger = Mathf.Clamp(Mathf.RoundToInt(maxHunger * 0.78f), 1, maxHunger);
         }
+        LoadPersistedFloorBuffs();
         lastAnnouncedTier = GetCurrentFullnessTier();
 
         if (healthBar != null && !healthBar.gameObject.scene.IsValid())
@@ -240,8 +261,6 @@ public class PlayerStats : MonoBehaviour
                     itemContainer.RemoveItem(item, 1);
                     SaveBackpack(false);
                 }
-                string bonusMsg = hasRawVitality ? $"Nông Sản Tươi! +{healGain} Máu, +{hungerGain} Độ No, +{staminaGain} Thể Lực" : $"+{healGain} Máu, +{hungerGain} Độ No, +{staminaGain} Thể Lực";
-                DamagePopupManager.ShowText(transform.position + Vector3.up * 1.1f, bonusMsg, new Color(0.4f, 0.9f, 0.3f), 4.5f);
                 Debug.Log($"Ate produce/item {item.itemName} (+{healGain} HP, +{hungerGain} Hunger)!");
                 return true;
             }
@@ -287,7 +306,7 @@ public class PlayerStats : MonoBehaviour
 
         AddHunger(food.hungerValue);
         Heal(food.healthValue);
-        int foodStaminaGain = Mathf.Max(10, (food.hungerValue + food.healthValue) / 2);
+        int foodStaminaGain = food.staminaValue > 0 ? food.staminaValue : Mathf.Max(10, (food.hungerValue + food.healthValue) / 2);
         RestoreStamina(foodStaminaGain);
         if (itemContainer != null)
         {
@@ -340,7 +359,7 @@ public class PlayerStats : MonoBehaviour
         {
             FullnessTier.Hungry => "Đói Bụng",
             FullnessTier.Satiated => "No Vừa Phải",
-            FullnessTier.Overstuffed => "Bội Thực",
+            FullnessTier.Overstuffed => "No Căng",
             _ => "Bình Thường"
         };
     }
@@ -359,19 +378,9 @@ public class PlayerStats : MonoBehaviour
                 {
                     FullnessTier.Hungry => "Đói Bụng! (-2 Công, -3 Tốc)",
                     FullnessTier.Satiated => "No Nê! (+2 Công, +1 Thủ, +2 Tốc)",
-                    FullnessTier.Overstuffed => "Bội Thực! (+3 Thủ, -2 Tốc, -1 Công)",
+                    FullnessTier.Overstuffed => "No Căng! (+1 Công, +3 Thủ, +1 Tốc, Hồi máu)",
                     _ => ""
                 };
-
-                Color col = currentTier switch
-                {
-                    FullnessTier.Hungry => new Color(1f, 0.45f, 0.25f),
-                    FullnessTier.Satiated => new Color(0.35f, 1f, 0.45f),
-                    FullnessTier.Overstuffed => new Color(1f, 0.82f, 0.2f),
-                    _ => Color.white
-                };
-
-                DamagePopupManager.ShowText(transform.position + Vector3.up * 1.35f, msg, col, 4.2f);
 
                 if (CombatUI.Instance != null)
                 {
@@ -408,7 +417,7 @@ public class PlayerStats : MonoBehaviour
         }
         else if (tier == FullnessTier.Overstuffed)
         {
-            value -= 1;
+            value += 1;
         }
 
         if (ProgressionManager.Instance != null)
@@ -494,7 +503,7 @@ public class PlayerStats : MonoBehaviour
         }
         else if (tier == FullnessTier.Overstuffed)
         {
-            value -= 2;
+            value += 1;
         }
 
         if (ProgressionManager.Instance != null)
@@ -518,6 +527,58 @@ public class PlayerStats : MonoBehaviour
         return value;
     }
 
+    public int GetCritChancePercent()
+    {
+        int value = 5 + PlayerEquipmentManager.GetTotalCritChanceBonus();
+        for (int i = 0; i < activeBuffs.Count; i++)
+        {
+            if (activeBuffs[i] != null && activeBuffs[i].buff != null && activeBuffs[i].buff.buffType == StatEffectData.BuffType.CritChance)
+            {
+                value += activeBuffs[i].buffValue;
+            }
+        }
+        return Mathf.Clamp(value, 0, 100);
+    }
+
+    public int GetOreDropBonusPercent()
+    {
+        int value = PlayerEquipmentManager.GetTotalOreDropBonusPercent();
+        for (int i = 0; i < activeBuffs.Count; i++)
+        {
+            if (activeBuffs[i] != null && activeBuffs[i].buff != null && activeBuffs[i].buff.buffType == StatEffectData.BuffType.OreDropBonus)
+            {
+                value += activeBuffs[i].buffValue;
+            }
+        }
+        return Mathf.Max(0, value);
+    }
+
+    public int GetStatusResistPercent()
+    {
+        int value = PlayerEquipmentManager.GetTotalStatusResistPercent();
+        for (int i = 0; i < activeBuffs.Count; i++)
+        {
+            if (activeBuffs[i] != null && activeBuffs[i].buff != null && activeBuffs[i].buff.buffType == StatEffectData.BuffType.StatusResist)
+            {
+                value += activeBuffs[i].buffValue;
+            }
+        }
+        return Mathf.Clamp(value, 0, 100);
+    }
+
+    public int GetStaminaEfficiencyPercent()
+    {
+        int value = 0;
+        for (int i = 0; i < activeBuffs.Count; i++)
+        {
+            if (activeBuffs[i] != null && activeBuffs[i].buff != null && activeBuffs[i].buff.buffType == StatEffectData.BuffType.StaminaEfficiency)
+            {
+                value += activeBuffs[i].buffValue;
+            }
+        }
+        return Mathf.Clamp(value, 0, 75);
+    }
+
     #endregion
 
     #region AddSomething
@@ -531,6 +592,25 @@ public class PlayerStats : MonoBehaviour
         if (buff == null) return;
 
         int finalValue = (buff.IsDebuff && value > 0) ? -value : value;
+        if (finalValue < 0 || buff.IsDebuff)
+        {
+            int resist = GetStatusResistPercent();
+            if (resist > 0 && Random.Range(0, 100) < resist)
+            {
+                DamagePopupManager.ShowText(
+                    transform.position + Vector3.up * 1.25f,
+                    "Kháng Hiệu Ứng!",
+                    new Color(0.45f, 0.95f, 0.75f),
+                    2.2f
+                );
+                if (CombatUI.Instance != null)
+                {
+                    CombatUI.Instance.LogMessage($"[Kháng Hiệu Ứng] Đã kháng thành công hiệu ứng xấu: {buff.buffName}!");
+                }
+                return;
+            }
+        }
+
         if (finalValue >= 0) AudioManager.Instance?.PlayBuffSFX(); else AudioManager.Instance?.PlayDebuffSFX();
         int safeDuration = Mathf.Max(1, duration);
 
@@ -572,17 +652,10 @@ public class PlayerStats : MonoBehaviour
             activeBuffs.Add(newBuff);
         }
 
-        // Display visual floating notice above player head
-        string sign = finalValue > 0 ? "+" : "";
-        string durUnit = durationType switch
+        if (durationType == FoodData.BuffDurationType.Floor)
         {
-            FoodData.BuffDurationType.Turn => "lượt",
-            FoodData.BuffDurationType.Combat => "trận",
-            FoodData.BuffDurationType.Floor => "tầng",
-            _ => durationType.ToString()
-        };
-        Color popupColor = finalValue >= 0 ? new Color(0.3f, 0.95f, 1f) : new Color(1f, 0.4f, 0.4f);
-        DamagePopupManager.ShowText(transform.position + Vector3.up * 1.3f, $"{sign}{finalValue} {CombatUI.GetBuffStatLabel(buff)} ({safeDuration} {durUnit})", popupColor, 4.5f);
+            SavePersistedFloorBuffs();
+        }
     }
 
     public void TakeDamage(int damage, bool showFeedback = true)
@@ -591,10 +664,6 @@ public class PlayerStats : MonoBehaviour
 
         if (damage <= 0)
         {
-            if (showFeedback)
-            {
-                DamagePopupManager.ShowText(transform.position + Vector3.up * 1.1f, "CHẶN ĐÒN!", new Color(0.4f, 0.85f, 1f), 4.2f);
-            }
             AudioManager.Instance?.PlayDefendSFX();
             return;
         }
@@ -755,16 +824,41 @@ public class PlayerStats : MonoBehaviour
     public int GetEffectiveStaminaCost(int baseCost)
     {
         if (baseCost <= 0) return 0;
+        float cost = baseCost;
         if (DayManager.Instance != null && DayManager.Instance.IsSleepDeprived())
         {
-            return Mathf.CeilToInt(baseCost * 1.5f);
+            cost *= 1.5f;
         }
-        return baseCost;
+        int effPct = GetStaminaEfficiencyPercent();
+        if (effPct > 0)
+        {
+            cost *= (1f - effPct / 100f);
+        }
+        return Mathf.Max(1, Mathf.CeilToInt(cost));
     }
 
     public bool HasStamina(int baseCost)
     {
         return currentStamina >= GetEffectiveStaminaCost(baseCost);
+    }
+
+    public bool ConsumeToolStamina(ItemData tool, int fallbackCost = 4, bool showPopupIfEmpty = true)
+    {
+        int baseCost = (tool != null && tool.staminaCost > 0) ? tool.staminaCost : fallbackCost;
+        float saveChance = 0f;
+        if (tool != null && tool.itemType == ItemData.ItemType.Tool)
+        {
+            saveChance = PlayerEquipmentManager.GetToolMasteryStaminaSaveChance(tool.toolType);
+            if (tool is ToolData td)
+            {
+                saveChance = Mathf.Max(saveChance, td.staminaSaveChance);
+            }
+        }
+        if (saveChance > 0f && Random.value < saveChance)
+        {
+            return true;
+        }
+        return ConsumeStamina(baseCost, showPopupIfEmpty);
     }
 
     public bool ConsumeStamina(int baseCost, bool showPopupIfEmpty = true)
@@ -833,6 +927,7 @@ public class PlayerStats : MonoBehaviour
         currentWater = Mathf.Max(0, currentWater - amount);
         SaveWater();
         OnWaterChanged?.Invoke(currentWater, maxWater);
+        OnAnyWaterChanged?.Invoke(currentWater, maxWater);
         return true;
     }
 
@@ -842,6 +937,7 @@ public class PlayerStats : MonoBehaviour
         currentWater = maxWater;
         SaveWater();
         OnWaterChanged?.Invoke(currentWater, maxWater);
+        OnAnyWaterChanged?.Invoke(currentWater, maxWater);
     }
 
     public void SaveWater()
@@ -896,11 +992,6 @@ public class PlayerStats : MonoBehaviour
 
             if (activeBuffs[i].remainingDuration <= 0)
             {
-                ActiveBuff b = activeBuffs[i];
-                if (b != null && b.buff != null)
-                {
-                    DamagePopupManager.ShowText(transform.position + Vector3.up * 1.3f, $"Hết {b.buff.buffName}", new Color(0.75f, 0.75f, 0.75f), 3.2f);
-                }
                 activeBuffs.RemoveAt(i);
             }
         }
@@ -923,11 +1014,6 @@ public class PlayerStats : MonoBehaviour
 
             if (activeBuffs[i].remainingDuration <= 0)
             {
-                ActiveBuff b = activeBuffs[i];
-                if (b != null && b.buff != null)
-                {
-                    DamagePopupManager.ShowText(transform.position + Vector3.up * 1.3f, $"Hết {b.buff.buffName}", new Color(0.75f, 0.75f, 0.75f), 3.2f);
-                }
                 activeBuffs.RemoveAt(i);
             }
         }
@@ -950,11 +1036,6 @@ public class PlayerStats : MonoBehaviour
 
             if (activeBuffs[i].remainingDuration <= 0)
             {
-                ActiveBuff b = activeBuffs[i];
-                if (b != null && b.buff != null)
-                {
-                    DamagePopupManager.ShowText(transform.position + Vector3.up * 1.3f, $"Hết {b.buff.buffName}", new Color(0.75f, 0.75f, 0.75f), 3.2f);
-                }
                 activeBuffs.RemoveAt(i);
             }
         }
@@ -966,6 +1047,71 @@ public class PlayerStats : MonoBehaviour
     public void ClearTemporaryBuffs()
     {
         activeBuffs.Clear();
+        PlayerPrefs.DeleteKey("Player_PersistedFloorBuffs");
+    }
+
+    public void SavePersistedFloorBuffs()
+    {
+        var tokens = new List<string>();
+        for (int i = 0; i < activeBuffs.Count; i++)
+        {
+            ActiveBuff ab = activeBuffs[i];
+            if (ab == null || ab.buff == null) continue;
+            if (ab.buffDurationType != FoodData.BuffDurationType.Floor) continue;
+            tokens.Add($"{ab.buff.name}|{ab.buffValue}|{ab.remainingDuration}");
+        }
+        if (tokens.Count > 0)
+            PlayerPrefs.SetString("Player_PersistedFloorBuffs", string.Join(";", tokens));
+        else
+            PlayerPrefs.DeleteKey("Player_PersistedFloorBuffs");
+    }
+
+    public void LoadPersistedFloorBuffs()
+    {
+        string raw = PlayerPrefs.GetString("Player_PersistedFloorBuffs", "");
+        if (string.IsNullOrEmpty(raw)) return;
+
+        StatEffectData[] allEffects = GameAssetHelper.LoadAll<StatEffectData>();
+        string[] entries = raw.Split(';');
+        for (int i = 0; i < entries.Length; i++)
+        {
+            string[] parts = entries[i].Split('|');
+            if (parts.Length < 3) continue;
+            string effectName = parts[0];
+            if (!int.TryParse(parts[1], out int val)) continue;
+            if (!int.TryParse(parts[2], out int dur) || dur <= 0) continue;
+
+            StatEffectData matched = null;
+            for (int e = 0; e < allEffects.Length; e++)
+            {
+                if (allEffects[e] != null && string.Equals(allEffects[e].name, effectName, System.StringComparison.OrdinalIgnoreCase))
+                {
+                    matched = allEffects[e];
+                    break;
+                }
+            }
+            if (matched == null) continue;
+
+            bool alreadyHas = false;
+            for (int a = 0; a < activeBuffs.Count; a++)
+            {
+                if (activeBuffs[a] != null && activeBuffs[a].buff == matched && activeBuffs[a].buffDurationType == FoodData.BuffDurationType.Floor)
+                {
+                    alreadyHas = true;
+                    break;
+                }
+            }
+            if (!alreadyHas)
+            {
+                activeBuffs.Add(new ActiveBuff
+                {
+                    buff = matched,
+                    buffValue = val,
+                    remainingDuration = dur,
+                    buffDurationType = FoodData.BuffDurationType.Floor
+                });
+            }
+        }
     }
     #endregion
 }

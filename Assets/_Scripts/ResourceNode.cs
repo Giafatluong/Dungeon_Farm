@@ -10,6 +10,9 @@ public class ResourceNode : MonoBehaviour
     public int currentHealth = 3;
     public bool isDepleted = false;
     public int depletedDay = -1;
+    public bool manageLifecycleExternally = false;
+
+    public event System.Action<ResourceNode> OnNodeDepleted;
 
     [Header("Visuals")]
     public SpriteRenderer spriteRenderer;
@@ -64,7 +67,10 @@ public class ResourceNode : MonoBehaviour
         {
             currentHealth = Mathf.Max(1, data.maxHealth);
         }
-        LoadNodeState();
+        if (!manageLifecycleExternally)
+        {
+            LoadNodeState();
+        }
         RefreshVisual();
     }
 
@@ -91,26 +97,35 @@ public class ResourceNode : MonoBehaviour
         }
     }
 
-    public bool IsPlayerInRange(Vector3 playerPos, float maxDist = 2.6f)
+    public Vector3 GetInteractionAnchor(Vector3 fromPos)
     {
         if (nodeCollider != null && nodeCollider.enabled)
         {
-            Vector2 closest = nodeCollider.ClosestPoint(playerPos);
-            return Vector2.Distance(playerPos, closest) <= maxDist;
+            return nodeCollider.ClosestPoint(fromPos);
         }
-        return Vector2.Distance(playerPos, transform.position) <= maxDist;
+        if (GetComponent<WildTreeNode>() == null && spriteRenderer != null && spriteRenderer.bounds.size.y >= 2.8f)
+        {
+            return new Vector3(spriteRenderer.bounds.center.x, spriteRenderer.bounds.min.y + 0.55f, 0f);
+        }
+        return transform.position;
+    }
+
+    public bool IsPlayerInRange(Vector3 playerPos, float maxDist = 2.6f)
+    {
+        Vector3 anchor = GetInteractionAnchor(playerPos);
+        return Vector2.Distance(playerPos, anchor) <= maxDist;
     }
 
     public bool TryHit()
     {
         if (isDepleted || data == null) return false;
 
-        ItemData selectedItem = InventoryButton.selectedItem;
+        ItemData selectedItem = PlayerEquipmentManager.ResolveUsableTool(data.requiredTool, includeBackpack: false);
         string toolLabel = data.requiredTool == ItemData.ToolType.Axe ? "Rìu" : "Cuốc chim";
 
-        if (selectedItem == null || selectedItem.itemType != ItemData.ItemType.Tool || selectedItem.toolType != data.requiredTool)
+        if (selectedItem == null)
         {
-            DamagePopupManager.ShowText(transform.position + Vector3.up * 0.8f, $"Hãy chọn {toolLabel}!", Color.yellow, 2.2f);
+            DamagePopupManager.ShowText(transform.position + Vector3.up * 0.8f, $"Hãy chọn {toolLabel} trên Hotbar!", new Color(1f, 0.72f, 0.35f), 2.0f);
             return false;
         }
 
@@ -121,8 +136,7 @@ public class ResourceNode : MonoBehaviour
         }
 
         PlayerStats ps = PlayerStats.Instance;
-        int staminaCost = selectedItem.staminaCost > 0 ? selectedItem.staminaCost : data.staminaCostPerHit;
-        if (ps != null && !ps.ConsumeStamina(staminaCost))
+        if (ps != null && !ps.ConsumeToolStamina(selectedItem, data.staminaCostPerHit))
         {
             return false;
         }
@@ -141,7 +155,8 @@ public class ResourceNode : MonoBehaviour
             VFXManager.Instance.PlayPlantingDust(transform.position);
         }
         AudioManager.Instance?.PlayPlantSFX();
-        PlayerActionAnimator.PlayToolAction(data.requiredTool, transform.position);
+        Vector3 actionTarget = ps != null ? GetInteractionAnchor(ps.transform.position) : transform.position;
+        PlayerActionAnimator.PlayToolAction(data.requiredTool, actionTarget);
 
         if (currentHealth <= 0)
         {
@@ -157,7 +172,23 @@ public class ResourceNode : MonoBehaviour
         depletedDay = DayManager.Instance != null ? DayManager.Instance.GetCurrentDay() : 1;
 
         SpawnDrops();
-        SaveNodeState();
+        if (!manageLifecycleExternally)
+        {
+            SaveNodeState();
+            RefreshVisual();
+        }
+        OnNodeDepleted?.Invoke(this);
+    }
+
+    public void SetStageConfiguration(ResourceNodeData stageData, Sprite stageSprite, bool resetHealth = true)
+    {
+        data = stageData;
+        if (stageSprite != null) intactSprite = stageSprite;
+        isDepleted = false;
+        if (resetHealth && data != null)
+        {
+            currentHealth = Mathf.Max(1, data.maxHealth);
+        }
         RefreshVisual();
     }
 
@@ -165,6 +196,17 @@ public class ResourceNode : MonoBehaviour
     {
         if (data == null || data.drops == null) return;
 
+        int oreBonusPct = (data.category == ResourceNodeData.ResourceCategory.Ore && PlayerStats.Instance != null)
+            ? PlayerStats.Instance.GetOreDropBonusPercent()
+            : 0;
+        float toolYieldChance = PlayerEquipmentManager.GetToolMasteryBonusYieldChance(data.requiredTool);
+        ItemData activeTool = PlayerEquipmentManager.ResolveUsableTool(data.requiredTool, includeBackpack: true);
+        if (activeTool is ToolData td && td.toolType == data.requiredTool)
+        {
+            toolYieldChance = Mathf.Max(toolYieldChance, td.bonusYieldChance);
+        }
+
+        int totalBonusTriggered = 0;
         for (int i = 0; i < data.drops.Length; i++)
         {
             var entry = data.drops[i];
@@ -177,17 +219,39 @@ public class ResourceNode : MonoBehaviour
             int maxAmt = Mathf.Max(minAmt, entry.maxAmount);
             int amount = Random.Range(minAmt, maxAmt + 1);
 
+            if (oreBonusPct > 0)
+            {
+                int guaranteedExtra = oreBonusPct / 100;
+                int remChance = oreBonusPct % 100;
+                int bonus = guaranteedExtra + (Random.Range(0, 100) < remChance ? 1 : 0);
+                if (bonus > 0)
+                {
+                    amount += bonus;
+                    totalBonusTriggered += bonus;
+                }
+            }
+
+            if (toolYieldChance > 0f && Random.value < toolYieldChance)
+            {
+                amount += 1;
+                totalBonusTriggered += 1;
+            }
+
             if (dropSpawner != null)
             {
                 dropSpawner.SpawnItem(entry.item, amount);
             }
-            DamagePopupManager.ShowText(transform.position + Vector3.up * (0.9f + i * 0.3f), $"+{amount} {entry.item.itemName}", new Color(0.5f, 0.95f, 0.55f), 2.0f);
+        }
+
+        if (totalBonusTriggered > 0 && data.category == ResourceNodeData.ResourceCategory.Ore)
+        {
+            DamagePopupManager.ShowText(transform.position + Vector3.up * 0.9f, $"Khoáng sản +{totalBonusTriggered}!", new Color(0.95f, 0.85f, 0.35f), 2.0f);
         }
     }
 
     private void HandleNewDay()
     {
-        if (!isDepleted || data == null || data.respawnDays <= 0) return;
+        if (manageLifecycleExternally || !isDepleted || data == null || data.respawnDays <= 0) return;
         int curDay = DayManager.Instance != null ? DayManager.Instance.GetCurrentDay() : 1;
         if (curDay - depletedDay >= data.respawnDays)
         {
@@ -279,7 +343,7 @@ public class ResourceNode : MonoBehaviour
         }
     }
 
-    private void RefreshVisual()
+    public void RefreshVisual()
     {
         if (spriteRenderer != null)
         {

@@ -36,10 +36,10 @@ public partial class KitchenUI
         RecipeData matchedRecipe = CookingManager.Instance.MatchRecipe(potSlots);
         potSlots.Clear();
 
-        currentStation.StartCooking(matchedRecipe, 4.0f);
+        currentStation.StartCooking(matchedRecipe, 1.8f);
         PlayerStats.Instance?.SaveBackpack(false);
 
-        ShowToast("Bắt đầu nấu ăn! Bạn có thể đóng cửa sổ đi làm việc khác, món ăn sẽ tự sôi trên bếp.");
+        ShowToast("Đang nấu... (1.8s)");
         RefreshUI();
     }
 
@@ -125,7 +125,7 @@ public partial class KitchenUI
             if (progressStatusText != null) progressStatusText.text = "ĐÃ NẤU XONG!";
             if (stoveSubtitleText != null)
             {
-                stoveSubtitleText.text = "Món Ăn Thơm Lừng Đã Hoàn Thành - Nhấp Nhận Để Bỏ Vào Balo!";
+                stoveSubtitleText.text = "Món ăn đã sẵn sàng!";
             }
             if (cookButtonText != null)
             {
@@ -156,7 +156,7 @@ public partial class KitchenUI
             }
             if (stoveSubtitleText != null)
             {
-                stoveSubtitleText.text = "Bếp Đang Nấu Sôi Sùng Sục - Bạn Có Thể Đóng Cửa Sổ Đi Làm Việc Khác...";
+                stoveSubtitleText.text = "Đang nấu...";
             }
             if (cookButtonText != null)
             {
@@ -180,7 +180,7 @@ public partial class KitchenUI
                 progressFillImage.gameObject.SetActive(false);
             }
             if (progressStatusText != null) progressStatusText.text = "SẴN SÀNG";
-            if (stoveSubtitleText != null) stoveSubtitleText.text = "Đặt đúng 4 ô nguyên liệu vào nồi để nấu - Nhấp vào ô để lấy ra";
+            if (stoveSubtitleText != null) stoveSubtitleText.text = "Chọn 4 nguyên liệu để nấu";
             if (cookButtonText != null)
             {
                 cookButtonText.text = "BẮT ĐẦU NẤU MÓN";

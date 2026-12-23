@@ -21,7 +21,7 @@ public class HomeChest : MonoBehaviour, IInteractable
     private bool _isClosing = false;
     public bool isOpen
     {
-        get => _isOpen || (ChestUI.Instance != null && ChestUI.Instance.IsOpen);
+        get => _isOpen;
         private set => _isOpen = value;
     }
 
@@ -133,6 +133,12 @@ public class HomeChest : MonoBehaviour, IInteractable
             }
         }
 
+        if (_isOpen && (ChestUI.Instance == null || !ChestUI.Instance.IsOpen))
+        {
+            CloseChest();
+            return;
+        }
+
         if (!playerInRange && isOpen)
         {
             CloseChest();
@@ -140,16 +146,15 @@ public class HomeChest : MonoBehaviour, IInteractable
 
         if (playerInRange && Input.GetKeyDown(KeyCode.E))
         {
-            if (!isOpen && UIEscapeManager.IsAnyModalUIOpen()) return;
-
-            if (playerTransform != null && KitchenStation.Instance != null && KitchenStation.Instance.playerInRange)
+            if (isOpen)
             {
-                float distToChest = ((Vector2)(transform.position - playerTransform.position)).sqrMagnitude;
-                float distToKitchen = ((Vector2)(KitchenStation.Instance.transform.position - playerTransform.position)).sqrMagnitude;
-                if (distToKitchen < distToChest) return;
+                WorldInteractionRouter.ConsumeInteractFrame();
+                CloseChest();
             }
-
-            Interact();
+            else if (WorldInteractionRouter.TryConsumeForTarget(this))
+            {
+                Interact();
+            }
         }
 
         if (isOpen && Input.GetKeyDown(KeyCode.Escape))
@@ -190,6 +195,10 @@ public class HomeChest : MonoBehaviour, IInteractable
 
     public void OpenChest()
     {
+        if (PlacedChest.ActiveOpenChest != null && PlacedChest.ActiveOpenChest.IsOpen)
+        {
+            PlacedChest.ActiveOpenChest.CloseChest();
+        }
         if (KitchenUI.Instance != null && KitchenUI.Instance.IsOpen)
         {
             KitchenUI.Instance.Close();

@@ -1,0 +1,52 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bf1c9ab03e8905e478469fc14be12732, type: 3}
+  m_Name: Weapon_RubyGreatsword
+  m_EditorClassIdentifier: Assembly-CSharp::WeaponData
+  itemName: "Tr\u1ECDng Ki\u1EBFm H\u1ED3ng Ng\u1ECDc"
+  itemIcon: {fileID: -801039063, guid: d96238aedd3f22c43a162b8f78ebc1e3, type: 3}
+  dropPrefab: {fileID: 0}
+  itemType: 5
+  toolType: 0
+  toolTier: 1
+  staminaCost: 4
+  isStackable: 0
+  isRare: 0
+  description: "V\u0169 kh\xED r\u1EF1c l\u1EEDa r\xE8n t\u1EEB H\u1ED3ng Ng\u1ECDc
+    v\xE0 T\u1EED Tinh, s\xE1t th\u01B0\u01A1ng b\xF9ng n\u1ED5."
+  rarity: 2
+  weaponCategory: 0
+  weaponTier: 4
+  attackBonus: 20
+  speedBonus: 3
+  critChanceBonus: 22
+  skills:
+  - skillId: ruby_nova
+    skillName: "B\xF9ng N\u1ED5 H\u1ECFa Ng\u1EE5c"
+    description: "Qu\xE9t to\xE0n b\u1ED9 k\u1EBB \u0111\u1ECBch g\xE2y 1.55x s\xE1t
+      th\u01B0\u01A1ng."
+    apCost: 2
+    cooldownTurns: 3
+    damageMultiplier: 1.55
+    effectType: 5
+    effectValue: 0
+    effectDuration: 0
+  - skillId: crimson_rend
+    skillName: "Ch\u1EBB \u0110\xF4i"
+    description: "G\xE2y 1.8x s\xE1t th\u01B0\u01A1ng v\xE0 ph\xE1 5 Gi\xE1p m\u1EE5c
+      ti\xEAu."
+    apCost: 2
+    cooldownTurns: 3
+    damageMultiplier: 1.8
+    effectType: 1
+    effectValue: 5
+    effectDuration: 4

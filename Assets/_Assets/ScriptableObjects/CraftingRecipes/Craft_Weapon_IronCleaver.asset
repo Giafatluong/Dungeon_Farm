@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8392d566cc2ef0643bf975cea60cb425, type: 3}
+  m_Name: Craft_Weapon_IronCleaver
+  m_EditorClassIdentifier: Assembly-CSharp::CraftingRecipeData
+  recipeId: Craft_Weapon_IronCleaver
+  recipeName: "R\xE8n \u0110\u1EA1i \u0110ao S\u1EAFt"
+  category: 2
+  description: "Chuy\xEAn tr\u1ECB qu\xE1i gi\xE1p d\xE0y \u1EDF t\u1EA7ng s\xE2u."
+  ingredients:
+  - item: {fileID: 11400000, guid: 2f2c6315c0cfd024ea209d4228ce9dfd, type: 2}
+    amount: 4
+  - item: {fileID: 11400000, guid: 805de5f7f236cbb4b9e87f9a87283353, type: 2}
+    amount: 5
+  resultItem: {fileID: 11400000, guid: beac0eb73e8e45743b11c2aba1539a84, type: 2}
+  resultAmount: 1
+  isDefaultUnlocked: 1
+  sortOrder: 2

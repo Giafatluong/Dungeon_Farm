@@ -159,10 +159,10 @@ public class MainMenuUI : MonoBehaviour
 
     private void Update()
     {
-        // HUD corner button only displayed when in Base and menu is closed
+        // Unified QuickActionsBar in ExplorationStatusHUD now provides the top-right Menu [ESC] button across all scenes
         if (hudMenuButtonGO != null)
         {
-            bool shouldShowHudBtn = isBaseScene && !isMenuOpen;
+            bool shouldShowHudBtn = !ExplorationStatusHUD.HasInstance && isBaseScene && !isMenuOpen;
             if (hudMenuButtonGO.activeSelf != shouldShowHudBtn)
             {
                 hudMenuButtonGO.SetActive(shouldShowHudBtn);

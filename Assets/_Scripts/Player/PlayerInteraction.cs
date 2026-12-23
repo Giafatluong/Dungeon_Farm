@@ -53,8 +53,14 @@ public class PlayerInteraction : MonoBehaviour
         mainCam = Camera.main;
         if (inventoryController == null)
         {
-            inventoryController = FindFirstObjectByType<InventoryController>();
+            inventoryController = InventoryController.Instance != null ? InventoryController.Instance : FindFirstObjectByType<InventoryController>();
         }
+    }
+
+    public static PlayerInteraction InstanceOrFind(Transform fallbackRoot = null)
+    {
+        if (fallbackRoot != null && fallbackRoot.TryGetComponent(out PlayerInteraction pi)) return pi;
+        return FindFirstObjectByType<PlayerInteraction>();
     }
 
     /// <summary>
@@ -62,9 +68,11 @@ public class PlayerInteraction : MonoBehaviour
     /// </summary>
     public bool CanInteractNow()
     {
-        if (FishingMiniUI.IsActive) return false;
+        if (FishingMiniUI.IsActive || PlayerActionAnimator.IsActionOnCooldown) return false;
+        if (CombatManager.Instance != null && (CombatManager.Instance.isCombatActive || CombatManager.Instance.isPreparingCombat)) return false;
         if (LoadingScreenUI.Instance != null && LoadingScreenUI.Instance.IsActuallyVisible()) return false;
         if (IsAnyUIOpen()) return false;
+        if (inventoryController == null) inventoryController = InventoryController.Instance;
         if (inventoryController != null && (!inventoryController.isInteractable || inventoryController.IsInventoryOpen)) return false;
         if (TutorialManager.Instance != null && TutorialManager.Instance.IsInputBlocked) return false;
         return true;
@@ -76,8 +84,10 @@ public class PlayerInteraction : MonoBehaviour
     private void Update()
     {
         if (FishingMiniUI.IsActive) return;
+        if (CombatManager.Instance != null && (CombatManager.Instance.isCombatActive || CombatManager.Instance.isPreparingCombat)) return;
         if (LoadingScreenUI.Instance != null && LoadingScreenUI.Instance.IsActuallyVisible()) return;
         if (IsAnyUIOpen()) return;
+        if (inventoryController == null) inventoryController = InventoryController.Instance;
         if (inventoryController != null && (!inventoryController.isInteractable || inventoryController.IsInventoryOpen)) return;
         if (TutorialManager.Instance != null && TutorialManager.Instance.IsInputBlocked) return;
 
@@ -89,6 +99,7 @@ public class PlayerInteraction : MonoBehaviour
         {
             if (Input.GetMouseButtonDown(0))
             {
+                if (PlayerActionAnimator.IsActionOnCooldown) return;
                 if (mainCam == null) mainCam = Camera.main;
                 Vector3 mouseWorldPos = mainCam != null ? mainCam.ScreenToWorldPoint(Input.mousePosition) : Vector3.zero;
                 mouseWorldPos.z = 0f;
@@ -101,7 +112,14 @@ public class PlayerInteraction : MonoBehaviour
                 }
 
                 ItemData sel = InventoryButton.selectedItem;
-                bool holdingFishingRod = sel != null && sel.itemType == ItemData.ItemType.Tool && sel.toolType == ItemData.ToolType.FishingRod;
+                if (sel is PlaceableItemData placeableItem)
+                {
+                    PlaceableChestManager.TryPlaceChestAt(placeableItem, mouseWorldPos);
+                    return;
+                }
+
+                bool explicitlyHoldingWaterCan = sel != null && sel.itemType == ItemData.ItemType.Tool && sel.toolType == ItemData.ToolType.WateringCan;
+                bool holdingFishingRod = !explicitlyHoldingWaterCan && PlayerEquipmentManager.ResolveUsableTool(ItemData.ToolType.FishingRod, includeBackpack: false) != null;
                 if (holdingFishingRod)
                 {
                     FishingSpot fishingSpot = GetHoveredFishingSpot(mouseWorldPos);
@@ -111,25 +129,17 @@ public class PlayerInteraction : MonoBehaviour
                         {
                             fishingSpot.TryStartFishing(mouseWorldPos);
                         }
-                        else
-                        {
-                            DamagePopupManager.ShowText(mouseWorldPos + Vector3.up * 0.6f, "Hãy lại gần bờ nước hơn để câu!", Color.yellow, 2.0f);
-                        }
                         return;
                     }
                 }
 
-                bool holdingWaterCan = sel != null && sel.itemType == ItemData.ItemType.Tool && sel.toolType == ItemData.ToolType.WateringCan;
+                bool hasWaterCan = PlayerEquipmentManager.ResolveUsableTool(ItemData.ToolType.WateringCan, includeBackpack: false) != null;
                 WaterSource waterSource = GetHoveredWaterSource(mouseWorldPos);
-                if (waterSource != null && (holdingWaterCan || waterSource.gameObject.name.Contains("Well")))
+                if (waterSource != null && hasWaterCan)
                 {
                     if (waterSource.IsPlayerInRange(transform.position, mouseWorldPos))
                     {
                         waterSource.TryRefillWater(mouseWorldPos);
-                    }
-                    else
-                    {
-                        DamagePopupManager.ShowText(mouseWorldPos + Vector3.up * 0.6f, "Hãy lại gần nguồn nước hơn!", Color.yellow, 2.0f);
                     }
                     return;
                 }
@@ -138,27 +148,32 @@ public class PlayerInteraction : MonoBehaviour
                 if (plot != null && isNear)
                 {
                     _lastSweptPlot = plot;
-                    _sweepCooldownTimer = 0.08f;
-                    ExecuteFarmPlotInteraction(plot);
+                    bool didAct = ExecuteFarmPlotInteraction(plot, allowCropDestroy: true);
+                    bool usingTool = (sel != null && sel.itemType == ItemData.ItemType.Tool) ||
+                                     PlayerEquipmentManager.GetEquippedTool() != null;
+                    _sweepCooldownTimer = didAct ? (usingTool ? 0.54f : 0.26f) : 0.15f;
                 }
             }
             else if (Input.GetMouseButton(0))
             {
                 _sweepCooldownTimer -= Time.deltaTime;
-                if (_sweepCooldownTimer <= 0f)
+                if (_sweepCooldownTimer <= 0f && !PlayerActionAnimator.IsActionOnCooldown)
                 {
                     FarmPlot plot = GetHoveredFarmPlot(out bool isNear);
                     if (plot != null && isNear && plot != _lastSweptPlot)
                     {
-                        // Sweep actionable plots (Ready, Empty, Tilled, or Planted needing water)
-                        if (plot.currentState == FarmPlot.State.Ready ||
-                            plot.currentState == FarmPlot.State.Empty ||
-                            plot.currentState == FarmPlot.State.Tilled ||
-                            (plot.currentState == FarmPlot.State.Planted && !plot.isWatered))
+                bool hasWaterCanSweep = PlayerEquipmentManager.ResolveUsableTool(ItemData.ToolType.WateringCan, includeBackpack: false) != null;
+                if (plot.currentState == FarmPlot.State.Ready ||
+                    plot.currentState == FarmPlot.State.Empty ||
+                    plot.currentState == FarmPlot.State.Tilled ||
+                    (plot.currentState == FarmPlot.State.Planted && !plot.isWatered && (hasWaterCanSweep || PlayerEquipmentManager.ResolveUsableTool(ItemData.ToolType.WateringCan, includeBackpack: true) != null)))
                         {
                             _lastSweptPlot = plot;
-                            _sweepCooldownTimer = 0.08f;
-                            ExecuteFarmPlotInteraction(plot);
+                            bool didAct = ExecuteFarmPlotInteraction(plot, allowCropDestroy: false);
+                            ItemData selSweep = InventoryButton.selectedItem;
+                            bool usingTool = (selSweep != null && selSweep.itemType == ItemData.ItemType.Tool) ||
+                                             PlayerEquipmentManager.GetEquippedTool() != null;
+                            _sweepCooldownTimer = didAct ? (usingTool ? 0.54f : 0.26f) : 0.15f;
                         }
                     }
                 }
@@ -175,75 +190,40 @@ public class PlayerInteraction : MonoBehaviour
 
         if (Input.GetKeyDown(KeyCode.E))
         {
-            if (IsAnyUIOpen()) return;
+            if (WorldInteractionRouter.IsInteractConsumedThisFrame()) return;
+            if (IsAnyUIOpen() || PlayerActionAnimator.IsActionOnCooldown) return;
 
-            // Prioritize chest when in range - never sleep while interacting with chest
-            if (HomeChest.Instance != null && HomeChest.Instance.playerInRange)
-                return;
+            var candidate = WorldInteractionRouter.FindBestCandidate(transform.position, this);
+            if (candidate.kind == WorldInteractionRouter.TargetKind.None) return;
 
-            // Prioritize kitchen cooking station when in range
-            if (KitchenStation.Instance != null && KitchenStation.Instance.playerInRange)
-                return;
-
-            // Prioritize statue when in range
-            if (Statue.Instance != null && Statue.Instance.playerInRange)
-                return;
-
-            // Prioritize dungeon entrance when in range
-            if (DungeonEntrance.Instance != null && DungeonEntrance.Instance.playerInRange)
-                return;
-
-            // Fishing or refilling water with E when standing near water
-            ItemData selE = InventoryButton.selectedItem;
-            if (selE != null && selE.itemType == ItemData.ItemType.Tool)
+            // Primary stations handle themselves if already running Update(), or we can fall back cleanly for tool/crop/bed
+            if (candidate.kind == WorldInteractionRouter.TargetKind.Fishing && candidate.component is FishingSpot spot)
             {
-                if (selE.toolType == ItemData.ToolType.FishingRod)
-                {
-                    FishingSpot[] spots = FindObjectsByType<FishingSpot>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
-                    for (int i = 0; i < spots.Length; i++)
-                    {
-                        if (spots[i] != null && TryGetNearbyWaterPoint(spots[i].gameObject, spots[i].interactRange, out Vector3 nearPos))
-                        {
-                            spots[i].TryStartFishing(nearPos);
-                            return;
-                        }
-                    }
-                }
-                else if (selE.toolType == ItemData.ToolType.WateringCan)
-                {
-                    WaterSource[] sources = FindObjectsByType<WaterSource>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
-                    for (int i = 0; i < sources.Length; i++)
-                    {
-                        if (sources[i] != null && TryGetNearbyWaterPoint(sources[i].gameObject, sources[i].interactRange, out Vector3 nearPos))
-                        {
-                            sources[i].TryRefillWater(nearPos);
-                            return;
-                        }
-                    }
-                }
+                WorldInteractionRouter.ConsumeInteractFrame();
+                spot.TryStartFishing(candidate.actionPoint);
+                return;
             }
-
-            // Harvest ready crop if standing in range
-            if (currentFarmPlots != null && currentFarmPlots.Count > 0)
+            if (candidate.kind == WorldInteractionRouter.TargetKind.WaterRefill && candidate.component is WaterSource water)
             {
-                for (int i = currentFarmPlots.Count - 1; i >= 0; i--)
-                {
-                    if (currentFarmPlots[i] == null) currentFarmPlots.RemoveAt(i);
-                }
+                WorldInteractionRouter.ConsumeInteractFrame();
+                water.TryRefillWater(candidate.actionPoint);
+                return;
+            }
+            if (candidate.kind == WorldInteractionRouter.TargetKind.ReadyCrop && candidate.component is FarmPlot plot)
+            {
                 if (TutorialManager.Instance == null || TutorialManager.Instance.IsInteractionAllowed(TutorialManager.TutorialInteraction.HarvestCrop))
                 {
-                    for (int i = 0; i < currentFarmPlots.Count; i++)
-                    {
-                        if (currentFarmPlots[i] != null && currentFarmPlots[i].currentState == FarmPlot.State.Ready)
-                        {
-                            currentFarmPlots[i].Harvest();
-                            return;
-                        }
-                    }
+                    WorldInteractionRouter.ConsumeInteractFrame();
+                    plot.Harvest();
                 }
+                return;
             }
-
-            InteractBed();
+            if (candidate.kind == WorldInteractionRouter.TargetKind.Bed)
+            {
+                WorldInteractionRouter.ConsumeInteractFrame();
+                InteractBed();
+                return;
+            }
         }
     }
 
@@ -318,24 +298,77 @@ public class PlayerInteraction : MonoBehaviour
         return farmPlot;
     }
 
-    public bool ExecuteFarmPlotInteraction(FarmPlot farmPlot)
+    private bool TryWaterArea(FarmPlot rootPlot, ItemData waterCan)
+    {
+        if (rootPlot == null || waterCan == null) return false;
+        int tier = Mathf.Max(1, waterCan.toolTier);
+        if (tier <= 1) return rootPlot.Water(waterCan);
+
+        List<FarmPlot> targets = rootPlot.GetToolAreaPlots(tier, transform.position);
+        bool anyWatered = false;
+        for (int i = 0; i < targets.Count; i++)
+        {
+            FarmPlot target = targets[i];
+            if (target != null && (target.currentState == FarmPlot.State.Planted || target.currentState == FarmPlot.State.Tilled) && !target.isWatered)
+            {
+                if (target.Water(waterCan, skipStamina: anyWatered, playEffects: !anyWatered))
+                {
+                    anyWatered = true;
+                }
+                else
+                {
+                    break;
+                }
+            }
+        }
+        return anyWatered;
+    }
+
+    public bool ExecuteFarmPlotInteraction(FarmPlot farmPlot, bool allowCropDestroy = false)
     {
         if (farmPlot == null) return false;
 
         ItemData selectedItem = InventoryButton.selectedItem;
-        bool holdingWaterCan = selectedItem != null &&
-                               selectedItem.itemType == ItemData.ItemType.Tool &&
-                               selectedItem.toolType == ItemData.ToolType.WateringCan;
+        bool holdingTool = selectedItem != null && selectedItem.itemType == ItemData.ItemType.Tool;
+        bool holdingSeed = selectedItem != null && selectedItem.itemType == ItemData.ItemType.Seed;
+        ItemData usableHoe = PlayerEquipmentManager.ResolveUsableTool(ItemData.ToolType.Hoe, includeBackpack: false);
+        ItemData usableWaterCan = PlayerEquipmentManager.ResolveUsableTool(ItemData.ToolType.WateringCan, includeBackpack: false);
+        ItemData anyWaterCan = usableWaterCan ?? PlayerEquipmentManager.ResolveUsableTool(ItemData.ToolType.WateringCan, includeBackpack: true);
+        bool holdingDestroyTool = holdingTool &&
+                                  (selectedItem.toolType == ItemData.ToolType.Hoe ||
+                                   selectedItem.toolType == ItemData.ToolType.Axe);
 
         if (farmPlot.currentState == FarmPlot.State.Empty)
         {
-            return farmPlot.Till();
+            bool holdingOtherTool = holdingSeed || (holdingTool && selectedItem.toolType != ItemData.ToolType.Hoe);
+            if (holdingOtherTool || usableHoe == null) return false;
+            int tier = Mathf.Max(1, usableHoe.toolTier);
+            if (tier <= 1) return farmPlot.Till(usableHoe);
+
+            List<FarmPlot> targets = farmPlot.GetToolAreaPlots(tier, transform.position);
+            bool anyTilled = false;
+            for (int i = 0; i < targets.Count; i++)
+            {
+                if (targets[i] != null && targets[i].currentState == FarmPlot.State.Empty)
+                {
+                    if (targets[i].Till(usableHoe, skipStamina: anyTilled, playEffects: !anyTilled))
+                    {
+                        anyTilled = true;
+                    }
+                    else if (!anyTilled)
+                    {
+                        break;
+                    }
+                }
+            }
+            return anyTilled;
         }
         else if (farmPlot.currentState == FarmPlot.State.Tilled)
         {
-            if (holdingWaterCan)
+            bool holdingOtherAction = holdingSeed || (holdingTool && selectedItem.toolType != ItemData.ToolType.WateringCan);
+            if (usableWaterCan != null && !holdingOtherAction && !farmPlot.isWatered)
             {
-                return farmPlot.Water();
+                return TryWaterArea(farmPlot, usableWaterCan);
             }
             if (TutorialManager.Instance != null && !TutorialManager.Instance.IsInteractionAllowed(TutorialManager.TutorialInteraction.PlantSeed))
             {
@@ -356,11 +389,15 @@ public class PlayerInteraction : MonoBehaviour
         }
         else if (farmPlot.currentState == FarmPlot.State.Planted && farmPlot.currentCrop != null)
         {
-            if (holdingWaterCan)
+            if (allowCropDestroy && holdingDestroyTool)
             {
-                return farmPlot.Water();
+                return farmPlot.DestroyPlantedCrop();
             }
-            return true;
+            if (!farmPlot.isWatered && anyWaterCan != null)
+            {
+                return TryWaterArea(farmPlot, anyWaterCan);
+            }
+            return false;
         }
 
         return false;
@@ -384,17 +421,69 @@ public class PlayerInteraction : MonoBehaviour
         ResourceNode direct = GetHoveredComponent<ResourceNode>(mouseWorldPos);
         if (direct != null) return direct;
 
+        ItemData sel = InventoryButton.selectedItem;
+        bool holdingAxe = sel != null && sel.itemType == ItemData.ItemType.Tool && sel.toolType == ItemData.ToolType.Axe;
+
         ResourceNode[] allNodes = FindObjectsByType<ResourceNode>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
         for (int i = 0; i < allNodes.Length; i++)
         {
             var node = allNodes[i];
-            if (node == null || node.isDepleted || node.spriteRenderer == null) continue;
-            if (node.spriteRenderer.bounds.Contains(mouseWorldPos))
+            if (node == null || node.isDepleted) continue;
+
+            // Nodes with an active Collider2D require clicking near their trunk/rock collider (or tree trunk/body when holding Axe)
+            if (node.nodeCollider != null && node.nodeCollider.enabled)
+            {
+                Vector2 closest = node.nodeCollider.ClosestPoint(mouseWorldPos);
+                if (Vector2.Distance(mouseWorldPos, closest) <= 0.45f)
+                {
+                    return node;
+                }
+                if (holdingAxe && node.data != null && node.data.requiredTool == ItemData.ToolType.Axe &&
+                    node.spriteRenderer != null && IsInsideCoreTreeSprite(mouseWorldPos, node.spriteRenderer.bounds))
+                {
+                    return node;
+                }
+                continue;
+            }
+
+            // Stage 0 wild saplings (root-anchored, colliderless)
+            if (node.GetComponent<WildTreeNode>() != null)
+            {
+                Vector3 p = node.transform.position;
+                if (Mathf.Abs(mouseWorldPos.x - p.x) <= 0.55f &&
+                    mouseWorldPos.y >= p.y - 0.15f &&
+                    mouseWorldPos.y <= p.y + 1.25f)
+                {
+                    return node;
+                }
+                continue;
+            }
+
+            // Tall colliderless scene trees (e.g., Oak/Birch/Spruce placed in Base without Collider2D)
+            if (node.spriteRenderer != null && node.spriteRenderer.bounds.size.y >= 2.8f)
+            {
+                if (IsInsideCoreTreeSprite(mouseWorldPos, node.spriteRenderer.bounds))
+                {
+                    return node;
+                }
+                continue;
+            }
+
+            // Flat colliderless stones (e.g., GroundStone_*)
+            if (Vector2.Distance(mouseWorldPos, node.transform.position) <= 0.55f)
             {
                 return node;
             }
         }
         return null;
+    }
+
+    private static bool IsInsideCoreTreeSprite(Vector3 worldPos, Bounds bounds)
+    {
+        float halfWidth = Mathf.Min(0.85f, bounds.extents.x * 0.55f);
+        return Mathf.Abs(worldPos.x - bounds.center.x) <= halfWidth &&
+               worldPos.y >= bounds.min.y + 0.15f &&
+               worldPos.y <= bounds.max.y - 0.35f;
     }
 
     private FishingSpot GetHoveredFishingSpot(Vector3 mouseWorldPos)
@@ -410,7 +499,7 @@ public class PlayerInteraction : MonoBehaviour
         return GetHoveredComponent<FishingSpot>(mouseWorldPos);
     }
 
-    private bool TryGetNearbyWaterPoint(GameObject waterObj, float range, out Vector3 nearPoint)
+    public bool TryGetNearbyWaterPoint(GameObject waterObj, float range, out Vector3 nearPoint)
     {
         nearPoint = transform.position;
         if (waterObj == null) return false;

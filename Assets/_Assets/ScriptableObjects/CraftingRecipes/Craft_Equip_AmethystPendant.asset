@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8392d566cc2ef0643bf975cea60cb425, type: 3}
+  m_Name: Craft_Equip_AmethystPendant
+  m_EditorClassIdentifier: Assembly-CSharp::CraftingRecipeData
+  recipeId: Craft_Equip_AmethystPendant
+  recipeName: "Ch\u1EBF T\u1EA1o M\u1EB7t D\xE2y T\u1EED Tinh"
+  category: 3
+  description: "Ph\u1EE5 ki\u1EC7n t\u1ED1i th\u01B0\u1EE3ng +40% R\u01A1i qu\u1EB7ng
+    & +30% Kh\xE1ng hi\u1EC7u \u1EE9ng."
+  ingredients:
+  - item: {fileID: 11400000, guid: 6512cfc4215d3b541baa5bef6494be81, type: 2}
+    amount: 2
+  - item: {fileID: 11400000, guid: cf50cdb1076a13a4397134d574f1ce2e, type: 2}
+    amount: 3
+  resultItem: {fileID: 11400000, guid: 61a6943c034bdc94f95299bedeeb5696, type: 2}
+  resultAmount: 1
+  isDefaultUnlocked: 1
+  sortOrder: 6

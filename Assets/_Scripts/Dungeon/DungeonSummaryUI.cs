@@ -262,7 +262,21 @@ public class DungeonSummaryUI : MonoBehaviour
 
         if (statStagesText != null)
         {
-            statStagesText.text = $"<b>[Chặng Đã Vượt]</b> <color=#A0E8AF>{stagesCleared}/{totalStages} Chặng</color>";
+            bool isTopDown = wm != null && wm.useTopDownDungeonMode;
+            if (isTopDown)
+            {
+                var desc = DungeonFloorCatalog.GetFloorDescriptor(floorNum);
+                string zoneLabel = DungeonFloorCatalog.GetFloorTypeDisplayName(desc.floorType);
+                if (floorNum == DungeonFloorCatalog.MineHubFloor && DungeonTopDownManager.Instance != null)
+                {
+                    zoneLabel += $" (Độ sâu {DungeonTopDownManager.Instance.currentMineDepth})";
+                }
+                statStagesText.text = $"<b>[Khu Vực]</b> <color=#A0E8AF>{zoneLabel}</color>";
+            }
+            else
+            {
+                statStagesText.text = $"<b>[Chặng Đã Vượt]</b> <color=#A0E8AF>{stagesCleared}/{totalStages} Chặng</color>";
+            }
         }
 
         if (statBossText != null)
@@ -304,13 +318,13 @@ public class DungeonSummaryUI : MonoBehaviour
             }
         }
 
-        // 4. Day Transition Notice
+        // 4. Real-Time Clock Notice (continuous DayManager clock — no artificial +1 day jump on teleport/return)
         if (statDayTransitionText != null)
         {
-            int curDay = DayManager.Instance != null ? DayManager.Instance.currentDay : PlayerPrefs.GetInt("Farm_CurrentDay", 1);
-            int nextDay = curDay + calculatedDaysToAdvance;
-            string bonusStr = (bossDefeated && floorNum != 0) ? " <color=#FFD700>(+1 Ngày Diệt Boss)</color>" : "";
-            statDayTransitionText.text = $"<b>[Thời Gian]</b> <color=#FFE066>Ngày {nextDay}</color> <i>(+{calculatedDaysToAdvance} Ngày){bonusStr}</i>\n<color=#88FF88><i>(Cây trồng ở nhà lớn thêm +{calculatedDaysToAdvance} Ngày)</i></color>";
+            DayManager dm = DayManager.Instance;
+            int curDay = dm != null ? dm.GetCurrentDay() : PlayerPrefs.GetInt("Farm_CurrentDay", 1);
+            string timeStr = dm != null ? $"{dm.GetFormattedTime()} ({dm.GetPhaseDisplayName()})" : "06:00";
+            statDayTransitionText.text = $"<b>[Thời Gian Hiện Tại]</b> <color=#FFE066>Ngày {curDay} • {timeStr}</color>\n<color=#88FF88><i>(Thời gian thực trôi liên tục; về ngủ tại Giường để qua ngày mới)</i></color>";
         }
 
         // 4. Special Protection Notice
@@ -336,7 +350,30 @@ public class DungeonSummaryUI : MonoBehaviour
                 }
                 else
                 {
-                    specialNoticeText.text = "<color=#FF5252>[ĐÃ GỤC NGÃ TRONG HẦM NGỤC]</color>\nKhông có Phước Lành bảo hộ nên bạn đã <b>mất toàn bộ vật phẩm trong ba lô</b>.\nHãy nhận Phước Lành tại Tượng Nữ Thần trước chuyến đi sau.";
+                    if (ProgressionManager.LastLostItems.Count > 0)
+                    {
+                        var lostList = new List<string>();
+                        int showCount = Mathf.Min(3, ProgressionManager.LastLostItems.Count);
+                        for (int l = 0; l < showCount; l++)
+                        {
+                            var ls = ProgressionManager.LastLostItems[l];
+                            if (ls != null && ls.itemData != null)
+                                lostList.Add($"{ls.itemData.itemName} x{ls.amount}");
+                        }
+                        string moreStr = ProgressionManager.LastLostItems.Count > showCount
+                            ? $" (+{ProgressionManager.LastLostItems.Count - showCount} loại khác)"
+                            : "";
+                        specialNoticeText.text =
+                            "<color=#FF8866>[ĐÃ GỤC NGÃ TRONG HẦM NGỤC]</color>\n" +
+                            "Công cụ, Trang bị & Thức ăn được bảo toàn; bạn bị rơi mất một phần (~35%) tài nguyên chuyến đi:\n" +
+                            $"<color=#FFD0A0>{string.Join(", ", lostList)}{moreStr}</color>";
+                    }
+                    else
+                    {
+                        specialNoticeText.text =
+                            "<color=#FFCC66>[ĐÃ GỤC NGÃ TRONG HẦM NGỤC]</color>\n" +
+                            "Toàn bộ Công cụ, Trang bị & Thức ăn trong ba lô đã được giữ an toàn.";
+                    }
                 }
             }
         }
@@ -626,57 +663,45 @@ public class DungeonSummaryUI : MonoBehaviour
     }
 
     /// <summary>
-    /// Shared static helper to advance days, update farm crops, and restore stamina when ending a run.
-    /// Can be called directly or from any dungeon exit flow.
+    /// Finalizes returning from Dungeon to Base under the continuous real-time DayManager clock.
+    /// Preserves current Day, Clock, SleepDeprived, Stamina & Water (does NOT force-skip a day or grant free sleep).
+    /// Restores baseline 50% HP only if the player was knocked out in combat.
     /// </summary>
     public static void AdvanceDayOnReturnStatic(int days = 1)
     {
-        if (days < 1) days = 1;
         DungeonEntrance.SetReturnToEntranceFlag();
+        PlayerPrefs.DeleteKey(GameSaveManager.ActiveDungeonFloorKey);
 
-        // 1. Mark run inactive before advancing day/saving
+        // 1. Mark run inactive before saving
         if (ProgressionManager.Instance != null)
         {
             ProgressionManager.Instance.runActive = false;
             ProgressionManager.Instance.ClearRunBlessing();
         }
 
-        // 2. Restore baseline health and fullness BEFORE day transition & save
+        // 2. If player was knocked out (HP <= 0), restore baseline recovery HP/Hunger so Base starts alive
         PlayerStats ps = PlayerStats.Instance != null ? PlayerStats.Instance : FindFirstObjectByType<PlayerStats>();
         if (ps != null)
         {
-            int minHP = Mathf.RoundToInt(ps.maxHealth * 0.5f);
-            if (ps.currentHealth < minHP)
+            if (ps.currentHealth <= 0)
             {
-                ps.currentHealth = minHP;
+                ps.currentHealth = Mathf.Max(1, Mathf.RoundToInt(ps.maxHealth * 0.5f));
                 ps.healthBar?.SetHealthBar(ps.currentHealth, ps.maxHealth);
             }
-            else
-            {
-                ps.Heal(25);
-            }
-
             if (ps.currentHunger < 35)
             {
                 ps.currentHunger = 35;
             }
 
             ps.ClearTemporaryBuffs();
+            ps.SaveBackpack(false);
+            ps.SaveStamina();
+            ps.SaveWater();
         }
 
-        // 3. Advance to new day: triggers farm crop growth (+X days) and resets boss cooldown
-        DayManager dm = DayManager.Instance != null ? DayManager.Instance : FindFirstObjectByType<DayManager>();
-        if (dm != null)
-        {
-            dm.AdvanceDay(days);
-        }
-        else
-        {
-            int curDay = PlayerPrefs.GetInt("Farm_CurrentDay", 1);
-            PlayerPrefs.SetInt("Farm_CurrentDay", curDay + days);
-            GameSaveManager.SaveAll("DungeonReturnStatic");
-        }
-        Debug.Log($"[DungeonSummaryUI] Expedition finished: Automatically advanced +{days} day(s) (Farm crops grew +{days} day(s) older)!");
+        DayManager.Instance?.SaveTimeState(flush: false);
+        PlayerPrefs.Save();
+        Debug.Log("[DungeonSummaryUI] Expedition return finalized (preserving real-time DayManager clock & Stamina).");
     }
     #endregion
 }

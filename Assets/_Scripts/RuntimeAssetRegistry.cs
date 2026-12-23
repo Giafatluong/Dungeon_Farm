@@ -39,12 +39,23 @@ public class RuntimeAssetRegistry : ScriptableObject
     public StatEffectData[] statEffects = Array.Empty<StatEffectData>();
     public ItemContainer[] containers = Array.Empty<ItemContainer>();
     public Offering[] offerings = Array.Empty<Offering>();
+    public CraftingRecipeData[] craftingRecipes = Array.Empty<CraftingRecipeData>();
 
     [Header("Prefabs & Special References")]
     public GameObject healthBarPrefab;
     public GameObject slotPrefab;
+    public GameObject chestCanvasPrefab;
+    public GameObject itemTooltipPrefab;
+    public GameObject lootUIPrefab;
+    public GameObject damageNormalPrefab;
+    public GameObject damageCritPrefab;
+    public GameObject damageHealPrefab;
+    public GameObject damageTextPrefab;
     public FloorData tutorialFloorData;
     public FoodData tutorialCarrotSoup;
+    public GameObject[] dungeonMapLayouts = Array.Empty<GameObject>();
+    public GameObject[] orePrefabs = Array.Empty<GameObject>();
+    public GameObject[] enemyPrefabs = Array.Empty<GameObject>();
 
     [Header("Combat & VFX Sprites")]
     public Sprite[] p1VfxSprites = Array.Empty<Sprite>();
@@ -67,6 +78,7 @@ public class RuntimeAssetRegistry : ScriptableObject
     public Sprite[] kenmiToolSprites = Array.Empty<Sprite>();
     public Sprite[] kenmiResourceSprites = Array.Empty<Sprite>();
     public Sprite[] kenmiFoodSprites = Array.Empty<Sprite>();
+    public Sprite[] kenmiTreeSprites = Array.Empty<Sprite>();
 
     private Dictionary<string, Sprite> _spriteMap;
 
@@ -84,6 +96,7 @@ public class RuntimeAssetRegistry : ScriptableObject
         AddArrayOfType(statEffects, target);
         AddArrayOfType(containers, target);
         AddArrayOfType(offerings, target);
+        AddArrayOfType(craftingRecipes, target);
 
         if (tutorialFloorData is T tf && tf != null) target.Add(tf);
         if (tutorialCarrotSoup is T tcs && tcs != null) target.Add(tcs);
@@ -126,6 +139,39 @@ public class RuntimeAssetRegistry : ScriptableObject
         return matches.ToArray();
     }
 
+    public GameObject FindMapLayoutPrefab(string layoutId)
+    {
+        if (dungeonMapLayouts == null || string.IsNullOrEmpty(layoutId)) return null;
+        for (int i = 0; i < dungeonMapLayouts.Length; i++)
+        {
+            if (dungeonMapLayouts[i] != null && string.Equals(dungeonMapLayouts[i].name, layoutId, StringComparison.OrdinalIgnoreCase))
+                return dungeonMapLayouts[i];
+        }
+        return null;
+    }
+
+    public GameObject FindOrePrefab(string prefabName)
+    {
+        if (orePrefabs == null || string.IsNullOrEmpty(prefabName)) return null;
+        for (int i = 0; i < orePrefabs.Length; i++)
+        {
+            if (orePrefabs[i] != null && string.Equals(orePrefabs[i].name, prefabName, StringComparison.OrdinalIgnoreCase))
+                return orePrefabs[i];
+        }
+        return null;
+    }
+
+    public GameObject FindEnemyPrefab(string prefabName)
+    {
+        if (enemyPrefabs == null || string.IsNullOrEmpty(prefabName)) return null;
+        for (int i = 0; i < enemyPrefabs.Length; i++)
+        {
+            if (enemyPrefabs[i] != null && string.Equals(enemyPrefabs[i].name, prefabName, StringComparison.OrdinalIgnoreCase))
+                return enemyPrefabs[i];
+        }
+        return null;
+    }
+
     private void EnsureSpriteMap()
     {
         if (_spriteMap != null) return;
@@ -140,6 +186,7 @@ public class RuntimeAssetRegistry : ScriptableObject
         RegisterSpriteArray(p3VfxSprites);
         RegisterSpriteArray(playerAttackSprites);
         RegisterSpriteArray(playerWeaponSprites);
+        RegisterSpriteArray(kenmiTreeSprites);
     }
 
     private void RegisterSprite(Sprite s)

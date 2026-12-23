@@ -14,6 +14,7 @@ public class InventoryPanel : MonoBehaviour
 
     private GameObject statsBarGO;
     private TextMeshProUGUI statsBarText;
+    private InventoryCharacterSheetUI characterSheet;
 
     public ItemContainer ItemContainer
     {
@@ -101,6 +102,7 @@ public class InventoryPanel : MonoBehaviour
         EnsureItemContainer();
         EnsureButtons();
         BindSlotDataIfNeeded();
+        EnsureCharacterSheet();
 
         SetInventoryButton();
 
@@ -115,6 +117,7 @@ public class InventoryPanel : MonoBehaviour
         EnsureItemContainer();
         EnsureButtons();
         BindSlotDataIfNeeded();
+        EnsureCharacterSheet();
 
         if (itemContainer != null)
         {
@@ -125,6 +128,29 @@ public class InventoryPanel : MonoBehaviour
         // Always refresh all slot buttons immediately when inventory panel opens
         RefreshInventory();
         RemoveStatsBar();
+    }
+
+    private void EnsureCharacterSheet()
+    {
+        if (characterSheet == null)
+        {
+            characterSheet = GetComponent<InventoryCharacterSheetUI>();
+            if (characterSheet == null)
+            {
+                characterSheet = gameObject.AddComponent<InventoryCharacterSheetUI>();
+            }
+        }
+        characterSheet.Initialize(this);
+    }
+
+    public void RefreshCharacterSheet()
+    {
+        characterSheet?.Refresh();
+    }
+
+    public void ShowCharacterSheetFeedback(string message, bool isError = false)
+    {
+        characterSheet?.ShowFeedback(message, isError);
     }
 
     private void OnDisable()
@@ -145,6 +171,7 @@ public class InventoryPanel : MonoBehaviour
     private void RefreshInventory()
     {
         SetInventoryButton();
+        characterSheet?.Refresh();
 
         if (currentItemPanel != null)
         {

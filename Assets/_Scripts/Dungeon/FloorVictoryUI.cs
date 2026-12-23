@@ -74,7 +74,7 @@ public class FloorVictoryUI : MonoBehaviour
     private readonly List<GameObject> activeRewardRows = new();
     private GameObject emptyNoticeGO;
 
-    public bool IsOpen => victoryPanel != null && victoryPanel.activeSelf;
+    public bool IsOpen => victoryPanel != null && victoryPanel.activeInHierarchy;
     #endregion
 
     #region Unity Lifecycle
@@ -149,6 +149,8 @@ public class FloorVictoryUI : MonoBehaviour
 
         if (victoryPanel != null)
         {
+            DungeonUIAssetHelper.EnsureParentCanvasActive(victoryPanel);
+            if (!gameObject.activeSelf) gameObject.SetActive(true);
             victoryPanel.SetActive(true);
             victoryPanel.transform.SetAsLastSibling();
         }
@@ -156,20 +158,59 @@ public class FloorVictoryUI : MonoBehaviour
 
         AudioManager.Instance?.PlayVictoryJingle(resumeDungeonAfter: false);
 
-        string floorName = !string.IsNullOrEmpty(currentFloor?.floorName) ? currentFloor.floorName : (currentFloorNum == 0 ? "TẦNG HƯỚNG DẪN" : $"Tầng {currentFloorNum}");
-        string bossName = !string.IsNullOrEmpty(currentFloor?.bossName) ? currentFloor.bossName : "Trùm Hầm Ngục";
+        DungeonFloorDescriptor desc = currentFloorNum > 0 ? DungeonFloorCatalog.GetFloorDescriptor(currentFloorNum) : null;
+        string floorName = !string.IsNullOrEmpty(currentFloor?.floorName)
+            ? currentFloor.floorName
+            : (currentFloorNum == 0 ? "TẦNG HƯỚNG DẪN" : (desc != null ? desc.floorName : $"Tầng {currentFloorNum}"));
+        string bossName = !string.IsNullOrEmpty(currentFloor?.bossName)
+            ? currentFloor.bossName
+            : (desc != null && !string.IsNullOrEmpty(desc.bossName) ? desc.bossName : "Trùm Hầm Ngục");
 
         if (titleText != null)
         {
-            titleText.text = currentFloorNum == 0 
-                ? "HOÀN THÀNH HƯỚNG DẪN HẦM NGỤC!" 
-                : $"CHIẾN THẮNG TẦNG {currentFloorNum}: {floorName.ToUpper()}!";
+            if (currentFloorNum == 0)
+            {
+                titleText.text = "HOÀN THÀNH HƯỚNG DẪN HẦM NGỤC!";
+            }
+            else if (desc != null && desc.floorType == DungeonFloorType.EcosystemFarm)
+            {
+                titleText.text = $"THÔNG QUA KHU SINH THÁI TẦNG {currentFloorNum}!";
+            }
+            else if (desc != null && desc.unlockCondition == FloorUnlockConditionType.ResourceOffering)
+            {
+                titleText.text = $"DÂNG LỄ VẬT MỞ CỔNG TẦNG {currentFloorNum}!";
+            }
+            else if (desc != null && DungeonFloorCatalog.IsSafeHubFloor(currentFloorNum))
+            {
+                titleText.text = $"ĐÃ QUA TRẠM TẦNG {currentFloorNum}: {floorName.ToUpper()}!";
+            }
+            else
+            {
+                titleText.text = $"CHIẾN THẮNG TẦNG {currentFloorNum}: {floorName.ToUpper()}!";
+            }
         }
         if (subtitleText != null)
         {
-            subtitleText.text = currentFloorNum == 0
-                ? "BẠN ĐÃ LÀM QUEN THÀNH CÔNG VỚI CHIẾN ĐẤU, RƯƠNG VÀ TRẠI NGHỈ CHÂN!"
-                : $"THỦ LĨNH HẦM NGỤC [{bossName.ToUpper()}] ĐÃ BỊ TIÊU DIỆT!";
+            if (currentFloorNum == 0)
+            {
+                subtitleText.text = "BẠN ĐÃ LÀM QUEN THÀNH CÔNG VỚI CHIẾN ĐẤU, RƯƠNG VÀ TRẠI NGHỈ CHÂN!";
+            }
+            else if (desc != null && desc.floorType == DungeonFloorType.EcosystemFarm)
+            {
+                subtitleText.text = $"KHU CANH TÁC HẦM NGỤC [{floorName.ToUpper()}] ĐÃ MỞ CỔNG!";
+            }
+            else if (desc != null && desc.unlockCondition == FloorUnlockConditionType.ResourceOffering)
+            {
+                subtitleText.text = $"CỔNG DỊCH CHUYỂN [{floorName.ToUpper()}] ĐÃ ĐƯỢC KHAI MỞ!";
+            }
+            else if (desc != null && DungeonFloorCatalog.IsSafeHubFloor(currentFloorNum))
+            {
+                subtitleText.text = "BẠN CÓ THỂ TIẾP TỤC XUỐNG TẦNG SÂU HƠN HOẶC TRỞ VỀ NÔNG TRẠI!";
+            }
+            else
+            {
+                subtitleText.text = $"THỦ LĨNH HẦM NGỤC [{bossName.ToUpper()}] ĐÃ BỊ TIÊU DIỆT!";
+            }
         }
 
         // Setup stats & blessings
@@ -216,6 +257,8 @@ public class FloorVictoryUI : MonoBehaviour
 
         if (victoryPanel != null)
         {
+            DungeonUIAssetHelper.EnsureParentCanvasActive(victoryPanel);
+            if (!gameObject.activeSelf) gameObject.SetActive(true);
             victoryPanel.SetActive(true);
             victoryPanel.transform.SetAsLastSibling();
         }
@@ -560,7 +603,7 @@ public class FloorVictoryUI : MonoBehaviour
                     }
                 }
             }
-            int totalFloors = cachedMaxFloorNumber;
+            int totalFloors = Mathf.Max(cachedMaxFloorNumber, DungeonFloorCatalog.MaxFloor);
             if (ProgressionManager.Instance != null && ProgressionManager.Instance.highestUnlockedFloor > totalFloors)
             {
                 totalFloors = ProgressionManager.Instance.highestUnlockedFloor;

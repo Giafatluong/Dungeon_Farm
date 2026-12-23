@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bf1c9ab03e8905e478469fc14be12732, type: 3}
+  m_Name: Weapon_CopperSword
+  m_EditorClassIdentifier: Assembly-CSharp::WeaponData
+  itemName: "Ki\u1EBFm \u0110\u1ED3ng T\xE2n Binh"
+  itemIcon: {fileID: -426062656, guid: d96238aedd3f22c43a162b8f78ebc1e3, type: 3}
+  dropPrefab: {fileID: 0}
+  itemType: 5
+  toolType: 0
+  toolTier: 1
+  staminaCost: 4
+  isStackable: 0
+  isRare: 0
+  description: "Thanh ki\u1EBFm \u0111\u1ED3ng c\xE2n b\u1EB1ng, m\u1EDF \u0111\u1EA7u
+    h\xE0nh tr\xECnh h\u1EA7m ng\u1EE5c."
+  rarity: 0
+  weaponCategory: 0
+  weaponTier: 1
+  attackBonus: 5
+  speedBonus: 1
+  critChanceBonus: 6
+  skills:
+  - skillId: copper_slash
+    skillName: "Ch\xE9m M\u1EA1nh"
+    description: "G\xE2y 1.4x s\xE1t th\u01B0\u01A1ng C\xF4ng l\xEAn 1 m\u1EE5c ti\xEAu."
+    apCost: 1
+    cooldownTurns: 2
+    damageMultiplier: 1.4
+    effectType: 0
+    effectValue: 0
+    effectDuration: 0

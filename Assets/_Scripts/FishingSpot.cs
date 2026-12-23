@@ -22,11 +22,14 @@ public class FishingSpot : MonoBehaviour
     [Header("Fishing Configuration")]
     public float interactRange = 3.2f;
     public int staminaCost = 5;
+    public int ecosystemFloor = 0;
+    public bool isPerpetualNight = false;
     public FishCatchEntry[] fishPool;
 
     private ItemDropSpawner dropSpawner;
     private Collider2D cachedCollider;
     private Tilemap cachedTilemap;
+    private Tilemap bridgeTilemap;
 
     private static FishCatchEntry[] _defaultRiverPool;
     private const string FoodIconsPath = "Assets/Kenmi/Cute Fantasy RPG - 16x16 top down pixel art asset pack/Sprites/Icons/Outline/Food_Icons_Outline.png";
@@ -41,6 +44,7 @@ public class FishingSpot : MonoBehaviour
     {
         cachedCollider = GetComponent<Collider2D>();
         cachedTilemap = GetComponent<Tilemap>();
+        bridgeTilemap = GameObject.Find("AutoMap_Bridges")?.GetComponent<Tilemap>();
         dropSpawner = GetComponent<ItemDropSpawner>();
         if (dropSpawner == null) dropSpawner = gameObject.AddComponent<ItemDropSpawner>();
         EnsureDefaultFishPool();
@@ -93,6 +97,56 @@ public class FishingSpot : MonoBehaviour
         CreateRuntimeFish("Fish_Carp", "Cá Chép Sông", "Thịt ngọt, rất thích hợp nấu súp hồi thể lực.", ItemData.ItemRarity.Rare, "Food_Icons_Outline_19");
         CreateRuntimeFish("Fish_Goldfish", "Cá Vàng May Mắn", "Loài cá quý hiếm lấp lánh dưới nắng.", ItemData.ItemRarity.Rare, "Food_Icons_Outline_22");
         CreateRuntimeFish("Fish_Moonfish", "Cá Ánh Trăng", "Chỉ xuất hiện vào ban đêm dưới ánh trăng.", ItemData.ItemRarity.Epic, "Food_Icons_Outline_17");
+        CreateRuntimeFish("Fish_CaveEel", "Lươn Hang Động", "Loài cá trơn mượt sống trong Hang Nấm Ẩm (Tầng 20).", ItemData.ItemRarity.Rare, "Food_Icons_Outline_18");
+        CreateRuntimeFish("Fish_MagmaKoi", "Cá Koi Dung Nham", "Loài cá rực đỏ sống ở suối nóng Địa Nhiệt (Tầng 40).", ItemData.ItemRarity.Rare, "Food_Icons_Outline_20");
+        CreateRuntimeFish("Fish_CrystalTrout", "Cá Hồi Tinh Thể", "Loài cá phát sáng huyền bí ở Vườn Tinh Thể (Tầng 80).", ItemData.ItemRarity.Epic, "Food_Icons_Outline_21");
+    }
+
+    public void ConfigureForEcosystemFloor(int floor)
+    {
+        ecosystemFloor = floor;
+        isPerpetualNight = (floor == 60);
+        RegisterDefaultFishItems();
+
+        if (floor == 20)
+        {
+            fishPool = new FishCatchEntry[]
+            {
+                new FishCatchEntry { fishItem = CreateRuntimeFish("Fish_CaveEel", "Lươn Hang Động", "Loài cá trơn mượt sống trong Hang Nấm Ẩm (Tầng 20).", ItemData.ItemRarity.Rare, "Food_Icons_Outline_18"), minRodTier = 1, weight = 5f },
+                new FishCatchEntry { fishItem = CreateRuntimeFish("Fish_Perch", "Cá Rô Đồng", "Cá nước ngọt phổ biến ở sông quê.", ItemData.ItemRarity.Common, "Food_Icons_Outline_16"), minRodTier = 1, weight = 3f },
+                new FishCatchEntry { fishItem = CreateRuntimeFish("Fish_Carp", "Cá Chép Sông", "Thịt ngọt, rất thích hợp nấu súp hồi thể lực.", ItemData.ItemRarity.Rare, "Food_Icons_Outline_19"), minRodTier = 1, weight = 2f }
+            };
+        }
+        else if (floor == 40)
+        {
+            fishPool = new FishCatchEntry[]
+            {
+                new FishCatchEntry { fishItem = CreateRuntimeFish("Fish_MagmaKoi", "Cá Koi Dung Nham", "Loài cá rực đỏ sống ở suối nóng Địa Nhiệt (Tầng 40).", ItemData.ItemRarity.Rare, "Food_Icons_Outline_20"), minRodTier = 1, weight = 5f },
+                new FishCatchEntry { fishItem = CreateRuntimeFish("Fish_Goldfish", "Cá Vàng May Mắn", "Loài cá quý hiếm lấp lánh dưới nắng.", ItemData.ItemRarity.Rare, "Food_Icons_Outline_22"), minRodTier = 1, weight = 3f }
+            };
+        }
+        else if (floor == 60)
+        {
+            fishPool = new FishCatchEntry[]
+            {
+                new FishCatchEntry { fishItem = CreateRuntimeFish("Fish_Moonfish", "Cá Ánh Trăng", "Chỉ xuất hiện vào ban đêm dưới ánh trăng.", ItemData.ItemRarity.Epic, "Food_Icons_Outline_17"), minRodTier = 1, weight = 6f, nightOnly = true },
+                new FishCatchEntry { fishItem = CreateRuntimeFish("Fish_Carp", "Cá Chép Sông", "Thịt ngọt, rất thích hợp nấu súp hồi thể lực.", ItemData.ItemRarity.Rare, "Food_Icons_Outline_19"), minRodTier = 1, weight = 3f }
+            };
+        }
+        else if (floor == 80)
+        {
+            fishPool = new FishCatchEntry[]
+            {
+                new FishCatchEntry { fishItem = CreateRuntimeFish("Fish_CrystalTrout", "Cá Hồi Tinh Thể", "Loài cá phát sáng huyền bí ở Vườn Tinh Thể (Tầng 80).", ItemData.ItemRarity.Epic, "Food_Icons_Outline_21"), minRodTier = 2, weight = 5f },
+                new FishCatchEntry { fishItem = CreateRuntimeFish("Fish_Moonfish", "Cá Ánh Trăng", "Chỉ xuất hiện vào ban đêm dưới ánh trăng.", ItemData.ItemRarity.Epic, "Food_Icons_Outline_17"), minRodTier = 1, weight = 3f },
+                new FishCatchEntry { fishItem = CreateRuntimeFish("Fish_Goldfish", "Cá Vàng May Mắn", "Loài cá quý hiếm lấp lánh dưới nắng.", ItemData.ItemRarity.Rare, "Food_Icons_Outline_22"), minRodTier = 1, weight = 2f }
+            };
+        }
+        else
+        {
+            fishPool = null;
+            EnsureDefaultFishPool();
+        }
     }
 
     private static ItemData CreateRuntimeFish(string assetId, string displayName, string desc, ItemData.ItemRarity rarity, string spriteName)
@@ -146,6 +200,10 @@ public class FishingSpot : MonoBehaviour
 
     public bool ContainsWorldPoint(Vector3 worldPos)
     {
+        if (bridgeTilemap != null && bridgeTilemap.HasTile(bridgeTilemap.WorldToCell(worldPos)))
+        {
+            return false;
+        }
         if (cachedTilemap != null)
         {
             Vector3Int cell = cachedTilemap.WorldToCell(worldPos);
@@ -188,26 +246,25 @@ public class FishingSpot : MonoBehaviour
 
         EnsureDefaultFishPool();
 
-        ItemData selectedItem = InventoryButton.selectedItem;
-        if (selectedItem == null || selectedItem.itemType != ItemData.ItemType.Tool || selectedItem.toolType != ItemData.ToolType.FishingRod)
+        ItemData selectedItem = PlayerEquipmentManager.ResolveUsableTool(ItemData.ToolType.FishingRod, includeBackpack: false);
+        if (selectedItem == null)
         {
-            DamagePopupManager.ShowText(popupPos + Vector3.up * 0.8f, "Hãy chọn Cần câu để câu cá!", Color.yellow, 2.2f);
             return false;
         }
 
         ItemData rolledFish = RollFish(selectedItem.toolTier);
         if (rolledFish == null)
         {
-            DamagePopupManager.ShowText(popupPos + Vector3.up * 0.8f, "Chỗ này chưa có cá phù hợp!", Color.gray, 2.0f);
             return false;
         }
 
         PlayerStats ps = PlayerStats.Instance;
-        int cost = selectedItem.staminaCost > 0 ? selectedItem.staminaCost : staminaCost;
-        if (ps != null && !ps.ConsumeStamina(cost))
+        int staminaBefore = ps != null ? ps.currentStamina : 0;
+        if (ps != null && !ps.ConsumeToolStamina(selectedItem, staminaCost))
         {
             return false;
         }
+        int staminaSpent = ps != null ? Mathf.Max(0, staminaBefore - ps.currentStamina) : 0;
 
         FishingMiniUI ui = FishingMiniUI.EnsureInstance();
         ui.StartMinigame(selectedItem.toolTier, (success) =>
@@ -216,9 +273,19 @@ public class FishingSpot : MonoBehaviour
             if (success)
             {
                 OnCatchSuccess(rolledFish, popupPos);
+                float bonusChance = PlayerEquipmentManager.GetToolMasteryBonusYieldChance(ItemData.ToolType.FishingRod);
+                if (selectedItem is ToolData td) bonusChance = Mathf.Max(bonusChance, td.bonusYieldChance);
+                if (bonusChance > 0f && UnityEngine.Random.value < bonusChance)
+                {
+                    OnCatchSuccess(rolledFish, popupPos + Vector3.right * 0.25f);
+                }
             }
             else
             {
+                if (ps != null && staminaSpent > 1)
+                {
+                    ps.RestoreStamina(staminaSpent - 1, showPopup: false);
+                }
                 DamagePopupManager.ShowText(popupPos + Vector3.up * 0.9f, "Cá đã sổng mất!", new Color(1f, 0.55f, 0.35f), 2.0f);
             }
         });
@@ -230,7 +297,7 @@ public class FishingSpot : MonoBehaviour
     {
         if (fishPool == null || fishPool.Length == 0) return null;
 
-        bool isNight = DayManager.Instance != null && DayManager.Instance.IsNight();
+        bool isNight = isPerpetualNight || (DayManager.Instance != null && DayManager.Instance.IsNight());
         List<FishCatchEntry> valid = new List<FishCatchEntry>(fishPool.Length);
         float totalWeight = 0f;
 
@@ -265,17 +332,59 @@ public class FishingSpot : MonoBehaviour
     {
         if (fish == null) return;
 
-        if (PlayerStats.Instance != null && PlayerStats.Instance.itemContainer != null && PlayerStats.Instance.itemContainer.CanAddItem(fish, 1))
+        Vector3 startPos = popupPos;
+        startPos.z = 0f;
+
+        GameObject playerObj = PlayerMovement.Instance != null
+            ? PlayerMovement.Instance.gameObject
+            : (PlayerStats.Instance != null ? PlayerStats.Instance.gameObject : GameObject.FindGameObjectWithTag("Player"));
+
+        Vector3 endPos = startPos;
+        if (playerObj != null)
         {
-            PlayerStats.Instance.itemContainer.AddItem(fish, 1);
-            PlayerStats.Instance.SaveBackpack(false);
+            Vector3 playerPos = playerObj.transform.position;
+            playerPos.z = 0f;
+            Vector2 toPlayer = (Vector2)(playerPos - startPos);
+            float dist = toPlayer.magnitude;
+
+            if (dist > 0.25f)
+            {
+                Vector2 dir = toPlayer / dist;
+                float jumpDist = dist >= 0.9f
+                    ? Mathf.Clamp(dist * 0.72f, 0.70f, 1.80f)
+                    : Mathf.Max(0.45f, dist * 0.80f);
+                endPos = startPos + (Vector3)(dir * jumpDist);
+            }
+            else
+            {
+                SpriteRenderer psr = playerObj.GetComponent<SpriteRenderer>() ?? playerObj.GetComponentInChildren<SpriteRenderer>();
+                float fallbackX = (psr != null && psr.flipX) ? 0.65f : -0.65f;
+                endPos = startPos + new Vector3(fallbackX, -0.25f, 0f);
+            }
         }
-        else if (dropSpawner != null)
+        else
         {
-            dropSpawner.SpawnItem(fish, 1);
+            endPos = startPos + new Vector3(0f, -0.75f, 0f);
         }
 
+        if (dropSpawner != null)
+        {
+            dropSpawner.SpawnItemArc(fish, 1, startPos, endPos, 0.95f, 0.56f);
+        }
+        else
+        {
+            ItemContainer bag = PlayerStats.Instance != null ? PlayerStats.Instance.itemContainer : null;
+            ItemDrop.SpawnRuntimeDropArc(fish, 1, startPos, endPos, 0.95f, 0.56f, bag, playerObj);
+        }
+
+        Color popupColor = fish.GetRarity() switch
+        {
+            ItemData.ItemRarity.Epic => new Color(1.0f, 0.78f, 0.22f),
+            ItemData.ItemRarity.Rare => new Color(0.38f, 0.78f, 1.0f),
+            _ => new Color(0.35f, 0.95f, 0.65f)
+        };
+
         AudioManager.Instance?.PlayHarvestSFX();
-        DamagePopupManager.ShowText(popupPos + Vector3.up * 1.0f, $"Câu được {fish.itemName}!", new Color(0.35f, 0.95f, 0.65f), 2.3f);
+        DamagePopupManager.ShowText(popupPos + Vector3.up * 1.15f, $"Câu được {fish.itemName}!", popupColor, 2.3f);
     }
 }

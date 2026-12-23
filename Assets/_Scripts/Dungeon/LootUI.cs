@@ -51,11 +51,10 @@ public class LootUI : MonoBehaviour
 
     private readonly List<InventoryButton> lootButtons = new();
     private readonly List<InventoryButton> backpackButtons = new();
-    private readonly List<GameObject> paddingSlots = new();
 
     private System.Action onLootClosed;
 
-    public bool IsOpen => lootPanel != null && lootPanel.activeSelf;
+    public bool IsOpen => lootPanel != null && lootPanel.activeInHierarchy;
 
     public static LootUI EnsureInstance()
     {
@@ -71,6 +70,28 @@ public class LootUI : MonoBehaviour
             Instance = existing;
             Instance.EnsureUIBuilt();
             return Instance;
+        }
+
+        if (Application.isPlaying)
+        {
+            GameObject prefab = RuntimeAssetRegistry.Instance != null ? RuntimeAssetRegistry.Instance.lootUIPrefab : null;
+#if UNITY_EDITOR
+            if (prefab == null)
+            {
+                prefab = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Assets/_Prefabs/UI/LootUI.prefab");
+            }
+#endif
+            if (prefab != null)
+            {
+                Canvas mainCanvas = DungeonUIAssetHelper.GetMainScreenCanvas();
+                GameObject instanceGO = mainCanvas != null ? Instantiate(prefab, mainCanvas.transform, false) : Instantiate(prefab);
+                Instance = instanceGO.GetComponentInChildren<LootUI>(true);
+                if (Instance != null)
+                {
+                    Instance.EnsureUIBuilt();
+                    return Instance;
+                }
+            }
         }
 
         return null;
@@ -344,7 +365,7 @@ public class LootUI : MonoBehaviour
         {
             if (hintText != null)
             {
-                hintText.text = "Kéo thả vật phẩm vào Ba Lô, hoặc bấm [NHẶT HẾT] để thu thập tất cả.";
+                hintText.text = "Kéo thả hoặc bấm [NHẶT HẾT].";
                 hintText.color = new Color(0.22f, 0.12f, 0.04f);
             }
         }
@@ -353,12 +374,14 @@ public class LootUI : MonoBehaviour
             if (hintText != null)
             {
                 hintText.color = Color.white;
-                hintText.text = "<color=#166534>Không có vật phẩm mới. Bạn có thể sắp xếp ba lô hoặc bấm [TIẾP TỤC].</color>";
+                hintText.text = "<color=#166534>Đã trống — bấm [TIẾP TỤC].</color>";
             }
         }
 
         if (lootPanel != null)
         {
+            DungeonUIAssetHelper.EnsureParentCanvasActive(lootPanel);
+            if (!gameObject.activeSelf) gameObject.SetActive(true);
             lootPanel.SetActive(true);
             lootPanel.transform.SetAsLastSibling();
         }

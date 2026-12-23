@@ -12,6 +12,9 @@ public partial class CombatUI
     private int cachedBuffCount = -1;
 
     private bool? cachedIsPlayerTurn = null;
+    private bool? cachedIsCombatActive = null;
+    private bool? cachedIsPreparing = null;
+    private int cachedActionAP = -1;
     private bool? cachedHasAP = null;
     private bool? cachedIsAlive = null;
     private bool? cachedIsActing = null;
@@ -33,6 +36,9 @@ public partial class CombatUI
         cachedAtk = -1; cachedDef = -1; cachedSpd = -1; cachedDefendCount = -1;
         cachedBuffCount = -1;
         cachedIsPlayerTurn = null;
+        cachedIsCombatActive = null;
+        cachedIsPreparing = null;
+        cachedActionAP = -1;
         cachedHasAP = null;
         cachedIsAlive = null;
         cachedIsActing = null;
@@ -66,7 +72,7 @@ public partial class CombatUI
 
         if (!_playerNameAssigned && playerNameText != null)
         {
-            playerNameText.text = "NGƯỜI CHƠI";
+            playerNameText.text = "NHÂN VẬT";
             _playerNameAssigned = true;
         }
 
@@ -81,11 +87,11 @@ public partial class CombatUI
                 float hpRatio = maxHp > 0 ? (float)curHp / maxHp : 0f;
                 hpFillImage.fillAmount = hpRatio;
                 hpFillImage.gameObject.SetActive(hpRatio > 0.001f);
-                if (hpRatio > 0.5f) hpFillImage.color = new Color(0.25f, 0.85f, 0.35f);
-                else if (hpRatio > 0.25f) hpFillImage.color = new Color(0.95f, 0.8f, 0.15f);
-                else hpFillImage.color = new Color(0.95f, 0.25f, 0.25f);
+                if (hpRatio > 0.5f) hpFillImage.color = new Color(0.24f, 0.78f, 0.36f);
+                else if (hpRatio > 0.25f) hpFillImage.color = new Color(0.92f, 0.74f, 0.16f);
+                else hpFillImage.color = new Color(0.92f, 0.24f, 0.24f);
             }
-            if (hpText != null) hpText.text = $"<color=#FF6B6B>Máu: {curHp} / {maxHp}</color>";
+            if (hpText != null) hpText.text = $"HP: {curHp} / {maxHp}";
         }
 
         int curHunger = playerStats.currentHunger;
@@ -102,23 +108,24 @@ public partial class CombatUI
                 PlayerStats.FullnessTier tier = playerStats.GetCurrentFullnessTier();
                 hungerFillImage.color = tier switch
                 {
-                    PlayerStats.FullnessTier.Hungry => new Color(1f, 0.45f, 0.25f),
-                    PlayerStats.FullnessTier.Satiated => new Color(0.35f, 0.95f, 0.45f),
-                    PlayerStats.FullnessTier.Overstuffed => new Color(1f, 0.85f, 0.2f),
-                    _ => Color.white
+                    PlayerStats.FullnessTier.Hungry => new Color(0.92f, 0.42f, 0.22f),
+                    PlayerStats.FullnessTier.Satiated => new Color(0.30f, 0.80f, 0.42f),
+                    PlayerStats.FullnessTier.Overstuffed => new Color(0.92f, 0.74f, 0.18f),
+                    _ => new Color(0.68f, 0.58f, 0.28f)
                 };
             }
             if (hungerText != null)
             {
+                int pct = maxHunger > 0 ? Mathf.RoundToInt((float)curHunger / maxHunger * 100f) : 100;
                 PlayerStats.FullnessTier tier = playerStats.GetCurrentFullnessTier();
                 string tierTag = tier switch
                 {
-                    PlayerStats.FullnessTier.Hungry => " <color=#FF6B6B><b>[Đói]</b></color>",
-                    PlayerStats.FullnessTier.Satiated => " <color=#50FA7B><b>[No Nê]</b></color>",
-                    PlayerStats.FullnessTier.Overstuffed => " <color=#FFD700><b>[Bội Thực]</b></color>",
+                    PlayerStats.FullnessTier.Hungry => " <color=#FCA5A5>(Đói)</color>",
+                    PlayerStats.FullnessTier.Satiated => " <color=#86EFAC>(No)</color>",
+                    PlayerStats.FullnessTier.Overstuffed => " <color=#FDE047>(Căng)</color>",
                     _ => ""
                 };
-                hungerText.text = $"<color=#FFD043>Độ No: {curHunger} / {maxHunger}</color>{tierTag}";
+                hungerText.text = $"No: {pct}%{tierTag}";
             }
         }
 
@@ -130,13 +137,8 @@ public partial class CombatUI
             cachedMaxAP = maxAP;
             if (apText != null)
             {
-                _hudSb.Clear();
-                for (int i = 0; i < maxAP; i++)
-                {
-                    _hudSb.Append(i < curAP ? "<color=#00FFAA><b>[AP]</b></color> " : "<color=#556677><b>[--]</b></color> ");
-                }
-                _hudSb.Append(" <size=12><color=#A0EEDD>Thể Lực: ").Append(curAP).Append('/').Append(maxAP).Append("</color></size>");
-                apText.text = _hudSb.ToString();
+                string apCol = curAP > 0 ? "#6EE7B7" : "#94A3B8";
+                apText.text = $"<color={apCol}><b>AP: {curAP} / {maxAP}</b></color>";
             }
         }
 
@@ -152,8 +154,8 @@ public partial class CombatUI
             cachedDefendCount = shield;
             if (statsText != null)
             {
-                string shieldStr = shield > 0 ? $" <color=#50D8FF>(+{shield} Giáp)</color>" : "";
-                statsText.text = $"<color=#FFA726><b>Công: {atk}</b></color>    <color=#50D8FF><b>Thủ: {def}</b></color>{shieldStr}    <color=#FFEE55><b>Tốc: {spd}</b></color>";
+                string shieldStr = shield > 0 ? $" <color=#7DD3FC>(+{shield})</color>" : "";
+                statsText.text = $"<color=#FDBA74><b>Công {atk}</b></color>  •  <color=#93C5FD><b>Thủ {def}</b></color>{shieldStr}  •  <color=#FEF08A><b>Tốc {spd}</b></color>";
             }
         }
 
@@ -178,33 +180,24 @@ public partial class CombatUI
             {
                 if (buffCount == 0)
                 {
-                    buffsText.text = "Hiệu ứng: Không có";
+                    buffsText.text = "";
                 }
                 else
                 {
                     _hudSb.Clear();
-                    _hudSb.Append("Hiệu ứng:");
                     for (int i = 0; i < playerStats.activeBuffs.Count; i++)
                     {
                         ActiveBuff b = playerStats.activeBuffs[i];
                         if (b != null && b.buff != null)
                         {
                             string sign = b.buffValue > 0 ? "+" : "";
-                            string durType = b.buffDurationType switch
-                            {
-                                FoodData.BuffDurationType.Turn => "Lượt",
-                                FoodData.BuffDurationType.Combat => "Trận",
-                                FoodData.BuffDurationType.Floor => "Tầng",
-                                _ => b.buffDurationType.ToString()
-                            };
                             string bColor = b.buffValue >= 0 ? "#66CCFF" : "#FF7777";
                             string statLabel = GetBuffStatLabel(b.buff);
-                            _hudSb.Append(" <color=").Append(bColor).Append(">[").Append(sign).Append(b.buffValue)
-                                  .Append(' ').Append(statLabel).Append(" (").Append(b.remainingDuration).Append(' ')
-                                  .Append(durType).Append(")]</color>");
+                            _hudSb.Append("<color=").Append(bColor).Append(">[").Append(sign).Append(b.buffValue)
+                                  .Append(' ').Append(statLabel).Append("]</color> ");
                         }
                     }
-                    buffsText.text = _hudSb.ToString();
+                    buffsText.text = _hudSb.ToString().TrimEnd();
                 }
             }
         }

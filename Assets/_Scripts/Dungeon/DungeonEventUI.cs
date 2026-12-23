@@ -56,7 +56,7 @@ public class DungeonEventUI : MonoBehaviour
 
     private readonly List<GameObject> activeChoiceButtons = new();
 
-    public bool IsOpen => eventPanel != null && eventPanel.activeSelf;
+    public bool IsOpen => eventPanel != null && eventPanel.activeInHierarchy;
     #endregion
 
     #region Unity Lifecycle
@@ -115,6 +115,8 @@ public class DungeonEventUI : MonoBehaviour
 
         if (eventPanel != null)
         {
+            DungeonUIAssetHelper.EnsureParentCanvasActive(eventPanel);
+            if (!gameObject.activeSelf) gameObject.SetActive(true);
             eventPanel.SetActive(true);
             eventPanel.transform.SetAsLastSibling();
         }

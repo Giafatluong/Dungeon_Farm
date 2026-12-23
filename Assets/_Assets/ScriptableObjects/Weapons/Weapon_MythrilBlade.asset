@@ -1,0 +1,52 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bf1c9ab03e8905e478469fc14be12732, type: 3}
+  m_Name: Weapon_MythrilBlade
+  m_EditorClassIdentifier: Assembly-CSharp::WeaponData
+  itemName: "Ki\u1EBFm Mythril B\xE3o T\u1ED1"
+  itemIcon: {fileID: 1696137041, guid: d96238aedd3f22c43a162b8f78ebc1e3, type: 3}
+  dropPrefab: {fileID: 0}
+  itemType: 5
+  toolType: 0
+  toolTier: 1
+  staminaCost: 4
+  isStackable: 0
+  isRare: 0
+  description: "Nh\u1EB9 t\u1EF1a l\xF4ng h\u1ED3ng, cho ph\xE9p tung \u0111\xF2n
+    di\u1EC7n r\u1ED9ng v\xE0 l\xE0m cho\xE1ng."
+  rarity: 2
+  weaponCategory: 0
+  weaponTier: 3
+  attackBonus: 14
+  speedBonus: 5
+  critChanceBonus: 16
+  skills:
+  - skillId: whirlwind
+    skillName: "B\xE3o Ki\u1EBFm"
+    description: "T\u1EA5n c\xF4ng to\xE0n b\u1ED9 k\u1EBB \u0111\u1ECBch v\u1EDBi
+      1.25x s\xE1t th\u01B0\u01A1ng."
+    apCost: 2
+    cooldownTurns: 3
+    damageMultiplier: 1.25
+    effectType: 5
+    effectValue: 0
+    effectDuration: 0
+  - skillId: stun_strike
+    skillName: "\xC1p Ch\u1EBF"
+    description: "G\xE2y 1.35x s\xE1t th\u01B0\u01A1ng v\xE0 c\xF3 t\u1EC9 l\u1EC7
+      l\xE0m Cho\xE1ng 1 l\u01B0\u1EE3t."
+    apCost: 1
+    cooldownTurns: 3
+    damageMultiplier: 1.35
+    effectType: 2
+    effectValue: 1
+    effectDuration: 1

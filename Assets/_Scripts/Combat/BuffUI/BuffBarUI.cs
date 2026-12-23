@@ -287,6 +287,10 @@ public class BuffBarUI : MonoBehaviour
                     StatEffectData.BuffType.Defense => isDebuff ? "def_debuff" : "def_buff",
                     StatEffectData.BuffType.Speed => isDebuff ? "speed_debuff" : "speed_buff",
                     StatEffectData.BuffType.Health => "health_buff",
+                    StatEffectData.BuffType.StatusResist => "def_buff",
+                    StatEffectData.BuffType.OreDropBonus => "blessing",
+                    StatEffectData.BuffType.CritChance => "atk_buff",
+                    StatEffectData.BuffType.StaminaEfficiency => "speed_buff",
                     _ => isDebuff ? "atk_debuff" : "atk_buff"
                 };
 
@@ -386,6 +390,10 @@ public class BuffBarUI : MonoBehaviour
                     StatEffectData.BuffType.Defense => isDebuff ? "def_debuff" : "def_buff",
                     StatEffectData.BuffType.Speed => isDebuff ? "speed_debuff" : "speed_buff",
                     StatEffectData.BuffType.Health => "health_buff",
+                    StatEffectData.BuffType.StatusResist => "def_buff",
+                    StatEffectData.BuffType.OreDropBonus => "blessing",
+                    StatEffectData.BuffType.CritChance => "atk_buff",
+                    StatEffectData.BuffType.StaminaEfficiency => "speed_buff",
                     _ => isDebuff ? "atk_debuff" : "atk_buff"
                 };
 
