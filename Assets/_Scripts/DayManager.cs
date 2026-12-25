@@ -196,7 +196,17 @@ public class DayManager : MonoBehaviour
             return;
         }
 
-        Debug.Log($"[DayManager] Player is sleeping... Advancing from Day {currentDay}.");
+        // The calendar already moved to the new day at 00:00, so sleeping between midnight and
+        // morning only wakes the player up on that same day instead of skipping another one.
+        bool newDayAlreadyBegan = IsPastMidnightBeforeMorning();
+        int dayBeforeWakeUp = newDayAlreadyBegan ? currentDay - 1 : currentDay;
+        System.Action wakeUp = () =>
+        {
+            if (newDayAlreadyBegan) WakeUpSameDay();
+            else AdvanceDay(1, fromSleep: true);
+        };
+
+        Debug.Log($"[DayManager] Player is sleeping... (Day {currentDay}, new day already began: {newDayAlreadyBegan}).");
         OnDaySleep?.Invoke();
 
         // When sleeping, player will wake up by their bed
@@ -218,12 +228,71 @@ public class DayManager : MonoBehaviour
 
         if (transitionUI != null)
         {
-            transitionUI.PlayTransition(currentDay, () => AdvanceDay(1, fromSleep: true));
+            transitionUI.PlayTransition(dayBeforeWakeUp, wakeUp);
         }
         else
         {
-            AdvanceDay(1, fromSleep: true);
+            wakeUp();
         }
+    }
+
+    private bool IsPastMidnightBeforeMorning()
+    {
+        return currentTimeInMinutes < startOfDayHour * 60f;
+    }
+
+    /// <summary>
+    /// Morning wake-up when the player went to bed after midnight: restores the player and the clock
+    /// without advancing the calendar, crops, merchants or boss timers a second time.
+    /// </summary>
+    private void WakeUpSameDay()
+    {
+        SetClockToMorning();
+        AudioManager.Instance?.PlayNewDayJingle();
+        ClearDailyBlessingAndBuffs();
+        RestorePlayerAfterSleep();
+
+        KitchenStation kitchen = KitchenStation.Instance;
+        if (kitchen != null && kitchen.isCooking) kitchen.FinishCookingImmediate();
+
+        GameSaveManager.SaveAll("SleptAfterMidnight");
+    }
+
+    private void SetClockToMorning()
+    {
+        currentTimeInMinutes = startOfDayHour * 60f;
+        SetSleepDeprived(false);
+        TimeOfDayPhase wakePhase = CalculatePhase(currentTimeInMinutes);
+        if (wakePhase != currentPhase)
+        {
+            currentPhase = wakePhase;
+            OnPhaseChanged?.Invoke(currentPhase);
+        }
+        OnTimeUpdated?.Invoke(currentTimeInMinutes);
+    }
+
+    private static void ClearDailyBlessingAndBuffs()
+    {
+        ProgressionManager.Instance?.ClearRunBlessing();
+        PlayerStats.Instance?.ClearTemporaryBuffs();
+    }
+
+    private static void RestorePlayerAfterSleep()
+    {
+        PlayerStats ps = PlayerStats.Instance;
+        if (ps == null) return;
+
+        if (ps.currentHealth <= 0)
+        {
+            ps.currentHealth = ps.maxHealth;
+            ps.healthBar?.SetHealthBar(ps.currentHealth, ps.maxHealth);
+        }
+        else
+        {
+            ps.Heal(ps.maxHealth);
+        }
+        ps.currentAP = ps.maxAP;
+        ps.RestoreFullStamina();
     }
 
     public void AdvanceDay(int days = 1)
@@ -238,42 +307,22 @@ public class DayManager : MonoBehaviour
 
         if (fromSleep)
         {
-            currentTimeInMinutes = startOfDayHour * 60f;
-            SetSleepDeprived(false);
-            TimeOfDayPhase wakePhase = CalculatePhase(currentTimeInMinutes);
-            if (wakePhase != currentPhase)
-            {
-                currentPhase = wakePhase;
-                OnPhaseChanged?.Invoke(currentPhase);
-            }
-            OnTimeUpdated?.Invoke(currentTimeInMinutes);
+            SetClockToMorning();
         }
 
         SaveTimeState(flush: false);
         AudioManager.Instance?.PlayNewDayJingle();
 
-        // 1. Reset temporary run blessings and food buffs when day advances
-        if (ProgressionManager.Instance != null)
+        // 1. Reset blessings and food buffs when the day advances, except when midnight passes in the middle
+        //    of a dungeon run: there they last until the run ends (retreat, defeat or completion clears them).
+        bool midnightDuringRun = !fromSleep && ProgressionManager.Instance != null && ProgressionManager.Instance.runActive;
+        if (!midnightDuringRun)
         {
-            ProgressionManager.Instance.ClearRunBlessing();
+            ClearDailyBlessingAndBuffs();
         }
-        if (PlayerStats.Instance != null)
+        if (fromSleep)
         {
-            PlayerStats.Instance.ClearTemporaryBuffs();
-            if (fromSleep)
-            {
-                if (PlayerStats.Instance.currentHealth <= 0)
-                {
-                    PlayerStats.Instance.currentHealth = PlayerStats.Instance.maxHealth;
-                    PlayerStats.Instance.healthBar?.SetHealthBar(PlayerStats.Instance.currentHealth, PlayerStats.Instance.maxHealth);
-                }
-                else
-                {
-                    PlayerStats.Instance.Heal(PlayerStats.Instance.maxHealth);
-                }
-                PlayerStats.Instance.currentAP = PlayerStats.Instance.maxAP;
-                PlayerStats.Instance.RestoreFullStamina();
-            }
+            RestorePlayerAfterSleep();
         }
 
         // 2. Direct notification to all active FarmPlots in the current scene to advance them by full day count

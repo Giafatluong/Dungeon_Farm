@@ -82,6 +82,9 @@ public class DungeonTopDownManager : MonoBehaviour
     private TextMeshProUGUI floorBannerSubText;
 
     private readonly List<ResourceNode> spawnedResourceNodes = new List<ResourceNode>();
+    private readonly Dictionary<ResourceNode, string> resourceNodeIds = new Dictionary<ResourceNode, string>();
+    private readonly HashSet<string> usedTodayIds = new HashSet<string>();
+    private int usedTodayDay = -1;
     private readonly List<FarmPlot> spawnedEcoFarmPlots = new List<FarmPlot>();
     private readonly List<DungeonMapEnemy> spawnedEnemies = new List<DungeonMapEnemy>();
 
@@ -123,8 +126,6 @@ public class DungeonTopDownManager : MonoBehaviour
         int targetFloor = ProgressionManager.Instance != null ? ProgressionManager.Instance.currentFloor : 1;
         if (targetFloor <= 0) targetFloor = 1;
         currentMineDepth = 1;
-        currentRunSeed = UnityEngine.Random.Range(1, 100000);
-
         if (ProgressionManager.Instance != null && !ProgressionManager.Instance.runActive)
         {
             ProgressionManager.Instance.StartRun(targetFloor);
@@ -254,6 +255,8 @@ public class DungeonTopDownManager : MonoBehaviour
 
     public void LoadFloor(int floorNumber, int mineDepth = 1)
     {
+        // The first map after entering the scene is not a transition; every later floor or mine depth is
+        bool isStageTransition = activeMapRoot != null;
         ClearCurrentMap();
 
         currentFloorNumber = Mathf.Clamp(floorNumber, 1, DungeonFloorCatalog.MaxFloor);
@@ -265,8 +268,9 @@ public class DungeonTopDownManager : MonoBehaviour
             ProgressionManager.Instance.currentFloor = currentFloorNumber;
             ProgressionManager.Instance.selectedFloor = currentFloorNumber;
         }
+        waveManager?.InvalidateActiveFloorCache();
 
-        if (currentRunSeed == 0) currentRunSeed = UnityEngine.Random.Range(1, 100000);
+        BeginDailyFloorState();
         activeMapRoot = DungeonProceduralMapBuilder.BuildProceduralMap(currentFloorNumber, currentMineDepth, currentDescriptor, currentRunSeed);
         if (activeMapRoot == null)
         {
@@ -291,10 +295,90 @@ public class DungeonTopDownManager : MonoBehaviour
             }
         }
 
-        SpawnMapEntities();
+        // Same day + same floor = same ores, trees and enemies, so used spots can be remembered by index
+        Random.State previousRandomState = Random.state;
+        Random.InitState(unchecked(currentRunSeed * 397 + currentFloorNumber * 7919 + currentMineDepth * 104729));
+        try
+        {
+            SpawnMapEntities();
+        }
+        finally
+        {
+            Random.state = previousRandomState;
+        }
         PositionPlayerAtSpawn();
+        if (isStageTransition) PlayerStats.Instance?.OnStageTransition();
         BuildOrUpdateFloorBanner();
         AudioManager.Instance?.PlayDungeonMusic();
+    }
+
+    #region Daily Floor State
+    private const string PrefWorldSeed = "Dungeon_WorldSeed";
+    private string UsedTodayKey => $"Dungeon_Used_F{currentFloorNumber}_D{currentMineDepth}";
+
+    /// <summary>
+    /// Layout, ores, trees, chests and event altars stay the same (and stay used) until the next in-game day.
+    /// A map that is open when midnight passes keeps its state until the floor is loaded again.
+    /// </summary>
+    private void BeginDailyFloorState()
+    {
+        int worldSeed = PlayerPrefs.GetInt(PrefWorldSeed, 0);
+        if (worldSeed == 0)
+        {
+            worldSeed = Random.Range(1, 100000);
+            PlayerPrefs.SetInt(PrefWorldSeed, worldSeed);
+        }
+
+        usedTodayDay = DayManager.Instance != null ? DayManager.Instance.GetCurrentDay() : PlayerPrefs.GetInt("Farm_CurrentDay", 1);
+        currentRunSeed = unchecked(worldSeed + usedTodayDay * 6151);
+
+        usedTodayIds.Clear();
+        string[] saved = PlayerPrefs.GetString(UsedTodayKey, "").Split('|');
+        if (saved.Length == 2 && saved[0] == usedTodayDay.ToString())
+        {
+            usedTodayIds.UnionWith(saved[1].Split(','));
+        }
+    }
+
+    private bool IsUsedToday(string id)
+    {
+        return id != null && usedTodayIds.Contains(id);
+    }
+
+    public void MarkUsedToday(string id)
+    {
+        if (string.IsNullOrEmpty(id) || !usedTodayIds.Add(id)) return;
+        PlayerPrefs.SetString(UsedTodayKey, $"{usedTodayDay}|{string.Join(",", usedTodayIds)}");
+        GameSaveManager.RequestDeferredPrefsFlush();
+    }
+    #endregion
+
+    private static readonly RaycastHit2D[] _sightHits = new RaycastHit2D[16];
+
+    /// <summary>
+    /// True when no wall stands between two points. Only walls block sight; water, ores and props do not.
+    /// </summary>
+    public bool HasLineOfSight(Vector2 from, Vector2 to)
+    {
+        if (activeLayout == null || activeLayout.wallTilemap == null) return true;
+
+        GameObject wallObject = activeLayout.wallTilemap.gameObject;
+        ContactFilter2D solidFilter = ContactFilter2D.noFilter;
+        solidFilter.useTriggers = false;
+        int hitCount = Physics2D.Linecast(from, to, solidFilter, _sightHits);
+        for (int i = 0; i < hitCount; i++)
+        {
+            if (_sightHits[i].collider != null && _sightHits[i].collider.gameObject == wallObject) return false;
+        }
+        return true;
+    }
+
+    /// <summary>
+    /// Makes a loose object (dropped item) part of the current map, so it hides during combat and is removed with the floor.
+    /// </summary>
+    public void AttachToCurrentMap(Transform looseObject)
+    {
+        if (looseObject != null && activeMapRoot != null) looseObject.SetParent(activeMapRoot.transform, true);
     }
 
     private void ClearCurrentMap()
@@ -305,6 +389,7 @@ public class DungeonTopDownManager : MonoBehaviour
             PlaceableChestManager.SaveAllPlacedChestsInActiveScene(false);
         }
         spawnedResourceNodes.Clear();
+        resourceNodeIds.Clear();
         spawnedEcoFarmPlots.Clear();
         spawnedEnemies.Clear();
         exitPortal = null;
@@ -336,7 +421,16 @@ public class DungeonTopDownManager : MonoBehaviour
     {
         if (activeLayout == null) return;
 
-        bool exitAlreadyUnlocked = ProgressionManager.Instance == null || ProgressionManager.Instance.IsFloorExitUnlocked(currentFloorNumber);
+        // Mine Hub is reachable early, so its exit stays closed until the previous floor has been passed
+        bool mineExitBlocked = currentFloorNumber == DungeonFloorCatalog.MineHubFloor
+            && ProgressionManager.Instance != null
+            && !ProgressionManager.Instance.IsMineHubExitAvailable();
+
+        // Other floors without an unlock condition always have an open exit
+        bool exitAlreadyUnlocked = !mineExitBlocked
+            && (ProgressionManager.Instance == null
+                || currentDescriptor.unlockCondition == FloorUnlockConditionType.None
+                || ProgressionManager.Instance.IsFloorExitUnlocked(currentFloorNumber));
         FloorUnlockConditionType condition = exitAlreadyUnlocked ? FloorUnlockConditionType.None : currentDescriptor.unlockCondition;
 
         // 1. Entrance Return Portal (1-way return pad back to Base)
@@ -361,6 +455,7 @@ public class DungeonTopDownManager : MonoBehaviour
             ItemRequirement[] offerings = condition == FloorUnlockConditionType.ResourceOffering
                 ? DungeonOreTable.GetOfferingRequirementsForFloor(currentFloorNumber)
                 : null;
+            if (mineExitBlocked) exitPortal.lockedReason = $"Cần qua Tầng {DungeonFloorCatalog.MineHubFloor - 1} trước!";
             exitPortal.Initialize(this, DungeonPortalInteractable.PortalRole.FloorExit, currentFloorNumber, condition, exitAlreadyUnlocked, offerings);
         }
 
@@ -369,11 +464,15 @@ public class DungeonTopDownManager : MonoBehaviour
         for (int i = 0; i < shortcutMarkers.Count; i++)
         {
             int dstFloor = shortcutMarkers[i].subIndex > 0 ? shortcutMarkers[i].subIndex : DungeonFloorCatalog.MerchantHubFloor;
+            if (dstFloor > DungeonFloorCatalog.MaxFloor) continue; // Destination is not part of the current build
             GameObject scGO = new GameObject($"ShortcutPortal_F{dstFloor}");
             scGO.transform.SetParent(activeMapRoot.transform, false);
             scGO.transform.position = shortcutMarkers[i].transform.position;
             var scPortal = scGO.AddComponent<DungeonPortalInteractable>();
-            scPortal.Initialize(this, DungeonPortalInteractable.PortalRole.Shortcut, currentFloorNumber, FloorUnlockConditionType.None, true, null, dstFloor);
+            // Shortcuts save walking but never skip floors: the destination must already be unlocked in order
+            bool shortcutOpen = ProgressionManager.Instance == null || ProgressionManager.Instance.IsFloorUnlocked(dstFloor);
+            if (!shortcutOpen) scPortal.lockedReason = $"Cần qua Tầng {dstFloor - 1} trước!";
+            scPortal.Initialize(this, DungeonPortalInteractable.PortalRole.Shortcut, currentFloorNumber, FloorUnlockConditionType.None, shortcutOpen, null, dstFloor);
         }
 
         // 2c. Room Landmarks & Environmental Storytelling Props
@@ -445,8 +544,7 @@ public class DungeonTopDownManager : MonoBehaviour
             spawnedEcoFarmPlots.Add(plot);
         }
 
-        // Safe Campfire & Biome Resources & Placed Chests
-        SpawnCampfires();
+        // Biome Resources & Placed Chests
         SpawnTrees(1f);
         SpawnOresForDepth(currentDescriptor.effectiveOreDepth, 1f);
         PlaceableChestManager.RestorePlacedChestsForActiveScene();
@@ -479,7 +577,6 @@ public class DungeonTopDownManager : MonoBehaviour
         {
             SpawnNpc(DungeonMapNpcKind.MerchantHub, merchMarkers[i].transform.position);
         }
-        SpawnCampfires();
         SpawnTreasureChests(1);
     }
 
@@ -488,7 +585,7 @@ public class DungeonTopDownManager : MonoBehaviour
         var altarMarkers = activeLayout.GetMarkers(DungeonMarkerType.EventAltar);
         for (int i = 0; i < altarMarkers.Count; i++)
         {
-            SpawnNpc(DungeonMapNpcKind.EventAltar, altarMarkers[i].transform.position);
+            SpawnNpc(DungeonMapNpcKind.EventAltar, altarMarkers[i].transform.position, $"altar{i}");
         }
 
         var merchMarkers = activeLayout.GetMarkers(DungeonMarkerType.MerchantNPC);
@@ -497,7 +594,6 @@ public class DungeonTopDownManager : MonoBehaviour
             SpawnNpc(DungeonMapNpcKind.SpecialMerchant, merchMarkers[i].transform.position);
         }
 
-        SpawnCampfires();
         SpawnTreasureChests(1);
         SpawnOresForDepth(currentDescriptor.effectiveOreDepth, 0.7f);
     }
@@ -506,7 +602,6 @@ public class DungeonTopDownManager : MonoBehaviour
     {
         SpawnOresForDepth(currentDescriptor.effectiveOreDepth, 0.90f);
         SpawnTrees(0.85f);
-        SpawnCampfires();
         SpawnTreasureChests(3);
 
         int power = currentDescriptor.enemyPowerLevel;
@@ -515,28 +610,22 @@ public class DungeonTopDownManager : MonoBehaviour
             SpawnPatrolEnemies(power, maxCount: 7);
         }
 
-        if (condition == FloorUnlockConditionType.DefeatBoss && !exitAlreadyUnlocked)
+        // The gatekeeper guards a locked exit, and returns after its respawn time even if the exit stays open
+        bool bossPresent = !exitAlreadyUnlocked
+            || (ProgressionManager.Instance != null && ProgressionManager.Instance.IsBossAvailable(currentFloorNumber));
+        if (currentDescriptor.unlockCondition == FloorUnlockConditionType.DefeatBoss && bossPresent)
         {
             SpawnGatekeeperBoss(power);
         }
     }
 
-    private void SpawnNpc(DungeonMapNpcKind kind, Vector3 pos)
+    private void SpawnNpc(DungeonMapNpcKind kind, Vector3 pos, string usageId = null)
     {
         GameObject go = new GameObject($"Npc_{kind}");
         go.transform.SetParent(activeMapRoot.transform, false);
         go.transform.position = pos;
         var npc = go.AddComponent<DungeonMapNpcInteractable>();
-        npc.Initialize(this, kind, currentFloorNumber);
-    }
-
-    private void SpawnCampfires()
-    {
-        var markers = activeLayout.GetMarkers(DungeonMarkerType.Campfire);
-        for (int i = 0; i < markers.Count; i++)
-        {
-            SpawnNpc(DungeonMapNpcKind.Campfire, markers[i].transform.position);
-        }
+        npc.Initialize(this, kind, currentFloorNumber, usageId, IsUsedToday(usageId));
     }
 
     private void SpawnTreasureChests(int maxCount)
@@ -544,7 +633,7 @@ public class DungeonTopDownManager : MonoBehaviour
         var markers = activeLayout.GetMarkers(DungeonMarkerType.TreasureChest);
         for (int i = 0; i < markers.Count && i < maxCount; i++)
         {
-            SpawnNpc(DungeonMapNpcKind.TreasureChest, markers[i].transform.position);
+            SpawnNpc(DungeonMapNpcKind.TreasureChest, markers[i].transform.position, $"chest{i}");
         }
     }
 
@@ -555,6 +644,8 @@ public class DungeonTopDownManager : MonoBehaviour
         {
             if (Random.value > spawnRatio) continue;
             var rolled = DungeonOreTable.RollOreWeight(oreDepth);
+            string nodeId = $"ore{i}";
+            if (IsUsedToday(nodeId)) continue; // After the rolls, so the remaining ores stay the same
             GameObject prefab = LoadOrePrefab(rolled.prefabName);
             if (prefab != null)
             {
@@ -571,6 +662,8 @@ public class DungeonTopDownManager : MonoBehaviour
                     node.isDepleted = false;
                     if (node.data != null) node.currentHealth = Mathf.Max(1, node.data.maxHealth);
                     node.RefreshVisual();
+                    node.OnNodeDepleted += HandleDungeonNodeDepleted;
+                    resourceNodeIds[node] = nodeId;
                     spawnedResourceNodes.Add(node);
 
                     // Subtle Bottom-up Saliency glow on rare ore veins (Gold, Emerald, Mythril, Ruby, Amethyst)
@@ -609,6 +702,8 @@ public class DungeonTopDownManager : MonoBehaviour
         for (int i = 0; i < markers.Count; i++)
         {
             if (treeData == null || Random.value > spawnRatio) continue;
+            string nodeId = $"tree{i}";
+            if (IsUsedToday(nodeId)) continue;
             GameObject go = new GameObject($"DungeonTree_{i}");
             go.transform.SetParent(activeMapRoot.transform, false);
             go.transform.position = markers[i].transform.position;
@@ -626,8 +721,31 @@ public class DungeonTopDownManager : MonoBehaviour
             node.spriteRenderer = sr;
             node.nodeCollider = col;
             node.SetStageConfiguration(treeData, treeSprite, resetHealth: true);
+            node.OnNodeDepleted += HandleDungeonNodeDepleted;
+            resourceNodeIds[node] = nodeId;
             spawnedResourceNodes.Add(node);
         }
+    }
+
+    /// <summary>
+    /// Dungeon nodes are lifecycle-managed here (manageLifecycleExternally), so ResourceNode does not
+    /// refresh itself on depletion. Hide the node, free its tile and turn off its glow and shadow.
+    /// </summary>
+    private void HandleDungeonNodeDepleted(ResourceNode node)
+    {
+        if (node == null) return;
+
+        if (resourceNodeIds.TryGetValue(node, out string nodeId)) MarkUsedToday(nodeId);
+
+        node.RefreshVisual();
+        if (node.nodeCollider != null) node.nodeCollider.enabled = false;
+
+        var glow = node.GetComponentInChildren<UnityEngine.Rendering.Universal.Light2D>(true);
+        if (glow != null) glow.enabled = false;
+
+        bool spriteHidden = node.spriteRenderer == null || !node.spriteRenderer.enabled;
+        Transform shadow = node.transform.Find("ContactShadow");
+        if (shadow != null && spriteHidden) shadow.gameObject.SetActive(false);
     }
 
     private void SpawnPatrolEnemies(int powerLevel, int maxCount)
@@ -734,6 +852,10 @@ public class DungeonTopDownManager : MonoBehaviour
     public void OpenExitPortalUI(int floorNumber)
     {
         SaveEcoFarmPlotsIfAny();
+
+        // Using an open exit records this floor as passed (safe hubs and the Mine Hub have no other unlock step)
+        ProgressionManager.Instance?.UnlockFloorExit(floorNumber, autoUnlockNextFloor: true);
+
         FloorData activeFloor = waveManager != null ? waveManager.GetActiveFloor() : null;
         PlayerStats ps = PlayerStats.Instance != null ? PlayerStats.Instance : FindFirstObjectByType<PlayerStats>();
         ItemContainer backpack = ps != null ? ps.itemContainer : GameSaveManager.GetBackpackContainer();
@@ -756,7 +878,8 @@ public class DungeonTopDownManager : MonoBehaviour
                         ps?.ReduceFloorBuffDuration();
                     }
                     LoadFloor(next, mineDepth: 1);
-                });
+                },
+                lootOncePerFloor: true);
         }
         else if (floorNumber < DungeonFloorCatalog.MaxFloor)
         {
@@ -940,7 +1063,7 @@ public class DungeonTopDownManager : MonoBehaviour
             {
                 ProgressionManager.Instance?.RecordBossDefeated(currentFloorNumber);
                 ProgressionManager.Instance?.UnlockFloorExit(currentFloorNumber, autoUnlockNextFloor: true);
-                exitPortal?.SetUnlocked(true, playEffects: true);
+                exitPortal?.SetUnlocked(true, playEffects: !exitPortal.isUnlocked);
                 RefreshFloorBanner();
             }
         }

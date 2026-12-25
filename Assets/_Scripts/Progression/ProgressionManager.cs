@@ -919,6 +919,15 @@ public class ProgressionManager : MonoBehaviour
         return highestUnlockedFloor >= 2 || IsFloorExitUnlocked(1) || IsBossDefeated(1) || highestUnlockedFloor >= DungeonFloorCatalog.MineHubFloor;
     }
 
+    /// <summary>
+    /// The Mine Hub can be entered early, but its exit only leads deeper once the previous floor's exit
+    /// has been opened, so floors are always passed in order.
+    /// </summary>
+    public bool IsMineHubExitAvailable()
+    {
+        return debugUnlockAllFloors || IsFloorExitUnlocked(DungeonFloorCatalog.MineHubFloor - 1);
+    }
+
     public bool IsFloorExitUnlocked(int floor)
     {
         if (floor <= 0) return true;
@@ -932,9 +941,9 @@ public class ProgressionManager : MonoBehaviour
         if (unlockedExitFloors == null) unlockedExitFloors = new HashSet<int>();
 
         bool firstTime = unlockedExitFloors.Add(floor);
-        if (autoUnlockNextFloor && floor < DungeonFloorCatalog.MaxFloor && floor + 1 > highestUnlockedFloor)
+        if (autoUnlockNextFloor)
         {
-            highestUnlockedFloor = floor + 1;
+            AdvanceHighestUnlockedFloor();
         }
         SaveFloorProgression();
         if (firstTime)
@@ -945,6 +954,23 @@ public class ProgressionManager : MonoBehaviour
         return firstTime;
     }
 
+    /// <summary>
+    /// Raises highestUnlockedFloor only through a continuous chain of opened exits.
+    /// Floors opened by skipping ahead (Mine Hub, shortcuts) unlock their own next floor through
+    /// unlockedExitFloors, without also unlocking every skipped floor in between.
+    /// </summary>
+    private bool AdvanceHighestUnlockedFloor()
+    {
+        int before = highestUnlockedFloor;
+        while (highestUnlockedFloor < DungeonFloorCatalog.MaxFloor
+            && unlockedExitFloors != null
+            && unlockedExitFloors.Contains(highestUnlockedFloor))
+        {
+            highestUnlockedFloor++;
+        }
+        return highestUnlockedFloor != before;
+    }
+
     public bool IsFloorUnlocked(int floor)
     {
         if (floor <= 1 || debugUnlockAllFloors) return true;
@@ -952,7 +978,9 @@ public class ProgressionManager : MonoBehaviour
         if (floor == DungeonFloorCatalog.MineHubFloor && IsMineHubUnlocked()) return true;
         if (shortcutUnlockedFloors != null && shortcutUnlockedFloors.Contains(floor)) return true;
         return (defeatedBossFloors != null && defeatedBossFloors.Contains(floor - 1))
-            || IsFloorExitUnlocked(floor - 1)
+            // Use the recorded exits, not IsFloorExitUnlocked: safe hubs always have an open exit,
+            // but that must not unlock the next floor before the player has actually reached the hub.
+            || (unlockedExitFloors != null && unlockedExitFloors.Contains(floor - 1))
             || highestUnlockedFloor >= floor;
     }
 
@@ -1030,9 +1058,8 @@ public class ProgressionManager : MonoBehaviour
         PlayerPrefs.SetInt($"Floor_{floor}_LegitimateDefeat", 1);
 
         bool changed = isFirstTime;
-        if (floor < DungeonFloorCatalog.MaxFloor && floor + 1 > highestUnlockedFloor)
+        if (AdvanceHighestUnlockedFloor())
         {
-            highestUnlockedFloor = floor + 1;
             changed = true;
         }
 
@@ -1119,8 +1146,7 @@ public class ProgressionManager : MonoBehaviour
 
     public void LoadFloorProgression()
     {
-        highestUnlockedFloor = PlayerPrefs.GetInt("Dungeon_HighestUnlockedFloor", 1);
-        if (highestUnlockedFloor < 1) highestUnlockedFloor = 1;
+        highestUnlockedFloor = Mathf.Clamp(PlayerPrefs.GetInt("Dungeon_HighestUnlockedFloor", 1), 1, DungeonFloorCatalog.MaxFloor);
 
         if (defeatedBossFloors == null) defeatedBossFloors = new List<int>();
         defeatedBossFloors.Clear();

@@ -601,13 +601,13 @@ public class MerchantEvent : MonoBehaviour
             ItemData seedCrystal = FindByName(allItems, "Seed_CrystalBerry");
 
             if (seedGlow != null && (copperOre ?? wood) != null)
-                gList.Add(new GeneralBarterTrade { tradeName = "Hạt Nấm Phát Sáng (Tầng 20)", inputItem = copperOre ?? wood, inputAmount = 3, outputItem = seedGlow, outputAmount = 2, categoryLabel = "Hạt Giống Hiếm" });
+                gList.Add(new GeneralBarterTrade { tradeName = "Hạt Nấm Phát Sáng", inputItem = copperOre ?? wood, inputAmount = 3, outputItem = seedGlow, outputAmount = 2, categoryLabel = "Hạt Giống Hiếm" });
             if (seedEmber != null && (ironOre ?? stone) != null)
-                gList.Add(new GeneralBarterTrade { tradeName = "Hạt Ớt Địa Nhiệt (Tầng 40)", inputItem = ironOre ?? stone, inputAmount = 3, outputItem = seedEmber, outputAmount = 2, categoryLabel = "Hạt Giống Hiếm" });
+                gList.Add(new GeneralBarterTrade { tradeName = "Hạt Ớt Địa Nhiệt", inputItem = ironOre ?? stone, inputAmount = 3, outputItem = seedEmber, outputAmount = 2, categoryLabel = "Hạt Giống Hiếm" });
             if (seedMoon != null && (goldOre ?? ironOre ?? wood) != null)
-                gList.Add(new GeneralBarterTrade { tradeName = "Hạt Hoa Ánh Trăng (Tầng 60)", inputItem = goldOre ?? ironOre ?? wood, inputAmount = 2, outputItem = seedMoon, outputAmount = 2, categoryLabel = "Hạt Giống Hiếm" });
+                gList.Add(new GeneralBarterTrade { tradeName = "Hạt Hoa Ánh Trăng", inputItem = goldOre ?? ironOre ?? wood, inputAmount = 2, outputItem = seedMoon, outputAmount = 2, categoryLabel = "Hạt Giống Hiếm" });
             if (seedCrystal != null && (goldOre ?? ironOre ?? wood) != null)
-                gList.Add(new GeneralBarterTrade { tradeName = "Hạt Quả Tinh Thể (Tầng 80)", inputItem = goldOre ?? ironOre ?? wood, inputAmount = 3, outputItem = seedCrystal, outputAmount = 2, categoryLabel = "Hạt Giống Hiếm" });
+                gList.Add(new GeneralBarterTrade { tradeName = "Hạt Quả Tinh Thể", inputItem = goldOre ?? ironOre ?? wood, inputAmount = 3, outputItem = seedCrystal, outputAmount = 2, categoryLabel = "Hạt Giống Hiếm" });
             generalTrades = gList.ToArray();
 
             // Locked Crafting Blueprints
@@ -789,10 +789,8 @@ public class MerchantEvent : MonoBehaviour
             {
                 if (container.itemSlots[i] != null && ItemContainer.IsItemMatch(container.itemSlots[i].itemData, inputItem) && container.itemSlots[i].amount > 0)
                 {
-                    if (container.itemSlots[i].amount <= inputAmount)
-                    {
-                        return true;
-                    }
+                    // RemoveItem takes from the first matching stack, so only that one can free a slot
+                    return container.itemSlots[i].amount <= inputAmount;
                 }
             }
         }

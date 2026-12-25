@@ -42,7 +42,7 @@ public class PlayerStats : MonoBehaviour
     {
         Hungry,      // Mốc 1 (< 30%): Debuff thuần (-2 ATK, -3 Speed)
         Satiated,    // Mốc 2 (30% - 79%): Buff cân bằng (+2 ATK, +1 DEF, +2 Speed)
-        Overstuffed  // Mốc 3 (>= 80%): No Căng (+1 ATK, +3 DEF, +1 Speed, +Hồi máu mỗi lượt)
+        Overstuffed  // Mốc 3 (>= 80%): No Căng (-1 ATK, +3 DEF, -2 Speed, +Hồi máu mỗi lượt)
     }
 
     public event System.Action<FullnessTier> OnFullnessTierChanged;
@@ -168,21 +168,10 @@ public class PlayerStats : MonoBehaviour
     {
         RefreshStatsFromProgression();
         LoadBackpack();
-        currentHealth = maxHealth;
+        LoadVitals();
         currentAP = maxAP;
 
-        // Keep full hunger at Base; inside Dungeon start at 78% Hunger (prime Satiated tier).
         // Restore any persisted Floor-duration food buffs eaten before entering Dungeon or earlier today.
-        UnityEngine.SceneManagement.Scene activeScene = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
-        bool isBaseScene = activeScene.IsValid() && (activeScene.name == "Base" || activeScene.name.Contains("Base"));
-        if (isBaseScene)
-        {
-            currentHunger = maxHunger;
-        }
-        else
-        {
-            currentHunger = Mathf.Clamp(Mathf.RoundToInt(maxHunger * 0.78f), 1, maxHunger);
-        }
         LoadPersistedFloorBuffs();
         lastAnnouncedTier = GetCurrentFullnessTier();
 
@@ -196,6 +185,33 @@ public class PlayerStats : MonoBehaviour
             healthBar.SetHealthBar(currentHealth, maxHealth);
         }
     }
+
+    #region Health & Hunger Persistence
+    private const string PrefCurrentHealth = "Player_CurrentHealth";
+    private const string PrefCurrentHunger = "Player_CurrentHunger";
+    private bool _vitalsLoaded;
+
+    /// <summary>
+    /// Saves current HP and hunger so they carry over between Base and Dungeon. Ignored until the saved values
+    /// have been loaded in Start(), so early saves during scene load never store the prefab's defaults.
+    /// </summary>
+    public void SaveVitals()
+    {
+        if (!_vitalsLoaded) return;
+        PlayerPrefs.SetInt(PrefCurrentHealth, currentHealth);
+        PlayerPrefs.SetInt(PrefCurrentHunger, currentHunger);
+    }
+
+    private void LoadVitals()
+    {
+        int saved = PlayerPrefs.GetInt(PrefCurrentHealth, maxHealth);
+        // Quitting while knocked out counts as a defeat: recover with 50% HP
+        if (saved <= 0) saved = Mathf.RoundToInt(maxHealth * 0.5f);
+        currentHealth = Mathf.Clamp(saved, 1, maxHealth);
+        currentHunger = Mathf.Clamp(PlayerPrefs.GetInt(PrefCurrentHunger, maxHunger), 0, maxHunger);
+        _vitalsLoaded = true;
+    }
+    #endregion
 
     #region Backpack Persistence
     public void SaveBackpack(bool flush = true)
@@ -378,7 +394,7 @@ public class PlayerStats : MonoBehaviour
                 {
                     FullnessTier.Hungry => "Đói Bụng! (-2 Công, -3 Tốc)",
                     FullnessTier.Satiated => "No Nê! (+2 Công, +1 Thủ, +2 Tốc)",
-                    FullnessTier.Overstuffed => "No Căng! (+1 Công, +3 Thủ, +1 Tốc, Hồi máu)",
+                    FullnessTier.Overstuffed => "No Căng! (-1 Công, +3 Thủ, -2 Tốc, Hồi máu)",
                     _ => ""
                 };
 
@@ -417,7 +433,7 @@ public class PlayerStats : MonoBehaviour
         }
         else if (tier == FullnessTier.Overstuffed)
         {
-            value += 1;
+            value -= 1;
         }
 
         if (ProgressionManager.Instance != null)
@@ -503,7 +519,7 @@ public class PlayerStats : MonoBehaviour
         }
         else if (tier == FullnessTier.Overstuffed)
         {
-            value += 1;
+            value -= 2;
         }
 
         if (ProgressionManager.Instance != null)

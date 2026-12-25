@@ -112,6 +112,11 @@ public class PlayerInteraction : MonoBehaviour
                 }
 
                 ItemData sel = InventoryButton.selectedItem;
+                if (CampfireItem.IsCampfire(sel))
+                {
+                    CampfireItem.TryUse(sel);
+                    return;
+                }
                 if (sel is PlaceableItemData placeableItem)
                 {
                     PlaceableChestManager.TryPlaceChestAt(placeableItem, mouseWorldPos);
@@ -166,7 +171,7 @@ public class PlayerInteraction : MonoBehaviour
                 if (plot.currentState == FarmPlot.State.Ready ||
                     plot.currentState == FarmPlot.State.Empty ||
                     plot.currentState == FarmPlot.State.Tilled ||
-                    (plot.currentState == FarmPlot.State.Planted && !plot.isWatered && (hasWaterCanSweep || PlayerEquipmentManager.ResolveUsableTool(ItemData.ToolType.WateringCan, includeBackpack: true) != null)))
+                    (plot.currentState == FarmPlot.State.Planted && !plot.isWatered && hasWaterCanSweep))
                         {
                             _lastSweptPlot = plot;
                             bool didAct = ExecuteFarmPlotInteraction(plot, allowCropDestroy: false);
@@ -333,7 +338,6 @@ public class PlayerInteraction : MonoBehaviour
         bool holdingSeed = selectedItem != null && selectedItem.itemType == ItemData.ItemType.Seed;
         ItemData usableHoe = PlayerEquipmentManager.ResolveUsableTool(ItemData.ToolType.Hoe, includeBackpack: false);
         ItemData usableWaterCan = PlayerEquipmentManager.ResolveUsableTool(ItemData.ToolType.WateringCan, includeBackpack: false);
-        ItemData anyWaterCan = usableWaterCan ?? PlayerEquipmentManager.ResolveUsableTool(ItemData.ToolType.WateringCan, includeBackpack: true);
         bool holdingDestroyTool = holdingTool &&
                                   (selectedItem.toolType == ItemData.ToolType.Hoe ||
                                    selectedItem.toolType == ItemData.ToolType.Axe);
@@ -393,9 +397,13 @@ public class PlayerInteraction : MonoBehaviour
             {
                 return farmPlot.DestroyPlantedCrop();
             }
-            if (!farmPlot.isWatered && anyWaterCan != null)
+            if (!farmPlot.isWatered)
             {
-                return TryWaterArea(farmPlot, anyWaterCan);
+                if (usableWaterCan != null) return TryWaterArea(farmPlot, usableWaterCan);
+                if (allowCropDestroy) // Single click, not a drag across plots
+                {
+                    DamagePopupManager.ShowText(farmPlot.transform.position + Vector3.up * 0.8f, "Hãy chọn Bình Tưới trên Hotbar!", new Color(0.4f, 0.8f, 1f), 1.6f);
+                }
             }
             return false;
         }

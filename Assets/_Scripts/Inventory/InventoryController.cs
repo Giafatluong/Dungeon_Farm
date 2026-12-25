@@ -78,6 +78,8 @@ public class InventoryController : MonoBehaviour
             return;
         }
 
+        if (FishingMiniUI.IsActive) return; // Backpack and crafting stay closed while a fish is on the line
+
         // Toggle inventory with I or B
         if (Input.GetKeyDown(KeyCode.I) || Input.GetKeyDown(KeyCode.B))
         {

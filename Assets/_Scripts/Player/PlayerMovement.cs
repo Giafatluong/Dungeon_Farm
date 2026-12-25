@@ -215,6 +215,12 @@ public class PlayerMovement : MonoBehaviour
         {
             bonus += ProgressionManager.Instance.permanentSpeed * 0.4f;
         }
+        // Worn gear (boots, armor) also makes walking faster; weapon speed only counts in combat
+        EquipmentData armor = PlayerEquipmentManager.GetEquippedArmor();
+        EquipmentData accessory = PlayerEquipmentManager.GetEquippedAccessory();
+        int gearSpeed = (armor != null ? armor.speedBonus : 0) + (accessory != null ? accessory.speedBonus : 0);
+        bonus += gearSpeed * 0.4f;
+
         float baseAndBonus = speed + bonus;
         float finalSpeed = isSprinting ? baseAndBonus * sprintMultiplier : baseAndBonus;
         if (DayManager.Instance != null && DayManager.Instance.IsSleepDeprived())

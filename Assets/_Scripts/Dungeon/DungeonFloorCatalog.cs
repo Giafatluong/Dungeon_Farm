@@ -55,7 +55,11 @@ public class DungeonFloorDescriptor
 
 public static class DungeonFloorCatalog
 {
-    public const int MaxFloor = 20;
+    /// <summary>
+    /// Number of floors currently playable. Floors above it are kept in code (Boss Arena 15, Ecosystem Farm 20...)
+    /// but cannot be reached; raise this value to bring them back.
+    /// </summary>
+    public const int MaxFloor = 10;
     public const int MerchantHubFloor = 5;
     public const int MineHubFloor = 10;
 

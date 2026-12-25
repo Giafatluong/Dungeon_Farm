@@ -32,7 +32,7 @@ public partial class CombatUI
                                    (pm != null && (pm.HasBlessing(BlessingType.KeepLootOnDefeat) || pm.IsStarterProtectionActive()));
                 defeatText.text = isProtected
                     ? "THẤT BẠI TRONG CHIẾN ĐẤU!\n\nBạn đã bị đánh gục trong hầm ngục.\nNhờ Phước Lành / Bảo Hộ Tân Thủ, toàn bộ vật phẩm trong ba lô vẫn được giữ nguyên."
-                    : "THẤT BẠI TRONG CHIẾN ĐẤU!\n\nBạn đã bị đánh gục trong hầm ngục.\nChiến lợi phẩm thu thập trong chuyến thám hiểm này đã bị rơi mất.";
+                    : "THẤT BẠI TRONG CHIẾN ĐẤU!\n\nBạn đã bị đánh gục trong hầm ngục.\nBạn bị rơi mất khoảng 35% tài nguyên trong ba lô. Công cụ, trang bị và món ăn vẫn được giữ.";
             }
         }
     }

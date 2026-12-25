@@ -182,6 +182,29 @@ public static class PlaceableChestManager
         }
     }
 
+    private static readonly string[] ChestLocationKeys = { "Base", "Farm", "EcoFarm_F20", "EcoFarm_F40", "EcoFarm_F60", "EcoFarm_F80" };
+
+    /// <summary>
+    /// Checks the saved contents of every player-placed chest, in all locations, for a tool of the given type.
+    /// </summary>
+    public static bool HasToolInPlacedChests(ItemData.ToolType toolType)
+    {
+        for (int l = 0; l < ChestLocationKeys.Length; l++)
+        {
+            string raw = PlayerPrefs.GetString($"{PlacedChestListKeyPrefix}{ChestLocationKeys[l]}", "");
+            if (string.IsNullOrEmpty(raw)) continue;
+
+            string[] entries = raw.Split(';');
+            for (int i = 0; i < entries.Length; i++)
+            {
+                string chestId = entries[i].Split('|')[0];
+                if (string.IsNullOrEmpty(chestId)) continue;
+                if (ItemContainerPersistence.HasSavedTool(PlacedChest.GetPersistenceKey(chestId), toolType)) return true;
+            }
+        }
+        return false;
+    }
+
     public static void ClearAllPlacedChests()
     {
         for (int i = _activeChests.Count - 1; i >= 0; i--)

@@ -98,6 +98,7 @@ public class LootUI : MonoBehaviour
     }
 
     private bool isBatchUpdating = false;
+    private int lootCountWarnedAbout = 0;
 
     private void Awake()
     {
@@ -145,15 +146,18 @@ public class LootUI : MonoBehaviour
         }
     }
 
-    private bool HasAnyRemainingLoot()
+    private bool HasAnyRemainingLoot() => CountRemainingLoot() > 0;
+
+    private int CountRemainingLoot()
     {
-        if (lootContainer == null || lootContainer.itemSlots == null) return false;
+        int remaining = 0;
+        if (lootContainer == null || lootContainer.itemSlots == null) return 0;
         for (int i = 0; i < lootContainer.itemSlots.Length; i++)
         {
             var s = lootContainer.itemSlots[i];
-            if (s != null && s.itemData != null && s.amount > 0) return true;
+            if (s != null && s.itemData != null && s.amount > 0) remaining++;
         }
-        return false;
+        return remaining;
     }
 
     private Canvas GetCanvas()
@@ -298,6 +302,7 @@ public class LootUI : MonoBehaviour
 
         backpackContainer = playerBackpack;
         onLootClosed = onClose;
+        lootCountWarnedAbout = 0;
 
         // Calculate required loot slots accurately (accounting for non-stackable multi-drops)
         int requiredSlots = 0;
@@ -426,6 +431,19 @@ public class LootUI : MonoBehaviour
     public void OnContinueClicked()
     {
         OnLootAllClicked();
+
+        // Backpack full: warn once before leaving items behind, close on the second press
+        int remaining = CountRemainingLoot();
+        if (remaining > 0 && remaining != lootCountWarnedAbout)
+        {
+            lootCountWarnedAbout = remaining;
+            if (hintText != null)
+            {
+                hintText.text = $"Ba lô đầy! Còn {remaining} món sẽ bị BỎ LẠI. Bấm [TIẾP TỤC] lần nữa để bỏ, hoặc kéo thả để đổi chỗ.";
+                hintText.color = new Color(0.60f, 0.20f, 0.07f);
+            }
+            return;
+        }
         Close();
     }
 

@@ -255,6 +255,7 @@ public class GameSaveManager : MonoBehaviour
             PlayerEquipmentManager.SaveEquipment(flush: false);
             if (PlayerStats.Instance != null)
             {
+                PlayerStats.Instance.SaveVitals();
                 PlayerStats.Instance.SaveStamina();
                 PlayerStats.Instance.SaveWater();
                 PlayerStats.Instance.SavePersistedFloorBuffs();

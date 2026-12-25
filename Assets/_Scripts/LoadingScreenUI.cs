@@ -73,7 +73,7 @@ public class LoadingScreenUI : MonoBehaviour
         "Mẹo: Chọn Phước Lành tại Tượng Nữ Thần trước khi vào hầm ngục để tăng mạnh sức chiến đấu.",
         "Mẹo: Xem Ý Định trên đầu quái trước khi dùng AP để chủ động Phòng Thủ khi địch sắp đánh mạnh.",
         "Mẹo: Giữ Độ No trong mốc No Nê (30-79%) để nhận +2 Công, +1 Thủ và +2 Tốc độ.",
-        "Mẹo: Tại Trại Nghỉ, bạn có thể hồi máu hoặc Rút Lui An Toàn để mang 100% đồ về nhà.",
+        "Mẹo: Chế tạo Lửa Trại để nghỉ hồi máu trong hầm ngục. Muốn mang 100% đồ về nhà, hãy quay lại cổng.",
         "Mẹo: Món ăn nấu ở bếp cho hồi phục và buff chỉ số mạnh hơn nhiều so với ăn nông sản thô.",
         "Mẹo: Phân bổ hợp lý 3 AP mỗi lượt giữa Tấn Công [1], Phòng Thủ [2] và Ăn [3].",
         "Mẹo: Đánh bại Boss cuối mỗi tầng để mở khóa tầng hầm ngục tiếp theo.",

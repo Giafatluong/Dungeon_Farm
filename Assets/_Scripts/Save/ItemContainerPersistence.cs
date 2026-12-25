@@ -183,6 +183,23 @@ public static class ItemContainerPersistence
         _cachedItemMap = null;
     }
 
+    /// <summary>
+    /// Checks the saved slots of a container for any tool of the given type, without loading the container.
+    /// </summary>
+    public static bool HasSavedTool(string keyPrefix, ItemData.ToolType toolType)
+    {
+        int count = PlayerPrefs.GetInt($"{keyPrefix}_SlotCount", 0);
+        for (int i = 0; i < count; i++)
+        {
+            string itemKey = GetSlotItemKey(keyPrefix, i);
+            if (!PlayerPrefs.HasKey(itemKey) || PlayerPrefs.GetInt(GetSlotAmountKey(keyPrefix, i), 0) <= 0) continue;
+
+            ItemData item = FindItemByName(PlayerPrefs.GetString(itemKey, ""));
+            if (item != null && item.itemType == ItemData.ItemType.Tool && item.toolType == toolType) return true;
+        }
+        return false;
+    }
+
     public static ItemData FindItemByName(string itemName)
     {
         if (string.IsNullOrEmpty(itemName)) return null;

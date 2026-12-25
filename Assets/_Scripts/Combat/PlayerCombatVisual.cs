@@ -488,11 +488,10 @@ public class PlayerCombatVisual : MonoBehaviour
         _cachedIdleRightSprite = idleRightSprite;
     }
 
-    private void OnAttack(EnemyStats target, int damage)
+    private void OnAttack(EnemyStats target, int damage, bool isCrit)
     {
         if (!isActiveAndEnabled) return;
         StopActiveVisualRoutine();
-        bool isCrit = damage >= 30;
         currentVisualRoutine = StartCoroutine(AttackLungeRoutine(target, damage, isCrit));
     }
 
@@ -617,7 +616,7 @@ public class PlayerCombatVisual : MonoBehaviour
         // Trigger damage feedback on enemy at the exact impact frame:
         if (target != null)
         {
-            target.TriggerDamageFeedback(damage);
+            target.TriggerDamageFeedback(damage, isCrit);
             if (VFXManager.Instance != null)
             {
                 VFXManager.Instance.PlayAttackAnimationByDamage(target.transform.position, damage, isCrit);

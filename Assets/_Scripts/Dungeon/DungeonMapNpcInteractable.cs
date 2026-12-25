@@ -29,15 +29,33 @@ public class DungeonMapNpcInteractable : MonoBehaviour
     private Transform playerTransform;
     private float nextSearchTime;
     private DungeonTopDownManager manager;
+    private string usageId;
 
-    public void Initialize(DungeonTopDownManager mgr, DungeonMapNpcKind kind, int floor)
+    /// <param name="id">Id used to remember, until the next day, that this station was used. Null = never remembered.</param>
+    /// <param name="alreadyUsed">True when this station was already used today.</param>
+    public void Initialize(DungeonTopDownManager mgr, DungeonMapNpcKind kind, int floor, string id = null, bool alreadyUsed = false)
     {
         manager = mgr;
         npcKind = kind;
         floorNumber = floor;
-        isConsumed = false;
+        usageId = id;
+        isConsumed = alreadyUsed;
         SetupVisuals();
+        if (isConsumed) ShowUsedVisual();
         RefreshLabel();
+    }
+
+    private void MarkConsumed()
+    {
+        isConsumed = true;
+        RefreshLabel();
+        ShowUsedVisual();
+        manager?.MarkUsedToday(usageId);
+    }
+
+    private void ShowUsedVisual()
+    {
+        if (npcKind == DungeonMapNpcKind.TreasureChest && sr != null) sr.color = new Color(0.6f, 0.6f, 0.6f, 0.85f);
     }
 
     private void SetupVisuals()
@@ -233,17 +251,14 @@ public class DungeonMapNpcInteractable : MonoBehaviour
         DungeonEventUI ui = DungeonEventUI.EnsureInstance();
         if (ui != null && evt != null)
         {
-            isConsumed = true;
-            RefreshLabel();
+            MarkConsumed();
             ui.OpenEvent(evt, ps, backpack, onComplete: null);
         }
     }
 
     private void OpenTreasureChest(ItemContainer backpack)
     {
-        isConsumed = true;
-        RefreshLabel();
-        if (sr != null) sr.color = new Color(0.6f, 0.6f, 0.6f, 0.85f);
+        MarkConsumed();
 
         RewardChest chest = FindFirstObjectByType<RewardChest>(FindObjectsInactive.Include);
         if (chest == null)
@@ -263,26 +278,7 @@ public class DungeonMapNpcInteractable : MonoBehaviour
 
     private void OpenCampfire(PlayerStats ps, ItemContainer backpack)
     {
-        Camp camp = FindFirstObjectByType<Camp>(FindObjectsInactive.Include);
-        if (camp == null)
-        {
-            GameObject go = new GameObject("Camp");
-            camp = go.AddComponent<Camp>();
-        }
-        CampUI campUI = CampUI.EnsureInstance();
-        if (campUI != null)
-        {
-            camp.isSafeHubCamp = true;
-            camp.OpenCamp(ps, backpack, null);
-            camp.mustContinue = false;
-            campUI.ShowCampScreen();
-        }
-        else if (ps != null)
-        {
-            ps.Heal(20);
-            ps.RestoreStamina(35);
-            DamagePopupManager.ShowText(transform.position + Vector3.up, "Nghỉ ngơi: +20 HP, +35 Thể lực!", new Color(0.45f, 1f, 0.65f), 2f);
-        }
+        CampfireItem.OpenCamp(ps, backpack);
     }
 
     private static Sprite CreateFallbackIcon(DungeonMapNpcKind kind)

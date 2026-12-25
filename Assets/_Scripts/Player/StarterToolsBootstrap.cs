@@ -18,13 +18,16 @@ public class StarterToolsBootstrap : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void OnAfterSceneLoad()
     {
+        // Only register item definitions here. This callback runs BEFORE PlayerStats.Start() loads the saved
+        // backpack, so granting (and saving) tools now would overwrite the player's save with an empty bag.
+        // PlayerStats.LoadBackpack() grants any missing starter tools right after loading.
         EnsureStarterToolsRegistered();
-        EnsureStarterToolsInBackpack();
     }
 
     public static void EnsureStarterToolsRegistered()
     {
         FishingSpot.RegisterDefaultFishItems();
+        CampfireItem.EnsureRegistered();
         ItemData[] existingItems = GameAssetHelper.LoadAll<ItemData>();
         GetOrCreateRuntimeTool(existingItems, ItemData.ToolType.Hoe, "Cuốc", "Dùng để xới đất trước khi gieo hạt.", 4, new Color(0.82f, 0.58f, 0.30f));
         GetOrCreateRuntimeTool(existingItems, ItemData.ToolType.WateringCan, "Bình Tưới", "Múc nước tại giếng/hồ và tưới cây.", 3, new Color(0.30f, 0.78f, 0.95f));
@@ -100,6 +103,13 @@ public class StarterToolsBootstrap : MonoBehaviour
                     return false;
                 }
             }
+        }
+
+        // Saved chests: HomeChest may not have loaded its contents yet, and player-placed chests can be in another scene
+        if (ItemContainerPersistence.HasSavedTool(ItemContainerPersistence.ChestKeyPrefix, toolType) ||
+            PlaceableChestManager.HasToolInPlacedChests(toolType))
+        {
+            return false;
         }
 
         ItemData toolAsset = GetOrCreateRuntimeTool(existingItems, toolType, displayName, desc, staminaCost, iconColor);

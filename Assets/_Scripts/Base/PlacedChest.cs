@@ -267,7 +267,8 @@ public class PlacedChest : MonoBehaviour, IInteractable
         return true;
     }
 
-    public string GetPersistenceKey() => $"PlacedChest_{chestId}";
+    public string GetPersistenceKey() => GetPersistenceKey(chestId);
+    public static string GetPersistenceKey(string id) => $"PlacedChest_{id}";
 
     public void SaveChestData(bool flush = false)
     {

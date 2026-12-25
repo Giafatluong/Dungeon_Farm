@@ -310,7 +310,7 @@ public class EnemyStats : MonoBehaviour
 
         if (showFeedback)
         {
-            TriggerDamageFeedback(reducedDamage, damage);
+            TriggerDamageFeedback(reducedDamage);
         }
 
         Debug.Log($"[EnemyStats] {(enemyData != null ? enemyData.enemyName : "Enemy")} took {reducedDamage} damage (raw: {damage}, DEF: {def}). HP: {currentHealth}");
@@ -328,11 +328,8 @@ public class EnemyStats : MonoBehaviour
     /// Triggers damage feedback (damage popup, camera shake, recoil, and red flash).
     /// Called at the exact impact moment of Player's attack for authentic combat feel.
     /// </summary>
-    public void TriggerDamageFeedback(int dealtDamage, int rawDamage = -1)
+    public void TriggerDamageFeedback(int dealtDamage, bool isCrit = false)
     {
-        if (rawDamage < 0) rawDamage = dealtDamage;
-        int def = GetCurrentDEF();
-        bool isCrit = rawDamage >= 20 || (def > 0 && rawDamage >= def * 2 && rawDamage >= 12);
         int maxHp = Mathf.Max(1, MaxHealth);
         float damagePercent = (float)dealtDamage / maxHp;
         bool isLethal = currentHealth <= 0;

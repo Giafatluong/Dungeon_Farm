@@ -119,6 +119,7 @@ public class FishingMiniUI : MonoBehaviour
         }
         else if (Input.GetKeyDown(KeyCode.Escape))
         {
+            UIEscapeManager.ConsumeEscape();
             Finish(false);
         }
     }

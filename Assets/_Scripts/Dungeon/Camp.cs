@@ -42,6 +42,8 @@ public class Camp : MonoBehaviour
     [Header("Camp State")]
     public bool isCampOpen = false;
     public bool isSafeHubCamp = false;
+    [System.NonSerialized] public int restsRemaining = -1; // -1 = unlimited; set by CampfireItem before OpenCamp
+    public bool CanRest => restsRemaining != 0;
     public bool ambushState = false;
     public bool mustContinue = false; // After ambush, player must continue
 
@@ -162,7 +164,7 @@ public class Camp : MonoBehaviour
                 break;
 
             case ActionType.Rest:
-                if (playerStats == null) return false;
+                if (playerStats == null || !CanRest) return false;
                 if (playerStats.currentHealth >= playerStats.maxHealth && playerStats.currentStamina >= playerStats.maxStamina)
                 {
                     Debug.LogWarning("[Camp] Health and Stamina are already full!");
@@ -172,6 +174,7 @@ public class Camp : MonoBehaviour
                 lastRestStaminaAmount = playerStats.currentStamina < playerStats.maxStamina ? GetEffectiveRestStaminaAmount(playerStats) : 0;
                 if (lastRestHealedAmount > 0) playerStats.Heal(lastRestHealedAmount);
                 if (lastRestStaminaAmount > 0) playerStats.RestoreStamina(lastRestStaminaAmount);
+                if (restsRemaining > 0) restsRemaining--;
                 AudioManager.Instance?.PlayCampRestSFX();
                 Debug.Log($"[Camp] Rested by campfire! Recovered +{lastRestHealedAmount} HP, +{lastRestStaminaAmount} Stamina.");
                 if (!isSafeHubCamp) encounterChance += restRisk;

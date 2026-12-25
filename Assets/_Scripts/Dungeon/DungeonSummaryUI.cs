@@ -339,7 +339,7 @@ public class DungeonSummaryUI : MonoBehaviour
             }
             else if (result == ExpeditionResult.Retreat)
             {
-                specialNoticeText.text = "<color=#66E0FF>[RÚT LUI AN TOÀN]</color>\nBạn đã trở về nhà từ Trại Nghỉ và giữ nguyên 100% vật phẩm trong ba lô.";
+                specialNoticeText.text = "<color=#66E0FF>[RÚT LUI AN TOÀN]</color>\nBạn đã trở về nhà an toàn và giữ nguyên 100% vật phẩm trong ba lô.";
             }
             else // Defeat
             {
@@ -468,12 +468,12 @@ public class DungeonSummaryUI : MonoBehaviour
 
             if (lootHeaderTitle != null)
             {
-                lootHeaderTitle.text = $"<color=#FF5252>VẬT PHẨM ĐÃ MẤT HẾT (MẤT 100%) - {lostCount} MÓN ĐÁNH RƠI</color>";
+                lootHeaderTitle.text = $"<color=#FF5252>TÀI NGUYÊN BỊ RƠI MẤT (KHOẢNG 35%) - {lostCount} LOẠI</color>";
             }
 
             if (lostSlots == null || lostSlots.Count == 0)
             {
-                ShowEmptyNotice("<i>Không có vật phẩm nào trong ba lô khi gục ngã.</i>");
+                ShowEmptyNotice("<i>Bạn không bị rơi mất vật phẩm nào.</i>");
                 return;
             }
 
@@ -695,6 +695,7 @@ public class DungeonSummaryUI : MonoBehaviour
 
             ps.ClearTemporaryBuffs();
             ps.SaveBackpack(false);
+            ps.SaveVitals();
             ps.SaveStamina();
             ps.SaveWater();
         }

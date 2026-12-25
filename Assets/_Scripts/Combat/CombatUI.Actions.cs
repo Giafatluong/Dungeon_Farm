@@ -756,7 +756,7 @@ public partial class CombatUI
             durationText = "Thoát trận",
             description = combatManager != null && combatManager.IsBossEncounter()
                 ? "Không thể rút lui khi đang đối đầu Thủ Lĩnh!"
-                : "Rút lui an toàn khỏi trận đấu và quay lại bản đồ tầng."
+                : $"Tỉ lệ thành công {(combatManager != null ? Mathf.RoundToInt(combatManager.GetFleeChance() * 100f) : 0)}%, càng nhanh hơn kẻ địch càng dễ thoát. Thất bại sẽ mất lượt."
         });
     }
 
@@ -888,7 +888,7 @@ public partial class CombatUI
                 fleeButton.interactable = canFlee;
                 fleeButtonLabel.text = isBoss
                     ? "RÚT [F]\n<size=11><color=#FCA5A5>Boss</color></size>"
-                    : "RÚT [F]\n<size=11><color=#FDE68A>Thoát</color></size>";
+                    : $"RÚT [F]\n<size=11><color=#FDE68A>{Mathf.RoundToInt(combatManager.GetFleeChance() * 100f)}%</color></size>";
             }
         }
     }

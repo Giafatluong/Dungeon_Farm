@@ -292,7 +292,7 @@ public partial class CampUI : MonoBehaviour
         {
             bool isSafe = camp != null && camp.isSafeHubCamp;
             campDescText.text = isSafe
-                ? "Khu vực lửa trại an toàn: Nghỉ ngơi hồi Máu & Thể lực, ăn uống hoặc nấu ăn.\n<color=#68D391>Không có nguy cơ bị quái vật phục kích.</color>"
+                ? "Lửa trại an toàn: Nghỉ 1 lần để hồi Máu & Thể lực, ăn uống hoặc nấu ăn tới khi rời trại.\n<color=#68D391>Không có nguy cơ bị quái vật phục kích.</color>"
                 : "Nghỉ ngơi, ăn uống hoặc nấu ăn để hồi phục.\n<color=#FFAA55>Cảnh báo: Mỗi hành động sẽ tăng nguy cơ bị quái phục kích!</color>";
             campDescText.color = new Color(0.85f, 0.88f, 0.95f);
         }
@@ -308,6 +308,9 @@ public partial class CampUI : MonoBehaviour
                     : "TIẾP TỤC TIẾN LÊN\n(Chặng Tiếp Theo)";
             }
         }
+
+        // The craftable campfire has no free trip home: the way back is the floor's portals
+        if (camp != null && camp.isSafeHubCamp) HideReturnHomeButton();
 
         if (CombatUI.Instance != null && CombatUI.Instance.isActiveAndEnabled)
         {
@@ -326,6 +329,22 @@ public partial class CampUI : MonoBehaviour
         SetButtonsInteractable(true);
         UpdateAmbushRiskUI(camp != null ? camp.encounterChance : 0f);
         UpdatePlayerStatusUI();
+    }
+
+    /// <summary>
+    /// Hides the Return Home button and stretches the Leave button over the gap it leaves in the bottom row.
+    /// </summary>
+    private void HideReturnHomeButton()
+    {
+        if (returnHomeButton == null || !returnHomeButton.gameObject.activeSelf) return;
+        returnHomeButton.gameObject.SetActive(false);
+
+        if (continueButton == null) return;
+        RectTransform leave = continueButton.GetComponent<RectTransform>();
+        RectTransform home = returnHomeButton.GetComponent<RectTransform>();
+        float offset = home.anchoredPosition.x - leave.anchoredPosition.x;
+        leave.sizeDelta += new Vector2(offset, 0f);
+        leave.anchoredPosition += new Vector2(offset * 0.5f, 0f);
     }
 
     public void ShowPostAmbushCampScreen()
@@ -452,6 +471,7 @@ public partial class CampUI : MonoBehaviour
     {
         UpdateAmbushRiskUI(newRisk);
         UpdatePlayerStatusUI();
+        if (restButton != null && camp != null && !camp.CanRest) restButton.interactable = false;
 
         if (foodModal != null && foodModal.activeSelf)
         {
@@ -687,7 +707,7 @@ public partial class CampUI : MonoBehaviour
                 {
                     PlayerStats.FullnessTier.Hungry => " <color=#FF6644>[Đói: -2 Công, -3 Tốc]</color>",
                     PlayerStats.FullnessTier.Satiated => " <color=#55FF55>[No: +2 Công, +1 Thủ, +2 Tốc]</color>",
-                    PlayerStats.FullnessTier.Overstuffed => " <color=#FFCC00>[No Căng: +1 Công, +3 Thủ, +1 Tốc, Hồi Máu]</color>",
+                    PlayerStats.FullnessTier.Overstuffed => " <color=#FFCC00>[No Căng: -1 Công, +3 Thủ, -2 Tốc, Hồi Máu]</color>",
                     _ => ""
                 };
                 playerStatusText.text = $"Máu: <color=#66FF66>{playerStats.currentHealth}/{playerStats.maxHealth}</color>   |   Độ No: <color=#FFAA33>{playerStats.currentHunger}/{playerStats.maxHunger}</color>{tierTag}";
@@ -731,7 +751,7 @@ public partial class CampUI : MonoBehaviour
         if (eatButton != null) eatButton.interactable = interactable;
         if (cookButton != null) cookButton.interactable = interactable;
         if (exerciseButton != null) exerciseButton.interactable = interactable;
-        if (restButton != null) restButton.interactable = interactable;
+        if (restButton != null) restButton.interactable = interactable && (camp == null || camp.CanRest);
         if (continueButton != null) continueButton.interactable = interactable;
         if (returnHomeButton != null) returnHomeButton.interactable = interactable;
     }

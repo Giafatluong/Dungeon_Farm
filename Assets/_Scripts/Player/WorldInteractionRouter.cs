@@ -177,47 +177,7 @@ public static class WorldInteractionRouter
         // 2. Context tool / farm / bed actions when no station is in range
         if (playerInteraction != null)
         {
-            ItemData sel = InventoryButton.selectedItem;
-            bool explicitlyHoldingWaterCan = sel != null && sel.itemType == ItemData.ItemType.Tool && sel.toolType == ItemData.ToolType.WateringCan;
-
-            if (!explicitlyHoldingWaterCan && PlayerEquipmentManager.ResolveUsableTool(ItemData.ToolType.FishingRod, includeBackpack: false) != null)
-            {
-                FishingSpot[] spots = Object.FindObjectsByType<FishingSpot>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
-                for (int i = 0; i < spots.Length; i++)
-                {
-                    if (spots[i] != null && playerInteraction.TryGetNearbyWaterPoint(spots[i].gameObject, spots[i].interactRange, out Vector3 nearPos))
-                    {
-                        return new InteractionCandidate
-                        {
-                            kind = TargetKind.Fishing,
-                            targetTransform = spots[i].transform,
-                            component = spots[i],
-                            promptLabel = "Câu cá",
-                            actionPoint = nearPos
-                        };
-                    }
-                }
-            }
-
-            if (PlayerEquipmentManager.ResolveUsableTool(ItemData.ToolType.WateringCan, includeBackpack: true) != null)
-            {
-                WaterSource[] sources = Object.FindObjectsByType<WaterSource>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
-                for (int i = 0; i < sources.Length; i++)
-                {
-                    if (sources[i] != null && playerInteraction.TryGetNearbyWaterPoint(sources[i].gameObject, sources[i].interactRange, out Vector3 nearPos))
-                    {
-                        return new InteractionCandidate
-                        {
-                            kind = TargetKind.WaterRefill,
-                            targetTransform = sources[i].transform,
-                            component = sources[i],
-                            promptLabel = "Múc nước",
-                            actionPoint = nearPos
-                        };
-                    }
-                }
-            }
-
+            // Ripe crops and beds come first: standing near water must never block harvesting or sleeping
             if (playerInteraction.currentFarmPlots != null && playerInteraction.currentFarmPlots.Count > 0)
             {
                 for (int i = 0; i < playerInteraction.currentFarmPlots.Count; i++)
@@ -250,6 +210,48 @@ public static class WorldInteractionRouter
                         promptLabel = "Đi ngủ",
                         actionPoint = bed.transform.position
                     };
+                }
+            }
+
+            // Tool actions: only when that tool is selected on the Hotbar or equipped
+            ItemData sel = InventoryButton.selectedItem;
+            bool explicitlyHoldingWaterCan = sel != null && sel.itemType == ItemData.ItemType.Tool && sel.toolType == ItemData.ToolType.WateringCan;
+
+            if (!explicitlyHoldingWaterCan && PlayerEquipmentManager.ResolveUsableTool(ItemData.ToolType.FishingRod, includeBackpack: false) != null)
+            {
+                FishingSpot[] spots = Object.FindObjectsByType<FishingSpot>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
+                for (int i = 0; i < spots.Length; i++)
+                {
+                    if (spots[i] != null && playerInteraction.TryGetNearbyWaterPoint(spots[i].gameObject, spots[i].interactRange, out Vector3 nearPos))
+                    {
+                        return new InteractionCandidate
+                        {
+                            kind = TargetKind.Fishing,
+                            targetTransform = spots[i].transform,
+                            component = spots[i],
+                            promptLabel = "Câu cá",
+                            actionPoint = nearPos
+                        };
+                    }
+                }
+            }
+
+            if (PlayerEquipmentManager.ResolveUsableTool(ItemData.ToolType.WateringCan, includeBackpack: false) != null)
+            {
+                WaterSource[] sources = Object.FindObjectsByType<WaterSource>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
+                for (int i = 0; i < sources.Length; i++)
+                {
+                    if (sources[i] != null && playerInteraction.TryGetNearbyWaterPoint(sources[i].gameObject, sources[i].interactRange, out Vector3 nearPos))
+                    {
+                        return new InteractionCandidate
+                        {
+                            kind = TargetKind.WaterRefill,
+                            targetTransform = sources[i].transform,
+                            component = sources[i],
+                            promptLabel = "Múc nước",
+                            actionPoint = nearPos
+                        };
+                    }
                 }
             }
         }

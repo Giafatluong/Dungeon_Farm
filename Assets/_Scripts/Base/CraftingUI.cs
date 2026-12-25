@@ -673,7 +673,7 @@ public class CraftingUI : MonoBehaviour
             nRT.offsetMax = new Vector2(-88f, -6f);
 
             // Concise Status badge (safe 16px right margin)
-            string statusStr = !unlocked ? "Khóa" : (canCraft ? "Đủ NL" : "Thiếu");
+            string statusStr = !unlocked ? "Khóa" : (canCraft ? "Đủ NL" : (CraftingManager.IsMissingAnvil(r) ? "Cần Đe" : "Thiếu"));
             TextMeshProUGUI stTxt = CreateText("Status", rowGO.transform, statusStr, 12.5f, FontStyles.Bold, Color.white, TextAlignmentOptions.MidlineRight);
             stTxt.textWrappingMode = TextWrappingModes.NoWrap;
             RectTransform sRT = stTxt.GetComponent<RectTransform>();
@@ -840,7 +840,7 @@ public class CraftingUI : MonoBehaviour
         ApplySpriteOrColor(c1Img, canCraft ? "Btn_Parchment_Normal" : "Btn_Parchment_Disabled", Color.white);
         if (c1Img != null) c1Img.color = canCraft ? new Color(0.84f, 0.98f, 0.80f, 1f) : Color.white;
         craftOneBtnText.color = canCraft ? new Color(0.08f, 0.35f, 0.14f) : new Color(0.35f, 0.22f, 0.12f);
-        craftOneBtnText.text = !unlocked ? "CHƯA MỞ KHÓA BẢN VẼ" : (canCraft ? "CHẾ TẠO" : "THIẾU NGUYÊN LIỆU");
+        craftOneBtnText.text = !unlocked ? "CHƯA MỞ KHÓA BẢN VẼ" : (canCraft ? "CHẾ TẠO" : (CraftingManager.IsMissingAnvil(selectedRecipe) ? "CẦN ĐỨNG CẠNH ĐE" : "THIẾU NGUYÊN LIỆU"));
 
         craftFiveBtn.gameObject.SetActive(showMulti);
         if (showMulti)
@@ -899,6 +899,10 @@ public class CraftingUI : MonoBehaviour
                 if (td.bonusYieldChance > 0f)
                     sb.AppendLine($"<color=#86EFAC>• +{Mathf.RoundToInt(td.bonusYieldChance * 100)}% rơi thêm sản lượng</color>");
             }
+        }
+        else if (CampfireItem.IsCampfire(item))
+        {
+            sb.AppendLine("<color=#FDBA74><b>Nghỉ 1 lần</b></color>  •  Ăn, nấu ăn  •  Chỉ dùng trong hầm ngục");
         }
         else if (item is PlaceableItemData pl)
         {

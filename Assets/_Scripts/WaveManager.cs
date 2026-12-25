@@ -53,6 +53,15 @@ public partial class WaveManager : MonoBehaviour
         return _cachedPlayerVisual;
     }
 
+    /// <summary>
+    /// Clears the cached FloorData. Must be called when the top-down dungeon moves to another floor
+    /// without reloading the scene, otherwise names and rewards stay those of the previous floor.
+    /// </summary>
+    public void InvalidateActiveFloorCache()
+    {
+        cachedActiveFloor = null;
+    }
+
     public FloorData GetActiveFloor()
     {
         if (cachedActiveFloor != null) return cachedActiveFloor;

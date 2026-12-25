@@ -32,6 +32,7 @@ public static class UIEscapeManager
     public static bool IsAnyOtherUIOpen()
     {
         if (IsEscapeConsumedThisFrame()) return true;
+        if (FishingMiniUI.IsActive) return true; // Escape cancels the cast instead of opening the menu
         return IsAnyModalUIOpen(includeInventory: true, includeMainMenu: false);
     }
 

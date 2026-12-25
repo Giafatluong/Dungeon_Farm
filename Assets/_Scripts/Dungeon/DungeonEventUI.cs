@@ -53,6 +53,7 @@ public class DungeonEventUI : MonoBehaviour
     private PlayerStats currentPlayer;
     private ItemContainer currentBackpack;
     private System.Action onCompleteCallback;
+    private DungeonEventChoice blessingChoiceToConfirm;
 
     private readonly List<GameObject> activeChoiceButtons = new();
 
@@ -112,6 +113,7 @@ public class DungeonEventUI : MonoBehaviour
         currentPlayer = player;
         currentBackpack = backpack;
         onCompleteCallback = onComplete;
+        blessingChoiceToConfirm = null;
 
         if (eventPanel != null)
         {
@@ -347,6 +349,8 @@ public class DungeonEventUI : MonoBehaviour
             return;
         }
 
+        if (AskBeforeReplacingBlessing(choice)) return;
+
         bool executed = DungeonEventManager.Instance.ExecuteChoice(
             choice,
             currentPlayer,
@@ -376,6 +380,24 @@ public class DungeonEventUI : MonoBehaviour
         }
 
         ResolveOutcome(outcomeText, isSuccess, choice.choiceLabel);
+    }
+
+    /// <summary>
+    /// A new blessing replaces the active one, so the first press only warns. Pressing the same choice again accepts it.
+    /// </summary>
+    private bool AskBeforeReplacingBlessing(DungeonEventChoice choice)
+    {
+        bool grantsBlessing = choice.grantRandomBlessing || choice.grantedBlessing != BlessingType.None;
+        if (!grantsBlessing || statusFeedbackText == null || ProgressionManager.Instance == null) return false;
+
+        BlessingType active = ProgressionManager.Instance.activeBlessing;
+        if (active == BlessingType.None || blessingChoiceToConfirm == choice) return false;
+
+        blessingChoiceToConfirm = choice;
+        BlessingInfo info = BlessingDatabase.GetBlessingInfo(active);
+        string title = info != null ? info.title : active.ToString();
+        statusFeedbackText.text = $"<color=#FFD070>Bạn sẽ MẤT Phước Lành đang có: [{title}]. Bấm lần nữa để đồng ý thay.</color>";
+        return true;
     }
 
     private void ResolveOutcome(string outcomeText, bool isSuccess, string choiceLabel)

@@ -22,10 +22,13 @@ public class DungeonMapEnemy : MonoBehaviour
     private float waitTimer;
     private float engageCooldown;
     private bool isEngaged = false;
+    private bool isChasing = false;
+    private float nextAlertTime;
 
     private SpriteRenderer sr;
     private Animator anim;
     private Transform playerTransform;
+    private Collider2D playerCollider;
     private DungeonTopDownManager manager;
 
     public void Initialize(DungeonTopDownManager mgr, GameObject enemyPrefab, int level, bool boss)
@@ -97,12 +100,16 @@ public class DungeonMapEnemy : MonoBehaviour
             if (PlayerMovement.Instance != null) playerTransform = PlayerMovement.Instance.transform;
             else if (PlayerStats.Instance != null) playerTransform = PlayerStats.Instance.transform;
             if (playerTransform == null) return;
+            playerCollider = playerTransform.GetComponent<BoxCollider2D>();
         }
 
         Vector2 toPlayer = (Vector2)(playerTransform.position - transform.position);
         float dist = toPlayer.magnitude;
 
-        if (dist <= engageDistance)
+        // Walls block both detection and contact
+        bool canSeePlayer = dist <= Mathf.Max(detectRadius, engageDistance) && CanSeePlayer();
+
+        if (canSeePlayer && dist <= engageDistance)
         {
             bool playerBehind = Vector2.Dot(facingDir.normalized, toPlayer.normalized) < -0.15f;
             TriggerCombat(isAmbush: !playerBehind && !isGatekeeperBoss);
@@ -110,11 +117,18 @@ public class DungeonMapEnemy : MonoBehaviour
         }
 
         // Chase slightly if player walks into front cone
-        if (!isGatekeeperBoss && dist <= detectRadius && Vector2.Dot(facingDir.normalized, toPlayer.normalized) > 0.1f)
+        if (!isGatekeeperBoss && canSeePlayer && dist <= detectRadius && Vector2.Dot(facingDir.normalized, toPlayer.normalized) > 0.1f)
         {
+            if (!isChasing && Time.time >= nextAlertTime)
+            {
+                nextAlertTime = Time.time + 2f;
+                DamagePopupManager.ShowText(transform.position + Vector3.up * 0.9f, "!", new Color(1f, 0.45f, 0.30f), 3.2f);
+            }
+            isChasing = true;
             MoveToward(playerTransform.position, patrolSpeed * 1.45f);
             return;
         }
+        isChasing = false;
 
         if (isGatekeeperBoss) return; // Gatekeeper Boss guards its arena spot
 
@@ -135,6 +149,16 @@ public class DungeonMapEnemy : MonoBehaviour
         {
             MoveToward(patrolTarget, patrolSpeed);
         }
+    }
+
+    /// <summary>
+    /// Aims at the player's feet collider, which can never overlap a wall. The sprite center can, when the
+    /// player stands right below one, and would make the player wrongly invisible.
+    /// </summary>
+    private bool CanSeePlayer()
+    {
+        Vector2 target = playerCollider != null ? (Vector2)playerCollider.bounds.center : (Vector2)playerTransform.position;
+        return manager.HasLineOfSight(transform.position, target);
     }
 
     private static readonly Collider2D[] _wallCheckBuffer = new Collider2D[8];

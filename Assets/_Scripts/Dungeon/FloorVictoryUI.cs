@@ -14,13 +14,11 @@ public class FloorVictoryUI : MonoBehaviour
     #region Singleton & References
     private static FloorVictoryUI _instance;
     public static FloorVictoryUI Instance => _instance;
-    private static int cachedMaxFloorNumber = -1;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetStatics()
     {
         _instance = null;
-        cachedMaxFloorNumber = -1;
     }
 
     public static FloorVictoryUI EnsureInstance()
@@ -67,6 +65,7 @@ public class FloorVictoryUI : MonoBehaviour
     private ItemContainer backpackContainer;
     private ItemContainer homeChestContainer;
     private bool isFirstClearOfThisFloor = false;
+    private bool isLootOncePerFloor = false;
     private System.Action onReturnCallback;
     private System.Action onNextFloorCallback;
 
@@ -134,7 +133,7 @@ public class FloorVictoryUI : MonoBehaviour
         Open(floorData, floorNumber, backpack, isFirst, onReturnToBase, onNextFloor);
     }
 
-    public void Open(FloorData floorData, int floorNumber, ItemContainer backpack, bool isFirstClear, System.Action onReturnToBase, System.Action onNextFloor)
+    public void Open(FloorData floorData, int floorNumber, ItemContainer backpack, bool isFirstClear, System.Action onReturnToBase, System.Action onNextFloor, bool lootOncePerFloor = false)
     {
         CloseConflictingPanels();
 
@@ -142,6 +141,7 @@ public class FloorVictoryUI : MonoBehaviour
         currentFloorNum = floorNumber >= 0 ? floorNumber : (floorData != null ? floorData.floorNumber : 1);
         backpackContainer = backpack;
         isFirstClearOfThisFloor = isFirstClear;
+        isLootOncePerFloor = lootOncePerFloor;
         onReturnCallback = onReturnToBase;
         onNextFloorCallback = onNextFloor;
 
@@ -172,6 +172,10 @@ public class FloorVictoryUI : MonoBehaviour
             {
                 titleText.text = "HOÀN THÀNH HƯỚNG DẪN HẦM NGỤC!";
             }
+            else if (currentFloorNum >= DungeonFloorCatalog.MaxFloor)
+            {
+                titleText.text = "BẠN ĐÃ CHINH PHỤC HẦM NGỤC!";
+            }
             else if (desc != null && desc.floorType == DungeonFloorType.EcosystemFarm)
             {
                 titleText.text = $"THÔNG QUA KHU SINH THÁI TẦNG {currentFloorNum}!";
@@ -194,6 +198,10 @@ public class FloorVictoryUI : MonoBehaviour
             if (currentFloorNum == 0)
             {
                 subtitleText.text = "BẠN ĐÃ LÀM QUEN THÀNH CÔNG VỚI CHIẾN ĐẤU, RƯƠNG VÀ TRẠI NGHỈ CHÂN!";
+            }
+            else if (currentFloorNum >= DungeonFloorCatalog.MaxFloor)
+            {
+                subtitleText.text = "ĐÂY LÀ TẦNG CUỐI HIỆN TẠI. BẠN VẪN CÓ THỂ QUAY LẠI KHAI THÁC BẤT CỨ LÚC NÀO.";
             }
             else if (desc != null && desc.floorType == DungeonFloorType.EcosystemFarm)
             {
@@ -220,7 +228,9 @@ public class FloorVictoryUI : MonoBehaviour
 
         if (statusHintText != null)
         {
-            statusHintText.text = "Bấm <b>[NHẬN TẤT CẢ]</b> để nhận đồ vào túi (quá tải sẽ tự động chuyển về Rương Nhà).";
+            statusHintText.text = currentRewardLoot.Count > 0
+                ? "Bấm <b>[NHẬN TẤT CẢ]</b> để nhận đồ vào túi (quá tải sẽ tự động chuyển về Rương Nhà)."
+                : "Bạn đã nhận hết phần thưởng của tầng này. Hãy chọn đi tiếp hoặc về nông trại.";
         }
 
         // Reset scroll position to top
@@ -250,6 +260,7 @@ public class FloorVictoryUI : MonoBehaviour
         currentFloor = floorData;
         currentFloorNum = floorNumber > 0 ? floorNumber : (floorData != null ? floorData.floorNumber : 1);
         isFirstClearOfThisFloor = false;
+        isLootOncePerFloor = false;
         onReturnCallback = onReturnToBase;
         onNextFloorCallback = onNextFloor;
 
@@ -428,7 +439,10 @@ public class FloorVictoryUI : MonoBehaviour
         else
         {
             // Already cleared previously or claimed reward
-            statsBadgesText.text = $"<color=#88FF88><b>TRẠNG THÁI: [ĐÃ NHẬN THƯỞNG]</b></color>\n\n<color=#D0D4DC>Bạn đã nhận chỉ số vĩnh viễn của Tầng {currentFloorNum} ở lần vượt trước.</color>\n\n<size=11><color=#FFD070><i>* Vượt lại tầng này sẽ nhận được chiến lợi phẩm rương, không cộng thêm chỉ số vĩnh viễn.</i></color></size>";
+            string repeatNote = isLootOncePerFloor
+                ? "* Mỗi tầng chỉ thưởng chỉ số vĩnh viễn và vật phẩm qua cổng một lần."
+                : "* Vượt lại tầng này sẽ nhận được chiến lợi phẩm rương, không cộng thêm chỉ số vĩnh viễn.";
+            statsBadgesText.text = $"<color=#88FF88><b>TRẠNG THÁI: [ĐÃ NHẬN THƯỞNG]</b></color>\n\n<color=#D0D4DC>Bạn đã nhận chỉ số vĩnh viễn của Tầng {currentFloorNum} ở lần vượt trước.</color>\n\n<size=11><color=#FFD070><i>{repeatNote}</i></color></size>";
         }
 
         statsSectionGO.SetActive(true);
@@ -543,6 +557,40 @@ public class FloorVictoryUI : MonoBehaviour
                     break;
             }
         }
+
+        if (isLootOncePerFloor) RemoveAlreadyTakenLoot();
+    }
+
+    private string GetLootTakenKey(ItemData item)
+    {
+        return $"Floor_{currentFloorNum}_ClearLootTaken_{item.name}";
+    }
+
+    /// <summary>
+    /// Remembers how many of each clear-reward item were taken, so reopening the exit never refills them
+    /// while anything left behind because the bags were full can still be claimed later.
+    /// </summary>
+    private void RecordLootTaken(ItemData item, int amount)
+    {
+        if (!isLootOncePerFloor || item == null || amount <= 0) return;
+        string key = GetLootTakenKey(item);
+        PlayerPrefs.SetInt(key, PlayerPrefs.GetInt(key, 0) + amount);
+    }
+
+    private void RemoveAlreadyTakenLoot()
+    {
+        var takenLeft = new Dictionary<string, int>();
+        for (int i = 0; i < currentRewardLoot.Count; i++)
+        {
+            ItemSlot slot = currentRewardLoot[i];
+            string key = GetLootTakenKey(slot.itemData);
+            if (!takenLeft.TryGetValue(key, out int taken)) taken = PlayerPrefs.GetInt(key, 0);
+
+            int used = Mathf.Min(taken, slot.amount);
+            slot.amount -= used;
+            takenLeft[key] = taken - used;
+        }
+        currentRewardLoot.RemoveAll(s => s.amount <= 0);
     }
 
     private void AddItemIfExists(ItemData[] allItems, string partialName, int amount)
@@ -590,27 +638,8 @@ public class FloorVictoryUI : MonoBehaviour
 
         if (nextFloorButton != null)
         {
-            if (cachedMaxFloorNumber < 0)
-            {
-                cachedMaxFloorNumber = 3;
-                FloorData[] allFloors = GameAssetHelper.LoadAll<FloorData>();
-                if (allFloors != null && allFloors.Length > 0)
-                {
-                    foreach (FloorData fd in allFloors)
-                    {
-                        if (fd != null && fd.floorNumber > cachedMaxFloorNumber)
-                            cachedMaxFloorNumber = fd.floorNumber;
-                    }
-                }
-            }
-            int totalFloors = Mathf.Max(cachedMaxFloorNumber, DungeonFloorCatalog.MaxFloor);
-            if (ProgressionManager.Instance != null && ProgressionManager.Instance.highestUnlockedFloor > totalFloors)
-            {
-                totalFloors = ProgressionManager.Instance.highestUnlockedFloor;
-            }
-
             // Floor 0 (Tutorial) can advance to Floor 1
-            bool hasNextFloor = currentFloorNum < totalFloors;
+            bool hasNextFloor = currentFloorNum < DungeonFloorCatalog.MaxFloor;
             nextFloorButton.gameObject.SetActive(hasNextFloor);
 
             TextMeshProUGUI nextBtnText = nextFloorButton.GetComponentInChildren<TextMeshProUGUI>();
@@ -841,6 +870,7 @@ public class FloorVictoryUI : MonoBehaviour
 
         if (added)
         {
+            RecordLootTaken(slot.itemData, slot.amount);
             currentRewardLoot.RemoveAt(index);
             RefreshRewardItems();
             SetupButtonsState();
@@ -878,6 +908,7 @@ public class FloorVictoryUI : MonoBehaviour
             if (backpackContainer != null && backpackContainer.CanAddItem(slot.itemData, slot.amount))
             {
                 backpackContainer.AddItem(slot.itemData, slot.amount);
+                RecordLootTaken(slot.itemData, slot.amount);
                 claimed = true;
                 itemsClaimed++;
             }
@@ -886,6 +917,7 @@ public class FloorVictoryUI : MonoBehaviour
                 while (slot.amount > 0 && backpackContainer.CanAddItem(slot.itemData, 1))
                 {
                     backpackContainer.AddItem(slot.itemData, 1);
+                    RecordLootTaken(slot.itemData, 1);
                     slot.amount--;
                     itemsClaimed++;
                 }
@@ -895,6 +927,7 @@ public class FloorVictoryUI : MonoBehaviour
             if (!claimed && homeChestContainer != null && homeChestContainer.CanAddItem(slot.itemData, slot.amount))
             {
                 homeChestContainer.AddItem(slot.itemData, slot.amount);
+                RecordLootTaken(slot.itemData, slot.amount);
                 claimed = true;
                 homeChestOverflow++;
                 itemsClaimed++;
@@ -904,6 +937,7 @@ public class FloorVictoryUI : MonoBehaviour
                 while (slot.amount > 0 && homeChestContainer.CanAddItem(slot.itemData, 1))
                 {
                     homeChestContainer.AddItem(slot.itemData, 1);
+                    RecordLootTaken(slot.itemData, 1);
                     slot.amount--;
                     homeChestOverflow++;
                     itemsClaimed++;

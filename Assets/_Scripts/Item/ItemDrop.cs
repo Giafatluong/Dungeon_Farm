@@ -146,6 +146,20 @@ public class ItemDrop : MonoBehaviour
     private void Start()
     {
         UpdateVisual();
+        DungeonTopDownManager.Instance?.AttachToCurrentMap(transform);
+    }
+
+    private void OnDisable()
+    {
+        // The dungeon map is switched off during combat, which stops the drop animation: land right here,
+        // otherwise the item could never be picked up afterwards
+        if (canCollect) return;
+        if (rb != null)
+        {
+            rb.linearVelocity = Vector2.zero;
+            rb.bodyType = RigidbodyType2D.Kinematic;
+        }
+        canCollect = true;
     }
 
     /// <summary>

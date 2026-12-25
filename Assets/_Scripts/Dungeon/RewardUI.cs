@@ -97,7 +97,7 @@ public class RewardUI : MonoBehaviour
         if (IsOpen && Input.GetKeyDown(KeyCode.Escape))
         {
             UIEscapeManager.ConsumeEscape();
-            Close();
+            OnContinueClicked();
         }
     }
 
@@ -171,6 +171,7 @@ public class RewardUI : MonoBehaviour
         }
 
         UIEscapeManager.NotifyModalOpened("Reward");
+        lootCountWarnedAbout = 0;
 
         RefreshAll();
 
@@ -484,8 +485,22 @@ public class RewardUI : MonoBehaviour
         }
     }
 
+    private int lootCountWarnedAbout = 0;
+
+    /// <summary>
+    /// Leaving takes everything that still fits. If the backpack is full, warns once before leaving items behind.
+    /// </summary>
     public void OnContinueClicked()
     {
+        OnLootAllClicked();
+
+        int remaining = currentChest != null && currentChest.currentChestLoot != null ? currentChest.currentChestLoot.Count : 0;
+        if (remaining > 0 && remaining != lootCountWarnedAbout)
+        {
+            lootCountWarnedAbout = remaining;
+            SetHint($"<color=#991B1B>Ba lô đầy! Còn {remaining} món sẽ bị BỎ LẠI. Bấm lần nữa để bỏ, hoặc dọn bớt ba lô.</color>");
+            return;
+        }
         Close();
     }
 

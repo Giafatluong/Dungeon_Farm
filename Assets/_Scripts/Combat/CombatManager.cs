@@ -41,7 +41,7 @@ public class CombatManager : MonoBehaviour
     public event System.Action OnCombatEnded;
     public event System.Action<bool> OnTopDownCombatResolved;
     public event System.Action OnTopDownCombatFled;
-    public event System.Action<EnemyStats, int> OnPlayerAttackAction;
+    public event System.Action<EnemyStats, int, bool> OnPlayerAttackAction; // target, damage dealt, was critical
     public event System.Action OnPlayerDefendAction;
     public event System.Action<ItemData> OnPlayerEatAction;
     public event System.Action OnPlayerEndTurnAction;
@@ -572,28 +572,48 @@ public class CombatManager : MonoBehaviour
 
         if (isAoE && enemies != null)
         {
+            // The lunge animation shows the hit on the selected enemy; the others show theirs right away
+            if (targetSelector != null)
+            {
+                if (targetSelector.selectedEnemy == null || targetSelector.selectedEnemy.currentHealth <= 0)
+                {
+                    targetSelector.AutoSelectTarget(enemies);
+                }
+                primaryTarget = targetSelector.selectedEnemy;
+            }
+            int primaryDealt = 0;
+            bool primaryCrit = false;
+
             for (int i = 0; i < enemies.Length; i++)
             {
                 EnemyStats enemy = enemies[i];
                 if (enemy == null || enemy.currentHealth <= 0) continue;
                 int raw = ComputePlayerAttackDamage(enemy, skill.damageMultiplier, out bool crit);
                 if (crit) anyCrit = true;
-                int dealt = enemy.TakeDamage(raw, showFeedback: true);
+                int dealt = enemy.TakeDamage(raw, showFeedback: false);
                 totalDealt += dealt;
+                if (enemy == primaryTarget)
+                {
+                    primaryDealt = dealt;
+                    primaryCrit = crit;
+                }
+                else
+                {
+                    enemy.TriggerDamageFeedback(dealt, crit);
+                }
                 if (enemy.currentHealth > 0 && skill.effectType != WeaponSkillEffect.AreaOfEffect)
                 {
                     enemy.ApplySkillStatus(skill.effectType, skill.effectValue, skill.effectDuration);
                 }
             }
-            if (primaryTarget == null && targetSelector != null) primaryTarget = targetSelector.selectedEnemy;
-            OnPlayerAttackAction?.Invoke(primaryTarget, totalDealt);
+            OnPlayerAttackAction?.Invoke(primaryTarget, primaryDealt, primaryCrit);
         }
         else if (primaryTarget != null)
         {
             int raw = ComputePlayerAttackDamage(primaryTarget, skill.damageMultiplier, out anyCrit);
             int dealt = primaryTarget.TakeDamage(raw, showFeedback: false);
             totalDealt = dealt;
-            OnPlayerAttackAction?.Invoke(primaryTarget, dealt);
+            OnPlayerAttackAction?.Invoke(primaryTarget, dealt, anyCrit);
 
             if (primaryTarget.currentHealth > 0)
             {
@@ -617,6 +637,29 @@ public class CombatManager : MonoBehaviour
         CheckAllEnemiesDead();
     }
 
+    // Flee chance: base value, plus/minus a step per point of speed difference with the fastest living enemy
+    private const float FleeBaseChance = 0.60f;
+    private const float FleeChancePerSpeed = 0.05f;
+    private const float FleeMinChance = 0.25f;
+    private const float FleeMaxChance = 0.95f;
+
+    public float GetFleeChance()
+    {
+        if (playerStats == null) return FleeBaseChance;
+
+        int fastestEnemy = 0;
+        for (int i = 0; enemies != null && i < enemies.Length; i++)
+        {
+            if (enemies[i] != null && enemies[i].currentHealth > 0)
+            {
+                fastestEnemy = Mathf.Max(fastestEnemy, enemies[i].GetCurrentSpeed());
+            }
+        }
+
+        float chance = FleeBaseChance + (playerStats.GetCurrentSpeed() - fastestEnemy) * FleeChancePerSpeed;
+        return Mathf.Clamp(chance, FleeMinChance, FleeMaxChance);
+    }
+
     public void PlayerFlee()
     {
         if (!isCombatActive || currentTurn != Turn.Player || isPlayerActing || isVictoryPending) return;
@@ -627,6 +670,17 @@ public class CombatManager : MonoBehaviour
                 DamagePopupManager.ShowText(playerStats.transform.position + Vector3.up * 1.4f, "Không thể rút lui trước Thủ Lĩnh!", new Color(1f, 0.45f, 0.35f), 4.2f);
             }
             LogMessage("Không thể rút lui khỏi trận đánh Thủ Lĩnh!");
+            return;
+        }
+
+        if (Random.value > GetFleeChance())
+        {
+            if (playerStats != null)
+            {
+                DamagePopupManager.ShowText(playerStats.transform.position + Vector3.up * 1.4f, "Rút lui thất bại!", new Color(1f, 0.45f, 0.35f), 4.2f);
+            }
+            LogMessage("Rút lui thất bại, bạn mất lượt!");
+            EndTurnPlayer();
             return;
         }
 
@@ -688,7 +742,7 @@ public class CombatManager : MonoBehaviour
 
         int dealtDamage = target.TakeDamage(atk, showFeedback: false);
         playerStats.currentAP--;
-        OnPlayerAttackAction?.Invoke(target, dealtDamage);
+        OnPlayerAttackAction?.Invoke(target, dealtDamage, isCrit);
         AudioManager.Instance?.PlayAttackSFX(isCrit || atk >= 20);
 
         string critLabel = isCrit ? " (CHÍ MẠNG!)" : "";

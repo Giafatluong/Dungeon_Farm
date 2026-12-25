@@ -599,7 +599,7 @@ public class CombatTutorialGuide : MonoBehaviour
         }
     }
 
-    private void HandlePlayerAttack(EnemyStats target, int damage)
+    private void HandlePlayerAttack(EnemyStats target, int damage, bool isCrit)
     {
         if (currentPhase == CombatPhase.IntroAndAttack)
         {

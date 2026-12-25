@@ -23,6 +23,8 @@ public class DungeonPortalInteractable : MonoBehaviour
     public FloorUnlockConditionType unlockCondition = FloorUnlockConditionType.None;
     public bool isUnlocked = false;
     public ItemRequirement[] offeringRequirements;
+    /// <summary>Shown while locked for a reason other than the floor's own unlock condition. Set before Initialize.</summary>
+    [System.NonSerialized] public string lockedReason;
 
     public bool playerInRange { get; private set; }
 
@@ -166,7 +168,9 @@ public class DungeonPortalInteractable : MonoBehaviour
             }
             else if (role == PortalRole.Shortcut)
             {
-                worldBadge.text = $"<color=#E879F9>Lối Tắt → Tầng {targetShortcutFloor}</color>";
+                worldBadge.text = isUnlocked
+                    ? $"<color=#E879F9>Lối Tắt → Tầng {targetShortcutFloor}</color>"
+                    : $"<color=#FCA5A5>Lối Tắt Tầng {targetShortcutFloor}: {lockedReason}</color>";
             }
             else if (isUnlocked)
             {
@@ -181,7 +185,8 @@ public class DungeonPortalInteractable : MonoBehaviour
             }
             else
             {
-                worldBadge.text = $"<color=#FCA5A5>{DungeonFloorCatalog.GetConditionDisplayName(unlockCondition)}</color>";
+                string lockLabel = string.IsNullOrEmpty(lockedReason) ? DungeonFloorCatalog.GetConditionDisplayName(unlockCondition) : lockedReason;
+                worldBadge.text = $"<color=#FCA5A5>{lockLabel}</color>";
             }
         }
     }
@@ -245,6 +250,12 @@ public class DungeonPortalInteractable : MonoBehaviour
             {
                 ProgressionManager.Instance?.RetreatRun();
             }
+            return;
+        }
+
+        if (!isUnlocked && !string.IsNullOrEmpty(lockedReason))
+        {
+            DamagePopupManager.ShowText(transform.position + Vector3.up * 1.1f, lockedReason, new Color(1f, 0.7f, 0.35f), 2.4f);
             return;
         }
 

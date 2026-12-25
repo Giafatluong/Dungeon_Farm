@@ -91,6 +91,8 @@ public class CraftingManager : MonoBehaviour
             }
         }
 
+        CampfireItem.AddRecipeTo(recipes);
+
         recipes.RemoveAll(r => r == null || r.resultItem == null);
         recipes.Sort((a, b) =>
         {
@@ -172,9 +174,26 @@ public class CraftingManager : MonoBehaviour
         return total;
     }
 
+    /// <summary>
+    /// Chests and support items can be crafted anywhere; smelting, tools, weapons and equipment need the anvil.
+    /// </summary>
+    public static bool RequiresAnvil(CraftingRecipeData recipe)
+    {
+        return recipe != null
+            && recipe.category != CraftingCategory.Structures
+            && recipe.category != CraftingCategory.Support;
+    }
+
+    public static bool IsMissingAnvil(CraftingRecipeData recipe)
+    {
+        if (!RequiresAnvil(recipe)) return false;
+        CraftingStation station = CraftingStation.Instance;
+        return station == null || !station.playerInRange;
+    }
+
     public bool CanCraft(CraftingRecipeData recipe, ItemContainer primaryResultContainer, params ItemContainer[] sourceContainers)
     {
-        if (recipe == null || recipe.resultItem == null || !IsRecipeUnlocked(recipe))
+        if (recipe == null || recipe.resultItem == null || !IsRecipeUnlocked(recipe) || IsMissingAnvil(recipe))
             return false;
 
         if (sourceContainers == null || sourceContainers.Length == 0)
@@ -218,6 +237,13 @@ public class CraftingManager : MonoBehaviour
         if (!IsRecipeUnlocked(recipe))
         {
             feedbackMessage = "Công thức này chưa được mở khóa bản vẽ!";
+            OnCraftFailed?.Invoke(feedbackMessage);
+            return false;
+        }
+
+        if (IsMissingAnvil(recipe))
+        {
+            feedbackMessage = "Hãy đứng cạnh Đe Chế Tạo ở nông trại để làm món này!";
             OnCraftFailed?.Invoke(feedbackMessage);
             return false;
         }
